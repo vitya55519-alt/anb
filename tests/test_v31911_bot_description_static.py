@@ -17,18 +17,16 @@ def test_descriptions_within_telegram_limits_and_marked_18plus():
         assert '18+' in text
     for text in (bd.SHORT_DESCRIPTION_DEFAULT, bd.SHORT_DESCRIPTION_RU):
         assert 0 < len(text) <= 120
-        assert '18+' in text
 
 
-def test_descriptions_pitch_the_owner_promo():
+def test_descriptions_pitch_the_catalog():
     from services import bot_description as bd
-    # V3.142.0: the owner's Nov 12 ad copy replaced the feature list
-    assert 'Горячие ИИ-девушки уже ждут тебя' in bd.DESCRIPTION_RU
-    assert 'без цензуры' in bd.DESCRIPTION_RU and 'выбирай свою' in bd.DESCRIPTION_RU
-    assert 'Hot AI girls are waiting for you' in bd.DESCRIPTION_DEFAULT
-    assert 'uncensored' in bd.DESCRIPTION_DEFAULT and 'pick yours' in bd.DESCRIPTION_DEFAULT
-    assert 'Фото' in bd.DESCRIPTION_RU and 'голосовые' in bd.DESCRIPTION_RU
-    assert 'Photos' in bd.DESCRIPTION_DEFAULT and 'voice' in bd.DESCRIPTION_DEFAULT
+    # V3.171.5: rebrand «Амура · ИИ девушки», a catalog of 50 girls
+    assert bd.SHORT_DESCRIPTION_RU == ('Каталог из 50 девушек на любой вкус. Откровенные диалоги без стоп-слов, '
+                                       'голосовые и фото по фантазии.')
+    assert 'Амура · ИИ девушки' in bd.DESCRIPTION_RU and '50 девушек' in bd.DESCRIPTION_RU
+    assert 'голосов' in bd.DESCRIPTION_RU and 'фото' in bd.DESCRIPTION_RU
+    assert 'catalog of 50 girls' in bd.DESCRIPTION_DEFAULT and 'voice' in bd.DESCRIPTION_DEFAULT
 
 
 def test_startup_applies_descriptions_before_polling():

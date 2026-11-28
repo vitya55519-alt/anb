@@ -21,22 +21,24 @@ logger = logging.getLogger(__name__)
 
 # V3.142.0: owner (Nov 12) handed over the storefront copy — the ad-style
 # promo replaces the feature list. Applied on every deploy by default;
-# BOT_DESCRIPTIONS_ENABLED=0 hands the texts back to BotFather.
-SHORT_DESCRIPTION_DEFAULT = (
-    'Hot AI girls are waiting for you. Photos, voice notes and uncensored chats. Come in and pick yours! 👇 18+'
-)
+# (V3.171.5: BOT_PROFILE_FROM_CODE=0 hands the texts back to BotFather.)
+# V3.171.5: rebrand «Амура · ИИ девушки» — a catalog of 50 girls, no single heroine.
 SHORT_DESCRIPTION_RU = (
-    'Горячие ИИ-девушки уже ждут тебя. Фото, голосовые и откровенные чаты без цензуры. Заходи и выбирай свою! 👇 18+'
+    'Каталог из 50 девушек на любой вкус. Откровенные диалоги без стоп-слов, голосовые и фото по фантазии.'
 )
-
-DESCRIPTION_DEFAULT = (
-    'Hot AI girls are waiting for you. Photos, voice notes and uncensored chats. Come in and pick yours! 👇\n'
-    '\n'
-    '18+'
+SHORT_DESCRIPTION_DEFAULT = (
+    'A catalog of 50 girls for every taste. Frank chats with no stop-words, voice notes and photos on demand.'
 )
 
 DESCRIPTION_RU = (
-    'Горячие ИИ-девушки уже ждут тебя. Фото, голосовые и откровенные чаты без цензуры. Заходи и выбирай свою! 👇\n'
+    'Амура · ИИ девушки: каталог из 50 девушек на любой вкус. Выбирай свою, переписывайся без стоп-слов, '
+    'получай голосовые и фото по своей фантазии. Заходи и выбирай! 👇\n'
+    '\n'
+    '18+'
+)
+DESCRIPTION_DEFAULT = (
+    'Amura · AI girls: a catalog of 50 girls for every taste. Pick yours, chat with no stop-words, '
+    'get voice notes and photos made to your fantasy. Come in and choose! 👇\n'
     '\n'
     '18+'
 )
@@ -45,18 +47,23 @@ DESCRIPTION_RU = (
 async def apply_bot_descriptions(bot) -> None:
     """Set profile + short descriptions for the default (EN) and RU locales.
 
-    V3.142.0: on by default — the owner's promo is the canonical copy now.
-    BOT_DESCRIPTIONS_ENABLED=0 (with BOT_PROFILE_ENABLED unset/0) leaves the
-    texts to BotFather, as before V3.118.0.
+    V3.171.5: written from code on every start. BOT_PROFILE_FROM_CODE=0 leaves
+    the texts to BotFather.
     """
     import os
-    if os.getenv('BOT_DESCRIPTIONS_ENABLED', '1') != '1' and os.getenv('BOT_PROFILE_ENABLED', '0') != '1':
-        logger.info('bot descriptions left to BotFather (disabled by env)')
+    # V3.171.5: the old env gate is gone — it was set on the server and silently kept the old copy. BOT_PROFILE_FROM_CODE=0 hands the texts to BotFather.
+    if os.getenv('BOT_PROFILE_FROM_CODE', '1').strip().lower() in ('0', 'false', 'no', 'off'):
+        logger.info('bot descriptions left to BotFather (BOT_PROFILE_FROM_CODE=0)')
         return
     for language_code, description, short in (
         (None, DESCRIPTION_DEFAULT, SHORT_DESCRIPTION_DEFAULT),
         ('ru', DESCRIPTION_RU, SHORT_DESCRIPTION_RU),
     ):
-        await bot.set_my_description(description=description, language_code=language_code)
-        await bot.set_my_short_description(short_description=short, language_code=language_code)
+        for label, call in (('description', lambda: bot.set_my_description(description=description, language_code=language_code)),
+                            ('short', lambda: bot.set_my_short_description(short_description=short, language_code=language_code))):
+            try:
+                await call()
+                logger.info('bot %s applied lang=%s', label, language_code or 'default')
+            except Exception:
+                logger.exception('bot %s apply failed lang=%s', label, language_code or 'default')
     logger.info('bot descriptions applied languages=default,ru')

@@ -5267,7 +5267,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
     pct = int(REFERRAL_COMMISSION_PCT) if float(REFERRAL_COMMISSION_PCT).is_integer() else REFERRAL_COMMISSION_PCT
     if lang == EN:
         text = (
-            f'💰 AnnaBot Partner program\n\n'
+            f'💰 Amura Partner program\n\n'
             f'Invite friends and earn {pct}% of EVERY purchase they make — forever, not just once.\n\n'
             f'👥 friends invited: {stats["invited"]}\n'
             f'💵 total earned: {stats["earned_rub"]:g} ₽\n'
@@ -5280,7 +5280,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
         withdraw_label = f'💸 Withdraw {stats["balance_rub"]:g} ₽'
     else:
         text = (
-            f'💰 Партнёрка AnnaBot\n\n'
+            f'💰 Партнёрка Амура\n\n'
             f'Приглашай друзей и получай {pct}% с КАЖДОЙ их покупки — навсегда, а не один раз.\n\n'
             f'👥 приведено друзей: {stats["invited"]}\n'
             f'💵 заработано всего: {stats["earned_rub"]:g} ₽\n'
@@ -5620,14 +5620,14 @@ async def app_cmd(message: types.Message):
     url = f'{PUBLIC_BASE_URL}/webapp'
     if lang == EN:
         await message.answer(
-            '🛍 AnnaBot app — characters, shop and your profile:',
+            '🛍 Amura app — characters, shop and your profile:',
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(text='🛍 Open App', web_app=types.WebAppInfo(url=url))],
             ]),
         )
         return
     await message.answer(
-        '🛍 приложение AnnaBot — персонажи, магазин и твой профиль:',
+        '🛍 приложение Амура — персонажи, магазин и твой профиль:',
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text='🛍 Открыть приложение', web_app=types.WebAppInfo(url=url))],
         ]),
@@ -9927,8 +9927,8 @@ async def app_button(message: types.Message):
     """V3.38.0: «📱 Открыть приложение» — the top funnel row."""
     await _send_app_entry(
         message,
-        '🛍 приложение AnnaBot — персонажи, чаты, картинки, магазин и твой профиль:',
-        '🛍 AnnaBot app — characters, chats, pictures, shop and your profile:',
+        '🛍 приложение Амура — персонажи, чаты, картинки, магазин и твой профиль:',
+        '🛍 Amura app — characters, chats, pictures, shop and your profile:',
     )
 
 
@@ -21721,29 +21721,27 @@ async def _run_support_bot() -> None:
 # + RU). Two writers raced on every deploy: this one put the RU text into the
 # default locale, apply_bot_descriptions() the EN text, and the old «8 levels»
 # era copy kept coming back. Here only the display NAME is kept.
+BRAND_NAME = 'Амура · ИИ девушки'
+# V3.171.5 (owner: rebrand «Амура · ИИ девушки», a catalog of 50 girls): the name is
+# written from code in every locale on each start (only when Telegram has another
+# one — setMyName is rate-limited). The old BOT_NAME_DEFAULT / BOT_NAME_RU /
+# BOT_NAME_EN env vars used to win over the code and kept restoring «ИИ Анна»,
+# so they are no longer read. BOT_PROFILE_FROM_CODE=0 hands the name back to BotFather.
 BOT_PROFILE = {
-    'ru': {'name': os.getenv('BOT_DISPLAY_NAME', 'Анна · AI-девушка')},
-    'en': {'name': os.getenv('BOT_DISPLAY_NAME_EN', 'Anna · AI girlfriend')},
+    'ru': {'name': BRAND_NAME},
+    'en': {'name': BRAND_NAME},
 }
-_BOT_NAME_FALLBACK = {
-    '': 'ИИ Анна | Чат 18+ 🔞',
-    'ru': 'ИИ Анна | Чат 18+ 🔞',
-    'en': 'AI Anna | 18+ Chat 🔞',
-}
+_BOT_NAME_FALLBACK = {'': BRAND_NAME, 'ru': BRAND_NAME, 'en': BRAND_NAME}
 
 
 async def _apply_bot_name_overrides() -> None:
-    # V3.126.0: BotFather /setname only edits the default name, while a name
-    # stored per language (ru/en) wins for users with that app language. Log
-    # what Telegram has for '', ru and en, and write BOT_NAME_DEFAULT /
-    # BOT_NAME_RU / BOT_NAME_EN when set (only if they differ: setMyName is
-    # rate-limited). An empty-string value is not written.
-    # V3.142.0: the owner's Nov 12 name is the code default, so a deploy
-    # applies it without env vars; the env vars still override it.
-    for code, var in (('', 'BOT_NAME_DEFAULT'), ('ru', 'BOT_NAME_RU'), ('en', 'BOT_NAME_EN')):
+    if os.getenv('BOT_PROFILE_FROM_CODE', '1').strip().lower() in ('0', 'false', 'no', 'off'):
+        logger.info('bot name left to BotFather (BOT_PROFILE_FROM_CODE=0)')
+        return
+    for code in ('', 'ru', 'en'):
         try:
             cur = (await bot.get_my_name(language_code=code)).name or ''
-            want = os.getenv(var, _BOT_NAME_FALLBACK[code]).strip()[:64]
+            want = _BOT_NAME_FALLBACK[code].strip()[:64]
             if want and want != cur:
                 await bot.set_my_name(name=want, language_code=code)
                 logger.info('bot name lang=%s set %r -> %r', code or 'default', cur, want)

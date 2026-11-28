@@ -16,17 +16,18 @@ def test_profile_sets_only_the_name_when_changed():
 
 def test_descriptions_match_owner_promo():
     from services import bot_description as bd
-    assert bd.DESCRIPTION_RU.startswith('Горячие ИИ-девушки уже ждут тебя.')
-    assert bd.SHORT_DESCRIPTION_RU.startswith('Горячие ИИ-девушки уже ждут тебя.')
-    assert bd.DESCRIPTION_DEFAULT.startswith('Hot AI girls are waiting for you.')
-    assert bd.SHORT_DESCRIPTION_DEFAULT.startswith('Hot AI girls are waiting for you.')
+    # V3.171.5: rebrand «Амура · ИИ девушки»
+    assert bd.DESCRIPTION_RU.startswith('Амура · ИИ девушки:')
+    assert bd.SHORT_DESCRIPTION_RU.startswith('Каталог из 50 девушек на любой вкус.')
+    assert bd.DESCRIPTION_DEFAULT.startswith('Amura · AI girls:')
+    assert bd.SHORT_DESCRIPTION_DEFAULT.startswith('A catalog of 50 girls')
 
 
 def test_descriptions_on_by_default_name_profile_off():
     """V3.142.0: the owner handed the storefront copy to code — descriptions
-    apply on every deploy unless BOT_DESCRIPTIONS_ENABLED=0; the legacy
+    apply on every deploy unless BOT_PROFILE_FROM_CODE=0; the legacy
     BOT_PROFILE name writer stays off by default."""
     fn = MAIN[MAIN.index('async def _apply_bot_profile('):]
     assert "os.getenv('BOT_PROFILE_ENABLED', '0') != '1'" in fn[:fn.index('\n\n')]
     src = (Path(__file__).resolve().parents[1] / 'services' / 'bot_description.py').read_text(encoding='utf-8')
-    assert "os.getenv('BOT_DESCRIPTIONS_ENABLED', '1') != '1'" in src
+    assert "os.getenv('BOT_PROFILE_FROM_CODE', '1')" in src and 'BOT_DESCRIPTIONS_ENABLED' not in src

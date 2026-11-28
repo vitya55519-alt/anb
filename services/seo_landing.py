@@ -58,11 +58,11 @@ _LINKS_RU = (
 PAGES: tuple[Page, ...] = (
     Page(
         path='/', slug='main', lang='ru',
-        title='ИИ девушка в Telegram — чат, фото и голосовые 18+ | Анна',
+        title='ИИ девушка в Telegram — чат, фото и голосовые 18+ | Амура',
         description=('ИИ девушка в Telegram: пишет первой, помнит тебя, присылает фото и '
                      'голосовые, ей можно позвонить. Больше 30 героинь, бесплатный старт. 18+'),
         h1='ИИ девушка, которая пишет тебе первой',
-        lead=('Анна — бот в Telegram с ИИ-девушками. Выбираешь героиню, пишешь «привет», '
+        lead=('Амура — бот в Telegram с ИИ-девушками. Выбираешь героиню, пишешь «привет», '
               'и дальше она сама: спрашивает, как прошёл день, вспоминает вчерашний разговор, '
               'шлёт голосовые и фото.'),
         sections=(
@@ -80,7 +80,7 @@ PAGES: tuple[Page, ...] = (
     ),
     Page(
         path='/chat-s-ii-devushkoy', slug='chat', lang='ru',
-        title='Чат с ИИ девушкой на русском в Telegram | Анна',
+        title='Чат с ИИ девушкой на русском в Telegram | Амура',
         description=('Чат с ИИ девушкой на русском языке прямо в Telegram: отвечает сразу, '
                      'помнит прошлые разговоры, пишет первой. Без установки приложений.'),
         h1='Чат с ИИ девушкой на русском',
@@ -99,7 +99,7 @@ PAGES: tuple[Page, ...] = (
     ),
     Page(
         path='/ii-devushka-18', slug='18', lang='ru',
-        title='ИИ девушка 18+ — откровенный чат в Telegram | Анна',
+        title='ИИ девушка 18+ — откровенный чат в Telegram | Амура',
         description=('ИИ девушка 18+ в Telegram: откровенное общение для взрослых, фото и '
                      'голосовые, «пошлый режим». Только для совершеннолетних.'),
         h1='ИИ девушка 18+ для взрослых',
@@ -119,7 +119,7 @@ PAGES: tuple[Page, ...] = (
     ),
     Page(
         path='/ii-devushka-besplatno', slug='free', lang='ru',
-        title='ИИ девушка бесплатно — начать общение в Telegram | Анна',
+        title='ИИ девушка бесплатно — начать общение в Telegram | Амура',
         description=('ИИ девушка бесплатно: начни переписку в Telegram без регистрации и '
                      'карты, получи первое фото. Premium — только если понравится.'),
         h1='ИИ девушка бесплатно: как начать',
@@ -139,7 +139,7 @@ PAGES: tuple[Page, ...] = (
     ),
     Page(
         path='/ii-devushka-foto', slug='foto', lang='ru',
-        title='Фото ИИ девушки — присылает фото в Telegram | Анна',
+        title='Фото ИИ девушки — присылает фото в Telegram | Амура',
         description=('ИИ девушка присылает фото в чате Telegram: в разных образах, в '
                      'одежде из её гардероба, селфи и фото дома. 18+'),
         h1='Фото от ИИ девушки прямо в чате',
@@ -157,11 +157,11 @@ PAGES: tuple[Page, ...] = (
     ),
     Page(
         path='/en', slug='en', lang='en',
-        title='AI Girlfriend on Telegram — chat, photos, voice 18+ | Anna',
+        title='AI Girlfriend on Telegram — chat, photos, voice 18+ | Amura',
         description=('AI girlfriend on Telegram: texts you first, remembers you, sends photos and '
                      'voice notes, and you can call her. 30+ characters, free to start. 18+'),
         h1='An AI girlfriend who texts you first',
-        lead=('Anna is a Telegram bot with AI girlfriends. Pick a girl, say "hi", and she takes it '
+        lead=('Amura is a Telegram bot with AI girlfriends. Pick a girl, say "hi", and she takes it '
               'from there: asks about your day, remembers yesterday\'s talk, sends voice notes and photos.'),
         sections=(
             ('What she can do',

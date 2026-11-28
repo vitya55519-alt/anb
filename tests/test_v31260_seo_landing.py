@@ -46,8 +46,9 @@ def test_routes_wired():
 
 def test_bot_name_overrides_only_from_env():
     fn = MAIN[MAIN.index('async def _apply_bot_name_overrides'):MAIN.index('async def _apply_bot_profile')]
+    # V3.171.5: the name is written from code; the old env vars no longer override it
     for var in ('BOT_NAME_DEFAULT', 'BOT_NAME_RU', 'BOT_NAME_EN'):
-        assert var in fn
+        assert var not in fn
     assert 'if want and want != cur' in fn
     prof = MAIN[MAIN.index('async def _apply_bot_profile'):MAIN.index('async def main(')]
     assert prof.index('_apply_bot_name_overrides') < prof.index("BOT_PROFILE_ENABLED")
