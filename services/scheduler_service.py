@@ -1737,6 +1737,52 @@ async def _adult_nudge(bot):
             logger.exception('adult nudge failed user=%s', uid)
 
 
+async def _d1_return(bot):
+    """V3.171.4: up to two Day-1 return touches for a silent fresh account
+    (services/d1_return.py). Ignores the unanswered mute and the day norm, but
+    not the night and not a switched-off proactive rail."""
+    from services import d1_return as d1
+    if not d1.ENABLED:
+        return
+    from services.consent_service import has_accepted
+    try:
+        rows = await asyncio.to_thread(d1.candidates)
+    except Exception:
+        logger.exception('d1 return scan failed'); return
+    for c in rows:
+        uid, tg, lang = c['uid'], c['tg'], c['lang']
+        char_id = c['char'] or CHARACTER_ID
+        try:
+            kind = d1.due_touch(c)
+            if not kind or not has_accepted(tg):
+                continue
+            if kind == 'morning':
+                try:
+                    from services.chat_service import morning_callback
+                    text = await morning_callback(tg, c['name'] or 'ты', lang, char_id)
+                except Exception:
+                    logger.exception('d1 morning line failed user=%s', uid)
+                    text = ''
+                text = text or d1.MORNING_FALLBACK.get(lang, d1.MORNING_FALLBACK['ru'])
+                await asyncio.to_thread(d1.mark, uid, d1.MORNING_EVENT, char_id)   # burn the slot first
+                if not _app_delivery(bot, uid, tg, char_id, text):
+                    logger.warning('d1 morning touch not delivered user=%s', uid)
+                continue
+            from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+            text = d1.EVENING_TEXT.get(lang, d1.EVENING_TEXT['ru'])
+            await asyncio.to_thread(d1.mark, uid, d1.EVENING_EVENT, char_id,
+                                    {'expires_at': d1.evening_expires(), 'd1_bonus_voice': True})
+            kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                text=d1.EVENING_BUTTON.get(lang, d1.EVENING_BUTTON['ru']),
+                callback_data=f'{d1.CALLBACK_PREFIX}{char_id}'[:64])]])
+            await bot.send_message(tg, text, reply_markup=kb)
+            _to_app_chat(uid, tg, char_id, text)
+        except TelegramForbiddenError:
+            _mark_blocked(uid)
+        except Exception:
+            logger.exception('d1 return failed user=%s', uid)
+
+
 async def _heavy_offer(bot):
     """V3.111.0: one honest Premium offer for a long-time free user
     (services/heavy_offer.py) — once in his life, daytime Moscow only."""
@@ -2130,6 +2176,8 @@ def start_scheduler(bot):
         if push_rail_on('first_minutes'):
             scheduler.add_job(_first_minutes,'interval',minutes=3,args=[bot],id='first_minutes',replace_existing=True)
             scheduler.add_job(_adult_nudge,'interval',seconds=30,args=[bot],id='adult_nudge',replace_existing=True)
+        if push_rail_on('d1_return'):
+            scheduler.add_job(_d1_return,'interval',minutes=10,args=[bot],id='d1_return',replace_existing=True)
         # V3.75.0: scenario cards — scans often, one card a day per user at most.
         if push_rail_on('scenario_cards'):
             scheduler.add_job(_scenario_cards,'interval',minutes=20,args=[bot],id='scenario_cards',replace_existing=True)

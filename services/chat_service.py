@@ -1021,6 +1021,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         spicy_level=spicy_confidence.current_level(user_id, character_id),
         uncensored_block=_uncensored_block(user_id, mode_on),
     )
+    # V3.171.4: once in his first session, around his 8th-10th message, she leaves a
+    # hook for tomorrow morning (services/d1_return.py). Never in a duo chat or a task.
+    if novel_layers and not scene:
+        try:
+            from services import d1_return
+            _hook = await asyncio.to_thread(d1_return.hook_block, db_user_id)
+            if _hook:
+                system = system + '\n\n' + _hook
+        except Exception:
+            _logger.warning('d1 hook failed user=%s', user_id, exc_info=True)
     messages = [{"role": "system", "content": system}]
     # V3.167.9: её запасные фразы в промпт не идут — в них диалог и застревал.
     for m in history:

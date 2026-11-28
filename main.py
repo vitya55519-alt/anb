@@ -2846,6 +2846,47 @@ def _pool_view_payload(delivery_id: int):
     return types.InputMediaPhoto(media=row['telegram_file_id'], caption=caption), markup
 
 
+_d1_voice_busy: set[int] = set()
+
+
+@dp.callback_query(F.data.startswith('d1voice:'))
+async def d1_bonus_voice_cb(cq: types.CallbackQuery):
+    """V3.171.4: the one free voice note behind the evening Day-1 touch. It does not
+    go through the voice wall, the daily voice limit or the wallet: the 4-hour
+    bonus (services/d1_return.py) is the entitlement."""
+    from services import d1_return as d1
+    await cq.answer()
+    tg = cq.from_user.id
+    char_id = (cq.data or '')[len(d1.CALLBACK_PREFIX):] or get_user_character(tg)
+    uid = ensure_user(tg)
+    lang = d1._lang(getattr(get_user(tg), 'chat_lang', None) or getattr(get_user(tg), 'ui_lang', None))
+    if tg in _d1_voice_busy:
+        return
+    state = await asyncio.to_thread(d1.bonus_state, uid)
+    if state != 'active':
+        table = d1.USED_TEXT if state == 'used' else d1.EXPIRED_TEXT
+        await bot.send_message(cq.message.chat.id, table.get(lang, table['ru']))
+        return
+    _d1_voice_busy.add(tg)
+    try:
+        line = d1.voice_line(lang)
+        audio = await synthesize_bytes(_tts_text(line), None, character_id=char_id)
+        if not audio:
+            return
+        await bot.send_voice(cq.message.chat.id, BufferedInputFile(audio, filename=f'{char_id}.ogg'))
+        await asyncio.to_thread(d1.mark, uid, d1.USED_EVENT, char_id)
+        try:
+            filename = await asyncio.to_thread(webapp_service.save_chat_media, tg, audio, 'ogg', 'audio/ogg')
+            await asyncio.to_thread(save_message, uid, char_id, 'assistant', line,
+                                    media_kind='voice', media_url=f'/webapp/media/{filename}')
+        except Exception:
+            logger.warning('d1 voice app copy failed user=%s', tg, exc_info=True)
+    except Exception:
+        logger.exception('d1 bonus voice failed user=%s', tg)
+    finally:
+        _d1_voice_busy.discard(tg)
+
+
 @dp.callback_query(F.data.startswith('poolmod:'))
 async def pool_moderation_cb(cq: types.CallbackQuery):
     """V3.19.14: owner browses the community pool newest-first and excludes
@@ -4571,7 +4612,8 @@ async def admin_stats_button(cq: types.CallbackQuery):
         f'💬 сообщения пользователей: за 24ч {snap["messages_24h"]} · за 7д {snap["messages_7d"]}\n'
         f'📸 медиа за 24ч: фото {snap["photos_24h"]} · кружки {snap["circles_24h"]} · видео {snap["videos_24h"]}\n'
         f'🎨 студия: ✅{photo_ok} ❌{photo_fail} (успешность {studio_rate:.0f}%)\n'
-        f'🔁 удержание: D1 {snap["d1_retention"]:.0f}% · D7 {snap["d7_retention"]:.0f}%\n'
+        f'🔁 удержание: D1 (7д) {snap["d1_retention_7d"]:.0f}% · D1 (30д) {snap["d1_retention"]:.0f}% · D7 {snap["d7_retention"]:.0f}%\n'
+        f'   D1 (7д) от написавших: {snap["d1_retention_7d_wrote"]:.0f}% · когорта {snap["d1_7d_cohort"]}\n'
         f'🎯 дошли до 12+ сообщений: D1 {snap["d1_retention_activated"]:.0f}% '
         f'({snap["activated_cohort_d1"]} чел.) · D7 {snap["d7_retention_activated"]:.0f}% '
         f'({snap["activated_cohort_d7"]} чел.)\n'

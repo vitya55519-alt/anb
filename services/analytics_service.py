@@ -137,6 +137,40 @@ def retention_split(day: int, *, activated_only: bool = False,
     return retained / len(users) * 100.0
 
 
+def d1_recent(days: int = 7, min_age_hours: int = 24) -> dict:
+    """V3.171.4 (ТЗ): D1 по свежей когорте. Когорта: /start от `min_age_hours`
+    до `days` суток назад (младше суток в знаменатель не входят). Формула
+    возврата та же, что у D1 (30д): событие из ACTIVE_EVENTS в окне
+    [создан + 1 сутки, создан + 2 суток). `wrote` — доля среди тех, кто написал
+    хотя бы одно сообщение."""
+    now = _now()
+    out = {'all': 0.0, 'wrote': 0.0, 'cohort': 0, 'wrote_cohort': 0}
+    with SessionLocal() as s:
+        users = [(int(uid), created) for uid, created in s.execute(
+            select(User.id, User.created_at).where(
+                User.created_at >= now - timedelta(days=days),
+                User.created_at <= now - timedelta(hours=min_age_hours))).all() if created]
+        if not users:
+            return out
+        ids = [uid for uid, _ in users]
+        born = dict(users)
+        wrote = {int(r[0]) for r in s.execute(
+            select(Message.user_id).where(Message.user_id.in_(ids), Message.role == 'user').distinct()).all()}
+        back: set[int] = set()
+        for uid, at in s.execute(select(ProductEvent.user_id, ProductEvent.created_at).where(
+                ProductEvent.user_id.in_(ids), ProductEvent.event_name.in_(ACTIVE_EVENTS),
+                ProductEvent.created_at >= now - timedelta(days=days + 2))).all():
+            started = born.get(int(uid))
+            if started and at and 1 <= int((at - started).total_seconds() // 86400) < 2:
+                back.add(int(uid))
+    out['cohort'] = len(ids)
+    out['all'] = len(back) / len(ids) * 100.0
+    w = [u for u in ids if u in wrote]
+    out['wrote_cohort'] = len(w)
+    out['wrote'] = (len([u for u in w if u in back]) / len(w) * 100.0) if w else 0.0
+    return out
+
+
 def activated_ids(session, ids: list[int], min_messages: int | None = None) -> set[int]:
     """Активация по ТЗ: он сам написал ≥12 сообщений. Всего за всё время, а не
     «успел за сутки»: цифра отвечает на вопрос «кто вообще дошёл», и в неё
@@ -361,13 +395,17 @@ def admin_snapshot() -> dict:
     # V3.167.5 §9: бленд и когорта «дошёл до 12+» — одним проходом, и сразу
     # лента рельсов (кто заговорил, кого придержали и почему).
     cohorts = retention_cohorts((1, 3, 7))
+    try:
+        d1_7 = d1_recent(7)
+    except Exception:
+        d1_7 = {'all': 0.0, 'wrote': 0.0, 'cohort': 0, 'wrote_cohort': 0}
     rails = rail_activity(1)
     return {
         'users_total': int(users_total), 'users_24h': int(users_24h), 'users_7d': int(users_7d), 'new_7d': int(new_7d),
         'messages_24h': int(messages_24h), 'photos_24h': int(photos_24h), 'photo_requests_24h': int(photo_requests_24h),
         'photo_failures_24h': int(failures_24h), 'photo_partial_24h': int(partial_24h), 'photo_failure_rate': failure_rate,
         'photo_cost_24h': float(photo_cost_24h), 'photo_cost_30d': float(photo_cost_30d), 'stars_30d': int(stars_30d),
-        'first_frame_avg_seconds': float(first_frame_avg), 'd1_retention': cohorts[1]['all'],
+        'first_frame_avg_seconds': float(first_frame_avg), 'd1_retention': cohorts[1]['all'], 'd1_retention_7d': d1_7['all'], 'd1_retention_7d_wrote': d1_7['wrote'], 'd1_7d_cohort': d1_7['cohort'],
         'd3_retention': cohorts[3]['all'], 'd7_retention': cohorts[7]['all'],
         'd1_retention_activated': cohorts[1]['activated'], 'd7_retention_activated': cohorts[7]['activated'],
         'activated_cohort_d1': cohorts[1]['activated_cohort'], 'activated_cohort_d7': cohorts[7]['activated_cohort'],
