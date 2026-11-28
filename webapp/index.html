@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AnnaBot</title>
+<title>Амура · ИИ девушки</title>
 <!-- V3.57.2: load-speed hints — warm the DNS/TLS for the SDK origin and start
      its download during HTML parsing instead of at the blocking <script> tag. -->
 <link rel="preconnect" href="https://telegram.org" crossorigin>
@@ -47,7 +47,7 @@
     border-bottom: 1px solid rgba(232, 68, 127, .18);
   }
   header .logo {
-    font-size: 20px; font-weight: 700;
+    font-size: 18px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     background: linear-gradient(90deg, var(--accent), var(--accent2));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
@@ -1489,7 +1489,7 @@
   <style>@keyframes bootbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}</style>
 </div>
 <header>
-  <div class="logo">AnnaBot</div>
+  <div class="logo">Амура · ИИ девушки</div>
   <div class="chip" id="userchip">…</div>
 </header>
 <main>
@@ -9908,7 +9908,7 @@ document.getElementById('achBack').addEventListener('click', () => {
 // back to a plain invite share. All links carry ?start=src_share_<uid> so a
 // friend who installs is attributed to this channel AND credits the sharer.
 function _inviteLink() { return (ME && ME.invite) || ''; }
-function _shareText() { return L.gal_share_hint || 'AnnaBot'; }
+function _shareText() { return L.gal_share_hint || 'Амура · ИИ девушки'; }
 function _fallbackShare() {
   const invite = _inviteLink();
   if (invite && typeof tg.openTelegramLink === 'function') {
@@ -9950,7 +9950,7 @@ async function sharePhotoImage(shareUrl, imageId) {
     if (!r.ok) throw new Error('http ' + r.status);
     const blob = await r.blob();
     const file = new File([blob], 'annabot.jpg', { type: blob.type || 'image/jpeg' });
-    const ok = await _shareAny({ title: 'AnnaBot', text: _shareText(), files: [file], url: _inviteLink() || undefined });
+    const ok = await _shareAny({ title: 'Амура · ИИ девушки', text: _shareText(), files: [file], url: _inviteLink() || undefined });
     if (!ok) toast(L.share_fail);
   } catch (e) {
     if (!_fallbackShare()) toast(L.share_fail);
@@ -9959,7 +9959,7 @@ async function sharePhotoImage(shareUrl, imageId) {
 // The referral CTA: share just the invite link (no image).
 async function inviteFriends() {
   const invite = _inviteLink();
-  const ok = await _shareAny({ title: 'AnnaBot', text: _shareText(), url: invite || undefined });
+  const ok = await _shareAny({ title: 'Амура · ИИ девушки', text: _shareText(), url: invite || undefined });
   if (!ok) toast(L.share_fail);
 }
 // V3.47.1: reliable 'share a real photo' on every client — the bot posts the

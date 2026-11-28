@@ -37,6 +37,7 @@ def test_gif_file_id_is_cached():
 
 
 def test_owner_name_is_the_code_default():
-    assert "'ИИ Анна | Чат 18+ 🔞'" in MAIN
-    assert 'AI Anna | 18+ Chat 🔞' in MAIN
-    assert 'os.getenv(var, _BOT_NAME_FALLBACK[code])' in MAIN
+    # V3.171.5: rebrand — the code default is «Амура · ИИ девушки» in every locale
+    assert "BRAND_NAME = 'Амура · ИИ девушки'" in MAIN
+    assert "_BOT_NAME_FALLBACK = {'': BRAND_NAME, 'ru': BRAND_NAME, 'en': BRAND_NAME}" in MAIN
+    assert '_BOT_NAME_FALLBACK[code]' in MAIN
