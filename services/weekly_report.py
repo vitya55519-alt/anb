@@ -101,6 +101,16 @@ def collect(days: int = 7) -> dict:
     except Exception:
         out['d1'] = None
     try:
+        from services.analytics_service import d1_recent
+        out['d1_7d'] = d1_recent(7)['all']
+    except Exception:
+        out['d1_7d'] = None
+    try:
+        from services import d1_return
+        out['d1_return'] = d1_return.stats(since)
+    except Exception:
+        out['d1_return'] = None
+    try:
         from services.life_experiment import collect_report
         out['life_experiment'] = collect_report(now=now)
     except Exception:
@@ -123,7 +133,8 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         '',
         f'👥 новых: {d["new"]}, из них написали девушке {d["new_wrote"]} · активных: {d["active"]}',
         f'💬 сообщений от людей: {d["messages"]}',
-        f'🔁 D1 (30 дней): {d["d1"]:.0f}%' if d.get('d1') is not None else '🔁 D1: —',
+        (f'🔁 D1: {d["d1_7d"]:.0f}% (7д) · {d["d1"]:.0f}% (30д)' if d.get('d1_7d') is not None
+         else f'🔁 D1 (30 дней): {d["d1"]:.0f}%') if d.get('d1') is not None else '🔁 D1: —',
         f'💰 оплаты: {d["rub"]} ₽ картой/СБП + {d["stars"]} ⭐ · платящих: {d["payers"]}',
     ]
     if d.get('by_product'):
@@ -139,6 +150,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· «останешься?» перед концом Premium: {ev("renewal_care_sent")}',
         f'· она сама вспомнила о нём: {ev("memory_gift_used")}',
         f'· утро про вчерашний разговор: {ev("morning_callback_sent")}',
+        f'· возврат День 1 (бонусное голосовое): отправлено {(d.get("d1_return") or {}).get("evening", 0)} · вернулись {(d.get("d1_return") or {}).get("back", 0)}',
         f'· дожим в первые минуты: {ev("first_minutes_nudge_sent")}',
         f'· стартовый пак 15 ⭐: счетов {ev("starter_pack_checkout")} · куплен {ev("starter_pack_bought")}',
         f'· «Без цензуры»: показ карточки {ev("uncensored_offer_shown")} · счетов {ev("uncensored_checkout")} · '
