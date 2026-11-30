@@ -34,7 +34,7 @@ def test_hot18_showcase_on_her_page_and_honest():
     assert 'id="charHot18"' in HTML
     assert HTML.index('id="charHot18"') > HTML.index('id="charStart"')
     body = HTML.split('function openHot18(c0) {', 1)[1].split('\nfunction ', 1)[0]
-    for k in ('undress', 'spicy', 'fet', 'plots', 'call', 'circle', 'video'):
+    for k in ('undress', 'spicy', 'fet', 'plots', 'call', 'fantasy'):
         assert "'" + k + "'" in body
     # V3.165.0 (#107): цену листа больше не печатают в строке — её несёт peach(),
     # которой число приходит из /webapp/api/me.

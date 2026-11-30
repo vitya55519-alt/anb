@@ -9,6 +9,7 @@ import logging
 import random
 import re
 import secrets
+import uuid
 import sys
 import tempfile
 import time as _time
@@ -20258,6 +20259,165 @@ async def _webapp_api_chat_wish(request: web.Request) -> web.Response:
     return web.json_response(out)
 
 
+async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
+    """V3.72.0: «✨ Фантазия» — карточка с тремя кнопками: фото (250 🍑),
+    живое видео 5 с (400 🍑) и длинное 10 с (800 🍑). Только купленные
+    персики (paid_only), 18+ подтверждено обязательно. Списание до рендера,
+    автовозврат при сбое; результат уходит в историю WebApp и в чат бота.
+    Работа идёт в отдельной задаче под shield: закрыл Mini App — возврат или
+    доставка всё равно случатся."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    from services import fantasy_service, wish_service
+    kind = str(body.get('kind') or 'photo')
+    if kind not in fantasy_service.KINDS:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    character_id = str(body.get('character_id', ''))
+    text = wish_service.clean_wish(str(body.get('text') or ''))
+    if not text or not character_id:
+        return web.json_response({'ok': False, 'error': 'wish_refused'}, status=400)
+    frame_name = str(body.get('frame') or '').rsplit('/', 1)[-1].split('?')[0]
+    await asyncio.to_thread(_remember_character, int(telegram_id), character_id)
+    is_admin = telegram_id in ADMIN_TELEGRAM_IDS
+    cost = fantasy_service.price(kind)
+
+    def _gate():
+        # the character always comes from the server-checked card, never trusted blindly
+        if is_custom_character(character_id):
+            if not get_custom_character_by_id(character_id):
+                return web.json_response({'ok': False, 'error': 'unknown_character'}, status=400)
+            if _custom_premium_gate_block(character_id, telegram_id):
+                return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)
+        else:
+            card = get_card(character_id)
+            if not card or card.status not in ('active', 'premium'):
+                return web.json_response({'ok': False, 'error': 'locked'}, status=403)
+            if card.status == 'premium' and not is_premium(telegram_id):
+                return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)
+            if _card_girl_photo_locked(character_id, telegram_id):
+                return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)
+        if not has_accepted(telegram_id):
+            return web.json_response({'ok': False, 'error': 'consent'}, status=403)
+        if not is_adult_confirmed(telegram_id):
+            return web.json_response({'ok': False, 'error': 'adult_required'}, status=403)
+        uid = ensure_user(telegram_id, user_info.get('first_name') or '',
+                          language_code=user_info.get('language_code'))
+        if not is_admin and not fantasy_service.charge(telegram_id, kind):
+            try:
+                track_event(uid, 'paywall_view',
+                            metadata={'product': 'fantasy', 'scene': kind, 'source': 'app'})
+            except Exception:
+                pass
+            return web.json_response({'ok': False, 'error': 'credits', 'cost': cost}, status=402)
+        track_event(uid, 'webapp_chat_media',
+                    metadata={'character_id': character_id, 'kind': 'fantasy', 'scene': kind})
+        return uid
+
+    gated = await asyncio.to_thread(_gate)
+    if not isinstance(gated, int):
+        return gated
+    uid = gated
+    job_id = uuid.uuid4().hex
+
+    async def _fail(reason: str, status: int = 502):
+        if not is_admin:
+            await asyncio.to_thread(fantasy_service.refund, telegram_id, kind, job_id)
+        try:
+            await asyncio.to_thread(webapp_service.record_generation_failure, telegram_id, 'fantasy',
+                                    character_id, kind, reason[:200])
+        except Exception:
+            pass
+        lang = user_lang(telegram_id)
+        note = ((f'\u26a0\ufe0f Failed to render — {cost} \U0001f351 returned to your balance' if lang == EN
+                 else f'\u26a0\ufe0f \u041d\u0435 \u0432\u044b\u0448\u043b\u043e \u2014 {cost} \U0001f351 \u0432\u0435\u0440\u043d\u0443\u043b\u0438\u0441\u044c \u043d\u0430 \u0431\u0430\u043b\u0430\u043d\u0441')
+                if not is_admin else f'fantasy failed: {reason[:120]}')
+        try:
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', note, origin='system')
+        except Exception:
+            logger.warning('fantasy failure note not saved user=%s', telegram_id, exc_info=True)
+        return {'ok': False, 'error': 'gen', 'refunded': not is_admin, 'note': note,
+                'credits_left': get_photo_credits(telegram_id),
+                'reason': reason[:120] if is_admin else None, '_status': status}
+
+    async def _work():
+        try:
+            if kind == 'photo':
+                data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
+                                                          theme_text=text, wish=True)
+                if not data:
+                    return await _fail('empty_photo')
+                media_kind = 'photo'
+            else:
+                src = None
+                if frame_name:
+                    fpath = await asyncio.to_thread(webapp_service.chat_media_file_path, telegram_id, frame_name)
+                    if fpath and fpath.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'):
+                        src = (await asyncio.to_thread(fpath.read_bytes),
+                               'image/png' if fpath.suffix.lower() == '.png' else 'image/jpeg')
+                if not src:
+                    src = await asyncio.to_thread(webapp_service.character_photo, character_id)
+                if not src:
+                    return await _fail('no_source_photo')
+                data = await fantasy_service.render_video(src[0], src[1], text, character_id, kind, telegram_id)
+                mime, ext, media_kind = 'video/mp4', 'mp4', 'video'
+        except PhotoGenerationError as exc:
+            logger.warning('fantasy %s failed user=%s %s: %s', kind, telegram_id, exc.provider, exc.reason)
+            return await _fail(f'{exc.provider}: {exc.reason}')
+        except Exception as exc:
+            logger.warning('fantasy %s failed user=%s: %s', kind, telegram_id, str(exc)[:200])
+            return await _fail(f'{type(exc).__name__}: {str(exc)[:100]}')
+
+        def _finish():
+            filename = webapp_service.save_chat_media(telegram_id, data, ext, mime)
+            url = f'/webapp/media/{filename}'
+            hint = _HOT_MEDIA_HINT.pop(telegram_id, None) if media_kind == 'photo' else None
+            if hint:
+                webapp_service.record_generation(telegram_id, 'fantasy', character_id, kind, filename,
+                                                 engine=hint[0], cost_usd=hint[1])
+            else:
+                webapp_service.record_generation(telegram_id, 'fantasy', character_id, kind, filename)
+            content = ('\U0001f48b \u0442\u0432\u043e\u044f \u0444\u0430\u043d\u0442\u0430\u0437\u0438\u044f' if user_lang(telegram_id) != EN
+                       else '\U0001f48b your fantasy')
+            save_message(uid, character_id, 'assistant', content, media_kind=media_kind, media_url=url)
+            try:
+                track_event(uid, fantasy_service.DELIVERED_EVENT[kind], metadata={'character_id': character_id})
+                if media_kind == 'video':
+                    track_event(uid, 'fantasy_video_delivered',
+                                metadata={'character_id': character_id, 'seconds': fantasy_service.seconds(kind)})
+            except Exception:
+                pass
+            return url, content
+
+        out = await asyncio.to_thread(_finish)
+        url, content = out
+        try:
+            if media_kind == 'video':
+                await bot.send_video(telegram_id, BufferedInputFile(data, filename='fantasy.mp4'))
+            else:
+                await bot.send_photo(telegram_id, BufferedInputFile(data, filename=f'fantasy.{ext}'))
+        except Exception:
+            logger.warning('fantasy bot delivery failed user=%s', telegram_id, exc_info=True)
+        return {'ok': True, 'kind': media_kind, 'url': url, 'content': content,
+                'cost': 0 if is_admin else cost, 'credits_left': get_photo_credits(telegram_id)}
+
+    task = asyncio.ensure_future(_work())
+    _BACKGROUND_TASKS.add(task)
+    task.add_done_callback(_BACKGROUND_TASKS.discard)
+    out = await asyncio.shield(task)
+    status = out.pop('_status', 200) if isinstance(out, dict) else 200
+    return web.json_response(out, status=status)
+
+
 async def _webapp_media(request: web.Request) -> web.Response:
     # V3.39.0: owner-scoped chat media (photos / circles / voice). The file
     # name is an unguessable server-generated token inside the caller's own
@@ -21997,6 +22157,7 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/chats', _webapp_api_chats)
     app.router.add_post('/webapp/api/chat/media', _webapp_api_chat_media)
     app.router.add_post('/webapp/api/chat/wish', _webapp_api_chat_wish)
+    app.router.add_post('/webapp/api/chat/fantasy', _webapp_api_chat_fantasy)
     # V3.41.0: the app-chat feature buttons — apartment / date / daily quest.
     app.router.add_get('/webapp/api/feature', _webapp_api_feature)
     app.router.add_post('/webapp/api/feature/action', _webapp_api_feature_action)

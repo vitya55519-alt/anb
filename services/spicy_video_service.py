@@ -105,6 +105,12 @@ async def animate_image_spicy(
     safe: bool = False,
     seconds: int | None = None,
     scene: str = 'video',
+    model: str | None = None,
+    resolution: str | None = None,
+    aspect_ratio: str | None = None,
+    source: str = 'video',
+    cost_per_second: float | None = None,
+    timeout: int | None = None,
 ) -> bytes:
     """Image-to-video via SpicyAPI. Raises CloudVideoError on any failure
     (same contract as the old engines, so callers keep their refund paths)."""
@@ -116,7 +122,7 @@ async def animate_image_spicy(
     from services import spend_service
 
     prompt = prompt or ANIMATION_PROMPT
-    model = SPICYAPI_VIDEO_MODEL
+    model = model or SPICYAPI_VIDEO_MODEL
     if safe:
         model = SPICYAPI_VIDEO_SAFE_MODEL
         prompt = f'{prompt} {SAFE_UPLOAD_PROMPT}'
@@ -126,8 +132,10 @@ async def animate_image_spicy(
         'image_url': frame_url,
         'prompt': prompt[:1900],
         'duration_seconds': seconds,
-        'resolution': SPICYAPI_VIDEO_RESOLUTION,
+        'resolution': resolution or SPICYAPI_VIDEO_RESOLUTION,
     }
+    if aspect_ratio:
+        input_block['aspect_ratio'] = aspect_ratio
     try:
         task = await _spicyapi_call(
             'POST', '/jobs/createTask',
@@ -144,7 +152,7 @@ async def animate_image_spicy(
     state = 'queued'
     error = ''
     loop = asyncio.get_event_loop()
-    deadline = loop.time() + SPICYAPI_VIDEO_TIMEOUT
+    deadline = loop.time() + int(timeout or SPICYAPI_VIDEO_TIMEOUT)
     wait = 3.0
     try:
         while loop.time() < deadline:
@@ -171,8 +179,9 @@ async def animate_image_spicy(
     finally:
         # billed on accept, whatever comes back
         spend_service.record_image_spend(
-            'spicyapi_video', scene, SPICYAPI_VIDEO_COST_PER_SECOND_USD * seconds,
-            billed=True, success=bool(video), source='video',
+            'spicyapi_video', scene,
+            (cost_per_second if cost_per_second is not None else SPICYAPI_VIDEO_COST_PER_SECOND_USD) * seconds,
+            billed=True, success=bool(video), source=source,
         )
     if not video:
         raise CloudVideoError(f'spicyapi_video_{error or "timeout_" + str(state)}'[:200])

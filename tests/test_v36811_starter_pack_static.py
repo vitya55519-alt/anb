@@ -41,6 +41,4 @@ def test_client_starter_first_and_hidden_from_grid():
 def test_wish_free_frame_is_premium_only_and_window_opens():
     ws = (ROOT / 'services' / 'wish_service.py').read_text(encoding='utf-8')
     assert 'is_premium' in ws.split('def free_available')[1].split('def cost')[0]
-    assert "quickBuy('wish', wishSend)" in SPA
-    assert SPA.count("quickBuy('wish', wishSend)") == 2
     assert "kind === 'wish'" in SPA

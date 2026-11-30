@@ -341,6 +341,21 @@ SPICYAPI_VIDEO_RESOLUTION = os.getenv("SPICYAPI_VIDEO_RESOLUTION", "480p").strip
 SPICYAPI_VIDEO_SECONDS = max(3, min(15, int(os.getenv("SPICYAPI_VIDEO_SECONDS", "5"))))
 SPICYAPI_VIDEO_TIMEOUT = max(60, min(1800, int(os.getenv("SPICYAPI_VIDEO_TIMEOUT", "420"))))
 SPICYAPI_VIDEO_COST_PER_SECOND_USD = float(os.getenv("SPICYAPI_VIDEO_COST_PER_SECOND_USD", "0.038"))
+
+# V3.72.0: «✨ Фантазия» — три кнопки под карточкой. Только купленные персики
+# (spend_peaches paid_only), никаких бонусных, Premium и бесплатных слотов.
+FANTASY_PHOTO_PEACHES = _peaches("FANTASY_PHOTO_PEACHES_V372", 250)
+FANTASY_VIDEO_5S_PEACHES = _peaches("FANTASY_VIDEO_5S_PEACHES_V372", 400)
+FANTASY_VIDEO_10S_PEACHES = _peaches("FANTASY_VIDEO_10S_PEACHES_V372", 800)
+# LTX 2.3 Spicy, без цензуры, image-to-video, 480p 9:16. Слаг модели на
+# SpicyAPI не проверен вживую — при другом имени достаточно поменять env.
+SPICYAPI_FANTASY_VIDEO_MODEL = os.getenv("SPICYAPI_FANTASY_VIDEO_MODEL", "lightricks/ltx-2.3-spicy/image-to-video").strip()
+SPICYAPI_FANTASY_VIDEO_RESOLUTION = os.getenv("SPICYAPI_FANTASY_VIDEO_RESOLUTION", "480p").strip()
+SPICYAPI_FANTASY_VIDEO_ASPECT = os.getenv("SPICYAPI_FANTASY_VIDEO_ASPECT", "9:16").strip()
+# Ориентир $0.095 за 5 с и $0.190 за 10 с при 480p (если API не вернул счёт).
+SPICYAPI_FANTASY_COST_PER_SECOND_USD = float(os.getenv("SPICYAPI_FANTASY_COST_PER_SECOND_USD", "0.019"))
+# Меньше прокси-лимита Railway (~300 с): запрос держится, пока идёт рендер.
+SPICYAPI_FANTASY_VIDEO_TIMEOUT = max(60, min(900, int(os.getenv("SPICYAPI_FANTASY_VIDEO_TIMEOUT", "240"))))
 # V3.56.1: owner's call — SpicyAPI renders EVERY photo scene (Наедине-качество
 # выше, чем у fal, а джоб дешевле: $0.0345 vs $0.04). With this on the scene
 # router picks spicyapi first for all chat/studio scenes; fal stays as the

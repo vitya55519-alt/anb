@@ -41,7 +41,7 @@ def test_both_app_chat_endpoints_gate_custom_branch():
     # media product, so her own Premium rule applies to the set too,
     # V3.167.27 the sixth: «✨ Фантазия» — his words about a custom girl are
     # still her photo, so the same gate stands in front of it)
-    assert MAIN.count('if _custom_premium_gate_block(character_id, telegram_id):') == 6
+    assert MAIN.count('if _custom_premium_gate_block(character_id, telegram_id):') == 7
     # both return the same premium_required 403 shape the built-in branch uses
     assert MAIN.count("return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)") >= 4
 

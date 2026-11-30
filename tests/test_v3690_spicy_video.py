@@ -103,5 +103,5 @@ def test_square_frame_is_square():
 
 
 def test_spicy_model_is_default_for_her_frames():
-    assert 'model = SPICYAPI_VIDEO_MODEL' in SVC
+    assert 'model = model or SPICYAPI_VIDEO_MODEL' in SVC
     assert 'if safe:' in SVC
