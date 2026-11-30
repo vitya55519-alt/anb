@@ -1652,6 +1652,7 @@
       <span class="lvlchip strk" id="chatStreak" style="display:none"></span>
     </div>
     <button class="duopill" id="chatInvite" type="button" style="display:none"></button>
+    <button class="duopill" id="chatAll" type="button">👗 Все 50 девушек</button>
     <button class="callbtn" id="chatCall" type="button" title="Позвонить" aria-label="Позвонить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button>
   </div>
   <!-- V3.78.0: the running storyline: act, level and «Без ролей» -->
@@ -3616,6 +3617,7 @@ function maybeDeepOpenChat(chars) {
       || (chars || []).find(x => x.selected) || (chars || []).find(x => x.status === 'active');
     if (!c || (c.status !== 'active' && !(c.status === 'premium' && ME && ME.premium))) return;
     openChat({ id: c.id, name: c.name, photo: c.photo, emoji: c.emoji, status: c.status, custom: !!c.custom, selected: !!c.selected });
+    if (sp.get('entry') === 'auto') d1Event('onboarding_auto_chat_opened');
     if (wardrobe) openWardrobe();
     if (gifts) openGifts();
   } catch (e) {}
@@ -4783,7 +4785,7 @@ async function loadChatLevel(characterId) {
     const strk = document.getElementById('chatStreak');
     const days = Number(j.streak) || 0;
     if (strk) {
-      strk.textContent = days > 1 ? '🔥 ' + days : '';
+      strk.textContent = days > 1 ? '🔥 ' + days + ' дн.' : '';
       strk.title = days > 1 ? 'серия: ' + days + ' дн. подряд' : '';
       strk.style.display = days > 1 ? '' : 'none';
     }
@@ -5217,6 +5219,17 @@ async function loadChatHistory(characterId) {
   }
 }
 
+// V3.71.7: whitelisted onboarding events (once per user on the server).
+function d1Event(name) {
+  try {
+    fetch('/webapp/api/d1/event?init_data=' + encodeURIComponent(tg.initData || ''), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name }),
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 function renderChatHints(custom, undressPrice) {
   const box = document.getElementById('chatMsgs');
   const old = document.getElementById('chatHints'); if (old) old.remove();
@@ -5232,6 +5245,7 @@ function renderChatHints(custom, undressPrice) {
   box.insertAdjacentHTML('beforeend', html);
   document.querySelectorAll('#chatHints button[data-hint]').forEach(b => b.addEventListener('click', () => {
     document.getElementById('chatText').value = b.dataset.hint;
+    d1Event('onboarding_quick_reply_used');
     sendChat();
   }));
   const undress = document.getElementById('openerUndress');
@@ -5433,6 +5447,12 @@ async function sendChat(retryText, eventAction) {
       // so tomorrow he can just press send again.
       const t = document.getElementById('chatTyping'); if (t) t.remove();
       if (sub) sub.textContent = subWas;
+      // V3.71.7: «уснула» — her promise for tomorrow morning goes under the card.
+      const lj = await r.json().catch(() => ({}));
+      if (lj && lj.sleep_hook) {
+        box.insertAdjacentHTML('beforeend', chatBubble('assistant', lj.sleep_hook, null));
+        box.scrollTop = box.scrollHeight;
+      }
       showLimitWall(() => { const i = document.getElementById('chatText'); if (i && !i.value) { i.value = text; sendChat(); } });
       return;
     }
@@ -5647,6 +5667,14 @@ function insertChatReply(j, chatId) {
   if (j.series && (j.series.text || '').trim()) {
     box.insertAdjacentHTML('beforeend', '<div class="modenote sernote">' + esc(j.series.text) + '</div>');
     if (CHAT) loadChatLevel(CHAT.id);
+  }
+  // V3.71.7: sleep-hook gift and daily-streak reward: her own lines, once.
+  if (Array.isArray(j.d1_notices) && j.d1_notices.length) {
+    j.d1_notices.forEach(n => {
+      if (n && n.text) box.insertAdjacentHTML('beforeend', chatBubble('assistant', n.text, null));
+    });
+    if (CHAT) loadChatLevel(CHAT.id);
+    if (typeof loadMe === 'function') loadMe();
   }
   box.scrollTop = box.scrollHeight;
   // V3.53.0: a photo-on-request can complete a 50-photo gallery set.
@@ -9418,6 +9446,11 @@ async function deleteCreatorCharacter(id) {
     toast(L.invoice_err);
   }
 }
+// V3.71.7: the full catalogue is one tap away from any dialog.
+document.getElementById('chatAll').addEventListener('click', () => {
+  document.getElementById('chatBack').click();
+  showTab('characters');
+});
 document.getElementById('chatBack').addEventListener('click', () => {
   document.getElementById('chatview').classList.remove('open');
   const _pb = document.getElementById('personaBanner');

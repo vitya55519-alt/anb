@@ -201,6 +201,12 @@ def rail_muted(db_user_id: int, rail: str) -> bool:
         with SessionLocal() as s:
             last_his = s.scalar(select(func.max(Message.created_at)).where(
                 Message.user_id == int(db_user_id), Message.role == 'user'))
+            # V3.71.7: opening the Mini App (her button or the menu) counts as an
+            # answer: the unanswered tail starts again after the last open.
+            last_open = s.scalar(select(func.max(ProductEvent.created_at)).where(
+                ProductEvent.user_id == int(db_user_id), ProductEvent.event_name == 'webapp_opened'))
+            if last_open and (not last_his or last_open > last_his):
+                last_his = last_open
             q = select(ProductEvent.created_at).where(
                 ProductEvent.user_id == int(db_user_id), ProductEvent.event_name.in_(names))
             if last_his:

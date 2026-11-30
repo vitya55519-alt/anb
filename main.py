@@ -2439,6 +2439,7 @@ async def start(message: types.Message, command: CommandObject):
             track_event(uid, 'source_opened', metadata={'src': 'link:' + command.args.strip()[:40]})
     track_event(uid, 'onboarding_completed')
     # V3.92.0: the «🔥 Девушка дня» channel post opens a chat with her.
+    gday = None
     try:
         from services import girl_of_day
         gday = await asyncio.to_thread(girl_of_day.girl_from_payload, command.args)
@@ -2507,7 +2508,32 @@ async def start(message: types.Message, command: CommandObject):
             if has_referral:
                 welcome += f'пришёл по приглашению друга — напиши ей {REFERRAL_QUALIFY_MESSAGES} сообщений, и вам обоим капнет по {REFERRAL_INVITEE_CREDITS} 🍑.\n'
             welcome += 'Открой приложение — она уже ждёт.'
-        await _send_welcome_banner(message, lang, welcome, start_keyboard(lang))
+        # V3.71.7: 48.8% of newcomers hit the 50-card wall and leave. Right
+        # after 18+ one heroine is already chosen: the deep-link girl, else a
+        # rotation of the three top converters; the card opens her dialog.
+        auto_kb = start_keyboard(lang)
+        try:
+            from services import d1_growth, girl_of_day
+            _valid = set(await asyncio.to_thread(girl_of_day.pool))
+            _cid = d1_growth.pick_auto_character(message.from_user.id, command.args,
+                                                 valid=lambda c: c in _valid)
+            if command.args and gday:
+                _cid = gday
+            await asyncio.to_thread(set_user_character, message.from_user.id, _cid)
+            if PUBLIC_BASE_URL:
+                _nm = _character_display_name(_cid)
+                auto_kb = InlineKeyboardMarkup(inline_keyboard=[
+                    [InlineKeyboardButton(
+                        text=(f'💬 Start chat with {_nm}' if lang == EN else f'💬 Начать чат с {_nm}'),
+                        web_app=types.WebAppInfo(
+                            url=f'{PUBLIC_BASE_URL}/webapp?open=chat&char={_cid}&entry=auto'))],
+                    [InlineKeyboardButton(
+                        text=('👗 Choose from 50 girls' if lang == EN else '👗 Выбрать из 50 девушек'),
+                        web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?open=characters'))],
+                ])
+        except Exception:
+            logger.warning('auto heroine failed user=%s', message.from_user.id, exc_info=True)
+        await _send_welcome_banner(message, lang, welcome, auto_kb)
         return
 
     # Returning user who already accepted: apply any pending referral/bonus now
@@ -15606,6 +15632,17 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
                 logger.exception('fork offer on chat open failed user=%s', telegram_id)
         # V3.52.0: opening the conversation in the app marks it read — the «Чаты»
         # badge clears and only a later proactive/life message will light it up again.
+        if opening:
+            # V3.71.7: the sleep-hook gift is paid the moment he walks in the next
+            # morning; her line lands in the dialog before the history is read.
+            try:
+                from services import d1_growth
+                _claim = d1_growth.claim_sleep_hook(telegram_id)
+                if _claim:
+                    save_message(uid, _claim['character_id'] or character_id, 'assistant',
+                                 _claim['text'], origin='push')
+            except Exception:
+                logger.warning('sleep hook claim on open failed user=%s', telegram_id, exc_info=True)
         history = webapp_service.api_chat_history(uid, character_id, limit, opened=opening)
         webapp_service.mark_chat_read(telegram_id, character_id)
         # V3.55.6: a premium user opens a premium character — the level-6 floor is
@@ -15705,6 +15742,51 @@ def _custom_premium_gate_block(character_id: str, telegram_id: int) -> bool:
         return True
 
 
+def _sleep_hook_at_wall(telegram_id: int, uid: int, character_id: str) -> str:
+    """V3.71.7: the «уснула» stub leaves a loop for tomorrow morning. Once a day,
+    no Premium: her line goes into the dialog and, if the app stays closed, a
+    short bot push repeats it. Runs in a worker thread (the gate is sync)."""
+    try:
+        from services import d1_growth
+        text = d1_growth.offer_sleep_hook(telegram_id, character_id)
+        if not text:
+            return ''
+        save_message(uid, character_id, 'assistant', text, origin='push')
+        _schedule_sleep_hook_push(telegram_id, uid, character_id, text)
+        return text
+    except Exception:
+        logger.warning('sleep hook at wall failed user=%s', telegram_id, exc_info=True)
+        return ''
+
+
+def _schedule_sleep_hook_push(telegram_id: int, uid: int, character_id: str, text: str) -> None:
+    import threading
+
+    def _send():
+        try:
+            from datetime import timedelta as _td
+            from sqlalchemy import select as _sel
+            from models.app_models import ProductEvent as _PE
+            with SessionLocal() as s:
+                opened = s.scalar(_sel(_PE.id).where(
+                    _PE.user_id == uid, _PE.event_name == 'webapp_opened',
+                    _PE.created_at > datetime.utcnow() - _td(minutes=10)).limit(1))
+            if opened or not PUBLIC_BASE_URL:
+                return
+            import httpx
+            kb = {'inline_keyboard': [[{
+                'text': '💬 ' + _character_display_name(character_id),
+                'web_app': {'url': f'{PUBLIC_BASE_URL}/webapp?open=chat&char={character_id}'}}]]}
+            httpx.post(f'https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage',
+                       json={'chat_id': int(telegram_id), 'text': text, 'reply_markup': kb}, timeout=15)
+        except Exception:
+            logger.debug('sleep hook push failed user=%s', telegram_id, exc_info=True)
+
+    t = threading.Timer(600, _send)
+    t.daemon = True
+    t.start()
+
+
 def _webapp_chat_gate(character_id: str, telegram_id: int):
     """V3.57.0: the shared access gate for one app-chat turn (text/voice/photo) —
     the same checks the bot chat runs: character access, 18+ consent, daily limit."""
@@ -15730,9 +15812,12 @@ def _webapp_chat_gate(character_id: str, telegram_id: int):
         # sheet shows her paywall card (the demo, the VIP offer and the one-time
         # discount are gone — Premium is the only way through).
         from services import daily_limit
-        track_event(ensure_user(telegram_id), 'chat_limit_wall', metadata={'source': 'webapp'})
+        _wall_uid = ensure_user(telegram_id)
+        track_event(_wall_uid, 'chat_limit_wall', metadata={'source': 'webapp'})
+        hook = _sleep_hook_at_wall(telegram_id, _wall_uid, character_id)
         return web.json_response({'ok': False, 'error': 'limit',
-                                  'cap': int(daily_limit.DAILY_CAP or 0)}, status=429)
+                                  'cap': int(daily_limit.DAILY_CAP or 0),
+                                  **({'sleep_hook': hook} if hook else {})}, status=429)
     return None
 
 
@@ -16317,6 +16402,23 @@ PHOTO_WAIT_NOTE_KEYS = ('reply', 'photo_block', 'photo_price', 'locked_tease')
 
 
 @_pings_app_reply
+def _d1_turn_notices(telegram_id: int, character_id: str) -> list[dict]:
+    """First message of the day: streak step (+reward) and the sleep-hook gift."""
+    from services import d1_growth
+    uid = ensure_user(telegram_id)
+    out: list[dict] = []
+    claim = d1_growth.claim_sleep_hook(telegram_id)
+    if claim:
+        save_message(uid, claim['character_id'] or character_id, 'assistant', claim['text'], origin='push')
+        out.append({'kind': 'sleep_hook', 'peaches': claim['peaches'], 'text': claim['text']})
+    reward = d1_growth.tick_streak(telegram_id)
+    if reward:
+        save_message(uid, character_id, 'assistant', reward['text'], origin='push')
+        out.append({'kind': 'streak', 'day': reward['day'], 'peaches': reward['peaches'],
+                    'text': reward['text']})
+    return out
+
+
 async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str,
                             text: str, extra: dict | None = None) -> web.Response:
     from services import spend_service
@@ -16756,6 +16858,14 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                                      full_user_lang(telegram_id, user_info.get('language_code')))}
     except Exception:
         logger.warning('series reward read failed user=%s', telegram_id, exc_info=True)
+    # V3.71.7: the daily streak and the sleep-hook gift. Both are her own lines
+    # (saved to the dialog) and come back once in the payload for the app.
+    try:
+        d1n = await asyncio.to_thread(_d1_turn_notices, telegram_id, character_id)
+        if d1n:
+            payload['d1_notices'] = d1n
+    except Exception:
+        logger.warning('d1 notices failed user=%s', telegram_id, exc_info=True)
     # V3.72.0: the circle hook — in a flirty moment (or when asked) she offers
     # a circle under her reply. Free to show; the render starts on a paid tap.
     try:
@@ -18095,6 +18205,26 @@ async def _webapp_api_chat_interrupt(request: web.Request) -> web.Response:
     return web.json_response({'ok': True, 'text': answer, 'user_text': action})
 
 
+async def _webapp_api_d1_event(request: web.Request) -> web.Response:
+    """V3.71.7: whitelisted onboarding events fired by the app (auto-opened chat,
+    first reply in one tap)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = webapp_service.init_data_user(pairs).get('id')
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    from services import d1_growth
+    name = str((body or {}).get('name') or '')
+    if not telegram_id or name not in d1_growth.CLIENT_EVENTS:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+    await asyncio.to_thread(_track_once, uid, name, {})
+    return web.json_response({'ok': True})
+
+
 async def _webapp_api_chat_level(request: web.Request) -> web.Response:
     """V3.60.9: the chat header's level panel — level, bond, bars toward the
     next level and how many messages / days are still missing."""
@@ -18130,6 +18260,11 @@ async def _webapp_api_chat_level(request: web.Request) -> web.Response:
             # V3.167.4 (владелец ТЗ §5): серия дней живёт прямо в шапке чата —
             # то же число, что в профиле и в награде за постоянство.
             snap['streak'] = int(getattr(user, 'streak_count', 0) or 0)
+            try:
+                from services import d1_growth
+                snap['streak'] = max(snap['streak'], d1_growth.streak_days(telegram_id))
+            except Exception:
+                logger.debug('d1 streak read failed', exc_info=True)
             return snap
 
     try:
@@ -21843,6 +21978,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)
     app.router.add_post('/webapp/api/chat/guest', _webapp_api_chat_guest)
     app.router.add_get('/webapp/api/chat/level', _webapp_api_chat_level)
+    app.router.add_post('/webapp/api/d1/event', _webapp_api_d1_event)
     app.router.add_post('/webapp/api/chat/level/pick', _webapp_api_chat_level_pick)
     app.router.add_post('/webapp/api/chat/branch', _webapp_api_chat_branch)
     app.router.add_post('/webapp/api/chat/draft', _webapp_api_chat_draft)
