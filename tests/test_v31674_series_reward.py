@@ -226,10 +226,10 @@ def test_the_check_runs_inside_the_accepted_turn_of_both_platforms():
 
 def test_the_app_shows_the_series_in_the_header_and_the_gift_under_her_answer():
     assert 'id="chatStreak"' in INDEX
-    assert "Number(j.streak)" in INDEX and "'🔥 ' + days" in INDEX
+    assert "Number(j.streak)" in INDEX and "'🔥' + days" in INDEX
     assert 'j.series' in INDEX and 'sernote' in INDEX
     # один день — не серия: чип молчит, пока не набралось два
-    assert "days > 1 ? '🔥 ' + days + ' дн.' : ''" in INDEX
+    assert "days > 1 ? '🔥' + days + (LANG === 'ru' ? 'д' : 'd') : ''" in INDEX
 
 
 def test_the_new_columns_are_declared_for_the_auto_migration():

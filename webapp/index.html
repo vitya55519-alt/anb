@@ -308,9 +308,13 @@
   .lvlchip + .lvlchip { margin-left: 6px; }
   /* V3.71.8: the catalogue pill never gets cut, the streak badge stays on one
      line and is gone while empty (< 2 days). */
-  .chat-head .allpill { max-width: none; overflow: visible; padding: 8px 10px; }
-  .chat-head .hd-who { min-width: 72px; }
-  .chat-head .lvlchip.strk { flex-shrink: 0; max-width: none; overflow: visible; }
+  .chat-head { flex-wrap: nowrap; align-items: center; gap: 6px; overflow: hidden; }
+  .chat-head .duopill, .chat-head .allpill { max-width: none; overflow: visible; padding: 5px 8px;
+    font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+  .chat-head .p, .chat-head .iconbtn, .chat-head .callbtn { flex-shrink: 0; }
+  .chat-head .hd-who { min-width: 52px; flex: 1 1 0; overflow: hidden; white-space: nowrap; }
+  .chat-head .lvlchip.strk { flex-shrink: 0; max-width: none; overflow: visible; font-size: 11px;
+    padding: 4px 6px; white-space: nowrap; }
   .chat-head .lvlchip.strk:empty { display: none !important; }
   .lvlchip.strk { background: rgba(255,150,60,.18); color: #ffd9a8; border-color: rgba(255,170,90,.35); cursor: default; }
   .lvlsheet { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
@@ -4795,7 +4799,7 @@ async function loadChatLevel(characterId) {
     const strk = document.getElementById('chatStreak');
     const days = Number(j.streak) || 0;
     if (strk) {
-      strk.textContent = days > 1 ? '🔥 ' + days + ' дн.' : '';
+      strk.textContent = days > 1 ? '🔥' + days + (LANG === 'ru' ? 'д' : 'd') : '';
       strk.title = days > 1 ? 'серия: ' + days + ' дн. подряд' : '';
       strk.style.display = days > 1 ? '' : 'none';
     }
@@ -5088,7 +5092,10 @@ function renderGuest(characterId, guest, canInvite) {
   const banner = document.getElementById('featDuo');
   if (btn) {
     btn.style.display = canInvite ? '' : 'none';
-    btn.textContent = guest ? L.duo_leave : L.duo_call;
+    // V3.71.10: the header is one line on a 360px phone: a short label, the full
+    // sentence stays in the title.
+    btn.textContent = (guest ? '❌ ' : '👯 ') + (LANG === 'ru' ? 'Дуэт' : 'Duo');
+    btn.title = guest ? L.duo_leave : L.duo_call;
     if (guest) btn.classList.add('leave'); else btn.classList.remove('leave');
     btn.onclick = () => (guest ? setGuest(characterId, '') : openGuestPicker(characterId));
   }
