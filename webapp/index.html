@@ -972,6 +972,14 @@
   .wishpanel .wp-body button { flex: 0 0 auto; border: 0; border-radius: 10px; padding: 0 14px; color: #fff;
     font-size: 13px; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
   .wishpanel .wp-body button:disabled { opacity: .5; }
+  .wishpanel .wp-body .wp-attach { padding: 0 10px; font-size: 16px; background: var(--card); }
+  .wishpanel .wishref { display: flex; align-items: center; gap: 8px; padding: 4px 8px 2px; font-size: 12px; }
+  .wishpanel.folded .wishref { display: none !important; }
+  .wishpanel .wishref img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; }
+  .wishpanel .wishref span { flex: 1; opacity: .85; }
+  .wishpanel .wishref button { border: 0; background: transparent; color: var(--text); font-size: 14px; padding: 4px 8px; }
+  .fanpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; max-height: 52vh; overflow-y: auto; }
+  .fanpick img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; cursor: pointer; }
   /* V3.72.0: «✨ Твоя фантазия» card — three paid buttons under his text */
   .fancard { align-self: stretch; max-width: 100%; box-sizing: border-box; margin: 6px 0; padding: 10px;
     border: 1px solid rgba(255,140,190,.35); border-radius: 14px; background: var(--card); }
@@ -1702,7 +1710,9 @@
         <span class="wp-cost" id="lbWishCost"></span>
         <span class="wp-arrow">▾</span>
       </button>
+      <div class="wishref" id="wishRef" style="display:none"><img id="wishRefImg" alt=""><span id="wishRefLb"></span><button id="wishRefX" type="button">✕</button></div>
       <div class="wp-body">
+        <button id="wishAttach" class="wp-attach" type="button">📎</button>
         <input id="wishText" maxlength="300">
         <button id="wishGo" class="wp-go" type="button"></button>
       </div>
@@ -2318,6 +2328,7 @@ const L_EN = {
   wish_title: '✨ Fantasy', wish_ph: 'write what you want to see — any fantasy of yours',
   wish_go: 'Show', wish_fold: 'Show a cheaper frame later', wish_yours: 'Your fantasy',
   wish_refused: 'The generator won’t draw a frame like that — pick another plot',
+  fan_ref: 'Reference: frame with {n}', fan_pick_h: 'Frames with {n}', fan_pick_empty: 'You have no frames with {n} yet. First make a photo from your fantasy, then you can bring it to life as a video',
   fan_title: '✨ Your fantasy', fan_photo: '📸 Photo · 250 🍑', fan_v5: '🎬 Live video · 400 🍑', fan_v10: '🎞 Longer · 800 🍑',
   fan_adult: 'Fantasy opens after you confirm you are 18+', fan_hot_ds: 'Describe a scene — photo or video', fan_from: 'from 250 🍑',
   fan_wait_photo: ['Setting up the shot... 📸', 'Want to look extra pretty for you... ✨', 'Wait just a little bit, almost ready 😉'],
@@ -2677,6 +2688,7 @@ const L_RU = {
   wish_title: '✨ Фантазия', wish_ph: 'напиши, что ты хочешь увидеть — любая твоя фантазия',
   wish_go: 'Показать', wish_fold: 'Потом покажу кадр подешевле', wish_yours: 'Твоя фантазия',
   wish_refused: 'Такой кадр генератор не рисует — выбери другой сюжет',
+  fan_ref: 'Референс: кадр с {n}', fan_pick_h: 'Кадры с {n}', fan_pick_empty: 'У тебя пока нет кадров с {n}. Сначала создай фото по фантазии, а потом сможешь оживить его в видео',
   fan_title: '✨ Твоя фантазия', fan_photo: '📸 Фото · 250 🍑', fan_v5: '🎬 Живое видео · 400 🍑', fan_v10: '🎞 Длинное · 800 🍑',
   fan_adult: 'Фантазия откроется после подтверждения 18+', fan_hot_ds: 'Опиши сцену — фото или видео', fan_from: 'от 250 🍑',
   fan_wait_photo: ['Я настраиваю кадр... 📸', 'Хочу выглядеть для тебя особенно красивой... ✨', 'Подожди немножко, уже почти готово 😉'],
@@ -6384,7 +6396,7 @@ async function fanRun(id, kind) {
     const r = await fetch('/webapp/api/chat/fantasy?init_data=' + encodeURIComponent(tg.initData), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ character_id: st.chatId, text: st.text, kind: kind, frame: st.frame || '' }),
+      body: JSON.stringify({ character_id: st.chatId, text: st.text, kind: kind, frame: kind === 'photo' ? '' : (st.ref || st.frame || '') }),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 400) { toast(L.wish_refused); return; }
@@ -6428,12 +6440,49 @@ function wishSend() {
   const empty = box.querySelector('.chat-empty');
   if (empty) empty.remove();
   const id = 'fan' + (++FAN_SEQ);
-  FAN_CARDS[id] = { text: text, chatId: CHAT.id, frame: '', busy: {} };
+  FAN_CARDS[id] = { text: text, chatId: CHAT.id, frame: '', ref: wishRefFor(CHAT.id), busy: {} };
   box.insertAdjacentHTML('beforeend', fanCardHtml(id, text));
   document.getElementById(id).querySelectorAll('.fan-b').forEach(b => b.addEventListener('click', () => fanRun(id, b.dataset.k)));
   box.scrollTop = box.scrollHeight;
   inp.value = '';
+  wishRefClear();
 }
+// 📎: only her own photos from this chat (no uploads from the phone — no real
+// people go to the uncensored model). The picked photo is the video's first frame.
+let WISH_REF = null;
+function wishRefFor(chatId) { return (WISH_REF && WISH_REF.chatId === chatId) ? WISH_REF.url : ''; }
+function wishRefClear() {
+  WISH_REF = null;
+  document.getElementById('wishRef').style.display = 'none';
+}
+function wishRefSet(url) {
+  WISH_REF = { chatId: CHAT.id, url: url };
+  document.getElementById('wishRefImg').src = url + '?init_data=' + encodeURIComponent(tg.initData || '');
+  document.getElementById('wishRefLb').textContent = L.fan_ref.replace('{n}', CHAT.name || '');
+  document.getElementById('wishRef').style.display = 'flex';
+}
+async function wishAttachOpen() {
+  if (!CHAT || !tg.initData) { toast(L.auth_short); return; }
+  const sheet = document.getElementById('lvlSheet');
+  const box = document.getElementById('lvlBox');
+  const close = () => { sheet.style.display = 'none'; };
+  let urls = [];
+  try {
+    const r = await fetch('/webapp/api/character-photos?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(CHAT.id));
+    const j = await r.json();
+    urls = (j && j.ok && j.photos) || [];
+  } catch (e) { toast(L.reply_err); return; }
+  box.innerHTML = '<h3>' + esc(L.fan_pick_h.replace('{n}', CHAT.name || '')) + '</h3>'
+    + (urls.length ? '<div class="fanpick">' + urls.map(u => '<img data-u="' + esc(u) + '" src="' + esc(u + '?init_data=' + encodeURIComponent(tg.initData)) + '" alt="">').join('') + '</div>'
+      : '<div class="hotnote">' + esc(L.fan_pick_empty.replace('{n}', CHAT.name || '')) + '</div>')
+    + '<button class="close" id="fanPickClose" style="margin-top:8px">' + esc(L.hot_close) + '</button>';
+  sheet.style.display = 'flex';
+  sheet.onclick = (e) => { if (e.target === sheet) close(); };
+  document.getElementById('fanPickClose').onclick = close;
+  box.querySelectorAll('.fanpick img').forEach(im => im.onclick = () => { wishRefSet(im.dataset.u); close(); });
+}
+document.getElementById('wishAttach').addEventListener('click', wishAttachOpen);
+document.getElementById('wishRefX').addEventListener('click', wishRefClear);
 function openFantasy() {
   setFold(wishPanel, 'wish_fold', false);
   document.getElementById('lbWishCost').textContent = '';

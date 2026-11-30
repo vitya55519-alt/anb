@@ -117,3 +117,41 @@ async def render_video(image_bytes: bytes, mime: str, text: str, character_id: s
         cost_per_second=SPICYAPI_FANTASY_COST_PER_SECOND_USD,
         timeout=SPICYAPI_FANTASY_VIDEO_TIMEOUT,
     )
+
+
+def her_photos(telegram_id: int, character_id: str, limit: int = 40) -> list[str]:
+    """Her photos already in this chat (newest first) — the only things the 📎 can attach."""
+    from sqlalchemy import select
+    from models.app_models import Message, User
+    from services.db import SessionLocal
+    from services import webapp_service
+    out: list[str] = []
+    with SessionLocal() as s:
+        uid = s.scalar(select(User.id).where(User.telegram_id == str(int(telegram_id))))
+        if not uid:
+            return out
+        rows = s.scalars(select(Message).where(
+            Message.user_id == uid, Message.character_id == character_id,
+            Message.role == 'assistant', Message.media_kind == 'photo',
+            Message.media_url.like('/webapp/media/%')).order_by(Message.id.desc()).limit(limit * 2)).all()
+    for m in rows:
+        name = str(m.media_url).rsplit('/', 1)[-1]
+        if name in [u.rsplit('/', 1)[-1] for u in out]:
+            continue
+        if webapp_service.chat_media_file_path(int(telegram_id), name):
+            out.append(m.media_url)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def frame_is_hers(user_id: int, character_id: str, filename: str) -> bool:
+    """The reference must be a photo of THIS heroine from the user's own chat."""
+    from sqlalchemy import select
+    from models.app_models import Message
+    from services.db import SessionLocal
+    with SessionLocal() as s:
+        return bool(s.scalar(select(Message.id).where(
+            Message.user_id == int(user_id), Message.character_id == character_id,
+            Message.role == 'assistant', Message.media_kind == 'photo',
+            Message.media_url == f'/webapp/media/{filename}').limit(1)))
