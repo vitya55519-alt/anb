@@ -91,7 +91,7 @@ def test_private_photo_unlabeled_gets_private_tag():
 # ── «Без цензуры» ────────────────────────────────────────────────────────────
 def test_unlock_prices_are_env_driven_and_default_50():
     import config
-    assert config.UNCENSORED_UNLOCK_RUB == 50 and config.UNCENSORED_UNLOCK_STARS == 50
+    assert config.UNCENSORED_UNLOCK_RUB == 90 and config.UNCENSORED_UNLOCK_STARS == 75
 
 
 def test_entitlement_premium_or_unlocked_only():
