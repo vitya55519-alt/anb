@@ -351,7 +351,9 @@ FANTASY_VIDEO_10S_PEACHES = _peaches("FANTASY_VIDEO_10S_PEACHES_V372", 800)
 # SpicyAPI не проверен вживую — при другом имени достаточно поменять env.
 SPICYAPI_FANTASY_VIDEO_MODEL = os.getenv("SPICYAPI_FANTASY_VIDEO_MODEL", "lightricks/ltx-2.3-spicy/image-to-video").strip()
 SPICYAPI_FANTASY_VIDEO_RESOLUTION = os.getenv("SPICYAPI_FANTASY_VIDEO_RESOLUTION", "480p").strip()
-SPICYAPI_FANTASY_VIDEO_ASPECT = os.getenv("SPICYAPI_FANTASY_VIDEO_ASPECT", "9:16").strip()
+# SpicyAPI отвергает поле aspect_ratio для LTX (400 «not a supported field»): формат берётся из кадра.
+# Пусто = поле не отправляется; задайте env, только если API его примет.
+SPICYAPI_FANTASY_VIDEO_ASPECT = os.getenv("SPICYAPI_FANTASY_VIDEO_ASPECT", "").strip()
 # Ориентир $0.095 за 5 с и $0.190 за 10 с при 480p (если API не вернул счёт).
 SPICYAPI_FANTASY_COST_PER_SECOND_USD = float(os.getenv("SPICYAPI_FANTASY_COST_PER_SECOND_USD", "0.019"))
 # Меньше прокси-лимита Railway (~300 с): запрос держится, пока идёт рендер.

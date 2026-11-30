@@ -106,7 +106,7 @@ def test_translation_precedes_ltx_call_480p_vertical(monkeypatch, kind, secs):
     body = create[2]['json']
     assert body['model'] == config.SPICYAPI_FANTASY_VIDEO_MODEL
     inp = body['input']
-    assert inp['resolution'] == '480p' and inp['aspect_ratio'] == '9:16'
+    assert inp['resolution'] == '480p' and 'aspect_ratio' not in inp  # API: not a supported field
     assert inp['duration_seconds'] == secs
     assert 'red dress by the window' in inp['prompt']
     assert 'платье' not in inp['prompt']  # translated, not raw Russian
