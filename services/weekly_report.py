@@ -71,7 +71,9 @@ def collect(days: int = 7) -> dict:
                     'adult_nudge_sent', 'starter_pack_bought', 'starter_pack_checkout', 'onboarding_catalog_opened', 'onboarding_character_selected',
                     'uncensored_offer_shown', 'uncensored_checkout',
                     'blur_tease_shown', 'blur_tease_invoice', 'uncensored_oto_shown',
-                    'uncensored_oto_invoice', 'uncensored_oto_paid'):
+                    'uncensored_oto_invoice', 'uncensored_oto_paid',
+                    'onboarding_auto_chat_opened', 'onboarding_quick_reply_used',
+                    'sleep_hook_shown', 'sleep_hook_claimed', 'daily_streak_reward'):
             out[key] = _events(s, since, key)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
@@ -175,6 +177,10 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· «Без цензуры»: показ карточки {ev("uncensored_offer_shown")} · счетов {ev("uncensored_checkout")} · '
         f'куплено {d.get("uncensored_bought", {}).get("RUB", (0, 0))[0]} ₽ ({d.get("uncensored_bought", {}).get("RUB", (0, 0))[1]} чел.) / '
         f'{d.get("uncensored_bought", {}).get("XTR", (0, 0))[0]} ⭐ ({d.get("uncensored_bought", {}).get("XTR", (0, 0))[1]} чел.)',
+        f'· быстрый вход после 18+: открыли чат {cnt("onboarding_auto_chat_opened")} · '
+        f'1-й ответ в 1 тап {cnt("onboarding_quick_reply_used")}',
+        f'· серия дней и крючок сна: обещаний сна {cnt("sleep_hook_shown")} '
+        f'(забрали {cnt("sleep_hook_claimed")}) · награды серии {cnt("daily_streak_reward")}',
         f'· дожим через 90 с после 18+: {ev("adult_nudge_sent")}',
         f'· воронка: каталог открыт {ev("onboarding_catalog_opened")} · героиня выбрана {ev("onboarding_character_selected")}',
         f'· Девушка дня: {d["girlday_msgs"]} сообщений в приложении',

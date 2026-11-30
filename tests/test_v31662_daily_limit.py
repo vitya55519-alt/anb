@@ -207,7 +207,7 @@ def test_the_gate_is_one_function_asked_by_both_platforms(monkeypatch):
         'get_card': lambda _: SimpleNamespace(status='active'),
         'ADMIN_TELEGRAM_IDS': set(), 'can_send_message': can_send,
         'has_accepted': lambda _: True, 'ensure_user': ensure,
-        'track_event': Mock(), '_remember_character': Mock(),
+        'track_event': Mock(), '_remember_character': Mock(), '_sleep_hook_at_wall': Mock(return_value=''),
         'user_lang': lambda _: 'en', 'EN': 'en',
         '_app_entry_markup': Mock(return_value=markup),
         '_bot_callback_character': Mock(return_value='anna_01'),

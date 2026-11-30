@@ -1775,6 +1775,11 @@ async def _d1_return(bot):
             kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
                 text=d1.EVENING_BUTTON.get(lang, d1.EVENING_BUTTON['ru']),
                 callback_data=f'{d1.CALLBACK_PREFIX}{char_id}'[:64])]])
+            # V3.71.7: a direct way into her dialog too — opening the app resets
+            # the unanswered counter.
+            _open_kb = _chat_open_markup(char_id, lang)
+            if _open_kb is not None:
+                kb.inline_keyboard.extend(_open_kb.inline_keyboard)
             await bot.send_message(tg, text, reply_markup=kb)
             _to_app_chat(uid, tg, char_id, text)
         except TelegramForbiddenError:

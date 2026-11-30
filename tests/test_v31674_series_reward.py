@@ -229,7 +229,7 @@ def test_the_app_shows_the_series_in_the_header_and_the_gift_under_her_answer():
     assert "Number(j.streak)" in INDEX and "'🔥 ' + days" in INDEX
     assert 'j.series' in INDEX and 'sernote' in INDEX
     # один день — не серия: чип молчит, пока не набралось два
-    assert "days > 1 ? '🔥 ' + days : ''" in INDEX
+    assert "days > 1 ? '🔥 ' + days + ' дн.' : ''" in INDEX
 
 
 def test_the_new_columns_are_declared_for_the_auto_migration():

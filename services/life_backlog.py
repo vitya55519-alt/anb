@@ -100,7 +100,7 @@ def note_denial(uid: int, rail: str, reason: str, tz_name=None) -> None:
         logger.debug('life denial journal failed user=%s', uid, exc_info=True)
 
 
-def _pushed(uid: int, character_id: str, limit: int = 6) -> list[tuple[str, dt.datetime, str]]:
+def _pushed(uid: int, character_id: str, limit: int = 6, *, count_open: bool = False) -> list[tuple[str, dt.datetime, str]]:
     """Её собственные ходы в диалоге: (текст, когда, чей рельс)."""
     from sqlalchemy import func, select
     from models.app_models import Message
@@ -108,6 +108,14 @@ def _pushed(uid: int, character_id: str, limit: int = 6) -> list[tuple[str, dt.d
     with SessionLocal() as s:
         last_his = s.scalar(select(func.max(Message.created_at)).where(
             Message.user_id == uid, Message.character_id == character_id, Message.role == 'user'))
+        if count_open:
+            # V3.71.7: opening the Mini App from her button is an answer too —
+            # the tail of unanswered pushes starts again after the last open.
+            from models.app_models import ProductEvent
+            last_open = s.scalar(select(func.max(ProductEvent.created_at)).where(
+                ProductEvent.user_id == uid, ProductEvent.event_name == 'webapp_opened'))
+            if last_open and (not last_his or last_open > last_his):
+                last_his = last_open
         q = select(Message.content, Message.created_at, Message.origin).where(
             Message.user_id == uid, Message.character_id == character_id, Message.role == 'assistant',
             Message.origin.in_(PUSHED_ORIGINS))
@@ -121,7 +129,7 @@ def unanswered(uid: int, character_id: str, limit: int = 6) -> list[tuple[str, d
     """Её реплики после его последнего слова — то, на что он ещё не ответил.
     V3.167.5: считаются только строки с меткой рельса (messages.origin): ответ
     на его сообщение неотвеченным пушем быть не может."""
-    return [(text, when) for text, when, _origin in _pushed(uid, character_id, limit)]
+    return [(text, when) for text, when, _origin in _pushed(uid, character_id, limit, count_open=True)]
 
 
 def note_replied(uid: int, character_id: str, via: str = 'message') -> int:

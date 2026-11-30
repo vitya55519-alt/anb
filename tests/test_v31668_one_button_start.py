@@ -102,7 +102,12 @@ def test_first_start_shows_the_single_button(fresh_start):
     asyncio.run(main.start(_start_message(), CommandObject()))
     lang, caption, markup = seen['banner']
     assert lang == 'ru'
-    assert [r[0].text for r in markup.inline_keyboard] == ['📱 Открыть приложение']
+    # V3.71.7: right after 18+ the card is the auto-picked heroine's dialog
+    # door plus the catalogue, not the bare app button.
+    texts = [r[0].text for r in markup.inline_keyboard]
+    assert texts[0].startswith('💬 Начать чат с ')
+    assert texts[1] == '👗 Выбрать из 50 девушек'
+    assert 'entry=auto' in markup.inline_keyboard[0][0].web_app.url
 
 
 # ── 2. the bot signs for him ───────────────────────────────────────────────
