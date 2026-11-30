@@ -1211,9 +1211,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     elif lang_guard.RU_PURITY_ENABLED and not (language_code or '').lower().startswith('en'):
         # V3.105.0: no «especially» in the middle of a Russian line
         messages.append({"role": "system", "content": lang_guard.RU_DIRECTIVE})
-    # V3.71.9: the persona anchor rides inside his last message (a system role
-    # is only safe as messages[0] for MiniMax); the saved line stays his text.
-    messages.append({"role": "user", "content": anchor_user_content(user_text, anchor_names)})
+    messages.append({"role": "user", "content": user_text})
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
     if not chosen.intent.startswith('task'):
@@ -1252,6 +1250,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # stop sequences cut her off the moment she starts typing his line.
     stops = stop_sequences(user_name)
     # V3.167.10: его ТЗ на хотфикс — не отдавать в API весь хвост переписки.
+    # V3.71.9: the persona anchor rides at the head of his last message (a system
+    # role is only safe as messages[0] for MiniMax); the saved line stays his text.
+    for _i in range(len(messages) - 1, -1, -1):
+        if messages[_i].get('role') == 'user':
+            messages[_i] = {**messages[_i],
+                            'content': anchor_user_content(messages[_i].get('content') or '', anchor_names)}
+            break
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.

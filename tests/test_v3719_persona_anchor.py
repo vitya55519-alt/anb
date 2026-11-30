@@ -53,7 +53,7 @@ def test_anchor_does_not_change_how_much_history_is_kept():
 
 def test_reply_wiring_is_miniMax_safe():
     # the anchor is NOT a new system message: it is part of the user content
-    assert 'anchor_user_content(user_text, anchor_names)' in SRC
+    assert "anchor_user_content(messages[_i].get('content') or '', anchor_names)" in SRC
     assert not re.search(r'role.{1,6}system.{1,40}persona_anchor', SRC)
     assert not re.search(r'persona_anchor\(.{0,60}\)\}?.{0,40}"role": "system"', SRC)
-    assert SRC.count('anchor_user_content(user_text, anchor_names)') == 1
+    assert SRC.count('anchor_user_content(messages[_i]') == 1
