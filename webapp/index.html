@@ -8928,7 +8928,7 @@ function openUnlockSheet(p, source) {
     bRub.style.display = rubOk ? '' : 'none';
     const close = v => { sheet.classList.remove('open'); bRub.onclick = bSt.onclick = bNo.onclick = bCr.onclick = null; res(v); };
     // paid: switch the mode on (the server also turns it on) and tell the caller
-    const paid = async () => { close(true); await loadMe(); };
+    const paid = async () => { close(true); await loadMe(); checkOto(true); };
     bSt.onclick = () => { sheet.classList.remove('open'); buy('uncensored_unlock', bSt, {}, paid); res(false); };
     bRub.onclick = () => { payVia('uncensored_unlock', 'sbp', bRub, {}, null, false); sheet.classList.remove('open'); res(false); };
     bCr.onclick = () => { payVia('uncensored_unlock', crypto === 'wallet' ? 'crypto' : 'platega_crypto', bCr, {}, null, false); sheet.classList.remove('open'); res(false); };
@@ -9007,6 +9007,85 @@ function maybeModeEntry(chars) {
   } catch (e) {}
   maybeDeepOpenChat(chars);
 }
+
+// ── V3.71.6: the 15-minute one-time offer after «Без цензуры» ────────────
+let _otoTimer = null, _otoShownOnce = false;
+function _otoClose() {
+  const o = document.getElementById('otoSheet');
+  if (o) o.remove();
+  if (_otoTimer) { clearInterval(_otoTimer); _otoTimer = null; }
+}
+function _otoFmt(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+async function checkOto(retry) {
+  try {
+    const r = await fetch('/webapp/api/oto?init_data=' + encodeURIComponent(tg.initData || ''));
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j.ok || !j.active) { if (retry) setTimeout(() => checkOto(false), 3500); return; }
+    if (_otoShownOnce || document.getElementById('otoSheet')) return;
+    _otoShownOnce = true;
+    openOtoSheet(j);
+  } catch (e) {}
+}
+function openOtoSheet(j) {
+  const ru = LANG === 'ru';
+  const o = document.createElement('div');
+  o.id = 'otoSheet';
+  o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center';
+  const box = document.createElement('div');
+  box.style.cssText = 'width:100%;max-width:480px;background:#1b1020;color:#fff;border-radius:20px 20px 0 0;padding:22px 20px 26px;text-align:center';
+  const h = document.createElement('div');
+  h.style.cssText = 'font-size:20px;font-weight:700;margin-bottom:8px';
+  h.textContent = ru ? '🔥 Запреты сняты — предложение на 15 минут' : '🔥 Limits off — a 15-minute offer';
+  const timer = document.createElement('div');
+  timer.style.cssText = 'font-size:38px;font-weight:800;margin:6px 0 10px;font-variant-numeric:tabular-nums';
+  const d = document.createElement('div');
+  d.style.cssText = 'font-size:15px;line-height:1.45;opacity:.9;margin-bottom:16px';
+  d.textContent = ru
+    ? 'Неделя полного безлимита (Premium) + ' + j.photos + ' личных фото за ' + j.rub + ' ₽ вместо 299 ₽. После закрытия предложение сгорит.'
+    : 'A week of unlimited Premium + ' + j.photos + ' private photos for ' + j.rub + ' RUB. It burns when closed.';
+  const pay = document.createElement('button');
+  pay.style.cssText = 'width:100%;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff3d77,#ff7a45);margin-bottom:10px';
+  pay.textContent = (ru ? '⚡ Забрать за ' : '⚡ Get it for ') + j.rub + ' ₽';
+  const no = document.createElement('button');
+  no.style.cssText = 'width:100%;padding:11px;border:0;background:transparent;color:#bbb;font-size:15px';
+  no.textContent = ru ? 'Нет, спасибо' : 'No, thanks';
+  box.appendChild(h); box.appendChild(timer); box.appendChild(d); box.appendChild(pay); box.appendChild(no);
+  o.appendChild(box);
+  document.body.appendChild(o);
+  let left = j.seconds_left;
+  timer.textContent = _otoFmt(left);
+  _otoTimer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      timer.textContent = '00:00';
+      d.textContent = ru ? 'Время спецпредложения истекло' : 'The offer has expired';
+      pay.disabled = true; pay.style.opacity = '.4';
+      clearInterval(_otoTimer); _otoTimer = null;
+      return;
+    }
+    timer.textContent = _otoFmt(left);
+  }, 1000);
+  no.addEventListener('click', _otoClose);
+  pay.addEventListener('click', async () => {
+    pay.disabled = true;
+    try {
+      const r = await fetch('/webapp/api/oto/pay?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST' });
+      const jj = await r.json();
+      if (r.status === 410 || jj.error === 'expired') {
+        d.textContent = ru ? 'Время спецпредложения истекло' : 'The offer has expired';
+        return;
+      }
+      if (!jj.ok || !jj.url) { toast(L.pay_link_err); pay.disabled = false; return; }
+      if (typeof tg.openLink === 'function') tg.openLink(jj.url); else window.open(jj.url, '_blank');
+      toast(L.pay_opened);
+      _otoClose();
+    } catch (e) { toast(L.pay_link_err); pay.disabled = false; }
+  });
+}
 async function loadMe() {
   const chip = document.getElementById('userchip');
   try {
@@ -9023,6 +9102,7 @@ async function loadMe() {
     chip.textContent = m_chipText(ME);
     chip.className = 'chip' + (ME.premium ? ' premium' : '');
     refreshPriceCaps();
+    checkOto(false);
     renderProfileBody();
     // V3.55.5: the shop gift series mirrors ME — repaint it if the tab is open.
     renderGiftBlock();

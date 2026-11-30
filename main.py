@@ -7030,6 +7030,278 @@ async def _after_uncensored_paid(telegram_id: int) -> None:
         await bot.send_message(telegram_id, text)
     except Exception:
         logger.exception('uncensored paid line failed user=%s', telegram_id)
+    await _send_oto_card(telegram_id)
+
+
+# ---------------------------------------------------------------- V3.71.6
+# One-time 149 ₽ offer after «Без цензуры» and the blurred in-chat photo.
+
+def _oto_keyboard() -> InlineKeyboardMarkup:
+    from config import UNCENSORED_OTO_RUB, UNCENSORED_OTO_MINUTES
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f'⚡ Забрать за {UNCENSORED_OTO_RUB} ₽ ({UNCENSORED_OTO_MINUTES} мин)',
+                              callback_data='oto:buy')],
+        [InlineKeyboardButton(text='Нет, спасибо', callback_data='oto:no')],
+    ])
+
+
+async def _send_oto_card(telegram_id: int) -> None:
+    """Right after her unlock line: once per user, never to an active Premium."""
+    try:
+        from services import uncensored_oto as oto
+        premium = await asyncio.to_thread(is_premium, telegram_id)
+        if not await asyncio.to_thread(oto.can_show, telegram_id, premium):
+            return
+        if not await asyncio.to_thread(oto.mark_shown, telegram_id):
+            return
+        await bot.send_message(telegram_id, oto.TEXT_RU, reply_markup=_oto_keyboard())
+    except Exception:
+        logger.warning('oto card failed user=%s', telegram_id, exc_info=True)
+
+
+async def _after_oto_paid(telegram_id: int) -> None:
+    """The heroine confirms the 149 ₽ package in chat (Premium + photos are
+    already granted by record_payment)."""
+    try:
+        from config import UNCENSORED_OTO_DAYS, UNCENSORED_OTO_PHOTOS
+        uid = await asyncio.to_thread(ensure_user, telegram_id)
+        character_id = await asyncio.to_thread(get_user_character, telegram_id)
+        text = (f'Всё, теперь у нас целая неделя без границ 😈 и ещё {UNCENSORED_OTO_PHOTOS} личных кадров '
+                'только для тебя. С чего начнём?')
+        await asyncio.to_thread(save_message, uid, character_id, 'assistant', text, origin='uncensored_oto')
+        await bot.send_message(telegram_id, text)
+    except Exception:
+        logger.warning('oto paid line failed user=%s', telegram_id, exc_info=True)
+
+
+@dp.callback_query(F.data == 'oto:buy')
+async def oto_buy(cq: types.CallbackQuery):
+    from services import uncensored_oto as oto
+    from config import UNCENSORED_OTO_RUB
+    tid = cq.from_user.id
+    if not await asyncio.to_thread(oto.is_active, tid):
+        await cq.answer(oto.EXPIRED_RU, show_alert=True)
+        try:
+            await cq.message.delete()
+        except Exception:
+            pass
+        return
+    if not PLATEGA_ENABLED:
+        await cq.answer('Оплата картой сейчас выключена', show_alert=True); return
+    await cq.answer('создаю счёт…')
+    uid = await asyncio.to_thread(ensure_user, tid)
+    await asyncio.to_thread(track_event, uid, 'uncensored_oto_invoice', metadata={'source': 'bot'})
+    order_id = await asyncio.to_thread(platega_service.create_order, tid, oto.PRODUCT, str(UNCENSORED_OTO_RUB))
+    link = await platega_service.create_payment(order_id, str(UNCENSORED_OTO_RUB), telegram_id=tid,
+                                                username=cq.from_user.username)
+    if not link:
+        await bot.send_message(cq.message.chat.id, 'не получилось создать счёт 😔 попробуй ещё раз через минуту')
+        return
+    await bot.send_message(
+        cq.message.chat.id,
+        f'⚡ Неделя Premium + 5 фото — {UNCENSORED_OTO_RUB} ₽\n\nОплати по ссылке, пока идёт время предложения.',
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='💳 Оплатить', url=link)]]))
+
+
+@dp.callback_query(F.data == 'oto:no')
+async def oto_no(cq: types.CallbackQuery):
+    await cq.answer()
+    try:
+        await cq.message.delete()
+    except Exception:
+        pass
+
+
+_BLUR_SEND_LOCKS: dict[int, float] = {}
+
+
+async def _blur_source(character_id: str):
+    """One of her ready frames — never a generator call."""
+    from services import push_photos
+    from services.scheduler_service import _reference_photo
+    fid = await asyncio.to_thread(push_photos.pick, character_id)
+    if fid:
+        try:
+            return await bot.download(fid)
+        except Exception:
+            logger.warning('blur tease photo download failed character=%s', character_id)
+    return _reference_photo(character_id)
+
+
+def _blur_keyboard(tease_id: str, has_peach: bool) -> InlineKeyboardMarkup:
+    from config import BLUR_TEASE_RUB
+    rub = InlineKeyboardButton(text=f'🔓 Открыть за {BLUR_TEASE_RUB} ₽', callback_data=f'blur_unlock_rub:{tease_id}')
+    if has_peach:
+        return InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text='🍑 Открыть за 1 персик', callback_data=f'blur_unlock_peach:{tease_id}')], [rub]])
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [rub], [InlineKeyboardButton(text='🍑 Пополнить персики', callback_data='credits:open')]])
+
+
+async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 4.0) -> None:
+    """Called after her text reply in the chat. Sends the blurred frame to the
+    bot chat (the only place with payment buttons) once a day per user."""
+    try:
+        if _time.time() - _BLUR_SEND_LOCKS.get(telegram_id, 0) < 60:
+            return
+        from services import blur_tease, chat_guest_service as _cgs
+        adult = await asyncio.to_thread(is_adult_confirmed, telegram_id)
+        premium = await asyncio.to_thread(is_premium, telegram_id)
+        duo = bool(await asyncio.to_thread(_cgs.speakers, telegram_id, character_id))
+        if not await asyncio.to_thread(blur_tease.eligible, telegram_id, character_id,
+                                       adult=adult, premium=premium, in_duo=duo):
+            return
+        _BLUR_SEND_LOCKS[telegram_id] = _time.time()
+        await asyncio.sleep(delay)
+        uid = await asyncio.to_thread(ensure_user, telegram_id)
+        has_peach = await asyncio.to_thread(get_paid_peaches, telegram_id) >= PEACH_SCALE
+        tease_id = await asyncio.to_thread(blur_tease.create, telegram_id, character_id)
+        kb = _blur_keyboard(tease_id, has_peach)
+        fid = blur_tease.cached_file_id(character_id)
+        sent = None
+        if fid:
+            try:
+                sent = await bot.send_photo(telegram_id, fid, caption=blur_tease.CAPTION, reply_markup=kb)
+            except Exception:
+                sent = None
+        if sent is None:
+            body = blur_tease.cached_blur(character_id)
+            if body is None:
+                source = await _blur_source(character_id)
+                body = await asyncio.to_thread(blur_tease.blur_bytes, source)
+                blur_tease.remember_blur(character_id, body)
+            sent = await bot.send_photo(telegram_id, types.BufferedInputFile(body, filename='blur.jpg'),
+                                        caption=blur_tease.CAPTION, reply_markup=kb)
+            if sent.photo:
+                blur_tease.remember_file_id(character_id, sent.photo[-1].file_id)
+        await asyncio.to_thread(track_event, uid, 'blur_tease_shown',
+                                metadata={'character_id': character_id, 'tease_id': tease_id,
+                                          'peach': bool(has_peach)})
+    except Exception:
+        logger.warning('blur tease failed user=%s', telegram_id, exc_info=True)
+
+
+async def _blur_render(telegram_id: int, character_id: str, *, method: str, tease_id: str | None,
+                       message: types.Message | None) -> bool:
+    """Render a fresh private frame (source blur_unlock: no photo cap, no wall)
+    and swap it into the blurred message."""
+    from services import spend_service, blur_tease
+    from services.private_photo_service import (
+        PrivatePhotoRequest, MOODS, generate_private_photo_real, build_private_photo_prompt)
+    from services.character_dna_service import character_dna_context
+    spend_service.set_spend_user(telegram_id)
+    getattr(spend_service, 'set_spend_source', lambda _s: None)('blur_unlock')
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+    allowed, reason = await asyncio.to_thread(budget_allows_photo)
+    image = None
+    if allowed:
+        req = PrivatePhotoRequest(category='lingerie', type_id='lace', location_id='bedroom',
+                                  mood_id=random.choice([m['id'] for m in MOODS if m['id'] != 'random']),
+                                  character_id=character_id)
+        desc = character_dna_context(character_id)
+        prompt = _with_marital_ring(build_private_photo_prompt(req, desc), telegram_id, character_id)
+        try:
+            image = await asyncio.wait_for(generate_private_photo_real(req, desc, prompt=prompt),
+                                           timeout=PHOTO_TOTAL_BUDGET_SECONDS)
+        except Exception:
+            logger.warning('blur unlock render failed user=%s', telegram_id, exc_info=True)
+    if not image:
+        if method == 'peach':
+            await asyncio.to_thread(grant_photo_credits, telegram_id, PEACH_SCALE,
+                                    f'blur_refund:{tease_id}', bonus=False)
+            note = 'не вышло нарисовать кадр, персик вернула 💗 попробуй ещё раз'
+        else:
+            note = 'кадр не получился, оплату вернём — напиши /support, я передам'
+        await bot.send_message(telegram_id, note)
+        if tease_id:
+            await asyncio.to_thread(blur_tease.release, telegram_id, tease_id)
+        return False
+    try:
+        from config import SPICYAPI_ESTIMATED_COST_USD
+        webapp_service.record_generation(telegram_id, 'hot', character_id, 'blur_unlock', None,
+                                         engine='spicyapi', cost_usd=SPICYAPI_ESTIMATED_COST_USD)
+    except Exception:
+        pass
+    reaction = random.choice(blur_tease.OPEN_REACTIONS)
+    media = types.InputMediaPhoto(media=types.BufferedInputFile(image, filename='open.jpg'), caption=reaction)
+    done = False
+    if message is not None:
+        try:
+            await bot.edit_message_media(media, chat_id=message.chat.id, message_id=message.message_id,
+                                         reply_markup=None)
+            done = True
+        except Exception:
+            logger.info('blur edit_message_media failed user=%s, sending a new frame', telegram_id)
+    if not done:
+        await bot.send_photo(telegram_id, types.BufferedInputFile(image, filename='open.jpg'), caption=reaction)
+    try:
+        filename = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, image, 'jpg', 'image/jpeg')
+        await asyncio.to_thread(save_message, uid, character_id, 'assistant', reaction,
+                                media_kind='photo', media_url=f'/webapp/media/{filename}')
+    except Exception:
+        logger.warning('blur frame history save failed user=%s', telegram_id, exc_info=True)
+    await asyncio.to_thread(track_event, uid, 'blur_tease_unlocked',
+                            metadata={'method': method, 'character_id': character_id})
+    return True
+
+
+@dp.callback_query(F.data.startswith('blur_unlock_peach:'))
+async def blur_unlock_peach(cq: types.CallbackQuery):
+    from services import blur_tease
+    tid = cq.from_user.id
+    tease_id = cq.data.split(':', 1)[1]
+    state = await asyncio.to_thread(blur_tease.claim, tid, tease_id)
+    if not state:
+        await cq.answer('это фото уже открыто или устарело', show_alert=True); return
+    if not await asyncio.to_thread(spend_peaches, tid, PEACH_SCALE, paid_only=True):
+        await asyncio.to_thread(blur_tease.release, tid, tease_id)
+        await cq.answer('персиков не хватает', show_alert=True)
+        await _send_peach_shop(cq.message, cq.from_user)
+        return
+    await cq.answer('открываю…')
+    ok = await _blur_render(tid, state['character_id'], method='peach', tease_id=tease_id, message=cq.message)
+    if not ok:
+        return
+
+
+@dp.callback_query(F.data.startswith('blur_unlock_rub:'))
+async def blur_unlock_rub(cq: types.CallbackQuery):
+    from services import blur_tease
+    from config import BLUR_TEASE_RUB
+    tid = cq.from_user.id
+    tease_id = cq.data.split(':', 1)[1]
+    if not await asyncio.to_thread(blur_tease.get, tid, tease_id):
+        await cq.answer('это фото уже открыто или устарело', show_alert=True); return
+    if not PLATEGA_ENABLED:
+        await cq.answer('Оплата картой сейчас выключена', show_alert=True); return
+    await cq.answer('создаю счёт…')
+    uid = await asyncio.to_thread(ensure_user, tid)
+    await asyncio.to_thread(track_event, uid, 'blur_tease_invoice', metadata={'tease_id': tease_id})
+    order_id = await asyncio.to_thread(platega_service.create_order, tid, blur_tease.PRODUCT, str(BLUR_TEASE_RUB))
+    link = await platega_service.create_payment(order_id, str(BLUR_TEASE_RUB), telegram_id=tid,
+                                                username=cq.from_user.username)
+    if not link:
+        await bot.send_message(cq.message.chat.id, 'не получилось создать счёт 😔 попробуй ещё раз через минуту')
+        return
+    await bot.send_message(
+        cq.message.chat.id, f'🔓 Открыть фото — {BLUR_TEASE_RUB} ₽\n\nПосле оплаты кадр придёт сам.',
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='💳 Оплатить', url=link)]]))
+
+
+async def _blur_unlock_after_rub(telegram_id: int) -> None:
+    """Platega confirmed 29 ₽ (record_payment wrote the ledger row)."""
+    try:
+        from services import blur_tease
+        try:
+            data = dict(blur_tease._state.get(telegram_id) or {})
+        except Exception:
+            data = {}
+        character_id = data.get('character_id') or await asyncio.to_thread(get_user_character, telegram_id)
+        if data.get('id'):
+            await asyncio.to_thread(blur_tease.claim, telegram_id, data['id'])
+        await _blur_render(telegram_id, character_id, method='rub', tease_id=data.get('id'), message=None)
+    except Exception:
+        logger.exception('blur rub unlock failed user=%s', telegram_id)
 
 
 def _platega_amount_for(product: str) -> int:
@@ -7050,6 +7322,12 @@ def _platega_amount_for(product: str) -> int:
         # V3.169: «Без цензуры» for good.
         from config import UNCENSORED_UNLOCK_RUB
         return UNCENSORED_UNLOCK_RUB
+    if product == 'blur_photo_29':
+        from config import BLUR_TEASE_RUB
+        return BLUR_TEASE_RUB
+    if product == 'uncensored_oto_149':
+        from config import UNCENSORED_OTO_RUB
+        return UNCENSORED_OTO_RUB
     if product == 'premium_quarter':
         # V3.43.0: the 3-month plan is card/SBP-purchasable too.
         return PLATEGA_PREMIUM_QUARTERLY_PRICE_RUB
@@ -7404,6 +7682,12 @@ async def platega_pay(cq: types.CallbackQuery):
             await cq.answer('это предложение уже закончилось 💗', show_alert=True); return
     if product == 'starter_pack' and not starter_pack_eligible(cq.from_user.id):
         await cq.answer('the starter pack is already used' if _en else 'стартовый пак уже использован', show_alert=True); return
+    if product == 'uncensored_oto_149':
+        from services import uncensored_oto as _oto
+        if not await asyncio.to_thread(_oto.is_active, cq.from_user.id):
+            await cq.answer(_oto.EXPIRED_RU, show_alert=True); return
+        await asyncio.to_thread(track_event, ensure_user(cq.from_user.id), 'uncensored_oto_invoice',
+                                metadata={'source': 'bot'})
     if product == 'uncensored_unlock':
         await asyncio.to_thread(track_event, ensure_user(cq.from_user.id), 'uncensored_checkout',
                                 metadata={'method': 'platega', 'source': 'bot'})
@@ -7438,6 +7722,10 @@ async def platega_pay(cq: types.CallbackQuery):
         title = f'💳 Premium на 3 месяца — {amount} ₽'
     elif product == 'uncensored_unlock':
         title = f'🔓 Режим «Без цензуры» — {amount} ₽'
+    elif product == 'uncensored_oto_149':
+        title = f'⚡ Неделя Premium + 5 фото — {amount} ₽'
+    elif product == 'blur_photo_29':
+        title = f'🔓 Открыть фото — {amount} ₽'
     elif product == 'constructor_rub':
         title = f'🎭 Персонаж — {amount} ₽'
     elif product == 'photo':
@@ -13321,6 +13609,12 @@ async def _platega_callback(request: web.Request) -> web.Response:
             elif product == 'uncensored_unlock':
                 # V3.169: ruble-paid «Без цензуры»; her own line follows below.
                 confirm = '🔓 Оплата прошла! Режим «Без цензуры» открыт навсегда.'
+            elif product == 'uncensored_oto_149':
+                from config import UNCENSORED_OTO_DAYS, UNCENSORED_OTO_PHOTOS
+                confirm = (f'⚡ Оплата прошла! Premium на {UNCENSORED_OTO_DAYS} дней и '
+                           f'+{UNCENSORED_OTO_PHOTOS} фото уже твои.')
+            elif product == 'blur_photo_29':
+                confirm = '🔓 Оплата прошла! Открываю кадр...'
             elif product == 'premium_trial':
                 # V3.88.0: ruble-paid first-purchase trial.
                 confirm = f'💖 Оплата прошла! Premium включён на {PREMIUM_TRIAL_DAYS} дня — тебе открыто всё 🔥'
@@ -13359,6 +13653,10 @@ async def _platega_callback(request: web.Request) -> web.Response:
                 if product == 'uncensored_unlock':
                     # V3.169: her first line, sent right after the confirmation.
                     _spawn_background(_after_uncensored_paid(int(order['telegram_id'])))
+                if product == 'uncensored_oto_149':
+                    _spawn_background(_after_oto_paid(int(order['telegram_id'])))
+                if product == 'blur_photo_29':
+                    _spawn_background(_blur_unlock_after_rub(int(order['telegram_id'])))
             except Exception:
                 logger.exception('Platega grant failed order=%s', order['id'])
             try:
@@ -14722,6 +15020,49 @@ async def _webapp_api_autopay(request: web.Request) -> web.Response:
     from config import BOT_USERNAME as _bot_name
     url = f'https://t.me/{_bot_name}' if _bot_name else ''
     return web.json_response({'ok': True, 'url': url})
+
+
+async def _webapp_oto_user(request: web.Request):
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return None
+    info = webapp_service.init_data_user(pairs)
+    return info.get('id') or None
+
+
+async def _webapp_api_oto(request: web.Request) -> web.Response:
+    """V3.71.6: state of the 15-minute 149 ₽ offer for the Mini App sheet."""
+    telegram_id = await _webapp_oto_user(request)
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    from services import uncensored_oto as oto
+    from config import UNCENSORED_OTO_RUB, UNCENSORED_OTO_DAYS, UNCENSORED_OTO_PHOTOS
+    left = await asyncio.to_thread(oto.seconds_left, telegram_id)
+    premium = await asyncio.to_thread(is_premium, telegram_id)
+    active = bool(left > 0 and not premium and oto.config.UNCENSORED_OTO_ENABLED)
+    return web.json_response({'ok': True, 'active': active, 'seconds_left': left if active else 0,
+                              'rub': UNCENSORED_OTO_RUB, 'days': UNCENSORED_OTO_DAYS,
+                              'photos': UNCENSORED_OTO_PHOTOS})
+
+
+async def _webapp_api_oto_pay(request: web.Request) -> web.Response:
+    """A 149 ₽ Platega invoice — never after the 15 minutes are over."""
+    telegram_id = await _webapp_oto_user(request)
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    from services import uncensored_oto as oto
+    from config import UNCENSORED_OTO_RUB
+    if not await asyncio.to_thread(oto.is_active, telegram_id):
+        return web.json_response({'ok': False, 'error': 'expired', 'text': oto.EXPIRED_RU}, status=410)
+    if not PLATEGA_ENABLED:
+        return web.json_response({'ok': False, 'error': 'method_off'}, status=400)
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+    await asyncio.to_thread(track_event, uid, 'uncensored_oto_invoice', metadata={'source': 'webapp'})
+    order_id = await asyncio.to_thread(platega_service.create_order, telegram_id, oto.PRODUCT, str(UNCENSORED_OTO_RUB))
+    link = await platega_service.create_payment(order_id, str(UNCENSORED_OTO_RUB), telegram_id=telegram_id)
+    if not link:
+        return web.json_response({'ok': False, 'error': 'invoice'}, status=502)
+    return web.json_response({'ok': True, 'url': link})
 
 
 async def _webapp_api_pay_link(request: web.Request) -> web.Response:
@@ -16367,6 +16708,8 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             payload['locked_tease'] = tease
     except Exception:
         logger.exception('locked tease failed user=%s', telegram_id)
+    # V3.71.6: the blurred photo follows her reply in the bot chat (29 ₽ / 1 peach).
+    _spawn_background(_maybe_blur_tease(telegram_id, character_id))
     # V3.90.0: intimacy is Premium-only — his explicit message gets a quiet
     # «🔥 Откровенно — с Premium» chip under her reply (once a day).
     # V3.165.0: in «После полуночи» explicit text costs nothing, so the chip
@@ -21446,6 +21789,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/autopay', _webapp_api_autopay)
     # V3.43.0: the pay-method modal — card/SBP and crypto payment links.
     app.router.add_post('/webapp/api/pay_link', _webapp_api_pay_link)
+    app.router.add_get('/webapp/api/oto', _webapp_api_oto)
+    app.router.add_post('/webapp/api/oto/pay', _webapp_api_oto_pay)
     app.router.add_post('/webapp/api/feedback', _webapp_api_feedback)  # V3.107.0
     app.router.add_post('/webapp/api/select', _webapp_api_select)
     app.router.add_post('/webapp/api/scenario/start', _webapp_api_scenario_start)

@@ -103,6 +103,16 @@ def record_payment(telegram_id:int, product:str, stars:int, charge_id:str, provi
             # V3.169: «Без цензуры» for good — granted in the same commit as the ledger row.
             if not user.uncensored_unlocked_at:
                 user.uncensored_unlocked_at = now
+        elif product == "uncensored_oto_149":
+            # V3.71.6: 7 days of Premium (from the end of the current one) + 5 photos.
+            from config import UNCENSORED_OTO_DAYS, UNCENSORED_OTO_PHOTOS
+            current=s.scalar(select(Subscription).where(Subscription.user_id==user.id,Subscription.status=="active",Subscription.expires_at>now).order_by(Subscription.expires_at.desc()))
+            start=current.expires_at if current and current.expires_at and current.expires_at>now else now
+            s.add(Subscription(user_id=user.id,plan="premium",status="active",stars_amount=stars,started_at=now,expires_at=start+timedelta(days=UNCENSORED_OTO_DAYS),telegram_charge_id=charge_id))
+            user.photo_credits=_credits_plus(UNCENSORED_OTO_PHOTOS * PEACH_SCALE)
+        elif product == "blur_photo_29":
+            # V3.71.6: ledger row only — the frame is rendered by the unlock hook.
+            pass
         elif product in {"photo","custom_photo"}:
             # V3.65.0: one photo credit is PEACH_SCALE peaches now.
             user.photo_credits=_credits_plus(PEACH_SCALE)
@@ -146,6 +156,16 @@ def record_payment(telegram_id:int, product:str, stars:int, charge_id:str, provi
                                   'currency': 'RUB' if provider == 'platega' else 'XTR'})
         except Exception:
             logger.debug('uncensored bought event failed', exc_info=True)
+    if product in ("uncensored_oto_149", "blur_photo_29"):
+        try:
+            from services.analytics_service import track_event
+            _name = 'uncensored_oto_paid' if product == "uncensored_oto_149" else 'blur_tease_unlocked'
+            _meta = {'provider': provider, 'product': product}
+            if product == "blur_photo_29":
+                _meta['method'] = 'rub'
+            track_event(payer_user_id, _name, metadata=_meta)
+        except Exception:
+            logger.debug('oto/blur paid event failed', exc_info=True)
     if product == "undress_one":
         from services import undress_credits
         undress_credits.add(telegram_id, 1)

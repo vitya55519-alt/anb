@@ -1238,3 +1238,16 @@ if not MINIMAX_API_KEY:
         'every chat turn falls back to the neutral «связь подвисла» line',
         flush=True,
     )
+
+# V3.71.6: blurred in-chat photo (29 ₽ / 1 peach) and the 15-minute 149 ₽ offer
+# right after «Без цензуры».
+BLUR_TEASE_ENABLED = os.getenv("BLUR_TEASE_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
+BLUR_TEASE_RUB = int(os.getenv("BLUR_TEASE_RUB", "29"))
+BLUR_TEASE_MIN_MESSAGES = int(os.getenv("BLUR_TEASE_MIN_MESSAGES", "6"))
+BLUR_TEASE_COOLDOWN_HOURS = int(os.getenv("BLUR_TEASE_COOLDOWN_HOURS", "24"))
+BLUR_TEASE_RADIUS = int(os.getenv("BLUR_TEASE_RADIUS", "28"))
+UNCENSORED_OTO_ENABLED = os.getenv("UNCENSORED_OTO_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
+UNCENSORED_OTO_RUB = int(os.getenv("UNCENSORED_OTO_RUB", "149"))
+UNCENSORED_OTO_DAYS = int(os.getenv("UNCENSORED_OTO_DAYS", "7"))
+UNCENSORED_OTO_PHOTOS = int(os.getenv("UNCENSORED_OTO_PHOTOS", "5"))
+UNCENSORED_OTO_MINUTES = int(os.getenv("UNCENSORED_OTO_MINUTES", "15"))
