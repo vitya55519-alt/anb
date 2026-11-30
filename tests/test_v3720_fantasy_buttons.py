@@ -151,8 +151,13 @@ def test_endpoint_wiring():
     assert 'has_accepted(telegram_id)' in h and 'get_card(character_id)' in h
     assert h.index('fantasy_service.charge') < h.index('_webapp_media_hot')
     assert 'fantasy_service.refund' in h and "await _fail(" in h
-    # frame: the card's own photo first (owner-scoped), then the heroine's canonical portrait
-    assert h.index('chat_media_file_path') < h.index('character_photo')
+    # frame: only her own photo from this chat; without one a seed frame is drawn, never the static avatar
+    assert 'frame_is_hers' in h and 'chat_media_file_path' in h
+    assert 'character_photo' not in h
+    assert "set_spend_source('fantasy_video_seed')" in h
+    assert h.index("fantasy_video_seed") < h.index('fantasy_service.render_video')
+    assert "'fantasy_video_seed'" in (ROOT / 'services' / 'spend_service.py').read_text(encoding='utf-8')
+    assert "add_get('/webapp/api/character-photos'" in MAIN
     # delivery to WebApp history and to the bot chat
     assert "media_kind=media_kind" in h and 'bot.send_video' in h and 'bot.send_photo' in h
     assert 'asyncio.shield' in h
@@ -176,3 +181,38 @@ def test_spa_card_buttons_and_wait_bubble():
 def test_weekly_report_has_fantasy_line():
     assert 'фантазия: фото' in WR and 'видео 5с' in WR and 'видео 10с' in WR
     assert 'fantasy_v5s_delivered' in WR and 'fantasy_v10s_delivered' in WR
+
+
+def _msg(uid, cid, kind, url, role='assistant'):
+    from models.app_models import Message
+    with SessionLocal() as s:
+        s.add(Message(user_id=uid, character_id=cid, role=role, content='x', media_kind=kind, media_url=url))
+        s.commit()
+
+
+def test_reference_must_be_her_photo_from_this_chat(monkeypatch):
+    tid = 7205000
+    _user(tid)
+    with SessionLocal() as s:
+        uid = s.scalar(select(User.id).where(User.telegram_id == str(tid)))
+    _msg(uid, '01_anna', 'photo', '/webapp/media/a1.jpg')
+    _msg(uid, '02_other', 'photo', '/webapp/media/b1.jpg')
+    _msg(uid, '01_anna', 'duo_teaser', '/webapp/media/c1.jpg')
+    _msg(uid, '01_anna', 'photo', '/webapp/media/d1.jpg', role='user')
+    assert fantasy_service.frame_is_hers(uid, '01_anna', 'a1.jpg') is True
+    assert fantasy_service.frame_is_hers(uid, '01_anna', 'b1.jpg') is False   # another heroine
+    assert fantasy_service.frame_is_hers(uid, '01_anna', 'c1.jpg') is False   # not a plain photo
+    assert fantasy_service.frame_is_hers(uid, '01_anna', 'd1.jpg') is False   # not hers
+    assert fantasy_service.frame_is_hers(uid, '01_anna', '../x.jpg') is False
+    from services import webapp_service
+    monkeypatch.setattr(webapp_service, 'chat_media_file_path', lambda t, n: Path('/tmp') / n)
+    assert fantasy_service.her_photos(tid, '01_anna') == ['/webapp/media/a1.jpg']
+
+
+def test_spa_paperclip_picks_only_her_photos():
+    assert 'id="wishAttach"' in SPA and '📎' in SPA
+    assert '/webapp/api/character-photos' in SPA
+    assert "L.fan_ref" in SPA and 'Референс: кадр с {n}' in SPA and 'Reference: frame with {n}' in SPA
+    assert 'id="wishRefX"' in SPA
+    assert "frame: kind === 'photo' ? '' : (st.ref || st.frame || '')" in SPA
+    assert 'type="file"' not in SPA.split('id="wishPanel"')[1].split('id="featMenuBtn"')[0]  # no phone uploads

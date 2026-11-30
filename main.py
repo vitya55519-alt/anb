@@ -20312,6 +20312,8 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
             return web.json_response({'ok': False, 'error': 'adult_required'}, status=403)
         uid = ensure_user(telegram_id, user_info.get('first_name') or '',
                           language_code=user_info.get('language_code'))
+        if kind != 'photo' and frame_name and not fantasy_service.frame_is_hers(uid, character_id, frame_name):
+            return web.json_response({'ok': False, 'error': 'bad_frame'}, status=400)
         if not is_admin and not fantasy_service.charge(telegram_id, kind):
             try:
                 track_event(uid, 'paywall_view',
@@ -20360,14 +20362,25 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
             else:
                 src = None
                 if frame_name:
+                    # her own photo from this chat (picked with 📎 or made under this card)
                     fpath = await asyncio.to_thread(webapp_service.chat_media_file_path, telegram_id, frame_name)
                     if fpath and fpath.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'):
                         src = (await asyncio.to_thread(fpath.read_bytes),
                                'image/png' if fpath.suffix.lower() == '.png' else 'image/jpeg')
-                if not src:
-                    src = await asyncio.to_thread(webapp_service.character_photo, character_id)
-                if not src:
-                    return await _fail('no_source_photo')
+                    if not src:
+                        return await _fail('bad_frame')
+                else:
+                    # no reference: never the static avatar — draw a start frame for THIS
+                    # scene with her face first (spend source fantasy_video_seed), then animate it
+                    from services import spend_service as _ss
+                    _ss.set_spend_user(telegram_id)
+                    _ss.set_spend_source('fantasy_video_seed')
+                    seed, seed_mime, _ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
+                                                                    theme_text=text, wish=True)
+                    _HOT_MEDIA_HINT.pop(telegram_id, None)
+                    if not seed:
+                        return await _fail('seed_empty')
+                    src = (seed, seed_mime or 'image/jpeg')
                 data = await fantasy_service.render_video(src[0], src[1], text, character_id, kind, telegram_id)
                 mime, ext, media_kind = 'video/mp4', 'mp4', 'video'
         except PhotoGenerationError as exc:
@@ -20416,6 +20429,21 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
     out = await asyncio.shield(task)
     status = out.pop('_status', 200) if isinstance(out, dict) else 200
     return web.json_response(out, status=status)
+
+
+async def _webapp_api_fantasy_photos(request: web.Request) -> web.Response:
+    """V3.73.0: the 📎 in «✨ Фантазия» — only her photos already generated in this
+    chat (never an upload from the phone: no real people go to the uncensored model)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = webapp_service.init_data_user(pairs).get('id')
+    character_id = str(request.query.get('character_id', ''))
+    if not telegram_id or not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import fantasy_service
+    urls = await asyncio.to_thread(fantasy_service.her_photos, int(telegram_id), character_id)
+    return web.json_response({'ok': True, 'photos': urls})
 
 
 async def _webapp_media(request: web.Request) -> web.Response:
@@ -22158,6 +22186,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/media', _webapp_api_chat_media)
     app.router.add_post('/webapp/api/chat/wish', _webapp_api_chat_wish)
     app.router.add_post('/webapp/api/chat/fantasy', _webapp_api_chat_fantasy)
+    app.router.add_get('/webapp/api/character-photos', _webapp_api_fantasy_photos)
     # V3.41.0: the app-chat feature buttons — apartment / date / daily quest.
     app.router.add_get('/webapp/api/feature', _webapp_api_feature)
     app.router.add_post('/webapp/api/feature/action', _webapp_api_feature_action)
