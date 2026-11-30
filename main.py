@@ -17172,10 +17172,16 @@ async def _webapp_api_chat_guest(request: web.Request) -> web.Response:
             logger.warning('guest entrance generation failed host=%s guest=%s', character_id, guest_id)
     elif previous:
         note = _flow(lang, 'guest_out', name=cgs.character_name(previous) or _flow(lang, 'guest_word'))
+    # V3.71.8: the door notes («Алиса ушла», the fixed «заходит») are system
+    # plates: origin 'system', never voiced. Only a generated in-character
+    # entrance stays her ordinary line.
+    note_is_system = bool(note) and (
+        not guest_id or note == _flow(lang, 'guest_in', name=cgs.character_name(guest_id) or _flow(lang, 'guest_word')))
     if note:
         uid = await asyncio.to_thread(ensure_user, telegram_id, user_info.get('first_name') or '',
                                       language_code=user_info.get('language_code'))
-        await asyncio.to_thread(save_message, uid, character_id, 'assistant', note)
+        await asyncio.to_thread(save_message, uid, character_id, 'assistant', note,
+                                origin='system' if note_is_system else None)
     guest = ({'id': guest_id, 'name': cgs.character_name(guest_id) or guest_id,
               'photo': f'/webapp/photo/{guest_id}'} if guest_id else None)
     # V3.139.0: owner ТЗ (Фогель, Задача 5) — the duo is the hook. The moment a
@@ -17192,7 +17198,8 @@ async def _webapp_api_chat_guest(request: web.Request) -> web.Response:
                 full_user_lang(telegram_id, user_info.get('language_code')), {})
         except Exception:
             logger.warning('duo teaser on invite failed user=%s', telegram_id)
-    return web.json_response({'ok': True, 'guest': guest, 'reply': note, 'duo': tease})
+    return web.json_response({'ok': True, 'guest': guest, 'reply': note, 'duo': tease,
+                              'reply_system': note_is_system})
 
 
 async def _webapp_api_chat_send(request: web.Request) -> web.Response:
