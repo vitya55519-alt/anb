@@ -169,7 +169,7 @@ def test_the_trigger_rides_before_the_three_block_rule(monkeypatch):
     assert msgs[-1]['content'].startswith(ds.DRAFT_FORMAT_SUFFIX)
     assert 'АНКЕТА КАДРА' in msgs[-1]['content']
     assert msgs[-2]['content'].startswith('[SYSTEM TRIGGER: DRAFT_MESSAGE]')
-    assert msgs[-3] == {'role': 'user', 'content': 'ты чего не отвечаешь'}
+    assert msgs[-3]['role'] == 'user' and msgs[-3]['content'].endswith('\n\nты чего не отвечаешь')   # V3.71.9: anchor first
     # одна карточка и одно сообщение — черновика в его тексте нет
     assert PAID_WORD not in answer and 'DRAFT' not in answer
 

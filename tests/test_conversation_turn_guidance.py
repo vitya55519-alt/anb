@@ -289,7 +289,7 @@ def test_actual_prompt_places_guidance_after_hook_rhythm_memory_before_language_
     assert contents.index(env.story.return_value) < at
     assert next(i for i, c in enumerate(contents) if 'он написал совсем коротко' in c) < at
     assert next(i for i, c in enumerate(contents) if c.startswith('SYNTHETIC_MEMORY')) < at
-    assert at < contents.index(env.lang.RU_DIRECTIVE) < contents.index('Москва')
+    assert at < contents.index(env.lang.RU_DIRECTIVE) < next(i for i, c in enumerate(contents) if c.endswith('Москва'))   # V3.71.9: anchor first
     assert env.memories[0].content in contents[0]
 
 
@@ -356,7 +356,7 @@ def test_actual_offer_acceptance_is_not_reinterpreted_as_boredom(prompt_env, off
     messages = env.run('ага')
     assert 'ОТВЕТ НА ПРЕДЛОЖЕНИЕ:' in guidance_in(messages)[0]
     assert 'КОРОТКАЯ РЕАКЦИЯ:' not in guidance_in(messages)[0]
-    assert any(m == {'role': 'user', 'content': 'ага'} for m in messages)
+    assert any(m['role'] == 'user' and m['content'].endswith('\n\nага') and m['content'].startswith('[Якорь образа') for m in messages)
     env.hook.assert_called_once()
 
 

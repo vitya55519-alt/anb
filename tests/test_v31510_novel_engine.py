@@ -129,7 +129,7 @@ def test_the_format_rule_rides_after_his_last_message(monkeypatch):
     # всё равно последнее, что читает модель.
     assert msgs[-1]['role'] == 'system' and msgs[-1]['content'].startswith(NOVEL_FORMAT_SUFFIX)
     assert 'АНКЕТА КАДРА' in msgs[-1]['content']
-    assert msgs[-2] == {'role': 'user', 'content': 'ты чего не отвечаешь'}
+    assert msgs[-2]['role'] == 'user' and msgs[-2]['content'].endswith('\n\nты чего не отвечаешь')   # V3.71.9: anchor first
     assert msgs[0]['role'] == 'system' and 'без внутреннего монолога' in msgs[0]['content']
     assert not thought_block(answer) and message_block(answer)
     saved = [m.content for m in get_recent_messages(uid, 'anna_01', 12) if m.role == 'assistant']
