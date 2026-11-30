@@ -16401,7 +16401,6 @@ PHOTO_WAIT_KEYS = ('photo_url', 'paid_photo', 'set_completed', 'gallery',
 PHOTO_WAIT_NOTE_KEYS = ('reply', 'photo_block', 'photo_price', 'locked_tease')
 
 
-@_pings_app_reply
 def _d1_turn_notices(telegram_id: int, character_id: str) -> list[dict]:
     """First message of the day: streak step (+reward) and the sleep-hook gift."""
     from services import d1_growth
@@ -16419,6 +16418,7 @@ def _d1_turn_notices(telegram_id: int, character_id: str) -> list[dict]:
     return out
 
 
+@_pings_app_reply
 async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str,
                             text: str, extra: dict | None = None) -> web.Response:
     from services import spend_service

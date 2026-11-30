@@ -171,7 +171,7 @@ def test_the_push_line_is_localized_in_both_tables():
 
 def test_the_new_welcome_lives_under_his_gif():
     start = _block('async def start(message: types.Message',
-                   'await _send_welcome_banner(message, lang, welcome, start_keyboard(lang))')
+                   'await _send_welcome_banner(message, lang, welcome, auto_kb)')
     assert 'Идеальная девушка на вечер... или навсегда. 🔥' in start
     assert 'Что тебя ждет внутри:' in start
     assert '🌸 Два режима' in start and '📸 Живой контент' in start
@@ -179,7 +179,7 @@ def test_the_new_welcome_lives_under_his_gif():
     assert 'The perfect girl for tonight... or forever. 🔥' in start
     assert '⬇️ Поехали! ⬇️' in start
     # гифка осталась: текст по-прежнему едет подписью к баннеру
-    assert 'await _send_welcome_banner(message, lang, welcome, start_keyboard(lang))' in MAIN
+    assert 'await _send_welcome_banner(message, lang, welcome, auto_kb)' in MAIN
 
 
 def test_the_free_messages_line_repeats_the_real_cap():
