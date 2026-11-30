@@ -73,7 +73,8 @@ def collect(days: int = 7) -> dict:
                     'blur_tease_shown', 'blur_tease_invoice', 'uncensored_oto_shown',
                     'uncensored_oto_invoice', 'uncensored_oto_paid',
                     'onboarding_auto_chat_opened', 'onboarding_quick_reply_used',
-                    'sleep_hook_shown', 'sleep_hook_claimed', 'daily_streak_reward'):
+                    'sleep_hook_shown', 'sleep_hook_claimed', 'daily_streak_reward',
+                    'fantasy_photo_delivered', 'fantasy_v5s_delivered', 'fantasy_v10s_delivered'):
             out[key] = _events(s, since, key)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
@@ -182,6 +183,8 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· серия дней и крючок сна: обещаний сна {cnt("sleep_hook_shown")} '
         f'(забрали {cnt("sleep_hook_claimed")}) · награды серии {cnt("daily_streak_reward")}',
         f'· дожим через 90 с после 18+: {ev("adult_nudge_sent")}',
+        f'· фантазия: фото {cnt("fantasy_photo_delivered")} · видео 5с {cnt("fantasy_v5s_delivered")} · '
+        f'видео 10с {cnt("fantasy_v10s_delivered")}',
         f'· воронка: каталог открыт {ev("onboarding_catalog_opened")} · героиня выбрана {ev("onboarding_character_selected")}',
         f'· Девушка дня: {d["girlday_msgs"]} сообщений в приложении',
         f'· Агата: {d["agata"][0]} сообщений ({d["agata"][1]} чел.)',

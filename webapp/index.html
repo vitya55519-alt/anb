@@ -972,6 +972,23 @@
   .wishpanel .wp-body button { flex: 0 0 auto; border: 0; border-radius: 10px; padding: 0 14px; color: #fff;
     font-size: 13px; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
   .wishpanel .wp-body button:disabled { opacity: .5; }
+  /* V3.72.0: «✨ Твоя фантазия» card — three paid buttons under his text */
+  .fancard { align-self: stretch; max-width: 100%; box-sizing: border-box; margin: 6px 0; padding: 10px;
+    border: 1px solid rgba(255,140,190,.35); border-radius: 14px; background: var(--card); }
+  .fancard .fan-h { font-weight: 700; margin-bottom: 4px; }
+  .fancard .fan-t { font-size: 13px; opacity: .9; margin-bottom: 8px; word-break: break-word; }
+  .fancard .fan-b { display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 10px;
+    padding: 10px 4px; color: #fff; font-weight: 600; font-size: 12.5px; line-height: 1.25;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .fancard .fan-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .fancard .fan-b:disabled { opacity: .55; }
+  .fancard .fan-b.loading::after { content: ' ⏳'; }
+  .msg.fanwait { display: flex; align-items: center; gap: 6px; }
+  .fanwait .fw-dots i { display: inline-block; width: 5px; height: 5px; margin-left: 3px; border-radius: 50%;
+    background: currentColor; opacity: .3; animation: fwdot 1.2s infinite; }
+  .fanwait .fw-dots i:nth-child(2) { animation-delay: .2s; }
+  .fanwait .fw-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes fwdot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
   /* V3.167.27: «сделай чтобы кнопка возможности тоже сварачивалась» — the same
      fold for the «✨ Возможности» strip: a plain row with no glow. */
   .chat-input .featmenu.folded { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 7px 12px;
@@ -2301,6 +2318,10 @@ const L_EN = {
   wish_title: '✨ Fantasy', wish_ph: 'write what you want to see — any fantasy of yours',
   wish_go: 'Show', wish_fold: 'Show a cheaper frame later', wish_yours: 'Your fantasy',
   wish_refused: 'The generator won’t draw a frame like that — pick another plot',
+  fan_title: '✨ Your fantasy', fan_photo: '📸 Photo · 250 🍑', fan_v5: '🎬 Live video · 400 🍑', fan_v10: '🎞 Longer · 800 🍑',
+  fan_adult: 'Fantasy opens after you confirm you are 18+', fan_hot_ds: 'Describe a scene — photo or video', fan_from: 'from 250 🍑',
+  fan_wait_photo: ['Setting up the shot... 📸', 'Want to look extra pretty for you... ✨', 'Wait just a little bit, almost ready 😉'],
+  fan_wait_video: ['Turning on the camera and framing the shot... 🎬', 'Want to look prettier for you... 💋', 'Filming this just for you, wait a little... ✨', 'Just a couple more seconds — almost ready 😉'],
   cap_title: '✨ What shall we do?', cap_sub: 'Everything you can do with her besides texting', cap_close: 'Close',
   cap_photo: 'Pick a scene and she sends you her photo from there',
   cap_quest: '2–3 small tasks a day. Do them in the chat to grow closer and unlock stories',
@@ -2656,6 +2677,10 @@ const L_RU = {
   wish_title: '✨ Фантазия', wish_ph: 'напиши, что ты хочешь увидеть — любая твоя фантазия',
   wish_go: 'Показать', wish_fold: 'Потом покажу кадр подешевле', wish_yours: 'Твоя фантазия',
   wish_refused: 'Такой кадр генератор не рисует — выбери другой сюжет',
+  fan_title: '✨ Твоя фантазия', fan_photo: '📸 Фото · 250 🍑', fan_v5: '🎬 Живое видео · 400 🍑', fan_v10: '🎞 Длинное · 800 🍑',
+  fan_adult: 'Фантазия откроется после подтверждения 18+', fan_hot_ds: 'Опиши сцену — фото или видео', fan_from: 'от 250 🍑',
+  fan_wait_photo: ['Я настраиваю кадр... 📸', 'Хочу выглядеть для тебя особенно красивой... ✨', 'Подожди немножко, уже почти готово 😉'],
+  fan_wait_video: ['Включаю камеру и настраиваю кадр... 🎬', 'Хочу выглядеть красивее для тебя... 💋', 'Снимаю это специально для тебя, подожди немножко... ✨', 'Ещё пара секунд — уже почти готово 😉'],
   cap_title: '✨ Чем займёмся?', cap_sub: 'Всё, что можно делать с ней кроме переписки', cap_close: 'Закрыть',
   cap_photo: 'Выбери сцену, и она пришлёт своё фото оттуда',
   cap_quest: '2–3 маленьких задания на день. Выполняешь в чате — растёт близость и открываются истории',
@@ -4979,9 +5004,8 @@ function openHot18(c0) {
     ['plots', L.hot_plots, L.hot_plots_ds, P],
     ['call', L.hot_call, L.hot_call_ds, P],
   ];
-  if (!spicy) rows.push(['circle', L.hot_circle, L.hot_circle_ds, '<span class="pr">' + esc(L.hot_peach) + '</span>']);
-  rows.push(spicy ? ['video', L.feat_hot_circle, '', peach(PP('hot_circle'))]
-    : ['video', L.hot_video, L.hot_video_ds, '<span class="pr">' + esc(L.hot_peach) + '</span>']);
+  // V3.72.0: the old unpriced video rows are tied to «✨ Фантазия» (priced 🍑 buttons).
+  rows.push(['fantasy', L.wish_title, L.fan_hot_ds, '<span class="pr">' + esc(L.fan_from) + '</span>']);
   box.innerHTML = '<h3>' + esc(L.hot_h) + '</h3>'
     + (c ? '<div class="bond">' + esc(L.hot_sub_for) + ' ' + esc(c.name) + '</div>' : '')
     + rows.map(r => '<button class="hotrow" data-hot="' + r[0] + '"><span>' + esc(r[1]) +
@@ -5011,10 +5035,7 @@ function openHot18(c0) {
     if (k === 'fet') return inChat(openFetishSheet);
     if (k === 'plots') return inChat(openPlotSheet);
     if (k === 'call') return inChat(() => openCall(''));
-    // V3.165.0 (#107): with one product left on the row, the tap goes straight
-    // to it instead of opening the menu the row was copied from.
-    if (spicy) return inChat(() => requestMedia('hotcircle'));
-    return inChat(openCapSheet);
+    return inChat(openFantasy);
   });
 }
 
@@ -6314,60 +6335,110 @@ async function requestMedia(kind, scene, opts) {
   }
 }
 
-// ── V3.167.27 (владелец): «✨ Фантазия» — his own words become her frame ────
-// A separate product, not a fetishes variant: the backend /webapp/api/chat/wish
-// bills it on its own (first frame of a Moscow day is free, later ones cost
-// the same as a frame «наедине») and charges only after the frame is delivered.
-async function wishSend() {
+// ── V3.72.0: «✨ Фантазия» — his words become a card with three paid buttons ──
+// Photo 250 🍑, live video 5 s 400 🍑, longer video 10 s 800 🍑: bought peaches
+// only (the server charges before the render and refunds on a failure). The
+// card and the rotating «waiting» bubble live in the page only — nothing of
+// them is saved to the history, only the finished photo or video is.
+const FAN_CARDS = {};
+let FAN_SEQ = 0;
+function fanLabel(k) { return k === 'photo' ? L.fan_photo : (k === 'video5' ? L.fan_v5 : L.fan_v10); }
+function fanCardHtml(id, text) {
+  return '<div class="fancard" id="' + id + '"><div class="fan-h">' + esc(L.fan_title) + '</div>'
+    + '<div class="fan-t">' + esc(text) + '</div>'
+    + '<button class="fan-b" type="button" data-k="photo">' + esc(L.fan_photo) + '</button>'
+    + '<div class="fan-row"><button class="fan-b" type="button" data-k="video5">' + esc(L.fan_v5) + '</button>'
+    + '<button class="fan-b" type="button" data-k="video10">' + esc(L.fan_v10) + '</button></div></div>';
+}
+function fanWaitStart(kind, box) {
+  const phrases = kind === 'photo' ? L.fan_wait_photo : L.fan_wait_video;
+  const el = document.createElement('div');
+  el.className = 'msg bot fanwait' + (herAvatar() ? ' hav' : '');
+  el.innerHTML = herAvatar() + '<span class="fw-t"></span><span class="fw-dots"><i></i><i></i><i></i></span>';
+  el.querySelector('.fw-t').textContent = phrases[0];
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+  let i = 0;
+  let timer = null;
+  const tick = () => {
+    i = (i + 1) % phrases.length;
+    el.querySelector('.fw-t').textContent = phrases[i];
+    timer = setTimeout(tick, 6000 + Math.floor(Math.random() * 2000));
+  };
+  timer = setTimeout(tick, 6000 + Math.floor(Math.random() * 2000));
+  return { el: el, stop: () => { if (timer) clearTimeout(timer); timer = null; } };
+}
+async function fanRun(id, kind) {
+  const st = FAN_CARDS[id];
+  const card = document.getElementById(id);
+  if (!st || !card || st.busy[kind]) return;
+  if (!tg.initData) { toast(L.auth_short); return; }
+  if (!sameChat(st.chatId)) return;
+  const btn = card.querySelector('[data-k="' + kind + '"]');
+  const box = document.getElementById('chatMsgs');
+  st.busy[kind] = true;
+  btn.disabled = true;
+  btn.classList.add('loading');
+  const wait = fanWaitStart(kind, box);
+  try {
+    const r = await fetch('/webapp/api/chat/fantasy?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: st.chatId, text: st.text, kind: kind, frame: st.frame || '' }),
+    });
+    if (r.status === 401) { toast(L.auth_short); return; }
+    if (r.status === 400) { toast(L.wish_refused); return; }
+    if (r.status === 402) { quickBuy('photo', () => fanRun(id, kind)); return; }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 403) {
+      if (j.error === 'premium_required') { quickBuy('spicy'); return; }
+      toast(j.error === 'adult_required' ? L.fan_adult : (j.error === 'consent' ? L.consent_needed : L.locked));
+      return;
+    }
+    if (!sameChat(st.chatId)) return;
+    if (!j.ok) {
+      if (j.note) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(j.note) + '</div>');
+      else toast(j.reason || L.pic_gen_fail || L.reply_err);
+      if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
+      return;
+    }
+    wait.stop();
+    wait.el.remove();
+    box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.content, media_kind: j.kind, media_url: j.url, nude: false, ts: null }));
+    if (j.kind === 'photo') st.frame = j.url;
+    if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
+  } catch (e) {
+    toast(L.reply_err);
+  } finally {
+    wait.stop();
+    if (wait.el.parentNode) wait.el.remove();
+    st.busy[kind] = false;
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    box.scrollTop = box.scrollHeight;
+  }
+}
+function wishSend() {
   if (!CHAT) return;
-  if (mediaBusy) { toast(L.media_busy); return; }
   if (!tg.initData) { toast(L.auth_short); return; }
   const inp = document.getElementById('wishText');
   const text = (inp.value || '').trim();
   if (!text) { toast(L.wish_ph); return; }
-  const chatId = CHAT.id;
-  mediaBusy = true;
-  const btn = document.getElementById('wishGo');
-  btn.disabled = true;
   const box = document.getElementById('chatMsgs');
   const empty = box.querySelector('.chat-empty');
   if (empty) empty.remove();
-  box.insertAdjacentHTML('beforeend', chatBubble({ role: 'user', content: L.wish_yours + ': ' + text }));
-  box.insertAdjacentHTML('beforeend', `<div class="typing" id="wishTyping">${esc(L.media_wait_photo)}</div>`);
+  const id = 'fan' + (++FAN_SEQ);
+  FAN_CARDS[id] = { text: text, chatId: CHAT.id, frame: '', busy: {} };
+  box.insertAdjacentHTML('beforeend', fanCardHtml(id, text));
+  document.getElementById(id).querySelectorAll('.fan-b').forEach(b => b.addEventListener('click', () => fanRun(id, b.dataset.k)));
   box.scrollTop = box.scrollHeight;
-  try {
-    const r = await fetch('/webapp/api/chat/wish?init_data=' + encodeURIComponent(tg.initData), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ character_id: chatId, text: text }),
-    });
-    if (r.status === 401) { toast(L.auth_short); return; }
-    if (r.status === 400) { toast(L.wish_refused); return; }
-    if (r.status === 402) { quickBuy('wish', wishSend); return; }
-    if (r.status === 403) {
-      const j = await r.json().catch(() => ({}));
-      if (j.error === 'premium_required') { quickBuy('wish', wishSend); return; }
-      toast(j.error === 'consent' ? L.consent_needed : L.locked);
-      return;
-    }
-    const j = await r.json();
-    if (!j.ok) { toast(j.error === 'wish_refused' ? L.wish_refused : (j.reason || L.pic_gen_fail || L.reply_err)); return; }
-    // His other chat may have opened while this frame was rendering — the
-    // bubble stays in the dialog it belongs to (same rule as requestMedia).
-    if (!sameChat(chatId)) return;
-    box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.content, media_kind: j.kind, media_url: j.url, nude: !!j.nude, ts: null }));
-    box.scrollTop = box.scrollHeight;
-    if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
-    if (j.set_completed > 0) toast(L.collect_done);
-    inp.value = '';
-  } catch (e) {
-    toast(L.reply_err);
-  } finally {
-    const t = document.getElementById('wishTyping');
-    if (t) t.remove();
-    mediaBusy = false;
-    btn.disabled = false;
-  }
+  inp.value = '';
+}
+function openFantasy() {
+  setFold(wishPanel, 'wish_fold', false);
+  document.getElementById('lbWishCost').textContent = '';
+  const inp = document.getElementById('wishText');
+  if (inp) inp.focus();
 }
 document.getElementById('wishGo').addEventListener('click', wishSend);
 document.getElementById('wishText').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); wishSend(); } });

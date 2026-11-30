@@ -243,14 +243,14 @@ def test_the_panel_sits_above_the_features_strip_and_folds():
 
 
 def test_the_panel_talks_to_its_own_door():
-    fn = _block('async function wishSend() {', '// V3.167.27: both strips fold', SPA)
-    assert "'/webapp/api/chat/wish?init_data='" in fn
-    assert 'character_id: chatId' in fn
-    assert 'if (!sameChat(chatId)) return;' in fn
-    assert "r.status === 402" in fn and "quickBuy('wish', wishSend)" in fn
+    # V3.72.0: the panel now drops a card with three paid buttons; the old
+    # /chat/wish route stays on the server, the card talks to /chat/fantasy.
+    fn = _block('async function fanRun(id, kind) {', 'function openFantasy() {', SPA)
+    assert "'/webapp/api/chat/fantasy?init_data='" in fn
+    assert 'character_id: st.chatId' in fn
+    assert 'if (!sameChat(st.chatId)) return;' in fn
+    assert "r.status === 402" in fn and "quickBuy('photo'" in fn
     assert 'L.wish_refused' in fn
-    # полоса ввода кадра не занята, пока он печатает — свой busy-флаг тот же
-    assert 'if (mediaBusy) { toast(L.media_busy); return; }' in fn
 
 
 def test_the_strip_fold_is_reachable_in_both_states():
