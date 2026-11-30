@@ -117,8 +117,8 @@ def reserve(telegram_id: int, character_id: str, message_id: int, *, part: int =
         source = session.scalar(select(Message).where(
             Message.id == message_id, Message.user_id == user.id,
             Message.character_id == character_id, Message.role == 'assistant'))
-        if source is None:
-            return _error('not_found')
+        if source is None or getattr(source, 'origin', None) == 'system':
+            return _error('not_found')   # V3.71.8: system plates are never voiced
         row = session.scalar(select(MessageVoice).where(
             MessageVoice.user_id == user.id, MessageVoice.message_id == message_id,
             MessageVoice.part == part))

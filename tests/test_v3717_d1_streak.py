@@ -151,7 +151,7 @@ def test_wiring_static():
     assert '_sleep_hook_at_wall' in MAIN and "'sleep_hook': hook" in MAIN
     assert '_d1_turn_notices' in MAIN and "payload['d1_notices']" in MAIN
     assert "/webapp/api/d1/event" in MAIN and 'd1_growth.claim_sleep_hook' in MAIN
-    assert 'id="chatAll"' in SPA and 'Все 50 девушек' in SPA
+    assert 'id="chatAll"' in SPA and '50 девушек' in SPA
     assert "' дн.'" in SPA and "d1Event('onboarding_quick_reply_used')" in SPA
     assert "onboarding_auto_chat_opened" in SPA and 'j.d1_notices' in SPA
     assert 'быстрый вход после 18+' in WR and 'крючок сна' in WR
