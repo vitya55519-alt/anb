@@ -7129,11 +7129,11 @@ async def _blur_source(character_id: str):
 
 
 def _blur_keyboard(tease_id: str, has_peach: bool) -> InlineKeyboardMarkup:
-    from config import BLUR_TEASE_RUB
+    from config import BLUR_TEASE_RUB, BLUR_TEASE_PEACHES
     rub = InlineKeyboardButton(text=f'🔓 Открыть за {BLUR_TEASE_RUB} ₽', callback_data=f'blur_unlock_rub:{tease_id}')
     if has_peach:
         return InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text='🍑 Открыть за 1 персик', callback_data=f'blur_unlock_peach:{tease_id}')], [rub]])
+            [InlineKeyboardButton(text=f'🍑 Открыть за {BLUR_TEASE_PEACHES} 🍑', callback_data=f'blur_unlock_peach:{tease_id}')], [rub]])
     return InlineKeyboardMarkup(inline_keyboard=[
         [rub], [InlineKeyboardButton(text='🍑 Пополнить персики', callback_data='credits:open')]])
 
@@ -7154,7 +7154,8 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
         _BLUR_SEND_LOCKS[telegram_id] = _time.time()
         await asyncio.sleep(delay)
         uid = await asyncio.to_thread(ensure_user, telegram_id)
-        has_peach = await asyncio.to_thread(get_paid_peaches, telegram_id) >= PEACH_SCALE
+        from config import BLUR_TEASE_PEACHES
+        has_peach = await asyncio.to_thread(get_paid_peaches, telegram_id) >= BLUR_TEASE_PEACHES
         tease_id = await asyncio.to_thread(blur_tease.create, telegram_id, character_id)
         kb = _blur_keyboard(tease_id, has_peach)
         fid = blur_tease.cached_file_id(character_id)
@@ -7189,6 +7190,7 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
     from services.private_photo_service import (
         PrivatePhotoRequest, MOODS, generate_private_photo_real, build_private_photo_prompt)
     from services.character_dna_service import character_dna_context
+    from config import BLUR_TEASE_PEACHES
     spend_service.set_spend_user(telegram_id)
     getattr(spend_service, 'set_spend_source', lambda _s: None)('blur_unlock')
     uid = await asyncio.to_thread(ensure_user, telegram_id)
@@ -7207,9 +7209,9 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
             logger.warning('blur unlock render failed user=%s', telegram_id, exc_info=True)
     if not image:
         if method == 'peach':
-            await asyncio.to_thread(grant_photo_credits, telegram_id, PEACH_SCALE,
+            await asyncio.to_thread(grant_photo_credits, telegram_id, BLUR_TEASE_PEACHES,
                                     f'blur_refund:{tease_id}', bonus=False)
-            note = 'не вышло нарисовать кадр, персик вернула 💗 попробуй ещё раз'
+            note = 'не вышло нарисовать кадр, персики вернула 💗 попробуй ещё раз'
         else:
             note = 'кадр не получился, оплату вернём — напиши /support, я передам'
         await bot.send_message(telegram_id, note)
@@ -7248,12 +7250,13 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
 @dp.callback_query(F.data.startswith('blur_unlock_peach:'))
 async def blur_unlock_peach(cq: types.CallbackQuery):
     from services import blur_tease
+    from config import BLUR_TEASE_PEACHES
     tid = cq.from_user.id
     tease_id = cq.data.split(':', 1)[1]
     state = await asyncio.to_thread(blur_tease.claim, tid, tease_id)
     if not state:
         await cq.answer('это фото уже открыто или устарело', show_alert=True); return
-    if not await asyncio.to_thread(spend_peaches, tid, PEACH_SCALE, paid_only=True):
+    if not await asyncio.to_thread(spend_peaches, tid, BLUR_TEASE_PEACHES, paid_only=True):
         await asyncio.to_thread(blur_tease.release, tid, tease_id)
         await cq.answer('персиков не хватает', show_alert=True)
         await _send_peach_shop(cq.message, cq.from_user)

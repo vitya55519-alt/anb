@@ -138,6 +138,16 @@ def test_blur_payment_is_a_ledger_row_with_event():
             ProductEvent.user_id == uid, ProductEvent.event_name == 'blur_tease_unlocked'))
 
 
+def test_prices_aligned_to_one_dollar_and_blur_300_peaches():
+    assert config.UNCENSORED_UNLOCK_RUB == 90 and config.UNCENSORED_UNLOCK_STARS == 75
+    assert config.UNCENSORED_UNLOCK_USD == 1 and round(config.UNCENSORED_UNLOCK_USD * config.ROI_USD_RUB) == 90
+    assert config.BLUR_TEASE_PEACHES == 300
+    assert 'вместо 249 ₽' in uncensored_oto.TEXT_RU and '299' not in uncensored_oto.TEXT_RU
+    assert 'вместо 249 ₽' in SPA and '299 ₽ ' not in SPA.split('function openOtoSheet')[1][:2500]
+    assert 'BLUR_TEASE_PEACHES' in MAIN.split('async def blur_unlock_peach')[1].split('async def blur_unlock_rub')[0]
+    assert '>= BLUR_TEASE_PEACHES' in MAIN and 'Открыть за {BLUR_TEASE_PEACHES} 🍑' in MAIN
+
+
 def test_bot_wiring_prices_callbacks_and_webhook():
     assert "product == 'blur_photo_29'" in MAIN and "product == 'uncensored_oto_149'" in MAIN
     for cb in ("blur_unlock_peach:", "blur_unlock_rub:", "'oto:buy'", "'oto:no'", "credits:open"):

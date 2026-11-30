@@ -629,8 +629,8 @@ PLATEGA_PREMIUM_TRIAL_PRICE_RUB = max(1, int(os.getenv("PLATEGA_PREMIUM_TRIAL_PR
 # V3.169: «Без цензуры» (the 18+ mode) is a one-time purchase per account; Premium has it
 # included. Romance stays free. The ruble price goes through Platega, the other is Stars.
 UNCENSORED_UNLOCK_ENABLED = os.getenv("UNCENSORED_UNLOCK_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
-UNCENSORED_UNLOCK_RUB = max(1, int(os.getenv("UNCENSORED_UNLOCK_RUB", "50")))
-UNCENSORED_UNLOCK_STARS = max(1, int(os.getenv("UNCENSORED_UNLOCK_STARS", "50")))
+UNCENSORED_UNLOCK_RUB = max(1, int(os.getenv("UNCENSORED_UNLOCK_RUB", "90")))
+UNCENSORED_UNLOCK_STARS = max(1, int(os.getenv("UNCENSORED_UNLOCK_STARS", "75")))
 # V3.170: the same unlock paid in crypto — a flat dollar price.
 UNCENSORED_UNLOCK_USD = max(0.5, float(os.getenv("UNCENSORED_UNLOCK_USD", "1")))
 UNDRESS_ONE_ENABLED = os.getenv("UNDRESS_ONE_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
@@ -1243,6 +1243,8 @@ if not MINIMAX_API_KEY:
 # right after «Без цензуры».
 BLUR_TEASE_ENABLED = os.getenv("BLUR_TEASE_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
 BLUR_TEASE_RUB = int(os.getenv("BLUR_TEASE_RUB", "29"))
+# displayed peaches (photo_credits units): 300 🍑 ≈ 29 ₽ at the 1000 🍑 = 99 ₽ pack
+BLUR_TEASE_PEACHES = int(os.getenv("BLUR_TEASE_PEACHES", "300"))
 BLUR_TEASE_MIN_MESSAGES = int(os.getenv("BLUR_TEASE_MIN_MESSAGES", "6"))
 BLUR_TEASE_COOLDOWN_HOURS = int(os.getenv("BLUR_TEASE_COOLDOWN_HOURS", "24"))
 BLUR_TEASE_RADIUS = int(os.getenv("BLUR_TEASE_RADIUS", "28"))
