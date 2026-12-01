@@ -22607,6 +22607,10 @@ async def main():
             logger.info('greeting reply_text filled=%s', filled)
     except Exception:
         logger.exception('greeting reply sync failed')
+    try:
+        await asyncio.to_thread(greeting_service.sync_remove_borscht)
+    except Exception:
+        logger.exception('greeting borscht cleanup failed')
     # ТЗ V3.167.0 §4 («одна дверь — романтика»): the warm mode gets its own 15
     # cards — the same written-once mechanic, chips included, without a hidden
     # frame behind them. One-time fill, its own marker; his own cards untouched.

@@ -59,14 +59,14 @@ def _rows():
 
 
 def test_the_warm_set_is_fifteen_cards_of_one_line_and_two_moves():
-    assert len(gs.SEED_ROMANCE) == 15
+    assert len(gs.SEED_ROMANCE) == 14
     for text, chips in gs.SEED_ROMANCE:
         assert text.rstrip().endswith('?'), text
         assert 30 <= len(text) <= 300, text
         assert len(chips) == 2, text
         assert all(2 < len(c) <= 32 for c in chips), chips
-    assert len({t for t, _ in gs.SEED_ROMANCE}) == 15
-    assert len({c for _, ch in gs.SEED_ROMANCE for c in ch}) == 30
+    assert len({t for t, _ in gs.SEED_ROMANCE}) == 14
+    assert len({c for _, ch in gs.SEED_ROMANCE for c in ch}) == 28
 
 
 def test_no_warm_card_borrows_the_door_to_18():
@@ -79,10 +79,10 @@ def test_no_warm_card_borrows_the_door_to_18():
 
 
 def test_the_warm_fill_lands_once_and_only_in_normal_mode(monkeypatch):
-    assert _fill(monkeypatch) == 15
+    assert _fill(monkeypatch) == 14
     assert gs.sync_romance_seed() == 0            # второй прогон: строки уже есть
     rows = _rows()
-    assert len(rows) == 15
+    assert len(rows) == 14
     assert all(r.mode == 'normal' and r.character_id == 'all' for r in rows)
     # кадр за ними не стоит: ни скрытого промпта, ни реплики перед кадром
     assert all(not r.image_prompt and not r.reply_text for r in rows)
@@ -92,9 +92,9 @@ def test_the_warm_fill_lands_once_and_only_in_normal_mode(monkeypatch):
 def test_the_warm_fill_never_touches_what_he_wrote(monkeypatch):
     gid = gs.create('anna_01', 'normal', 'Моя тёплая карточка', ['Привет'])
     gs.create('all', 'spicy', 'Его spicy-строка', ['Покажи'], image_prompt='bedroom, lace lingerie')
-    assert _fill(monkeypatch) == 15
+    assert _fill(monkeypatch) == 14
     rows = _rows()
-    assert len(rows) == 17
+    assert len(rows) == 16
     assert next(r for r in rows if r.id == gid).message_text == 'Моя тёплая карточка'
     assert next(r for r in rows if r.mode == 'spicy').message_text == 'Его spicy-строка'
 
@@ -111,7 +111,7 @@ def test_the_spicy_resync_leaves_the_warm_rows_alone(monkeypatch):
 def test_a_woman_without_her_own_warm_card_uses_the_universal_one():
     # V3.167.1 (владелец, Q4): личных заготовок топ-6 в сиде нет — и тёплый, и
     # 18+ ход Анна берёт из универсального набора.
-    assert gs.ensure_seed() == 30
+    assert gs.ensure_seed() == 29
     warm = asyncio.run(gs.opening('anna_01', spicy=False))
     assert warm and warm['starter'] is False and not warm['reply']
     assert warm['text'].rstrip().endswith('?') and len(warm['buttons']) == 2
