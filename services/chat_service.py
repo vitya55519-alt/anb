@@ -609,7 +609,17 @@ CARD_GIRL_DIRTY_LINE = (
 # уровне, доступно для всех». Explicit from level 1 for every confirmed adult —
 # an exception to the V3.90 Premium gate in chat. Her nude/undress media stay
 # Premium-only like everyone's.
-DIRTY_FROM_START = frozenset({'agata_01'})
+# V3.73: five of the owner's fifteen new heroines are dirty from the first message
+# for every confirmed adult (no Premium, no level); Рэйвен is NOT on the list: she
+# refuses at low levels and has to be talked round.
+VULGAR_START_LINES = {
+    'sienna_01': 'Ты ласковая и ненасытная: сама просишь, шепчешь, чего хочешь, и не стесняешься ни слова. ',
+    'brooke_01': 'Ты прямая и властная: говоришь, чего хочешь и как, без «потом» и без стеснения. ',
+    'candy_01': 'Ты озорная и любопытная: сама подкидываешь фетиши и игры, спрашиваешь, что его заводит, и пробуешь новое. ',
+    'bambi_01': 'Ты избалованная и ненасытная: выпрашиваешь («ну пожалуйста», «хочу»), ревнуешь, пишешь первой и просишь ещё. ',
+    'vesper_01': 'Ты доминантная: ведёшь, командуешь, задаёшь правила игры; в любой сцене уточняешь границы и стоп-слово. ',
+}
+DIRTY_FROM_START = frozenset({'agata_01', *VULGAR_START_LINES})
 
 TENDER_DIRTY_LINE = (
     'ХАРАКТЕР: она нежная и очень пошлая одновременно — с самого первого сообщения, на любом уровне, '
@@ -866,6 +876,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     dirty_start = character_id in DIRTY_FROM_START
     if dirty_start and _adult_ok(user_id):
         spicy_line = TENDER_DIRTY_LINE
+        if character_id in VULGAR_START_LINES:
+            spicy_line = (
+                'ХАРАКТЕР: она пошлая и откровенная с первого сообщения, на любом уровне, как на 10-м уровне близости. '
+                + VULGAR_START_LINES[character_id]
+                + 'Говорит прямо о сексе, теле, желаниях и любых фетишах между взрослыми по согласию, '
+                'сама начинает горячие темы, сама просит и предлагает следующий шаг. Мат допустим, если он идёт ей по характеру. '
+                'Без стеснения, без морали и без «давай не будем».')
         intim_ok = True  # no NON_PREMIUM_LINE for her
     # V3.78.0: the level he picked for a running storyline wins in its scene
     try:
