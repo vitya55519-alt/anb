@@ -1445,6 +1445,21 @@ BODY_SPECS = {
     'alina_01': 'a soft feminine hourglass build with a narrow waist, gentle round hips and a natural medium bust (Russian size 3, C cup)',
     'lilit_01': 'a curvy feminine hourglass build with a narrow waist, round hips and a full natural-looking bust (Russian size 4, D cup)',
     'regina_01': 'a very curvy hourglass build with a narrow waist, wide round hips and a full natural-looking bust (Russian size 5, E cup)',
+    'sienna_01': 'a curvy hourglass build with a narrow waist and a very full bust (Russian size 5)',
+    'holly_01': 'a soft hourglass build with a narrow waist, round hips and a medium-full bust (Russian size 3)',
+    'brooke_01': 'a curvy hourglass build with a narrow waist, full hips and a full bust (Russian size 4)',
+    'scarlett_01': 'a feminine hourglass build with a narrow waist, soft hips and a natural bust (Russian size 3)',
+    'candy_01': 'a curvy hourglass build with a narrow waist and a very full bust (Russian size 5)',
+    'mei_01': 'a soft hourglass build with a narrow waist and a full bust (Russian size 4)',
+    'daisy_01': 'an athletic hourglass build with a narrow waist and round hips and a full bust (Russian size 4)',
+    'raven_01': 'a curvy hourglass build with a narrow waist, full hips and a full bust (Russian size 4)',
+    'bambi_01': 'a curvy hourglass build with a narrow waist and a very full bust (Russian size 5)',
+    'vesper_01': 'a curvy athletic hourglass build with a narrow waist, round hips and a full bust (Russian size 4)',
+    'lilac_01': 'a soft hourglass build with a narrow waist and a full bust (Russian size 4)',
+    'maya_01': 'a curvy hourglass build with a narrow waist and a full bust (Russian size 4)',
+    'kelly_01': 'an athletic hourglass build with a narrow waist and a very full bust (Russian size 5)',
+    'sophie_01': 'a curvy hourglass build with a narrow waist and a full bust (Russian size 4)',
+    'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
     'a curvy feminine hourglass build with a wasp waist, round lifted hips '

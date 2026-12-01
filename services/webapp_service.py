@@ -319,6 +319,21 @@ _FACE_REFERENCES = {
     'alina_01': ('references', 'alina', '00_alina_canonical_face.png'),
     'lilit_01': ('references', 'lilit', '00_lilit_canonical_face.png'),
     'regina_01': ('references', 'regina', '00_regina_canonical_face.png'),
+    'sienna_01': ('references', 'sienna', '00_sienna_canonical_face.png'),
+    'holly_01': ('references', 'holly', '00_holly_canonical_face.png'),
+    'brooke_01': ('references', 'brooke', '00_brooke_canonical_face.png'),
+    'scarlett_01': ('references', 'scarlett', '00_scarlett_canonical_face.png'),
+    'candy_01': ('references', 'candy', '00_candy_canonical_face.png'),
+    'mei_01': ('references', 'mei', '00_mei_canonical_face.png'),
+    'daisy_01': ('references', 'daisy', '00_daisy_canonical_face.png'),
+    'raven_01': ('references', 'raven', '00_raven_canonical_face.png'),
+    'bambi_01': ('references', 'bambi', '00_bambi_canonical_face.png'),
+    'vesper_01': ('references', 'vesper', '00_vesper_canonical_face.png'),
+    'lilac_01': ('references', 'lilac', '00_lilac_canonical_face.png'),
+    'maya_01': ('references', 'maya', '00_maya_canonical_face.png'),
+    'kelly_01': ('references', 'kelly', '00_kelly_canonical_face.png'),
+    'sophie_01': ('references', 'sophie', '00_sophie_canonical_face.png'),
+    'ivy_01': ('references', 'ivy', '00_ivy_canonical_face.png'),
 }
 
 
