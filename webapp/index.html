@@ -312,6 +312,9 @@
   .chat-head .duopill, .chat-head .allpill { max-width: none; overflow: visible; padding: 5px 8px;
     font-size: 12px; white-space: nowrap; flex-shrink: 0; }
   .chat-head .p, .chat-head .iconbtn, .chat-head .callbtn { flex-shrink: 0; }
+  /* V3.73.2: «Дуэт» and «50 девушек» stack one above the other so the name keeps its room */
+  .chat-head .duocol { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex-shrink: 0; }
+  .chat-head .duocol .duopill { text-align: center; }
   .chat-head .hd-who { min-width: 52px; flex: 1 1 0; overflow: hidden; white-space: nowrap; }
   .chat-head .lvlchip.strk { flex-shrink: 0; max-width: none; overflow: visible; font-size: 11px;
     padding: 4px 6px; white-space: nowrap; }
@@ -1686,8 +1689,10 @@
       <span class="lvlchip" id="chatLvl" style="display:none"></span>
       <span class="lvlchip strk" id="chatStreak" style="display:none"></span>
     </div>
-    <button class="duopill" id="chatInvite" type="button" style="display:none"></button>
-    <button class="duopill allpill" id="chatAll" type="button"></button>
+    <div class="duocol">
+      <button class="duopill" id="chatInvite" type="button" style="display:none"></button>
+      <button class="duopill allpill" id="chatAll" type="button"></button>
+    </div>
     <button class="callbtn" id="chatCall" type="button" title="Позвонить" aria-label="Позвонить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button>
   </div>
   <!-- V3.78.0: the running storyline: act, level and «Без ролей» -->

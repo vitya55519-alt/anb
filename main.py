@@ -20401,6 +20401,15 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
                 webapp_service.record_generation(telegram_id, 'fantasy', character_id, kind, filename)
             content = ('\U0001f48b \u0442\u0432\u043e\u044f \u0444\u0430\u043d\u0442\u0430\u0437\u0438\u044f' if user_lang(telegram_id) != EN
                        else '\U0001f48b your fantasy')
+            # V3.73.2: what he typed into «✨ Фантазия» lands in the dialogue as his own line,
+            # so the next answer (MiniMax) knows what he asked for and what she just sent.
+            try:
+                said = ' '.join(str(text or '').split())[:300]
+                if said:
+                    save_message(uid, character_id, 'user',
+                                 ('\u2728 ' + said), origin='user_input')
+            except Exception:
+                logger.warning('fantasy user line not saved user=%s', telegram_id, exc_info=True)
             save_message(uid, character_id, 'assistant', content, media_kind=media_kind, media_url=url)
             try:
                 track_event(uid, fantasy_service.DELIVERED_EVENT[kind], metadata={'character_id': character_id})
