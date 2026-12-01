@@ -1460,6 +1460,7 @@ BODY_SPECS = {
     'kelly_01': 'an athletic hourglass build with a narrow waist and a very full bust (Russian size 5)',
     'sophie_01': 'a curvy hourglass build with a narrow waist and a full bust (Russian size 4)',
     'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
+    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a very full bust (Russian size 5)',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
     'a curvy feminine hourglass build with a wasp waist, round lifted hips '
@@ -1592,8 +1593,9 @@ def _duo_identity_line(character_id: str, name: str) -> str:
     return (f' DUO: this persona is TWO adult women — {name} and {duo_name}'
             + (f' ({duo_desc})' if duo_desc else '')
             + '. Show BOTH of them together in the frame, exactly the two women of reference image 1 '
-            '(the left/right faces stay the same people), both faces clearly visible; the scene, outfit and pose '
-            'apply to both, each keeps her own face and hair.')
+            '(the left/right faces stay the same people), both faces clearly visible; the scene and pose '
+            'are shared, but each woman wears her OWN outfit — a different colour, cut and style, never the same '
+            'or matching clothes; each keeps her own face and hair.')
 
 
 def _character_identity_lock(character_id: str, seedream: bool = False, expression_key: str | None = None) -> tuple[str, str, str, str]:
@@ -1951,7 +1953,9 @@ def duo_head_lock(character_id: str, guest_id: str) -> str:
         f'Girl 2: {guest_name}, {_appearance_traits_en(guest_id)}. '
         'Both of them are inside this one photo, close together and interacting: a shoulder touch, one leaning on '
         'the other, a shared laugh, both faces visible. Never one woman alone in the frame, never a merged face, '
-        'never a third person; each keeps her own face, hair and figure.'
+        'never a third person; each keeps her own face, hair and figure. DIFFERENT OUTFITS: each girl wears her '
+        'own clothes in a different colour, cut and style — never identical, never matching, never the same '
+        'swimwear or lingerie set on both.'
     )
 
 # Задача 5: the intimate look and a public venue do not belong in one photo.

@@ -6,8 +6,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 IDS = ['sienna', 'holly', 'brooke', 'scarlett', 'candy', 'mei', 'daisy', 'raven', 'bambi', 'vesper',
-       'lilac', 'maya', 'kelly', 'sophie', 'ivy']
-VULGAR = {'sienna_01', 'brooke_01', 'candy_01', 'bambi_01', 'vesper_01'}
+       'lilac', 'maya', 'kelly', 'sophie', 'ivy', 'lexi']
+VULGAR = {'sienna_01', 'brooke_01', 'candy_01', 'bambi_01', 'vesper_01', 'lexi_01'}
 
 
 @pytest.mark.parametrize('f', IDS)

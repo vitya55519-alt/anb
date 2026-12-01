@@ -134,6 +134,7 @@ GEMINI_TTS_VOICES = {
     'kelly_01': 'Leda',
     'sophie_01': 'Kore',
     'ivy_01': 'Aoede',
+    'lexi_01': 'Sulafat',
 }
 GEMINI_FEMALE_VOICES = (
     'Leda', 'Kore', 'Aoede', 'Achernar', 'Autonoe',
@@ -204,6 +205,7 @@ GEMINI_TTS_MANNER = {
     'kelly_01': 'energetic, warm and direct, a confident cheerful tone, ',
     'sophie_01': 'clever, teasing and warm, a playful intelligent tone, ',
     'ivy_01': 'soft, teasing and quiet, a whispering playful tone, ',
+    'lexi_01': 'low, bold and teasing, a hot direct tone, ',
 }
 _DEFAULT_GEMINI_TTS_VOICE = GEMINI_TTS_VOICES['anna_01']
 

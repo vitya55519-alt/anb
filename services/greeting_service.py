@@ -176,9 +176,6 @@ SEED_ROMANCE = [
     ('Прошлась вдоль набережной, ветер в лицо, мысли почему-то про тебя. Теперь у меня две '
      'растрёпанные косички и одно признание: я скучала. А ты?',
      ['Я тоже скучал', 'Гуляем завтра?']),
-    ('Сварить борщ — полдела. Нужен кто-то, кто будет есть его и морщиться правильно. Я запомнила, '
-     'сколько тебе наливать. Приходишь?',
-     ['Приду на борщ', 'Сметаны побольше']),
 ]
 
 
@@ -564,3 +561,26 @@ def take_offer(telegram_id: int, character_id: str, text: str) -> dict | None:
     return {'greeting_id': int(offer['greeting_id']), 'image_prompt': prompt,
             'reply_text': str(offer.get('reply') or '') or reply_for(int(offer['greeting_id']))}
 
+
+
+# V3.73.3 (владелец: «порезать сметану»): строка про борщ убрана из набора, а в
+# проде она уже лежит — отдельная ОДНОРАЗОВАЯ чистка со своим флагом.
+_BORSCHT_KEY = 0
+_borscht_done = None  # DialogStore('greeting_borscht_v37303'), made on the first call
+
+
+def sync_remove_borscht() -> int:
+    global _borscht_done
+    if _borscht_done is None:
+        from services.dialog_store import DialogStore
+        _borscht_done = DialogStore('greeting_borscht_v37303')
+    if _borscht_done.get(_BORSCHT_KEY):
+        return 0
+    with SessionLocal() as s:
+        res = s.execute(sql_delete(CharacterGreeting).where(
+            CharacterGreeting.message_text.like('Сварить борщ%')))
+        s.commit()
+        removed = int(res.rowcount or 0)
+    _borscht_done[_BORSCHT_KEY] = True
+    logger.info('greeting borscht removed=%s', removed)
+    return removed

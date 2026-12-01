@@ -334,6 +334,7 @@ _FACE_REFERENCES = {
     'kelly_01': ('references', 'kelly', '00_kelly_canonical_face.png'),
     'sophie_01': ('references', 'sophie', '00_sophie_canonical_face.png'),
     'ivy_01': ('references', 'ivy', '00_ivy_canonical_face.png'),
+    'lexi_01': ('references', 'lexi', '00_lexi_canonical_face.png'),
 }
 
 

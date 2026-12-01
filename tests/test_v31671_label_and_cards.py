@@ -132,7 +132,7 @@ def test_telegram_photos_are_labelled_but_the_app_gift_is_not():
 def test_the_code_seeds_only_the_universal_hooks():
     assert not hasattr(gs, 'SEED_PERSONAL')
     _clear_table()
-    assert gs.ensure_seed() == 30
+    assert gs.ensure_seed() == 29
     assert gs.ensure_seed() == 0
     with SessionLocal() as s:
         rows = list(s.scalars(select(CharacterGreeting)))

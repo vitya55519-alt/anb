@@ -29,11 +29,11 @@ def clean_greetings():
 def test_seed_is_the_thirty_universal_cards_and_is_idempotent():
     # V3.167.1 (владелец, Q4): личных заготовок топ-6 в сиде больше нет — «пусть
     # топ-6 крутятся через 15 универсальных тизеров (all)». 15 spicy + 15 тёплых.
-    assert greeting_service.ensure_seed() == 30
+    assert greeting_service.ensure_seed() == 29
     assert greeting_service.ensure_seed() == 0
     with SessionLocal() as s:
         rows = list(s.scalars(select(CharacterGreeting)))
-    assert len([r for r in rows if r.character_id == 'all']) == 30
+    assert len([r for r in rows if r.character_id == 'all']) == 29
     assert not [r for r in rows if r.character_id != 'all']
     assert all(not r.photo_bytes for r in rows)
     assert {r.mode for r in rows} == {'spicy', 'normal'}
