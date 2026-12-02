@@ -836,10 +836,11 @@
     font-size: 16px; cursor: pointer;
   }
   /* V3.59.1: save-photo buttons — in the lightbox and under chat photos */
+  #lightbox .lbbar { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); left: 0; right: 0;
+    display: flex; justify-content: center; gap: 10px; padding: 0 12px; }
   #lightbox .lbdl {
-    position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    border: 0; border-radius: 22px; padding: 11px 22px; background: var(--accent); color: #fff;
-    font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+    border: 0; white-space: nowrap; border-radius: 22px; padding: 11px 14px; background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.4);
   }
   /* V3.61.7: actions under her photo */
   /* V3.152.1: owner ТЗ (Задача 1) — ровно два ряда: «🔥 Раздеть» на всю
@@ -939,7 +940,7 @@
   .lb-name { flex: 1; font-size: 14px; font-weight: 500; }
   .lb-views { font-size: 12px; color: var(--muted); }
   /* V3.39.0: media inside the in-app chat (photos / circles / voice) */
-  .msg img.m { display: block; max-width: 220px; width: 100%; border-radius: 12px; margin-top: 4px; background: var(--card2); }
+  .msg img.m { display: block; max-width: 200px; max-height: 220px; object-fit: cover; width: 100%; border-radius: 12px; margin-top: 4px; background: var(--card2); }
   .msg video.circle { display: block; width: 180px; height: 180px; object-fit: cover; border-radius: 50%; margin-top: 4px; background: #000; }
   .msg audio { display: block; width: 220px; margin-top: 4px; }
   .chat-media { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
@@ -1012,6 +1013,51 @@
   .capsheet { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
   .capsheet .box { width: 100%; max-height: 86vh; overflow: auto; background: #1d1424; border-radius: 20px 20px 0 0;
     padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,120,180,.3); }
+  /* V3.72.9: chat redesign — one-line header, chip row, ✨ sheet with tabs */
+  .chat-head { padding: 7px 10px; min-height: 52px; max-height: 56px; gap: 8px; }
+  .chat-head .hd-main { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+  .chat-head .hd-av { display: flex; align-items: center; flex-shrink: 0; }
+  .chat-head .hd-av .p { height: 38px; width: 38px; }
+  .chat-head .hd-av.duo .p { width: 36px; height: 36px; border: 2px solid rgba(26, 16, 35, 1); box-sizing: border-box; }
+  .chat-head .hd-av.duo .p2 { margin-left: -12px; }
+  .chat-head .hd-who { min-width: 0; flex: 1; }
+  .chat-head .hd-who .nm, .chat-head .hd-who .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+  .chat-head .hd-who .sub { font-size: 11.5px; }
+  .chat-head .lvlchip { display: none !important; }
+  .chat-head .allbtn { flex-shrink: 0; height: 34px; padding: 0 10px; border-radius: 17px; border: 1px solid rgba(255,140,190,.4);
+    background: rgba(255,255,255,.08); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .chat-head .callbtn { width: 36px; height: 36px; }
+  .chat-input { flex-direction: column; gap: 6px; padding-top: 6px; }
+  .chat-input .inrow { display: flex; align-items: center; gap: 8px; }
+  .chat-input .chiprow { display: flex; gap: 6px; height: 33px; overflow: hidden; transition: height .18s ease, opacity .18s ease, margin .18s ease; }
+  .chat-input .chiprow .cchip { flex: 1; min-width: 0; height: 33px; padding: 0 6px; font-size: 13px; font-weight: 600; white-space: nowrap;
+    border-radius: 17px; border: 1px solid rgba(255,140,190,.35); color: #fff;
+    background: linear-gradient(90deg, rgba(232,68,127,.28), rgba(180,76,255,.28)); }
+  .chat-input.kbd .chiprow { height: 0; opacity: 0; margin-top: -6px; pointer-events: none; }
+  .chat-input .sparkle { display: none; flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 17px;
+    background: linear-gradient(135deg, #ff4f8b, #a24bff); box-shadow: 0 0 12px rgba(255,79,139,.55); }
+  .chat-input.kbd .sparkle { display: block; }
+  .capsheet .box { max-height: 70vh; }
+  .capsheet .cap-grip { width: 38px; height: 4px; border-radius: 3px; background: rgba(255,255,255,.25); margin: -6px auto 8px; }
+  .capsheet .duorow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 8px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255,61,113,.25), rgba(162,75,255,.22)); border: 1px solid rgba(255,61,113,.4); }
+  .capsheet .duorow .dr-t { flex: 1; min-width: 0; font-weight: 700; font-size: 13.5px; }
+  .capsheet .duorow .dr-b { flex-shrink: 0; border: 0; border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+    color: #fff; background: rgba(255,255,255,.16); cursor: pointer; }
+  .capsheet .captabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .capsheet .captabs button { flex: 1; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 4px; border: 0; border-radius: 12px;
+    color: var(--muted); background: var(--card); cursor: pointer; }
+  .capsheet .captabs button.on { background: var(--accent); color: #fff; }
+  .capsheet .wishpanel .wp-head, .capsheet .wishpanel .wp-go { display: none; }
+  .capsheet .wishpanel.folded .wp-body { display: flex; }
+  .capsheet .fanrow3, .capsheet .fanrow2 { display: grid; gap: 6px; margin-top: 8px; }
+  .capsheet .fanrow3 { grid-template-columns: 1fr 1fr 1fr; }
+  .capsheet .fanrow2 { grid-template-columns: 1fr 1fr; }
+  .capsheet .fb { font: inherit; font-size: 12.5px; font-weight: 700; padding: 10px 4px; border-radius: 12px; border: 1px solid rgba(255,140,190,.35);
+    color: #fff; background: rgba(255,255,255,.08); cursor: pointer; }
+  .capsheet .fb.hot { background: linear-gradient(135deg, rgba(255,61,113,.3), rgba(162,75,255,.25)); }
+  .capsheet .fanrow3 .fb { white-space: pre-line; line-height: 1.25; }
+  .capsheet .fb:disabled { opacity: .5; }
   .capsheet .cap-h { text-align: center; font-weight: 700; font-size: 18px; }
   .capsheet .cap-sub { text-align: center; font-size: 12px; opacity: .7; margin: 4px 0 12px; }
   /* V3.166.8 (владелец, «красиво, дорого, компактно»): rows in two columns —
@@ -1675,29 +1721,35 @@
 <div id="lightbox">
   <button class="x" id="lbClose">✕</button>
   <img id="lbImg" alt="">
-  <button class="lbdl" id="lbDownload"></button>
+  <div class="lbbar">
+    <button class="lbdl" id="lbDownload"></button>
+    <button class="lbdl lbanim" id="lbAnimate" type="button" style="display:none"></button>
+  </div>
 </div>
 <!-- V3.35.0: in-app chat — tap a card opens the dialog (shared with the bot chat) -->
 <div class="overlay" id="chatview">
   <div class="chat-head">
     <button class="iconbtn" id="chatBack">‹</button>
-    <img class="p" id="chatPhoto" alt="" style="display:none">
-    <div class="p pdiv" id="chatEmoji">👩</div>
-    <div class="hd-who">
-      <div class="nm" id="chatName"></div>
-      <div class="sub" id="chatSub"></div>
-      <span class="lvlchip" id="chatLvl" style="display:none"></span>
-      <span class="lvlchip strk" id="chatStreak" style="display:none"></span>
+    <!-- V3.72.9: one-line header — avatar(s) + name + one status line are one tap
+         target (opens the ✨ sheet on its Duo row); the right side is just 👥 50 and the call. -->
+    <div class="hd-main" id="hdMain" role="button" tabindex="0">
+      <div class="hd-av" id="hdAv">
+        <img class="p" id="chatPhoto" alt="" style="display:none">
+        <div class="p pdiv" id="chatEmoji">👩</div>
+        <img class="p p2" id="chatPhoto2" alt="" style="display:none">
+      </div>
+      <div class="hd-who">
+        <div class="nm" id="chatName"></div>
+        <div class="sub" id="chatSub"></div>
+        <span class="lvlchip" id="chatLvl" style="display:none"></span>
+        <span class="lvlchip strk" id="chatStreak" style="display:none"></span>
+      </div>
     </div>
-    <div class="duocol">
-      <button class="duopill" id="chatInvite" type="button" style="display:none"></button>
-      <button class="duopill allpill" id="chatAll" type="button"></button>
-    </div>
+    <button class="allbtn" id="chatAll" type="button"></button>
     <button class="callbtn" id="chatCall" type="button" title="Позвонить" aria-label="Позвонить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button>
   </div>
   <!-- V3.78.0: the running storyline: act, level and «Без ролей» -->
   <div class="plotbar" id="plotBar" style="display:none"><span class="pbt" id="plotBarText"></span><button id="plotBarExit" type="button"></button></div>
-  <div class="guestbar" id="guestBar" style="display:none"></div>
   <!-- V3.166.10: «Анна написала» — пуш внутри приложения, тап уводит в её чат -->
   <div class="arrivedbar" id="arrivedBar" style="display:none"></div>
   <div class="chat-msgs" id="chatMsgs"></div>
@@ -1709,20 +1761,14 @@
          sheet where every feature has a one-line explanation. -->
     <!-- V3.167.27: «✨ Фантазия» — his own words, her photo. Open by default
          (owner: «по умолчанию открыто»), the fold is remembered per device. -->
-    <div id="wishPanel" class="wishpanel">
-      <button id="wishHead" class="wp-head" type="button">
-        <span class="wp-t" id="lbWishTitle"></span>
-        <span class="wp-cost" id="lbWishCost"></span>
-        <span class="wp-arrow">▾</span>
-      </button>
-      <div class="wishref" id="wishRef" style="display:none"><img id="wishRefImg" alt=""><span id="wishRefLb"></span><button id="wishRefX" type="button">✕</button></div>
-      <div class="wp-body">
-        <button id="wishAttach" class="wp-attach" type="button">📎</button>
-        <input id="wishText" maxlength="300">
-        <button id="wishGo" class="wp-go" type="button"></button>
-      </div>
+    <button id="featMenuBtn" class="featmenu" type="button" style="display:none"><span class="fm-t" id="lbFeatMenu"></span><span class="fm-s" id="lbFeatMenuSub"></span><span class="fm-arrow">▾</span></button>
+    <div class="chiprow" id="chipRow">
+      <button type="button" class="cchip" data-tab="fantasy" id="chipFantasy"></button>
+      <button type="button" class="cchip" data-tab="gifts" id="chipGifts"></button>
+      <button type="button" class="cchip" data-tab="more" id="chipMore"></button>
     </div>
-    <button id="featMenuBtn" class="featmenu" type="button"><span class="fm-t" id="lbFeatMenu"></span><span class="fm-s" id="lbFeatMenuSub"></span><span class="fm-arrow">▾</span></button>
+    <div class="inrow">
+    <button type="button" class="sparkle" id="sparkleBtn" aria-label="✨">✨</button>
     <div class="chat-field">
       <input id="chatText" maxlength="4000" placeholder="">
       <button id="chatAttach" class="inbtn" type="button" aria-label="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.4 20.1a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg></button>
@@ -1730,6 +1776,7 @@
     </div>
     <button id="chatSend" class="mic" type="button" aria-label="send"><svg class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg><svg class="ic-send" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg></button>
     <input type="file" id="chatFileIn" accept="image/*" style="display:none">
+    </div>
   </div>
 </div>
 <!-- V3.115.0: «📞 Позвонить» — the call screen (Premium: her voice + 18+, free: live Gemini) -->
@@ -1763,7 +1810,41 @@
 <!-- V3.72.8: «Настроение и подарки» -->
 <div class="capsheet" id="moodSheet" style="display:none"><div class="box" id="moodBox"></div></div>
 <!-- V3.64.0: «✨ Возможности» — every chat feature with what it does -->
-<div class="capsheet" id="capSheet" style="display:none"><div class="box">
+<div class="capsheet" id="capSheet" style="display:none"><div class="box" id="capBox">
+  <div class="cap-grip" id="capGrip"></div>
+  <!-- V3.72.9: one ✨ sheet. The Duo row is pinned on top; three tabs below. -->
+  <div class="duorow" id="duoRow"><span class="dr-t" id="duoRowT"></span><button type="button" class="dr-b" id="duoRowBtn"></button></div>
+  <div class="captabs" id="capTabs">
+    <button type="button" data-ctab="fantasy" id="capTabFantasy"></button>
+    <button type="button" data-ctab="gifts" id="capTabGifts"></button>
+    <button type="button" data-ctab="more" id="capTabMore"></button>
+  </div>
+  <div class="cap-pane" id="capPaneFantasy">
+    <div id="wishPanel" class="wishpanel">
+      <button id="wishHead" class="wp-head" type="button">
+        <span class="wp-t" id="lbWishTitle"></span>
+        <span class="wp-cost" id="lbWishCost"></span>
+        <span class="wp-arrow">▾</span>
+      </button>
+      <div class="wishref" id="wishRef" style="display:none"><img id="wishRefImg" alt=""><span id="wishRefLb"></span><button id="wishRefX" type="button">✕</button></div>
+      <div class="wp-body">
+        <button id="wishAttach" class="wp-attach" type="button">📎</button>
+        <input id="wishText" maxlength="300">
+        <button id="wishGo" class="wp-go" type="button"></button>
+      </div>
+    </div>
+    <div class="fanrow3">
+      <button type="button" class="fb" data-wk="video5" id="wishV5"></button>
+      <button type="button" class="fb" data-wk="video10" id="wishV10"></button>
+      <button type="button" class="fb" data-wk="photo" id="wishPh"></button>
+    </div>
+    <div class="fanrow2">
+      <button type="button" class="fb hot" data-wm="circle" id="wishCircle"></button>
+      <button type="button" class="fb hot" data-wm="hotcircle" id="wishSecret"></button>
+    </div>
+  </div>
+  <div class="cap-pane" id="capPaneGifts" style="display:none"></div>
+  <div class="cap-pane" id="capPaneMore" style="display:none">
   <div class="cap-h" id="capTitle"></div>
   <div class="cap-sub" id="capSub"></div>
   <!-- V3.139.0: owner ТЗ (Задача 4) — «Свидание втроем» is the first thing on
@@ -1801,6 +1882,8 @@
     <button id="featDate" class="gone"><span class="ic">💕</span><span class="tx"><span class="lb" id="lbFeatDate"></span><span class="ds" id="dsFeatDate"></span></span></button>
     <button id="featApt" class="gone"><span class="ic">🏠</span><span class="tx"><span class="lb" id="lbFeatApt"></span><span class="ds" id="dsFeatApt"></span></span></button>
     <button id="featVideo" class="gone"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbFeatVideo"></span><span class="ds" id="dsFeatVideo"></span></span></button>
+  </div>
+  <button type="button" class="hot" id="featLevel" style="width:100%;margin-top:8px"><span class="tx"><span class="lb" id="lbFeatLevel"></span></span></button>
   </div>
   <button class="cap-close" id="capClose" type="button"></button>
 </div></div>
@@ -2261,7 +2344,7 @@ const L_EN = {
   mode_pic: 'Picture', mode_video: 'Video',
   upload_photo: 'Own photo', upload_hint: 'JPG / PNG / WebP · up to 8 MB', upload_remove: 'Remove',
   video_prompt_ph: 'What happens in the video… (or just attach a photo)',
-  video_cost: 'One video — 2000 🍑', video_generate: 'Create video · 2000 🍑',
+  video_cost: 'One video — 500 🍑', video_generate: 'Create video · 500 🍑',
   video_wait: 'Rendering the video — 1–3 minutes…', video_fail: 'Could not make the video — try again',
   need_prompt_or_photo: 'Describe the scene or attach your own photo',
   // V3.55.0: «My videos» gallery + 🎬 motion presets.
@@ -2621,7 +2704,7 @@ const L_RU = {
   mode_pic: 'Картинка', mode_video: 'Видео',
   upload_photo: 'Своё фото', upload_hint: 'JPG / PNG / WebP · до 8 МБ', upload_remove: 'Убрать',
   video_prompt_ph: 'Что происходит в видео… (или просто приложи фото)',
-  video_cost: 'Одно видео — 2000 🍑', video_generate: 'Создать видео · 2000 🍑',
+  video_cost: 'Одно видео — 500 🍑', video_generate: 'Создать видео · 500 🍑',
   video_wait: 'Рендерю видео — 1–3 минуты…', video_fail: 'Не получилось создать видео — попробуй ещё раз',
   need_prompt_or_photo: 'Опиши сцену или приложи своё фото',
   // V3.55.0: галерея «Мои видео» + пресеты движения режима 🎬.
@@ -2812,7 +2895,7 @@ const L_OV = {
     mode_pic: 'Imagen', mode_video: 'Vídeo',
     upload_photo: 'Foto propia', upload_hint: 'JPG / PNG / WebP · máx. 8 MB', upload_remove: 'Quitar',
     video_prompt_ph: 'Qué pasa en el vídeo… (o solo adjunta una foto)',
-    video_cost: 'Un vídeo — 2000 🍑', video_generate: 'Crear vídeo · 2000 🍑',
+    video_cost: 'Un vídeo — 500 🍑', video_generate: 'Crear vídeo · 500 🍑',
     video_wait: 'Renderizando el vídeo — 1–3 minutos…', video_fail: 'No se pudo crear el vídeo — inténtalo de nuevo',
     need_prompt_or_photo: 'Describe la escena o adjunta tu foto',
     videos_title: 'Mis vídeos', videos_empty: 'Aún no hay vídeos: tus clips aparecerán aquí.',
@@ -2879,7 +2962,7 @@ const L_OV = {
     mode_pic: 'Immagine', mode_video: 'Video',
     upload_photo: 'Foto tua', upload_hint: 'JPG / PNG / WebP · max 8 MB', upload_remove: 'Rimuovi',
     video_prompt_ph: 'Cosa succede nel video… (o allega solo una foto)',
-    video_cost: 'Un video — 2000 🍑', video_generate: 'Crea video · 2000 🍑',
+    video_cost: 'Un video — 500 🍑', video_generate: 'Crea video · 500 🍑',
     video_wait: 'Rendering del video — 1–3 minuti…', video_fail: 'Impossibile creare il video — riprova',
     need_prompt_or_photo: 'Descrivi la scena o allega una tua foto',
     videos_title: 'Miei video', videos_empty: 'Ancora nessun video: i tuoi clip appariranno qui.',
@@ -2946,7 +3029,7 @@ const L_OV = {
     mode_pic: 'Image', mode_video: 'Vidéo',
     upload_photo: 'Ta photo', upload_hint: 'JPG / PNG / WebP · max 8 Mo', upload_remove: 'Retirer',
     video_prompt_ph: 'Ce qui se passe dans la vidéo… (ou joins juste une photo)',
-    video_cost: 'Une vidéo — 2000 🍑', video_generate: 'Créer la vidéo · 2000 🍑',
+    video_cost: 'Une vidéo — 500 🍑', video_generate: 'Créer la vidéo · 500 🍑',
     video_wait: 'Rendu de la vidéo — 1–3 minutes…', video_fail: 'Impossible de créer la vidéo — réessaie',
     need_prompt_or_photo: 'Décris la scène ou joins ta photo',
     videos_title: 'Mes vidéos', videos_empty: 'Pas encore de vidéo : tes clips apparaîtront ici.',
@@ -3013,7 +3096,7 @@ const L_OV = {
     mode_pic: '图片', mode_video: '视频',
     upload_photo: '自己的照片', upload_hint: 'JPG / PNG / WebP · 最大 8 MB', upload_remove: '移除',
     video_prompt_ph: '视频里发生什么…（也可以只附一张照片）',
-    video_cost: '一段视频 — 2000 🍑', video_generate: '创建视频 · 2000 🍑',
+    video_cost: '一段视频 — 500 🍑', video_generate: '创建视频 · 500 🍑',
     video_wait: '视频渲染中——需要 1–3 分钟…', video_fail: '视频创建失败——请重试',
     need_prompt_or_photo: '描述场景或附上自己的照片',
     videos_title: '我的视频', videos_empty: '还没有视频——你的短片会出现在这里。',
@@ -3080,7 +3163,7 @@ const L_OV = {
     mode_pic: '画像', mode_video: '動画',
     upload_photo: 'マイフォト', upload_hint: 'JPG / PNG / WebP · 最大8MB', upload_remove: '削除',
     video_prompt_ph: '動画で何が起きるか…（写真だけの添付でもOK）',
-    video_cost: '1本 — 2000 🍑', video_generate: '動画を作る · 2000 🍑',
+    video_cost: '1本 — 500 🍑', video_generate: '動画を作る · 500 🍑',
     video_wait: '動画レンダリング中——1〜3分かかります…', video_fail: '動画を作成できませんでした——もう一度お試しください',
     need_prompt_or_photo: 'シーンを説明するか写真を添付してください',
     videos_title: 'マイ動画', videos_empty: 'まだ動画がありません——クリップがここに表示されます。',
@@ -3145,7 +3228,7 @@ const L_OV = {
     mode_pic: 'ছবি', mode_video: 'ভিডিও',
     upload_photo: 'নিজের ছবি', upload_hint: 'JPG / PNG / WebP · সর্বোচ্চ 8 MB', upload_remove: 'সরাও',
     video_prompt_ph: 'ভিডিওতে কী হবে… (শুধু একটা ছবি দিলেও চলবে)',
-    video_cost: 'একটি ভিডিও — 2000 🍑', video_generate: 'ভিডিও তৈরি করো · 2000 🍑',
+    video_cost: 'একটি ভিডিও — 500 🍑', video_generate: 'ভিডিও তৈরি করো · 500 🍑',
     video_wait: 'ভিডিও তৈরি হচ্ছে — ১–৩ মিনিট লাগবে…', video_fail: 'ভিডিও তৈরি হলো না — আবার চেষ্টা করো',
     need_prompt_or_photo: 'দৃশ্যের বর্ণনা দাও অথবা একটা ছবি যোগ করো',
     videos_title: 'আমার ভিডিও', videos_empty: 'এখনও কোনো ভিডিও নেই — তোমার ক্লিপ এখানে দেখা যাবে।',
@@ -3217,7 +3300,7 @@ const L = LANG === 'ru' ? L_RU : Object.assign({}, L_EN, (L_OV[LANG] || {}));
 // numbers this page used to invent for itself. The thousands-separated printing
 // of a number stays the one `peachNum` the page has always had.
 const PP_FALLBACK = { explicit: 300, private: 300, cosplay: 300, undress: 300, series: 700,
-                      series_frames: 4, circle: 700, hot_circle: 2000, hot_pass_day: 500 };
+                      series_frames: 4, circle: 400, hot_circle: 500, hot_pass_day: 500 };
 function PP(key) {
   const p = (ME && ME.peach_prices) || {};
   const n = Number(p[key] != null ? p[key] : PP_FALLBACK[key]);
@@ -4693,7 +4776,8 @@ function openChat(c) {
   CHAT = c;
   document.getElementById('chatName').textContent = c.name;
   MOOD_SUB_TEXT = ''; MOOD = null;
-  document.getElementById('chatSub').textContent = c.custom ? L.made_badge : (c.status === 'premium' ? L.prem : L.active);
+  CHAT_BASE_SUB = c.custom ? L.made_badge : (c.status === 'premium' ? L.prem : L.active);
+  chatHeadRender();
   setTimeout(() => moodRefresh(c.id), 400);
   const ph = document.getElementById('chatPhoto');
   const em = document.getElementById('chatEmoji');
@@ -4833,6 +4917,31 @@ document.addEventListener('click', e => {
 // V3.60.9: «хочется видеть, что визуал идёт» — level, passion, trust and how
 // much is left to the next level, one tap from the chat header.
 let CHAT_LEVEL = null;
+let CHAT_BASE_SUB = '';
+// V3.72.9: one status line under the name — «😊 рада · ❤️ 4 ур. · 🔥 3д».
+function chatSubText() {
+  const parts = [MOOD_SUB_TEXT || CHAT_BASE_SUB || ''];
+  if (CHAT && CHAT_LEVEL && CHAT_LEVEL.cid === CHAT.id && CHAT_LEVEL.level) {
+    parts.push('❤️ ' + CHAT_LEVEL.level + (LANG === 'ru' ? ' ур.' : ' lvl'));
+    const d = Number(CHAT_LEVEL.streak) || 0;
+    if (d > 1) parts.push('🔥 ' + d + (LANG === 'ru' ? 'д' : 'd'));
+  }
+  return parts.filter(Boolean).join(' · ');
+}
+// Single girl: one 38px avatar and her name. Duo: two overlapped 36px avatars and «Имя1 + Имя2».
+function chatHeadRender() {
+  if (!CHAT) return;
+  const g = CHAT.guest || null;
+  const av = document.getElementById('hdAv');
+  const p2 = document.getElementById('chatPhoto2');
+  document.getElementById('chatName').textContent = g ? (CHAT.name + ' + ' + g.name) : CHAT.name;
+  if (av) av.classList.toggle('duo', !!g);
+  if (p2) {
+    if (g && g.photo) { p2.src = g.photo; p2.style.display = 'block'; } else { p2.style.display = 'none'; }
+  }
+  const sub = document.getElementById('chatSub');
+  if (sub && !document.getElementById('chatTyping')) sub.textContent = chatSubText();
+}
 async function loadChatLevel(characterId) {
   const chip = document.getElementById('chatLvl');
   try {
@@ -4859,6 +4968,7 @@ async function loadChatLevel(characterId) {
       strk.title = days > 1 ? 'серия: ' + days + ' дн. подряд' : '';
       strk.style.display = days > 1 ? '' : 'none';
     }
+    chatHeadRender();
     if (prev && j.level > prev) toast('🎉 новый уровень: ' + j.level + ' · ' + j.title);
   } catch (e) { /* the chip is optional */ }
 }
@@ -5139,18 +5249,12 @@ async function openCharTune(c) {
 // V3.61.2: «позвать в чат» — invite another girl into this chat; both answer,
 // each line starting with her name. The bar above the chat sends her away.
 function renderGuest(characterId, guest, canInvite) {
-  const btn = document.getElementById('chatInvite');
-  const bar = document.getElementById('guestBar');
+  // V3.72.9: the header strip and the header pill are gone — the header shows
+  // both avatars, the sheet's pinned Duo row carries the buttons.
+  CHAT_DUO_CAN = canInvite;
+  chatHeadRender();
+  duoRowRender();
   const banner = document.getElementById('featDuo');
-  if (btn) {
-    btn.style.display = canInvite ? '' : 'none';
-    // V3.71.10: the header is one line on a 360px phone: a short label, the full
-    // sentence stays in the title.
-    btn.textContent = (guest ? '❌ ' : '👯 ') + (LANG === 'ru' ? 'Дуэт' : 'Duo');
-    btn.title = guest ? L.duo_leave : L.duo_call;
-    if (guest) btn.classList.add('leave'); else btn.classList.remove('leave');
-    btn.onclick = () => (guest ? setGuest(characterId, '') : openGuestPicker(characterId));
-  }
   if (banner) {
     // V3.139.0: the same state on «Чем займёмся?» — the banner is the first
     // thing he sees there, so it flips with the pill instead of duplicating it.
@@ -5175,12 +5279,25 @@ function renderGuest(characterId, guest, canInvite) {
     document.getElementById('dsFeatDuoVideo').textContent =
       L.duo_video_sub + ' · ' + peachNum((ME && ME.duo_video_peaches) || PP('hot_circle')) + ' 🍑';
   }
-  if (!bar) return;
-  if (!guest) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
-  bar.innerHTML = '<img src="' + esc(guest.photo) + '" alt=""><span>' + esc(L.guest_in_chat(guest.name)) + '</span>'
-    + '<button class="x" id="guestOut">' + esc(L.duo_leave) + '</button>';
-  bar.style.display = 'flex';
-  document.getElementById('guestOut').onclick = () => setGuest(characterId, '');
+}
+let CHAT_DUO_CAN = true;
+function duoRowRender() {
+  const t = document.getElementById('duoRowT');
+  const b = document.getElementById('duoRowBtn');
+  const row = document.getElementById('duoRow');
+  if (!t || !b || !row || !CHAT) return;
+  const g = CHAT.guest || null;
+  row.style.display = (g || CHAT_DUO_CAN) ? 'flex' : 'none';
+  const id = CHAT.id;
+  if (g) {
+    t.textContent = '👯 ' + (LANG === 'ru' ? 'Дуэт: ' : 'Duo: ') + CHAT.name + ' + ' + g.name;
+    b.textContent = '✕ ' + (LANG === 'ru' ? 'Убрать ' : 'Remove ') + g.name;
+    b.onclick = () => setGuest(id, '');
+  } else {
+    t.textContent = '👯 ' + (LANG === 'ru' ? 'Дуэт' : 'Duo');
+    b.textContent = '+ ' + (LANG === 'ru' ? 'Позвать вторую' : 'Invite her friend');
+    b.onclick = () => { closeCapSheet(); openGuestPicker(id); };
+  }
 }
 
 async function openGuestPicker(characterId) {
@@ -5515,7 +5632,7 @@ async function sendChat(retryText, eventAction) {
       // the answer is her card, not a toast. His text goes back into the input
       // so tomorrow he can just press send again.
       const t = document.getElementById('chatTyping'); if (t) t.remove();
-      if (sub) sub.textContent = (MOOD_SUB_TEXT || subWas);
+      if (sub) sub.textContent = chatSubText();
       // V3.71.7: «уснула» — her promise for tomorrow morning goes under the card.
       const lj = await r.json().catch(() => ({}));
       if (lj && lj.sleep_hook) {
@@ -5541,7 +5658,7 @@ async function sendChat(retryText, eventAction) {
   } finally {
     const typing = document.getElementById('chatTyping');
     if (typing) typing.remove();
-    if (sub) sub.textContent = (MOOD_SUB_TEXT || subWas);
+    if (sub) sub.textContent = chatSubText();
     chatBusy = false;
     input.focus();
   }
@@ -5713,6 +5830,14 @@ function insertChatReply(j, chatId) {
     const pn = n => String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
     box.insertAdjacentHTML('beforeend', `<div class="chat-offer"><button class="mchip" data-cmedia="circle">${esc(L.co_circle || '🎥')} · ${esc(pn(co.circle_price))} 🍑</button></div>`);
     if (co.hot) box.lastElementChild.insertAdjacentHTML('beforeend', `<button class="mchip on" data-cmedia="hotcircle">${esc(L.co_hot || '🔥')} · ${esc(pn(co.hot_price))} 🍑</button>`);
+  }
+  // V3.72.9: the one rare native video button (server decides when; one tap = the usual buy flow).
+  if (j.native_nudge && j.native_nudge.offer) {
+    const nn = j.native_nudge;
+    const hotN = nn.kind === 'hotcircle';
+    const lab = hotN ? ('🤫 ' + (LANG === 'ru' ? 'Тайное видео' : 'Secret video')) : ('⭕ ' + (LANG === 'ru' ? 'Записать кружочек' : 'Record a circle'));
+    box.insertAdjacentHTML('beforeend', '<div class="chat-offer"><button class="mchip on" type="button" data-cmedia="' + esc(nn.kind) +
+      '" data-nudge="' + esc(nn.offer) + '">' + esc(lab + ' · ' + peachNum(nn.price || 0) + ' 🍑') + '</button></div>');
   }
   // V3.72.7: strip-game invitation (server decides when: msg 10-12, then every 15-20).
   if (j.strip_offer) stripOfferShow(chatId);
@@ -6258,8 +6383,9 @@ document.addEventListener('click', e => {
   const b = e.target && e.target.closest ? e.target.closest('[data-cmedia]') : null;
   if (!b) return;
   const kind = b.getAttribute('data-cmedia');
+  const nudge = b.getAttribute('data-nudge') || '';
   if (b.parentNode) b.parentNode.remove();
-  requestMedia(kind);
+  requestMedia(kind, '', nudge ? { nudge: nudge } : undefined);
 });
 
 document.addEventListener('click', async e => {
@@ -6319,7 +6445,7 @@ async function requestMedia(kind, scene, opts) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: chatId, kind: kind, scene: scene || '', joint: !!opts.joint,
-                             theme_text: opts.theme_text || '' }),
+                             nudge: opts.nudge || '', theme_text: opts.theme_text || '' }),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 402) {
@@ -6419,9 +6545,7 @@ function moodApply(m) {
   const sub = document.getElementById('chatSub');
   if (!m || !sub) return;
   MOOD_SUB_TEXT = m.emoji + ' ' + m.label;
-  sub.textContent = MOOD_SUB_TEXT;
-  sub.style.cursor = 'pointer';
-  sub.onclick = moodSheetOpen;
+  sub.textContent = chatSubText();
 }
 function moodNotice(change) {
   const box = document.getElementById('chatMsgs');
@@ -6538,7 +6662,7 @@ async function moodSendGift(giftId, chatId) {
   }
 }
 const _fmg = document.getElementById('featMoodGift');
-if (_fmg) _fmg.addEventListener('click', () => { document.getElementById('capSheet').style.display = 'none'; moodSheetOpen(); });
+if (_fmg) _fmg.addEventListener('click', () => { openCapSheet('gifts', 'chip'); });
 // V3.72.7: «Игра на раздевание» — the server drives every step and returns
 // {text, phrase, photo_url, buttons:[{act,arg,label}]}; this only draws them.
 let STRIP_BUSY = false;
@@ -6657,7 +6781,7 @@ async function fanRun(id, kind) {
     box.scrollTop = box.scrollHeight;
   }
 }
-function wishSend() {
+function wishSend(kind) {
   if (!CHAT) return;
   if (!tg.initData) { toast(L.auth_short); return; }
   const inp = document.getElementById('wishText');
@@ -6673,6 +6797,8 @@ function wishSend() {
   box.scrollTop = box.scrollHeight;
   inp.value = '';
   wishRefClear();
+  closeCapSheet();
+  if (kind) fanRun(id, kind);
 }
 // 📎: only her own photos from this chat (no uploads from the phone — no real
 // people go to the uncensored model). The picked photo is the video's first frame.
@@ -6716,8 +6842,9 @@ function openFantasy() {
   const inp = document.getElementById('wishText');
   if (inp) inp.focus();
 }
-document.getElementById('wishGo').addEventListener('click', wishSend);
+document.getElementById('wishGo').addEventListener('click', () => wishSend());
 document.getElementById('wishText').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); wishSend(); } });
+document.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => wishSend(b.dataset.wk)));
 
 // V3.167.27: both strips fold — the fantasy panel open by default, «Возможности»
 // as it was; the choice is remembered on this device.
@@ -6730,7 +6857,7 @@ function isFolded(key) {
 }
 const wishPanel = document.getElementById('wishPanel');
 const featMenuBtnEl = document.getElementById('featMenuBtn');
-setFold(wishPanel, 'wish_fold', isFolded('wish_fold'));
+setFold(wishPanel, 'wish_fold', false);
 setFold(featMenuBtnEl, 'feat_fold', isFolded('feat_fold'));
 // A panel folded on a previous visit must say so from the first frame, not
 // only after he taps the header.
@@ -8490,7 +8617,7 @@ async function generatePicture() {
 }
 
 // V3.54.0: «🎬 Видео» — animate the uploaded photo (or, with no photo, a frame
-// rendered from the prompt server-side). Charged 2000 🍑 only after a success.
+// rendered from the prompt server-side). Charged 500 🍑 only after a success.
 async function generateStudioVideo() {
   const btn = document.getElementById('vidGen');
   if (btn && btn.disabled) return;
@@ -9811,7 +9938,7 @@ async function deleteCreatorCharacter(id) {
   }
 }
 // V3.71.7: the full catalogue is one tap away from any dialog.
-document.getElementById('chatAll').textContent = LANG === 'ru' ? '👗 50 девушек' : '👗 50 girls';
+document.getElementById('chatAll').textContent = '👥 50';
 document.getElementById('chatAll').addEventListener('click', () => {
   document.getElementById('chatBack').click();
   showTab('characters');
@@ -9925,13 +10052,131 @@ document.getElementById('plotSheetClose').addEventListener('click', () => { docu
 document.getElementById('plotSheet').addEventListener('click', (e) => { if (e.target.id === 'plotSheet') e.target.style.display = 'none'; });
 // V3.64.0: the «✨ Возможности» sheet — tapping a row closes it, then the row's
 // own listener above opens that feature as before.
-function openCapSheet() { document.getElementById('capSheet').style.display = 'flex'; }
+let CAP_TAB = 'fantasy';
+function capLabels() {
+  const ru = LANG === 'ru';
+  const g = id => document.getElementById(id);
+  g('chipFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
+  g('chipGifts').textContent = '🎁 ' + (ru ? 'Подарок' : 'Gift');
+  g('chipMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
+  g('capTabFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
+  g('capTabGifts').textContent = '🎁 ' + (ru ? 'Подарки' : 'Gifts');
+  g('capTabMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
+  g('wishV5').textContent = '🎬 ' + (ru ? 'Видео 5с' : 'Video 5s') + '\n400 🍑';
+  g('wishV10').textContent = '🎞 10' + (ru ? 'с' : 's') + '\n800 🍑';
+  g('wishPh').textContent = '📸 ' + (ru ? 'Фото' : 'Photo') + '\n250 🍑';
+  g('wishCircle').textContent = '⭕ ' + (ru ? 'Кружочек' : 'Circle') + ' · ' + peachNum(PP('circle'));
+  g('wishSecret').textContent = '🤫 ' + (ru ? 'Тайное видео' : 'Secret video') + ' · ' + peachNum(PP('hot_circle'));
+  g('lbFeatLevel').textContent = '❤️ ' + (ru ? 'Уровень отношений' : 'Relationship level');
+}
+function capTabSet(tab) {
+  CAP_TAB = tab;
+  ['fantasy', 'gifts', 'more'].forEach(t => {
+    const pane = document.getElementById('capPane' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (pane) pane.style.display = t === tab ? '' : 'none';
+  });
+  document.querySelectorAll('#capTabs [data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === tab));
+  if (tab === 'gifts') capGiftsRender();
+}
+function capGiftsRender() {
+  const bx = document.getElementById('capPaneGifts');
+  if (!bx || !CHAT) return;
+  const m = (MOOD && MOOD.mood) || { emoji: '😌', label: 'спокойна' };
+  const gifts = (MOOD && MOOD.gifts) || [];
+  let h = '<div class="cap-sub">' + esc(m.emoji + ' ' + m.label + ' · подарки и тёплые слова поднимают настроение, грубость его роняет') + '</div><div class="chat-media">';
+  gifts.forEach(g => {
+    h += '<button type="button" class="hot" data-gift="' + esc(g.id) + '"><span class="ic">' + esc(g.emoji) + '</span><span class="tx"><span class="lb">' +
+      esc(g.title) + '</span><span class="ds">' + esc(String(g.peaches) + ' 🍑') + '</span></span></button>';
+  });
+  h += '</div>';
+  if (MOOD && MOOD.is_admin) {
+    h += '<div class="cap-sub">' + esc('админ: задать настроение') + '</div><div class="chat-offer">';
+    ['angry', 'offended', 'calm', 'happy', 'aroused'].forEach(st => {
+      h += '<button type="button" class="mchip" data-set="' + st + '">' + esc(st) + '</button>';
+    });
+    h += '</div>';
+  }
+  bx.innerHTML = h;
+  const id = CHAT.id;
+  bx.querySelectorAll('[data-gift]').forEach(b => b.addEventListener('click', () => { closeCapSheet(); moodSendGift(b.dataset.gift, id); }));
+  bx.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', async () => {
+    const { j } = await moodPost('/webapp/api/mood', { character_id: id, action: 'set', state: b.dataset.set });
+    if (j.ok) { MOOD = Object.assign(MOOD || {}, j); moodApply(j.mood); moodReconcileBtn(!!j.reconcile, id); capGiftsRender(); }
+  }));
+  if (!MOOD) moodRefresh(id).then(() => { if (CAP_TAB === 'gifts' && MOOD) capGiftsRender(); });
+}
+function openCapSheet(tab, from) {
+  if (!CHAT) return;
+  tab = (tab === 'gifts' || tab === 'more') ? tab : 'fantasy';
+  capLabels();
+  duoRowRender();
+  capTabSet(tab);
+  const sh = document.getElementById('capSheet');
+  sh.style.display = 'flex';
+  document.getElementById('capBox').style.transform = '';
+  if (tg.initData) {
+    fetch('/webapp/api/ui-event?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'chat_sheet_opened', tab: tab, from: from || 'chip', character_id: CHAT.id }),
+    }).catch(() => {});
+  }
+}
 function closeCapSheet() { document.getElementById('capSheet').style.display = 'none'; }
+capLabels();
+// Tabs, chips, the ✨ round button and the header block all open the same sheet.
+document.querySelectorAll('#capTabs [data-ctab]').forEach(b => b.addEventListener('click', () => capTabSet(b.dataset.ctab)));
+document.querySelectorAll('#chipRow [data-tab]').forEach(b => b.addEventListener('click', () => openCapSheet(b.dataset.tab, 'chip')));
+document.getElementById('hdMain').addEventListener('click', () => openCapSheet('fantasy', 'header_duet'));
+document.getElementById('featLevel').addEventListener('click', (e) => { e.stopPropagation(); closeCapSheet(); openLevelSheet(); });
+document.querySelectorAll('[data-wm]').forEach(b => b.addEventListener('click', () => { closeCapSheet(); requestMedia(b.dataset.wm); }));
+// Swipe down on the grip / top of the sheet closes it.
+(function () {
+  const box = document.getElementById('capBox');
+  let y0 = null;
+  box.addEventListener('touchstart', (e) => { y0 = (box.scrollTop <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; }, { passive: true });
+  box.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    if (dy > 0) box.style.transform = 'translateY(' + dy + 'px)';
+  }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (y0 == null) return;
+    const dy = (e.changedTouches[0].clientY - y0);
+    y0 = null;
+    if (dy > 80) closeCapSheet(); else box.style.transform = '';
+  });
+})();
+// Keyboard: chips fold away and a round ✨ appears inside the input row.
+(function () {
+  const inp = document.getElementById('chatText');
+  const bar = document.querySelector('.chat-input');
+  let baseH = window.innerHeight;
+  let focus = false;
+  const vv = window.visualViewport;
+  function apply() {
+    const h = vv ? vv.height : window.innerHeight;
+    const shrunk = (baseH - h) > 120 || (tg.viewportHeight && tg.viewportStableHeight && (tg.viewportStableHeight - tg.viewportHeight) > 120);
+    const on = focus || shrunk;
+    if (bar.classList.contains('kbd') === on) return;
+    bar.classList.toggle('kbd', on);
+    setTimeout(() => { const m = document.getElementById('chatMsgs'); if (m) m.scrollTop = m.scrollHeight; }, 220);
+  }
+  inp.addEventListener('focus', () => { focus = true; apply(); });
+  inp.addEventListener('blur', () => { focus = false; setTimeout(apply, 120); });
+  if (vv) vv.addEventListener('resize', apply);
+  window.addEventListener('resize', () => { if (!bar.classList.contains('kbd')) baseH = Math.max(baseH, window.innerHeight); apply(); });
+  document.getElementById('sparkleBtn').addEventListener('click', () => {
+    inp.blur();
+    focus = false;
+    bar.classList.remove('kbd');
+    openCapSheet('fantasy', 'sparkle_kbd');
+  });
+})();
 // V3.167.27: the fold-arrow listener above owns the button now — the old
 // one-line listener here opened the sheet on every tap, including the arrow.
 document.getElementById('capClose').addEventListener('click', closeCapSheet);
 document.getElementById('capSheet').addEventListener('click', (e) => {
-  if (e.target.id === 'capSheet' || e.target.closest('.chat-media button')) closeCapSheet();
+  if (e.target.id === 'capSheet' || e.target.closest('#capPaneMore .chat-media button')) closeCapSheet();
 });
 document.getElementById('featBack').addEventListener('click', closeFeature);
 document.getElementById('charBack').addEventListener('click', () => {
@@ -9958,10 +10203,60 @@ function authErrHtml() {
 
 // ── V3.43.0: full-screen lightbox — tap a photo and it opens ──────────────
 const lbRoot = document.getElementById('lightbox');
-function openLightbox(src) {
+function openLightbox(src, herFrame) {
   document.getElementById('lbImg').src = src;
+  // V3.72.9: «🎬 Оживить» only on her own frames from the chat feed.
+  const an = document.getElementById('lbAnimate');
+  an.style.display = (herFrame && CHAT) ? '' : 'none';
+  an.textContent = (LANG === 'ru' ? '🎬 Оживить · ' : '🎬 Animate · ') + '400 🍑';
+  an.dataset.frame = herFrame || '';
   lbRoot.classList.add('open');
 }
+let LB_ANIM_BUSY = false;
+async function lbAnimateRun() {
+  const an = document.getElementById('lbAnimate');
+  const frame = an.dataset.frame || '';
+  if (!CHAT || !frame || LB_ANIM_BUSY) return;
+  if (!tg.initData) { toast(L.auth_short); return; }
+  LB_ANIM_BUSY = true;
+  const chatId = CHAT.id;
+  lbRoot.classList.remove('open');
+  const box = document.getElementById('chatMsgs');
+  const wait = fanWaitStart('video5', box);
+  try {
+    const r = await fetch('/webapp/api/chat/fantasy?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: chatId, text: '', kind: 'video5', frame: frame, source: 'fullscreen' }),
+    });
+    if (r.status === 401) { toast(L.auth_short); return; }
+    if (r.status === 400) { toast(L.wish_refused); return; }
+    if (r.status === 402) { quickBuy('photo', () => { an.dataset.frame = frame; lbAnimateRun(); }); return; }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 403) {
+      if (j.error === 'premium_required') { quickBuy('spicy'); return; }
+      toast(j.error === 'adult_required' ? L.fan_adult : (j.error === 'consent' ? L.consent_needed : L.locked));
+      return;
+    }
+    if (!sameChat(chatId)) return;
+    if (!j.ok) {
+      if (j.note) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(j.note) + '</div>');
+      else toast(j.reason || L.pic_gen_fail || L.reply_err);
+      return;
+    }
+    wait.stop();
+    wait.el.remove();
+    box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.content, media_kind: j.kind, media_url: j.url, nude: false, ts: null }));
+    if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
+  } catch (e) {
+    toast(L.reply_err);
+  } finally {
+    wait.stop();
+    if (wait.el.parentNode) wait.el.remove();
+    LB_ANIM_BUSY = false;
+    box.scrollTop = box.scrollHeight;
+  }
+}
+document.getElementById('lbAnimate').addEventListener('click', (e) => { e.stopPropagation(); lbAnimateRun(); });
 document.getElementById('lbClose').addEventListener('click', () => lbRoot.classList.remove('open'));
 // V3.59.1: save the photo to the phone. Telegram 8.0+ has a native download
 // sheet (tg.downloadFile); older clients open it in the browser to long-press.
@@ -9985,7 +10280,10 @@ document.addEventListener('click', e => {
 lbRoot.addEventListener('click', e => { if (e.target === lbRoot) lbRoot.classList.remove('open'); });
 document.addEventListener('click', e => {
   const img = e.target && e.target.closest ? e.target.closest('img[data-lb]') : null;
-  if (img && img.src) openLightbox(img.src);
+  if (img && img.src) {
+    const her = img.closest('.msg.bot') && !img.closest('.msg.user') && CHAT ? img.getAttribute('src').split('?')[0] : '';
+    openLightbox(img.src, her);
+  }
 });
 
 // ── V3.43.0: the character-page like («♡ 189» on the benchmarked card) ────

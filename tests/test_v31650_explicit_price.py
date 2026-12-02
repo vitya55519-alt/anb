@@ -43,7 +43,7 @@ def test_series_is_four_frames_700_and_hot_circle_2000():
     # 4 frames bought one by one: the series must be the cheaper path, and the
     # saving is what the caption sells.
     assert config.PHOTO_SERIES_PEACH_COST < config.PHOTO_SERIES_FRAMES * config.EXPLICIT_PHOTO_PEACH_COST
-    assert config.HOT_CIRCLE_PEACH_COST == 2000
+    assert config.HOT_CIRCLE_PEACH_COST == 500  # V3.72.9
 
 
 def test_new_prices_ignore_the_legacy_env_names():
@@ -55,7 +55,7 @@ def test_new_prices_ignore_the_legacy_env_names():
         assert legacy not in block
     for new_name in ('PRIVATE_PHOTO_PEACHES_V165', 'UNDRESS_PEACHES_V165', 'COSPLAY_PHOTO_PEACHES_V165'):
         assert new_name in block
-    assert '_peaches("HOT_CIRCLE_PEACHES_V165", 2000)' in CONFIG
+    assert '_peaches("HOT_CIRCLE_PEACHES_V3729", 500)' in CONFIG
     assert '_peaches("PHOTO_SERIES_PEACHES_V165", 700)' in CONFIG
 
 

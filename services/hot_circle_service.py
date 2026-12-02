@@ -75,7 +75,7 @@ def _today() -> str:
 
 
 def offer_for(telegram_id: int, character_id: str, user_text: str, answer: str, *,
-              is_custom: bool, adult_confirmed: bool, level: int) -> dict | None:
+              is_custom: bool, adult_confirmed: bool, level: int, auto: bool = True) -> dict | None:
     """The in-chat hook: which circle buttons to show under her reply.
 
     Returns ``{'hot': bool}`` or None. Costs nothing — rendering starts only
@@ -84,6 +84,8 @@ def offer_for(telegram_id: int, character_id: str, user_text: str, answer: str, 
     hot_ok = HOT_CIRCLE_ENABLED and adult_confirmed and not is_custom
     if asked:
         return {'hot': hot_ok}
+    if not auto:   # V3.72.9: the flirty daily plate is gone, services/native_nudge.py replaced it
+        return None
     if not hot_ok or level < 3:
         return None
     if not (_FLIRTY.search(user_text or '') or _FLIRTY.search(answer or '')):

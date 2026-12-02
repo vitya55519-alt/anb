@@ -41,7 +41,7 @@ def test_chat_pipeline_and_spa_wiring():
     main = (ROOT / 'main.py').read_text(encoding='utf-8')
     assert "'/webapp/api/chat/guest'" in main and "'can_invite'" in main
     html = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
-    for marker in ('id="chatInvite"', 'id="guestBar"', 'openGuestPicker', 'setGuest('):
+    for marker in ('id="duoRow"', 'id="chatPhoto2"', 'openGuestPicker', 'setGuest('):
         assert marker in html
 
 

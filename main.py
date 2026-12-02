@@ -17007,6 +17007,24 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         payload['message_id'] = await asyncio.to_thread(
             webapp_service.chat_reply_message_id, uid, character_id, said,
             payload.get('voice_url'))
+    # V3.72.9: one rare native video button (aroused or right after her voice note).
+    try:
+        from services import native_nudge
+        _aroused = bool((payload.get('mood') or {}).get('state') == 'aroused')
+        _after_voice = bool(payload.get('voice_url') or any(
+            (b or {}).get('voice_url') for b in (payload.get('reply_parts') or [])))
+        _secret_ok = bool(HOT_CIRCLE_ENABLED and not is_custom_character(character_id)
+                          and is_adult_confirmed(telegram_id)
+                          and get_relationship_level(telegram_id, character_id) >= 3)
+        _nud = await asyncio.to_thread(native_nudge.check, telegram_id, aroused=_aroused,
+                                       after_voice=_after_voice, secret_ok=_secret_ok)
+        if _nud:
+            payload['native_nudge'] = {'offer': _nud, 'kind': native_nudge.kind_of(_nud),
+                                       'price': CIRCLE_PEACH_COST if _nud == 'circle_400' else HOT_CIRCLE_PEACH_COST}
+            track_event(uid, 'native_video_nudge_shown', character_id=character_id, metadata={
+                'offer': _nud, 'character_id': character_id, 'is_admin': telegram_id in ADMIN_TELEGRAM_IDS})
+    except Exception:
+        logger.warning('native nudge failed user=%s', telegram_id, exc_info=True)
     payload.update(extra or {})
     return web.json_response(payload)
 
@@ -17019,6 +17037,7 @@ def _circle_offer(telegram_id: int, character_id: str, text: str, answer: str) -
         telegram_id, character_id, text, answer,
         is_custom=is_custom, adult_confirmed=is_adult_confirmed(telegram_id),
         level=0 if is_custom else get_relationship_level(telegram_id, character_id),
+        auto=False,
     )
     if not offer:
         return None
@@ -19978,6 +19997,15 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     body = body or {}
     character_id = str(body.get('character_id', ''))
     kind = str(body.get('kind', ''))
+    _nudge_offer = str(body.get('nudge') or '')
+    if _nudge_offer in ('circle_400', 'secret_500'):
+        try:
+            _nuid = await asyncio.to_thread(ensure_user, int(telegram_id))
+            track_event(_nuid, 'native_video_nudge_clicked', metadata={
+                'offer': _nudge_offer, 'character_id': str(body.get('character_id', '')),
+                'is_admin': int(telegram_id) in ADMIN_TELEGRAM_IDS})
+        except Exception:
+            pass
     scene = str(body.get('scene') or 'selfie')[:80]
     # V3.165.0 (#104): «фото по фетишу» со СВОЕЙ темой — his own words travel in
     # their own field, never inside the colon-separated scene id. The hard-limit
@@ -20382,6 +20410,11 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     character_id = str(body.get('character_id', ''))
     text = wish_service.clean_wish(str(body.get('text') or ''))
+    # V3.72.9: «🎬 Оживить · 400 🍑» in the fullscreen photo — no wish text, the opened
+    # frame is the reference; the same charge, refund and 18+ gate as the sheet button.
+    from_fullscreen = str(body.get('source') or '') == 'fullscreen' and kind == 'video5'
+    if from_fullscreen and not text:
+        text = 'she smiles at the camera and moves slowly and naturally, subtle sensual motion'
     if not text or not character_id:
         return web.json_response({'ok': False, 'error': 'wish_refused'}, status=400)
     frame_name = str(body.get('frame') or '').rsplit('/', 1)[-1].split('?')[0]
@@ -20421,6 +20454,9 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
             return web.json_response({'ok': False, 'error': 'credits', 'cost': cost}, status=402)
         track_event(uid, 'webapp_chat_media',
                     metadata={'character_id': character_id, 'kind': 'fantasy', 'scene': kind})
+        if from_fullscreen:
+            track_event(uid, 'photo_fullscreen_animate_clicked',
+                        metadata={'character_id': character_id, 'is_admin': is_admin})
         return uid
 
     gated = await asyncio.to_thread(_gate)
@@ -20671,6 +20707,33 @@ async def _webapp_api_send_gift(request: web.Request) -> web.Response:
     return web.json_response({'ok': True, 'gift': {'id': gift_id, 'emoji': g['emoji'], 'title': g['title'], 'peaches': price},
                               'text': text, 'mood': m, 'change': chg, 'credits_left': left,
                               'reconcile': m['state'] in ('offended', 'angry')})
+
+
+async def _webapp_api_ui_event(request: web.Request) -> web.Response:
+    """V3.72.9: tiny whitelisted UI analytics (the sheet being opened)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    info = webapp_service.init_data_user(pairs)
+    tid = info.get('id')
+    if not tid:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    if str(body.get('name')) != 'chat_sheet_opened':
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    tab = str(body.get('tab') or '')
+    src = str(body.get('from') or '')
+    if tab not in ('fantasy', 'gifts', 'more') or src not in ('chip', 'sparkle_kbd', 'header_duet'):
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    uid = await asyncio.to_thread(ensure_user, int(tid), info.get('first_name') or '')
+    await asyncio.to_thread(track_event, uid, 'chat_sheet_opened', metadata={
+        'tab': tab, 'from': src, 'character_id': str(body.get('character_id') or ''),
+        'is_admin': int(tid) in ADMIN_TELEGRAM_IDS})
+    return web.json_response({'ok': True})
 
 
 async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
@@ -22687,6 +22750,7 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/character-photos', _webapp_api_fantasy_photos)
     app.router.add_post('/webapp/api/chat/strip', _webapp_api_chat_strip)
     app.router.add_post('/webapp/api/mood', _webapp_api_mood)
+    app.router.add_post('/webapp/api/ui-event', _webapp_api_ui_event)
     app.router.add_post('/webapp/api/send-gift', _webapp_api_send_gift)
     # V3.41.0: the app-chat feature buttons — apartment / date / daily quest.
     app.router.add_get('/webapp/api/feature', _webapp_api_feature)

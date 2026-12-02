@@ -23,7 +23,7 @@ GONE = ('featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')
 
 
 def _sheet() -> str:
-    return INDEX.split('id="capSheet"', 1)[1].split('class="cap-close"', 1)[0]
+    return INDEX.split('id="capPaneMore"', 1)[1].split('class="cap-close"', 1)[0]
 
 
 def _ids(lines: list[str]) -> list[str]:

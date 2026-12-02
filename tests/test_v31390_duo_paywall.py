@@ -152,7 +152,7 @@ def test_the_two_new_moves_are_the_periodic_ones():
 def test_the_level_badge_is_compact_and_the_pill_sits_next_to_it():
     assert 'L.lvl_chip(lvlIcon, j.level)' in HTML
     assert "' ур. ' + j.level" not in HTML
-    assert 'class="duopill" id="chatInvite"' in HTML
+    assert 'id="duoRow"' in HTML   # V3.72.9: the pill moved into the sheet's pinned Duo row
     assert 'id="featDuo"' in HTML
     # «Свидание втроем» is the first thing on «Чем займёмся?», above the photo row
     assert HTML.index('id="featDuo"') < HTML.index('<div class="chat-media">')
@@ -160,7 +160,7 @@ def test_the_level_badge_is_compact_and_the_pill_sits_next_to_it():
 
 def test_both_buttons_flip_when_the_second_girl_is_in_the_chat():
     guest = _body(HTML, 'function renderGuest(')
-    assert 'guest ? L.duo_leave : L.duo_call' in guest
+    assert "setGuest(id, '')" in _body(HTML, 'function duoRowRender(')
     assert 'guest ? L.duo_leave : L.duo_banner' in guest
     assert "setGuest(characterId, '')" in guest
 
@@ -235,7 +235,7 @@ def test_video_together_is_the_secret_video_at_the_same_price():
     from services import hot_circle_service as hc
     from config import HOT_CIRCLE_PEACH_COST
     # V3.165.0: owner — «цену кружка не 4000, сделай 2000». Still his number in 🍑.
-    assert HOT_CIRCLE_PEACH_COST == 2000
+    assert HOT_CIRCLE_PEACH_COST == 500  # V3.72.9
     assert 'two people only, never a third person' in hc.HOT_CIRCLE_DUO_PROMPT
     assert 'async def render(frame_jpeg: bytes, lang: str = \'ru\', duo: bool = False)' in \
         (ROOT / 'services' / 'hot_circle_service.py').read_text(encoding='utf-8')

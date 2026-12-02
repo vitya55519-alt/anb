@@ -97,7 +97,7 @@ def test_spicy_mode_hides_the_three_tender_meters():
 
 
 def test_the_sheet_keeps_nine_rows_and_hides_the_retired_six():
-    sheet = INDEX.split('id="capSheet"', 1)[1].split('class="cap-close"', 1)[0]
+    sheet = INDEX.split('id="capPaneMore"', 1)[1].split('class="cap-close"', 1)[0]
     rows = [l for l in sheet.splitlines() if '<button id=' in l or 'class="duobanner"' in l]
     ids = [re.search(r'id="([^"]+)"', l).group(1) for l in rows]
     assert [i for l, i in zip(rows, ids) if 'class="gone"' not in l] == \
