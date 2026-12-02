@@ -158,6 +158,36 @@ def pushes_today(db_user_id: int, tz_name=None, family: str = 'marketing') -> in
         return 0
 
 
+#: V3.73.4: what counts as «he answered» besides a typed line. The Mini App boot
+#: logs `webapp_opened`; opening a chat from a push, or sending anything inside
+#: the app (a chip, a fantasy, a paywalled line that never reaches `messages`),
+#: logs `webapp_engaged`. Both restart the unanswered tail.
+OPEN_EVENTS = ('webapp_opened', 'webapp_engaged')
+ENGAGED_EVENT = 'webapp_engaged'
+ENGAGED_THROTTLE_SECONDS = 60
+
+
+def mark_engaged(db_user_id, via: str = 'chat_open') -> bool:
+    """Record that he is in the app right now. Throttled to one row a minute so a
+    chat that polls its history never floods product_events."""
+    uid = int(db_user_id or 0)
+    if uid <= 0:
+        return False
+    try:
+        since = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(seconds=ENGAGED_THROTTLE_SECONDS)
+        with SessionLocal() as s:
+            if s.scalar(select(ProductEvent.id).where(
+                    ProductEvent.user_id == uid, ProductEvent.event_name == ENGAGED_EVENT,
+                    ProductEvent.created_at >= since).limit(1)):
+                return False
+        from services.analytics_service import track_event
+        track_event(uid, ENGAGED_EVENT, metadata={'via': via})
+        return True
+    except Exception:
+        logger.debug('mark_engaged failed user=%s', uid, exc_info=True)
+        return False
+
+
 def young_account(account_hours) -> bool:
     return account_hours is not None and NEW_USER_PRIORITY_HOURS > 0 \
         and float(account_hours) < NEW_USER_PRIORITY_HOURS
@@ -204,7 +234,7 @@ def rail_muted(db_user_id: int, rail: str) -> bool:
             # V3.71.7: opening the Mini App (her button or the menu) counts as an
             # answer: the unanswered tail starts again after the last open.
             last_open = s.scalar(select(func.max(ProductEvent.created_at)).where(
-                ProductEvent.user_id == int(db_user_id), ProductEvent.event_name == 'webapp_opened'))
+                ProductEvent.user_id == int(db_user_id), ProductEvent.event_name.in_(OPEN_EVENTS)))
             if last_open and (not last_his or last_open > last_his):
                 last_his = last_open
             q = select(ProductEvent.created_at).where(
