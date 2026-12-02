@@ -16965,7 +16965,7 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         from services import mood_service as _mood
         _m = await asyncio.to_thread(_mood.get, uid, character_id)
         _chg = await asyncio.to_thread(_mood.pop_change, uid, character_id)
-        payload['mood'] = {'state': _m['state'], 'emoji': _m['emoji'], 'label': _m['label'],
+        payload['mood'] = {'state': _m['state'], 'emoji': _m['emoji'], 'label': _m['label'], 'score': _m['score'],
                            'change': _chg, 'reconcile': _m['state'] in ('offended', 'angry')}
     except Exception:
         logger.warning('mood payload failed user=%s', telegram_id, exc_info=True)
@@ -20723,6 +20723,17 @@ async def _webapp_api_ui_event(request: web.Request) -> web.Response:
     except Exception:
         body = {}
     body = body or {}
+    if str(body.get('name')) == 'mood_modal_opened':
+        cid = str(body.get('character_id') or '')[:64]
+        if not cid:
+            return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+        from services import mood_service as _mood
+        uid = await asyncio.to_thread(ensure_user, int(tid), info.get('first_name') or '')
+        _m = await asyncio.to_thread(_mood.get, uid, cid)
+        await asyncio.to_thread(track_event, uid, 'mood_modal_opened', metadata={
+            'character_id': cid, 'mood_state': _m['state'], 'score': _m['score'],
+            'is_admin': int(tid) in ADMIN_TELEGRAM_IDS})
+        return web.json_response({'ok': True})
     if str(body.get('name')) != 'chat_sheet_opened':
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     tab = str(body.get('tab') or '')

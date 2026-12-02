@@ -1058,6 +1058,32 @@
   .capsheet .fb.hot { background: linear-gradient(135deg, rgba(255,61,113,.3), rgba(162,75,255,.25)); }
   .capsheet .fanrow3 .fb { white-space: pre-line; line-height: 1.25; }
   .capsheet .fb:disabled { opacity: .5; }
+  /* V3.73.0: mood modal — vertical scale, five steps, one bottom action */
+  .mm-back { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .mm-card { width: 100%; max-width: 360px; max-height: 92vh; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; background: #1d1424;
+    border: 1px solid rgba(255,120,180,.3); border-radius: 20px; padding: 14px; }
+  .mm-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mm-h .mm-t { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-h .mm-x { flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 15px; cursor: pointer; }
+  .mm-body { display: flex; gap: 12px; align-items: stretch; }
+  .mm-scale { position: relative; flex: none; width: 34px; }
+  .mm-bar { position: absolute; left: 12px; top: 0; bottom: 0; width: 10px; border-radius: 6px;
+    background: linear-gradient(to top, #e0314b 0%, #8d6aa8 28%, #7a7088 50%, #ff7fb0 72%, #ff2d7a 100%); }
+  .mm-marker { position: absolute; left: 0; width: 34px; height: 0; }
+  .mm-marker i { position: absolute; left: 6px; top: -9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #ff2d7a; box-sizing: border-box; }
+  .mm-marker b { position: absolute; left: 34px; top: -10px; font-size: 12px; font-weight: 800; white-space: nowrap; color: #fff; background: rgba(255,45,122,.85); border-radius: 8px; padding: 1px 6px; }
+  .mm-steps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .mm-step { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 7px 10px; border-radius: 12px; background: var(--card); border: 1px solid transparent; opacity: .7; }
+  .mm-step .st { font-weight: 700; font-size: 14px; }
+  .mm-step .sh { font-size: 12px; opacity: .8; margin-top: 1px; }
+  .mm-step.on { opacity: 1; border-color: rgba(255,120,180,.7); background: linear-gradient(135deg, rgba(255,61,113,.28), rgba(162,75,255,.22)); }
+  .mm-adm { margin-top: 10px; }
+  .mm-adm small { display: block; font-size: 11px; opacity: .65; margin-bottom: 4px; }
+  .mm-adm .mm-chips { display: flex; gap: 4px; }
+  .mm-adm .mm-chips button { flex: 1; min-width: 0; height: 32px; padding: 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: var(--card); color: #fff; font-size: 16px; cursor: pointer; }
+  .mm-adm .mm-chips button.on { border-color: #ff2d7a; background: rgba(255,45,122,.3); }
+  .mm-act { display: block; width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); }
   .capsheet .cap-h { text-align: center; font-weight: 700; font-size: 18px; }
   .capsheet .cap-sub { text-align: center; font-size: 12px; opacity: .7; margin: 4px 0 12px; }
   /* V3.166.8 (владелец, «красиво, дорого, компактно»): rows in two columns —
@@ -1809,6 +1835,8 @@
 </div></div>
 <!-- V3.72.8: «Настроение и подарки» -->
 <div class="capsheet" id="moodSheet" style="display:none"><div class="box" id="moodBox"></div></div>
+<!-- V3.73.0: tap on her mood in the header → the mood card with a vertical scale -->
+<div class="mm-back" id="moodModal" style="display:none"><div class="mm-card" id="moodModalCard"></div></div>
 <!-- V3.64.0: «✨ Возможности» — every chat feature with what it does -->
 <div class="capsheet" id="capSheet" style="display:none"><div class="box" id="capBox">
   <div class="cap-grip" id="capGrip"></div>
@@ -6637,6 +6665,70 @@ function moodSheetOpen() {
   const cl = document.getElementById('moodClose'); if (cl) cl.addEventListener('click', () => { sh.style.display = 'none'; });
   sh.onclick = (e) => { if (e.target === sh) sh.style.display = 'none'; };
 }
+
+// V3.73.0: the mood card. moodModalHtml is pure (no DOM): a vertical scale from -10 (bottom) to +10 (top)
+// with a marker at her score, five steps with a line of behaviour each, one action at the bottom.
+const MOOD_STEPS = [
+  { state: 'aroused', emoji: '🔥', title: 'Заведена', hint: 'Ждёт смелых шагов и фото', set: 'aroused' },
+  { state: 'happy', emoji: '😊', title: 'Рада тебе', hint: 'Открыта к тёплому флирту', set: 'happy' },
+  { state: 'calm', emoji: '😌', title: 'Нейтрально', hint: 'Спокойное ровное общение', set: 'calm' },
+  { state: 'offended', emoji: '😒', title: 'Обиделась', hint: 'Отвечает сухо и закрыто', set: 'offended' },
+  { state: 'angry', emoji: '😡', title: 'Недовольна', hint: 'Злится из-за грубости', set: 'angry' },
+];
+function moodModalHtml(m, name, isAdmin, price) {
+  const sc = Math.max(-10, Math.min(10, Number(m && m.score) || 0));
+  const st = (m && m.state) || 'calm';
+  const pos = Math.max(4, Math.min(96, Math.round((sc + 10) * 5)));
+  const val = (sc > 0 ? '+' : (sc < 0 ? '\u2212' : '')) + String(Math.abs(sc));
+  let h = '<div class="mm-h"><div class="mm-t">' + esc('Настроение ' + (name || '')) + '</div><button type="button" class="mm-x" id="mmClose" aria-label="close">✕</button></div>';
+  h += '<div class="mm-body"><div class="mm-scale"><div class="mm-bar"></div><div class="mm-marker" id="mmMarker" style="bottom:' + pos + '%"><i></i><b>' + esc(val) + '</b></div></div><div class="mm-steps">';
+  MOOD_STEPS.forEach(x => {
+    h += '<div class="mm-step' + (x.state === st ? ' on' : '') + '" data-mm-step="' + esc(x.state) + '"><span class="st">' + esc(x.emoji + ' ' + x.title) + '</span><span class="sh">' + esc(x.hint) + '</span></div>';
+  });
+  h += '</div></div>';
+  if (isAdmin) {
+    h += '<div class="mm-adm"><small>' + esc('админ: задать настроение') + '</small><div class="mm-chips">';
+    MOOD_STEPS.forEach(x => {
+      h += '<button type="button" data-mm-set="' + esc(x.set) + '" class="' + (x.state === st ? 'on' : '') + '" title="' + esc(x.title) + '">' + esc(x.emoji) + '</button>';
+    });
+    h += '</div></div>';
+  }
+  if (sc >= 0) h += '<button type="button" class="mm-act" id="mmAct" data-mm-act="gift">' + esc('🎁 Поднять настроение') + '</button>';
+  else h += '<button type="button" class="mm-act" id="mmAct" data-mm-act="reconcile">' + esc('💐 Помириться · ' + String(price || 50) + ' 🍑') + '</button>';
+  return h;
+}
+function moodModalClose() { const w = document.getElementById('moodModal'); if (w) w.style.display = 'none'; }
+function moodModalDraw() {
+  const w = document.getElementById('moodModal');
+  const card = document.getElementById('moodModalCard');
+  if (!w || !card || !CHAT) return;
+  const m = (MOOD && MOOD.mood) || { score: 0, state: 'calm' };
+  let price = 50;
+  ((MOOD && MOOD.gifts) || []).forEach(g => { if (g.id === 'bouquet') price = g.peaches; });
+  card.innerHTML = moodModalHtml(m, CHAT.name, !!(MOOD && MOOD.is_admin), price);
+  const id = CHAT.id;
+  document.getElementById('mmClose').addEventListener('click', moodModalClose);
+  const act = document.getElementById('mmAct');
+  act.addEventListener('click', () => {
+    moodModalClose();
+    if (act.dataset.mmAct === 'gift') openCapSheet('gifts', 'chip'); else moodSendGift('bouquet', id);
+  });
+  card.querySelectorAll('[data-mm-set]').forEach(b => b.addEventListener('click', async () => {
+    const { j } = await moodPost('/webapp/api/mood', { character_id: id, action: 'set', state: b.dataset.mmSet });
+    if (j.ok && sameChat(id)) { MOOD = Object.assign(MOOD || {}, j); moodApply(j.mood); moodReconcileBtn(!!j.reconcile, id); moodModalDraw(); }
+  }));
+}
+async function moodModalOpen() {
+  if (!CHAT || !tg.initData) return;
+  const id = CHAT.id;
+  if (!MOOD || !MOOD.mood || MOOD.mood.score == null) await moodRefresh(id);
+  if (!sameChat(id)) return;
+  moodModalDraw();
+  const w = document.getElementById('moodModal');
+  w.style.display = 'flex';
+  w.onclick = (e) => { if (e.target === w) moodModalClose(); };
+  moodPost('/webapp/api/ui-event', { name: 'mood_modal_opened', character_id: id });
+}
 let MOOD_GIFT_BUSY = false;
 async function moodSendGift(giftId, chatId) {
   if (MOOD_GIFT_BUSY || !tg.initData) return;
@@ -10126,7 +10218,11 @@ capLabels();
 // Tabs, chips, the ✨ round button and the header block all open the same sheet.
 document.querySelectorAll('#capTabs [data-ctab]').forEach(b => b.addEventListener('click', () => capTabSet(b.dataset.ctab)));
 document.querySelectorAll('#chipRow [data-tab]').forEach(b => b.addEventListener('click', () => openCapSheet(b.dataset.tab, 'chip')));
-document.getElementById('hdMain').addEventListener('click', () => openCapSheet('fantasy', 'header_duet'));
+document.getElementById('hdMain').addEventListener('click', (e) => {
+  // V3.73.0: the status line (her mood) opens the mood card; the rest of the block opens the ✨ sheet.
+  if (e.target && e.target.closest && e.target.closest('#chatSub')) { moodModalOpen(); return; }
+  openCapSheet('fantasy', 'header_duet');
+});
 document.getElementById('featLevel').addEventListener('click', (e) => { e.stopPropagation(); closeCapSheet(); openLevelSheet(); });
 document.querySelectorAll('[data-wm]').forEach(b => b.addEventListener('click', () => { closeCapSheet(); requestMedia(b.dataset.wm); }));
 // Swipe down on the grip / top of the sheet closes it.
