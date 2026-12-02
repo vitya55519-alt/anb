@@ -74,7 +74,8 @@ def collect(days: int = 7) -> dict:
                     'uncensored_oto_invoice', 'uncensored_oto_paid',
                     'onboarding_auto_chat_opened', 'onboarding_quick_reply_used',
                     'sleep_hook_shown', 'sleep_hook_claimed', 'daily_streak_reward',
-                    'fantasy_photo_delivered', 'fantasy_v5s_delivered', 'fantasy_v10s_delivered'):
+                    'fantasy_photo_delivered', 'fantasy_v5s_delivered', 'fantasy_v10s_delivered',
+                    'abandoned_checkout_nudge_sent', 'abandoned_checkout_nudge_clicked', 'abandoned_checkout_converted'):
             out[key] = _events(s, since, key)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
@@ -170,6 +171,8 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· утро про вчерашний разговор: {ev("morning_callback_sent")}',
         f'· возврат День 1 (бонусное голосовое): отправлено {(d.get("d1_return") or {}).get("evening", 0)} · вернулись {(d.get("d1_return") or {}).get("back", 0)}',
         f'· дожим в первые минуты: {ev("first_minutes_nudge_sent")}',
+        f'· дожим брошенного счёта (15 мин): отправлено {ev("abandoned_checkout_nudge_sent")} · '
+        f'кликнули {ev("abandoned_checkout_nudge_clicked")} · оплатили {ev("abandoned_checkout_converted")}',
         f'· блюр-фото в чате: показ {ev("blur_tease_shown")} · счетов {cnt("blur_tease_invoice")} · '
         f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑',
         f'· апселл 149 ₽ после «Без цензуры»: показ {cnt("uncensored_oto_shown")} · '
