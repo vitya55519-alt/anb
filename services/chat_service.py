@@ -233,6 +233,56 @@ async def _gen(messages, **kw):
         return LLMResult('', 'failed', 'failed', error=f'{type(exc).__name__}: {str(exc)[:300]}')
 
 
+# V3.72.6 (мастер-ТЗ, блок 2): живая речь. Реплика делится на 1-3 коротких
+# пузыря знаком |||; _clean() превращает его в обычный абзац (\n\n), а бот и
+# Mini App уже умеют показывать абзацы отдельными пузырями с паузой «печатает…».
+LIVELY_BUBBLE_MAX = 3
+DIALOGUE_TEMPERATURE = 0.88
+DIALOGUE_TEMPERATURE_RETRY = 0.85
+LIVELY_RULE = (
+    'ЖИВАЯ РЕЧЬ. Пиши как в мессенджере: 1-3 коротких пузыря, между пузырями ставь знак |||. '
+    'Один пузырь допустим, если мысль одна. Разговорный язык («блин», «ну хз», «серьёзно?», «ой всё», «да ну тебя»), '
+    'без канцелярита и без пересказа его слов. '
+    'Вопрос в конце — не в каждом сообщении: максимум в одном из трёх-четырёх. Чаще заканчивай эмоцией, шуткой или своим действием. '
+    'Запрещены штампы: «мурашки пробежали по коже», «сердце забилось чаще», «волна тепла накрыла меня», «я вся горю от нетерпения». '
+    'Подбирай свои слова. Ты можешь подколоть, подразнить, поломаться («размечтался, сначала заслужи»), не блокируя флирт. '
+    'Примеры формы: '
+    '1) «ты серьёзно это написал?) ||| ладно, мне даже приятно» '
+    '2) «блин, я только пришла ||| дай пять минут, сниму каблуки и вернусь» '
+    '3) «ха, размечтался ||| хотя... ладно, продолжай» '
+    '4) «а я весь день про тебя думала, представляешь» '
+    'Не пиши слово «пузырь» и не объясняй формат.'
+)
+_BUBBLE_MARK = re.compile(r'\s*\|\|\|+\s*')
+_CLICHES = re.compile(
+    r'мурашки\s+(?:\w+\s+){0,2}по\s+(?:коже|телу|спине)|сердце\s+(?:\w+\s+){0,2}забилось\s+чаще|'
+    r'волна\s+тепла\s+(?:\w+\s+){0,2}накрыла|(?:я\s+)?вся\s+горю\s+от\s+нетерпения', re.I)
+
+
+def lively_bubbles(text: str) -> str:
+    """||| becomes a paragraph break; at most LIVELY_BUBBLE_MAX bubbles."""
+    t = text or ''
+    if '|||' not in t:
+        return t
+    parts = [p for p in _BUBBLE_MARK.split(t) if p.strip()]
+    if len(parts) > LIVELY_BUBBLE_MAX:
+        parts = parts[:LIVELY_BUBBLE_MAX - 1] + [' '.join(p.strip() for p in parts[LIVELY_BUBBLE_MAX - 1:])]
+    return '\n\n'.join(p.strip() for p in parts)
+
+
+def scrub_cliches(text: str) -> str:
+    """Drop a sentence that carries a banned model cliche, keep the rest."""
+    if not text or not _CLICHES.search(text):
+        return text
+    kept = []
+    for para in text.split('\n\n'):
+        sents = re.split(r'(?<=[.!?…])\s+', para)
+        ok = [x for x in sents if not _CLICHES.search(x)]
+        if ok:
+            kept.append(' '.join(ok))
+    return '\n\n'.join(kept) if kept else text
+
+
 def _clean(answer: str, *, duo: bool = False) -> str:
     # V3.167.1: пустой ответ здесь больше не подменяется запасной фразой.
     # Заглушка рождается один раз — в конце хода — и в историю диалога не
@@ -242,6 +292,8 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     answer = re.sub(r"\n[-*•]\s", "\n", answer)  # strip markdown lists
     answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)  # strip bold
     answer = plain_message(answer, duo=duo)
+    answer = lively_bubbles(answer)
+    answer = scrub_cliches(answer)
     answer = re.sub(r"\n{3,}", "\n\n", answer)
     return answer.strip()
 
@@ -1229,6 +1281,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     elif lang_guard.RU_PURITY_ENABLED and not (language_code or '').lower().startswith('en'):
         # V3.105.0: no «especially» in the middle of a Russian line
         messages.append({"role": "system", "content": lang_guard.RU_DIRECTIVE})
+    # V3.72.6: lively-speech rule rides before his message; the format block stays last.
+    messages.append({'role': 'system', 'content': LIVELY_RULE})
     messages.append({"role": "user", "content": user_text})
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
@@ -1289,7 +1343,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                         user_message_id, 'memory', confirmed=False)
             except Exception:
                 _logger.warning('life quality signal unavailable user=%s', user_id)
-    r = await _gen(messages, max_tokens=token_budget, temperature=0.8, purpose='dialogue', stop=stops)
+    r = await _gen(messages, max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE, purpose='dialogue', stop=stops)
     thought = ''
     draft = ''
     # V3.167.1: язык заглушки пуст, пока её слова живые; рождается она одна и
@@ -1314,7 +1368,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         if live_talk.looks_leaked(answer) and not foreign:
             _logger.warning('dialogue reasoning leak user=%s provider=%s', user_id, r.provider)
             try:
-                retry = await generate_text(messages, max_tokens=token_budget, temperature=0.75, purpose='dialogue', stop=stops)
+                retry = await generate_text(messages, max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE_RETRY, purpose='dialogue', stop=stops)
                 t2, fixed = novel_pair(retry.text or '', duo=duo_chat) if (retry.text or '').strip() else ('', '')
                 if fixed and not live_talk.looks_leaked(fixed):
                     answer, r, thought = fixed, retry, t2
@@ -1345,7 +1399,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 retry = await generate_text(
                     messages + [{"role": "assistant", "content": answer},
                                 {"role": "system", "content": lang_guard.strict_directive(lang)}],
-                    max_tokens=token_budget, temperature=0.75, purpose='dialogue', stop=stops)
+                    max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE_RETRY, purpose='dialogue', stop=stops)
                 t2, fixed = novel_pair(retry.text or '', duo=duo_chat)
                 if fixed and lang_guard.reply_ok(fixed, lang, user_text):
                     answer, thought = fixed, t2

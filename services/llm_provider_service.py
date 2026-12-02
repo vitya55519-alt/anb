@@ -261,7 +261,7 @@ async def generate_text(
             # V3.143.0: the owner asked for 0.7–0.85 anyway — at 1.0 the dead
             # ends and invented facts about his life peaked. top_p stays wide so
             # the wording keeps varying at the lower temperature.
-            mm_kwargs['top_p'] = 0.95
+            mm_kwargs['top_p'] = 0.92  # V3.72.6: master ТЗ block 2 (0.90-0.95)
             # V3.167.3: думать меньше — с первого запроса, а не только с повтора.
             if effort_supported and MINIMAX_DIALOGUE_EFFORT:
                 mm_kwargs['reasoning_effort'] = MINIMAX_DIALOGUE_EFFORT

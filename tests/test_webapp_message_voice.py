@@ -369,7 +369,7 @@ const document = {
 };
 const toast = text => notices.push(text);
 const loadChatLevel = () => {}, refreshPlotBar = () => {}, renderGuest = () => {};
-const herAvatar = () => '', duoNames = text => text;
+const herAvatar = () => '', duoNames = text => text, splitLivelyBubbles = () => null;
 const draftPlate = () => '', livePlate = () => '', eventActions = () => '';
 const afterDraft = (d, done) => done();
 const window = {confirm: () => { throw Error('Unexpected confirmation'); }};

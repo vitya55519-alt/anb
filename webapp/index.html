@@ -4670,6 +4670,14 @@ async function playDuo(parts) {
   }
 }
 
+function splitLivelyBubbles(txt) {
+  const t = String(txt || '');
+  if (!t || t.length > 700 || t.indexOf('```') >= 0) return null;
+  if (/(?:^|\s)(THOUGHT|МЫСЛИ|DRAFT|ЧЕРНОВИК|MESSAGE|СООБЩЕНИЕ)\s*:/i.test(t)) return null;
+  const parts = t.split(/\n{2,}/).map(x => x.trim()).filter(Boolean);
+  return parts.length > 1 && parts.length <= 3 ? parts : null;
+}
+
 function herAvatar() {
   if (!CHAT || CHAT.duo) return '';
   const src = CHAT.photo || (CHAT.id ? '/webapp/photo/' + CHAT.id : '');
@@ -5597,8 +5605,17 @@ function insertChatReply(j, chatId) {
     // own voice note, arriving one after the other.
     duoPlayed = playDuo(j.reply_parts);
   } else {
-    box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.reply || '',
-      id: j.message_id, character_id: chatId, ts: null }));
+    // V3.72.6: a plain reply of 2-3 short paragraphs (her ||| bubbles) lands as
+    // separate bubbles, the next one after a «typing…» pause.
+    const lively = splitLivelyBubbles(j.reply || '');
+    if (lively) {
+      box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: lively[0],
+        id: null, character_id: chatId, ts: null }));
+      duoPlayed = playDuo(lively.slice(1).map((t, i, a) => ({ name: '', text: t, id: i === a.length - 1 ? j.message_id : null })));
+    } else {
+      box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.reply || '',
+        id: j.message_id, character_id: chatId, ts: null }));
+    }
   }
   // V3.166.9 (владелец): «пока генерируется фото... пусть она задаст вопрос».
   // Её слова пришли сразу, кадр ещё рисуется — под ними её короткая реплика,

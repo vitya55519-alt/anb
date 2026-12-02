@@ -67,7 +67,7 @@ def test_hook_wired_before_his_message_and_minimax_dialogue_sampling():
     # 1.0 was where the dead ends and invented facts peaked.
     assert "temperature=0.8, purpose='dialogue'" in chat
     llm = (ROOT / 'services' / 'llm_provider_service.py').read_text(encoding='utf-8')
-    assert "mm_kwargs['top_p'] = 0.95" in llm
+    assert "mm_kwargs['top_p'] = 0.92" in llm
     assert "MINIMAX_DIALOGUE_MODEL if purpose == 'dialogue' else MINIMAX_MODEL" in llm
 
 
