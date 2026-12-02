@@ -1098,3 +1098,27 @@ class LifeExperimentIssue(Base):
     kind: Mapped[str] = mapped_column(String(16))
     confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class GameSceneCache(Base):
+    """V3.72.7: ready strip-game frames, up to 5 per (character, stage, time bucket, outfit tier)."""
+    __tablename__ = "game_scene_cache"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    stage: Mapped[int] = mapped_column(Integer, index=True)
+    time_bucket: Mapped[str] = mapped_column(String(16), index=True)
+    outfit_tier: Mapped[str] = mapped_column(String(16), index=True)
+    room_idx: Mapped[int] = mapped_column(Integer, default=0)
+    outfit_idx: Mapped[int] = mapped_column(Integer, default=0)
+    lingerie_idx: Mapped[int] = mapped_column(Integer, default=0)
+    image_url: Mapped[str] = mapped_column(String(512))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class UserSeenGameScene(Base):
+    __tablename__ = "user_seen_game_scenes"
+    __table_args__ = (UniqueConstraint("user_id", "scene_cache_id", name="uq_user_seen_game_scene"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    scene_cache_id: Mapped[int] = mapped_column(Integer, index=True)
+    seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
