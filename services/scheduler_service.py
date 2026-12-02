@@ -2010,6 +2010,36 @@ async def _renewal_care(bot):
             logger.exception('renewal care failed user=%s', uid)
 
 
+async def _abandoned_checkout(bot):
+    """V3.73.5: one soft nudge, 15 minutes after an invoice for «Без цензуры» or a
+    peach pack was opened and not paid (services/abandoned_checkout.py). Not tied
+    to the unanswered rails or the day norm; the night waits for the next scan."""
+    from services import abandoned_checkout as ac
+    if not ac.ENABLED:
+        return
+    from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+    try:
+        rows = await asyncio.to_thread(ac.candidates)
+        await asyncio.to_thread(ac.convert_scan)
+    except Exception:
+        logger.exception('abandoned checkout scan failed'); return
+    for row in rows:
+        uid, telegram_id, product = row['uid'], row['telegram_id'], row['product']
+        char_id = row['character_id'] or CHARACTER_ID
+        try:
+            text, buttons = ac.build_message(product)
+            if not buttons:
+                continue
+            await asyncio.to_thread(ac.mark_sent, uid, product, char_id)   # first: a failed send never loops
+            kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t, callback_data=d)] for t, d in buttons])
+            await bot.send_message(telegram_id, text, reply_markup=kb)
+            _to_app_chat(uid, telegram_id, char_id, text)
+        except TelegramForbiddenError:
+            _mark_blocked(uid)
+        except Exception:
+            logger.exception('abandoned checkout nudge failed user=%s', uid)
+
+
 async def _autopay_scan(bot):
     """V3.120.0: the honest reminder before every auto-renewal charge (amount,
     date, «Отключить»), and closing renewals that never came."""
@@ -2141,6 +2171,8 @@ def start_scheduler(bot):
     # until he switches it on. MARKETING_PUSH_ENABLED=false still shuts the
     # whole block; rituals ride PUSH_RAILS alone.
     scheduler.add_job(_reminders,'interval',seconds=30,args=[bot],id='reminders',replace_existing=True)
+    # V3.73.5: own flag (ABANDONED_CHECKOUT_ENABLED), not PUSH_RAILS — he started the payment himself.
+    scheduler.add_job(_abandoned_checkout,'interval',minutes=5,args=[bot],id='abandoned_checkout',replace_existing=True)
     if push_rail_on('rituals') and RITUALS_ENABLED:
         scheduler.add_job(_rituals,'interval',minutes=30,args=[bot],id='rituals',replace_existing=True)
     # books, moods, bonuses he asked for and the admin screens — not first writes

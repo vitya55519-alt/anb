@@ -7691,6 +7691,56 @@ async def _autopay_platega_callback(body: dict) -> None:
     logger.warning('Platega subscription callback status=%s row=%s (no action)', status, row['id'])
 
 
+@dp.callback_query(F.data.startswith('nudge:'))
+async def abandoned_checkout_pay(cq: types.CallbackQuery):
+    """V3.73.5: a button of the abandoned-checkout nudge. It goes straight to a
+    FRESH invoice (card/SBP link, Stars invoice or the crypto page), never back to
+    the catalogue, and logs the tap with the method."""
+    from services import abandoned_checkout as _ac
+    parts = (cq.data or '').split(':')
+    product, method = (parts[1], parts[2]) if len(parts) >= 3 else ('', '')
+    if product != 'uncensored_unlock' and product not in PEACH_PACK_STARS or method not in ('platega', 'stars', 'crypto'):
+        await cq.answer('…'); return
+    uid = ensure_user(cq.from_user.id, cq.from_user.first_name, language_code=cq.from_user.language_code)
+    if not has_accepted(cq.from_user.id):
+        await cq.answer('Сначала /start и подтверждение 18+', show_alert=True); return
+    await asyncio.to_thread(_ac.mark_clicked, uid, product, method)
+    if method == 'platega':
+        await platega_pay(cq.model_copy(update={'data': f'platega:{product}'}))
+        return
+    if method == 'stars':
+        if product == 'uncensored_unlock':
+            from config import UNCENSORED_UNLOCK_STARS
+            await cq.answer()
+            await send_stars_invoice(cq.message.chat.id, '🔓 Режим «Без цензуры»',
+                                     'Откровенный чат без цензуры — разовая покупка', 'uncensored_unlock',
+                                     UNCENSORED_UNLOCK_STARS)
+            return
+        await buy_peach_pack(cq.model_copy(update={'data': f'buy:{product}'}))
+        return
+    # crypto: the same Platega page at the flat 1 USD in rubles. The client sends no
+    # payment-method parameter (the payer picks crypto on the page), so none is passed.
+    if product != 'uncensored_unlock' or not PLATEGA_ENABLED:
+        await cq.answer('…'); return
+    import math
+    from config import UNCENSORED_UNLOCK_USD, ROI_USD_RUB
+    amount = str(max(1, math.ceil(UNCENSORED_UNLOCK_USD * ROI_USD_RUB)))
+    await cq.answer('создаю счёт…')
+    order_id = platega_service.create_order(cq.from_user.id, 'uncensored_unlock', amount)
+    link = await platega_service.create_payment(order_id, amount, telegram_id=cq.from_user.id,
+                                                username=cq.from_user.username)
+    if not link:
+        await bot.send_message(cq.message.chat.id, 'не получилось создать счёт 😔 попробуй ещё раз через минуту '
+                               'или оплати Stars прямо в боте ⭐')
+        return
+    track_event(uid, 'platega_link_created', metadata={'product': 'uncensored_unlock', 'amount': amount, 'method': 'crypto'})
+    kb = types.InlineKeyboardMarkup(inline_keyboard=[[types.InlineKeyboardButton(
+        text=f'💎 Оплатить · ${UNCENSORED_UNLOCK_USD:g}', url=link)]])
+    await bot.send_message(cq.message.chat.id,
+                           f'💎 Режим «Без цензуры» — ${UNCENSORED_UNLOCK_USD:g} (≈ {amount} ₽)\n\n'
+                           'На странице оплаты выбери криптовалюту. Разовый платёж.', reply_markup=kb)
+
+
 @dp.callback_query(F.data.startswith('platega:'))
 async def platega_pay(cq: types.CallbackQuery):
     """V3.44.21: Platega card/SBP order — create the row, call
