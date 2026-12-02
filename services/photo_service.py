@@ -374,7 +374,7 @@ WARDROBE_LEVEL_POOLS = {
         6: ['a premium statement fitted evening dress', 'a sleek designer-inspired nightlife look', 'an elegant body-skimming cocktail dress with high-end styling'],
     },
     'personal': {
-        1: ['a fitted everyday top with tailored trousers', 'a waist-defined casual dress', 'a fitted long-sleeve top with jeans'],
+        1: ['a fitted everyday top with tailored trousers', 'a short waist-defined fitted mini dress', 'a fitted long-sleeve top with jeans'],
         2: ['a fitted knit dress', 'a polished fitted top with high-waisted trousers', 'a feminine waist-defined home outfit'],
         3: ['a body-skimming midi dress', 'a fitted top with a high-waisted skirt', 'a sleek fitted matching set'],
         4: ['an elegant fitted dress with polished personal styling', 'a body-skimming knit dress', 'a sleek fitted top with tailored trousers'],
@@ -3518,6 +3518,23 @@ def _shot_variant(scene: str, index: int, requested_angle: str = '') -> str:
     return variants[index % len(variants)]
 
 
+def enrich_wardrobe(request, wardrobe: str, character_id: str = '') -> str:
+    from services import scene_variety as sv
+    try:
+        replace = not (request.customized or request.gift_outfit or request.spicy_level > 0
+                       or request.starter_note or request.underwear_color == 'his gift')
+        return sv.sanitize_wardrobe(wardrobe, request.scene, character_id=character_id,
+                                    passion=request.spicy_level > 0, replace=replace)
+    except Exception:
+        return wardrobe
+
+
+def enrich_scene_prompt(scene_id, user_id, character_id, base_prompt, passion_mode=False, local_hour=None, mood_state=None):
+    """V3.72.5 single entry: defect guards, one pose, footwear lock, time setting."""
+    from services import scene_variety as sv
+    return sv.enrich_scene_prompt(scene_id, user_id, character_id, base_prompt, passion_mode, local_hour, mood_state)
+
+
 def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False, relationship_level: int = 1, character_id: str = CHARACTER_ID, *, force_safe: bool = False, duo_block: str = '') -> str:
     scene = SCENES.get(request.scene, SCENES['selfie'])
     # V3.166.5: a starter frame is described by the scenario itself — her first
@@ -3534,6 +3551,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
                     .replace('figure-flattering', 'polished')
                     .replace('strong waist-defined silhouette', 'clean tailored silhouette')
                     .replace('glamorous', 'stylish'))
+    # V3.72.5: defect guards + variety (conflict guard, footwear lock, outfit builder).
+    wardrobe = enrich_wardrobe(request, wardrobe, character_id)
     tier_rule = PACK_TIER_RULES[min(shot_index, len(PACK_TIER_RULES) - 1)]
     level_key = max(1, min(6, relationship_level))
     visual_rule = (LEVEL_VISUAL_RULES if seedream else OPENAI_LEVEL_VISUAL_RULES).get(level_key, LEVEL_VISUAL_RULES[1])
@@ -3719,6 +3738,17 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     # Only the Seedream-flavoured legs (SpicyAPI and fal) ever render an
     # intimate look; the general-audience OpenAI/Gemini routes stay clothed, so
     # they must never be told she is in lingerie.
+    if not starter:
+        from services import scene_variety as _sv
+        _full = enrich_scene_prompt(request.scene, 0, character_id, body, request.spicy_level > 0,
+                                    _sv.hour_from_light(request.time_of_day))
+        _cut = body.rfind(NEGATIVE_BLOCK)
+        if _cut > 0:
+            # the block rides before the negative block so the prompt tail (bust lock) stays last
+            _extra = _full[len(body.rstrip()):] if _full.startswith(body.rstrip()) else ''
+            body = _full[:0] + body[:_cut] + _extra.strip('\n') + '\n' + body[_cut:]
+        else:
+            body = _full
     if spicy_place:
         return no_phone_frame(duo_head + spicy_place_lock(
             request.location if request.location and scene[:40] not in request.location else scene, wardrobe) + '\n' + body)

@@ -827,7 +827,7 @@ _SPICY_DROP_ORDER = (
     'This should feel like', 'LIGHTING:',
     'SEASON/WEATHER:', 'PROGRESSION PACK', 'BUST CONSISTENCY:', 'OUTFIT FIT:',
     'STYLING DETAILS:', 'MOOD:', 'UNDER-CLOTHING REALISM:',
-    'RELATIONSHIP VISUAL PROGRESSION:', 'TIME OF DAY:', 'MAKEUP:',
+    'RELATIONSHIP VISUAL PROGRESSION:', 'TIME OF DAY:', 'MAKEUP:', 'TIME SETTING:', 'CAMERA: candid', 'SINGLE BODY POSITION:', 'AVOID: anatomically',
 )
 # Trim tiers: 0 = everything else, 1 = what the shot is, 2 = who she is,
 # 3 = V3.152.1 — the three ТЗ locks (two women in the frame, the amateur hot
