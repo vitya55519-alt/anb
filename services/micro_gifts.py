@@ -70,6 +70,8 @@ def apply(uid: int, character_id: str, gift_id: str) -> dict:
         floor = None
         if g.get('min_up') and before['state'] in ('angry', 'offended'):
             floor = before['score'] + g['min_up']
+            if g.get('reconcile'):
+                floor = max(floor, 0)   # V3.73.0: the bouquet brings her out of the minus in one tap
         old, new, score = mood.shift(uid, character_id, g['delta'], floor=floor, source=f'gift:{gift_id}', raw=True)
         if g.get('push_aroused') and score < 5:
             old2, new, score = mood.set_score(uid, character_id, 5, source=f'gift:{gift_id}')
