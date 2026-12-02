@@ -84,7 +84,7 @@ def test_switching_girls_replaces_the_previous_one():
 def test_every_app_entry_point_that_names_her_records_her():
     # открытие чата, её ход (текст и голос идут через _webapp_chat_turn), его
     # фото, тап по кадру, заказ медиа, выбор в истории и «✨ Фантазия» — семь мест.
-    assert MAIN.count('await asyncio.to_thread(_remember_character') == 9  # V3.72.7: + игра на раздевание
+    assert MAIN.count('await asyncio.to_thread(_remember_character') == 10  # V3.72.7: + игра на раздевание, V3.72.8: + подарок
     assert 'def _remember_character(' in MAIN
     assert '_remember_character' in _body('async def _webapp_chat_turn(')
     assert '_remember_character' in _body('async def _webapp_api_chat_start(')

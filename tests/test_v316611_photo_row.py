@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
 MAIN = (ROOT / 'main.py').read_text(encoding='utf-8')
 
-VISIBLE = ('mediaPhoto', 'featUndress', 'featPlots', 'featWardrobe', 'featGifts',
+VISIBLE = ('mediaPhoto', 'featUndress', 'featPlots', 'featWardrobe', 'featGifts', 'featMoodGift',
            'featFetish', 'featHot', 'featHotCircle', 'featCosplay')
 GUEST = ('featDuoPhoto', 'featDuoUndress', 'featDuoVideo')
 GONE = ('featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')

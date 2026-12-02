@@ -1241,6 +1241,8 @@ DONATION_REMINDER_INTERVAL_DAYS = max(1, int(os.getenv("DONATION_REMINDER_INTERV
 DONATION_REMINDER_ACTIVE_DAYS = max(1, int(os.getenv("DONATION_REMINDER_ACTIVE_DAYS", "30")))
 
 ADMIN_TELEGRAM_IDS = {int(x.strip()) for x in os.getenv("ADMIN_TELEGRAM_IDS", "").split(",") if x.strip().isdigit()}
+# V3.72.8: the master TZ calls the same set ADMIN_IDS (limits, peach costs, wall checks are bypassed for it).
+ADMIN_IDS = ADMIN_TELEGRAM_IDS
 
 if not TELEGRAM_TOKEN:
     raise RuntimeError("TELEGRAM_TOKEN is not configured")
