@@ -15618,6 +15618,10 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
         # V3.61.8: back after a long silence — she writes first («ты где?»).
         fork_pending = False
         if opening:
+            # V3.73.4: a real chat open (from her push button or the list) is an
+            # answer: restart the unanswered tail before anything else reads it.
+            from services.push_governor import mark_engaged
+            mark_engaged(uid, 'chat_open')
             from services.presence_service import maybe_welcome_back
             maybe_welcome_back(uid, character_id)
             # V3.62.0: level 3+ and no path yet — she asks «что я для тебя?».
@@ -16424,6 +16428,12 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                             text: str, extra: dict | None = None) -> web.Response:
     from services import spend_service
     spend_service.set_spend_user(telegram_id)
+    # V3.73.4: anything he sends in the app is an answer to her pushes, even a
+    # chip or a paywalled line that never lands in `messages`.
+    def _engaged():
+        from services.push_governor import mark_engaged
+        mark_engaged(ensure_user(telegram_id, user_info.get('first_name') or ''), 'chat_send')
+    await asyncio.to_thread(_engaged)
     # V3.167.1: с кем он говорит в Mini App — та она и есть; кадр, кружок и
     # пуши читают именно этот выбор, а не дефолтную Анну.
     await asyncio.to_thread(_remember_character, telegram_id, character_id)

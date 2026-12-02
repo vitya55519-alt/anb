@@ -113,7 +113,7 @@ def _pushed(uid: int, character_id: str, limit: int = 6, *, count_open: bool = F
             # the tail of unanswered pushes starts again after the last open.
             from models.app_models import ProductEvent
             last_open = s.scalar(select(func.max(ProductEvent.created_at)).where(
-                ProductEvent.user_id == uid, ProductEvent.event_name == 'webapp_opened'))
+                ProductEvent.user_id == uid, ProductEvent.event_name.in_(('webapp_opened', 'webapp_engaged'))))
             if last_open and (not last_his or last_open > last_his):
                 last_his = last_open
         q = select(Message.content, Message.created_at, Message.origin).where(
@@ -170,7 +170,10 @@ def is_capped(uid: int, character_id: str) -> bool:
     from config import RAIL_MUTE_ENABLED, RAIL_MUTE_HOURS
     if not RAIL_MUTE_ENABLED:
         return len(unanswered(uid, character_id, LIFE_EVENTS_UNANSWERED_MAX)) >= LIFE_EVENTS_UNANSWERED_MAX
-    rows = [r for r in _pushed(uid, character_id, 50)
+    # V3.73.4: count_open — a tap on her button / an open chat inside the Mini App
+    # is an answer, exactly as it is for the other rails (the tail used to
+    # ignore it here and kept the life rail muted for a man who was reading).
+    rows = [r for r in _pushed(uid, character_id, 50, count_open=True)
             if r[2] in (LIFE_ORIGIN, DIGEST_ORIGIN)]
     if len(rows) < LIFE_EVENTS_UNANSWERED_MAX:
         return False
