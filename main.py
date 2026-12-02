@@ -3238,6 +3238,24 @@ def _resolve_grant_target(ref: str) -> int | None:
     return find_user_by_username(clean)
 
 
+@dp.message(Command('testmood'))
+async def admin_testmood(message: types.Message, command: CommandObject):
+    """V3.72.8 (admin only): /testmood angry|offended|calm|happy|aroused sets the
+    mood of the heroine he is talking to. Safety rules are unchanged."""
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    st = (command.args or '').strip().lower()
+    if st not in _MOOD_ADMIN_STATES:
+        await message.answer('формат: /testmood angry|offended|calm|happy|aroused')
+        return
+    from services import mood_service as _mood
+    tid = message.from_user.id
+    cid = get_user_character(tid)
+    uid = ensure_user(tid)
+    await asyncio.to_thread(_mood.set_score, uid, cid, _MOOD_ADMIN_STATES[st], source='admin')
+    await message.answer(f'настроение {cid}: {st}')
+
+
 @dp.message(Command('grant'))
 async def admin_grant(message: types.Message, command: CommandObject):
     """V3.31.0: off-bot payment flow — the owner received money outside the
@@ -16942,6 +16960,15 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             payload['strip_offer'] = True
     except Exception:
         logger.warning('strip offer failed user=%s', telegram_id, exc_info=True)
+    # V3.72.8: live emotions — the header badge, a tier-change notice, the «Помириться» button.
+    try:
+        from services import mood_service as _mood
+        _m = await asyncio.to_thread(_mood.get, uid, character_id)
+        _chg = await asyncio.to_thread(_mood.pop_change, uid, character_id)
+        payload['mood'] = {'state': _m['state'], 'emoji': _m['emoji'], 'label': _m['label'],
+                           'change': _chg, 'reconcile': _m['state'] in ('offended', 'angry')}
+    except Exception:
+        logger.warning('mood payload failed user=%s', telegram_id, exc_info=True)
     voice_url = None
     # V3.139.0: owner ТЗ — in a duo chat the two lines are two messages, each
     # in her own voice. Without Premium the free taste stays ONE note a turn
@@ -18488,6 +18515,10 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
             # label from «free» to 500 🍑 right after the free one is burned.
             next_price['value'] = webapp_service.marital_price(owner)
         track_event(uid, 'webapp_marital', metadata={'character_id': character_id, 'status': status})
+        # V3.72.8: a PAID status change is its own event (admin tests are flagged).
+        if MARITAL_CHANGE_PEACHES and not free_change:
+            track_event(uid, 'relationship_status_bought', value=float(MARITAL_CHANGE_PEACHES), metadata={
+                'status': status, 'peaches': MARITAL_CHANGE_PEACHES, 'is_admin': telegram_id in ADMIN_TELEGRAM_IDS})
         return None
 
     try:
@@ -20534,6 +20565,114 @@ def _strip_local_hour(telegram_id: int):
         return None
 
 
+_MOOD_SEEN = dialog_store.DialogStore('emotions_seen')
+_MOOD_ADMIN_STATES = {'angry': -8, 'offended': -4, 'calm': 0, 'happy': 4, 'aroused': 8}
+
+
+async def _webapp_mood_ctx(request: web.Request):
+    """Shared auth for the mood endpoints: (telegram_id, uid, body, error_response)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return None, None, {}, web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    if not telegram_id:
+        return None, None, {}, web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    telegram_id = int(telegram_id)
+    if not await asyncio.to_thread(has_accepted, telegram_id):
+        return None, None, {}, web.json_response({'ok': False, 'error': 'consent'}, status=403)
+    uid = await asyncio.to_thread(ensure_user, telegram_id, user_info.get('first_name') or '')
+    return telegram_id, uid, (body or {}), None
+
+
+async def _webapp_api_mood(request: web.Request) -> web.Response:
+    """V3.72.8: her mood for the header badge and the «Настроение и подарки» sheet.
+    action: get (default) | seen (the one-time announcement is read) | set (admin only)."""
+    telegram_id, uid, body, err = await _webapp_mood_ctx(request)
+    if err is not None:
+        return err
+    from services import mood_service as mood, micro_gifts
+    character_id = str(body.get('character_id') or '')
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    is_admin = telegram_id in ADMIN_TELEGRAM_IDS
+    action = str(body.get('action') or 'get')
+    if action == 'seen':
+        await asyncio.to_thread(_MOOD_SEEN.__setitem__, telegram_id, {'seen': True})
+        try:
+            track_event(uid, 'emotions_onboarding_seen', metadata={'user_id': uid, 'is_admin': is_admin})
+        except Exception:
+            pass
+    elif action == 'set':
+        if not is_admin:
+            return web.json_response({'ok': False, 'error': 'forbidden'}, status=403)
+        st = str(body.get('state') or '')
+        if st not in _MOOD_ADMIN_STATES:
+            return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+        await asyncio.to_thread(mood.set_score, uid, character_id, _MOOD_ADMIN_STATES[st], source='admin')
+    m = await asyncio.to_thread(mood.get, uid, character_id)
+    seen = bool(await asyncio.to_thread(_MOOD_SEEN.get, telegram_id))
+    return web.json_response({'ok': True, 'mood': m, 'archetype': m['archetype'], 'gifts': micro_gifts.catalog(),
+                              'onboarding_seen': seen, 'is_admin': is_admin,
+                              'reconcile': m['state'] in ('offended', 'angry')})
+
+
+async def _webapp_api_send_gift(request: web.Request) -> web.Response:
+    """V3.72.8: POST /webapp/api/send-gift {character_id, gift_id}. Five micro-gifts
+    (30/50/75/100/150 peaches, bought-only), the mood moves, she answers in her
+    archetype. Admin sends free. Taken before, returned if anything fails."""
+    telegram_id, uid, body, err = await _webapp_mood_ctx(request)
+    if err is not None:
+        return err
+    from services import mood_service as mood, micro_gifts
+    character_id = str(body.get('character_id') or '')
+    gift_id = str(body.get('gift_id') or '')
+    if not character_id or gift_id not in micro_gifts.GIFTS:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    if is_custom_character(character_id):
+        if not get_custom_character_by_id(character_id):
+            return web.json_response({'ok': False, 'error': 'unknown_character'}, status=400)
+    else:
+        card = get_card(character_id)
+        if not card or card.status not in ('active', 'premium'):
+            return web.json_response({'ok': False, 'error': 'locked'}, status=403)
+    is_admin = telegram_id in ADMIN_TELEGRAM_IDS
+    g = micro_gifts.GIFTS[gift_id]
+    price = int(g['peaches'])
+    if not is_admin:
+        from services.payments import spend_peaches
+        if not await asyncio.to_thread(spend_peaches, telegram_id, price, paid_only=True):
+            return web.json_response({'ok': False, 'error': 'no_credits', 'price': price}, status=402)
+    try:
+        res = await asyncio.to_thread(micro_gifts.apply, uid, character_id, gift_id)
+        text = micro_gifts.reply_line(mood.archetype_for(character_id), gift_id)
+        await asyncio.to_thread(save_message, uid, character_id, 'assistant', text)
+        await asyncio.to_thread(_remember_character, telegram_id, character_id)
+    except Exception:
+        logger.exception('send gift failed user=%s gift=%s', telegram_id, gift_id)
+        if not is_admin:
+            from services.payments import grant_photo_credits
+            await asyncio.to_thread(grant_photo_credits, telegram_id, price, f'gift_refund:{gift_id}', bonus=False)
+        return web.json_response({'ok': False, 'error': 'failed', 'refunded': not is_admin}, status=502)
+    try:
+        track_event(uid, 'micro_gift_sent', value=float(price), metadata={
+            'character_id': character_id, 'gift_id': gift_id, 'peaches': price,
+            'was_reconcile': bool(res['reconcile']), 'is_admin': is_admin})
+    except Exception:
+        pass
+    m = await asyncio.to_thread(mood.get, uid, character_id)
+    chg = await asyncio.to_thread(mood.pop_change, uid, character_id)
+    from services.payments import get_photo_credits
+    left = await asyncio.to_thread(get_photo_credits, telegram_id)
+    return web.json_response({'ok': True, 'gift': {'id': gift_id, 'emoji': g['emoji'], 'title': g['title'], 'peaches': price},
+                              'text': text, 'mood': m, 'change': chg, 'credits_left': left,
+                              'reconcile': m['state'] in ('offended', 'angry')})
+
+
 async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
     """V3.72.7: «Игра на раздевание». Actions: start, move, pick, revenge, final,
     animate, giveup. The server decides every round; peaches are bought-only
@@ -20622,7 +20761,7 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
                     return f'/webapp/media/{new}', new, True
         from services import spend_service as _ss
         _ss.set_spend_user(telegram_id)
-        _ss.set_spend_source('strip_game_final' if stage >= 2 else 'strip_game_stage')
+        _ss.set_spend_source('admin' if is_admin else ('strip_game_final' if stage >= 2 else 'strip_game_stage'))
         data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
                                                   theme_text=sg.stage_prompt(stage, bundle, pick), wish=True)
         _HOT_MEDIA_HINT.pop(telegram_id, None)
@@ -20768,6 +20907,9 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
             job = uuid.uuid4().hex
             try:
                 src = await asyncio.to_thread(fpath.read_bytes)
+                from services import spend_service as _ssv
+                _ssv.set_spend_user(telegram_id)
+                _ssv.set_spend_source('admin_video' if is_admin else 'video')
                 data = await fantasy_service.render_video(
                     src, 'image/png' if fpath.suffix.lower() == '.png' else 'image/jpeg',
                     'she smiles at the camera and moves slowly and naturally, subtle sensual motion',
@@ -22544,6 +22686,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/fantasy', _webapp_api_chat_fantasy)
     app.router.add_get('/webapp/api/character-photos', _webapp_api_fantasy_photos)
     app.router.add_post('/webapp/api/chat/strip', _webapp_api_chat_strip)
+    app.router.add_post('/webapp/api/mood', _webapp_api_mood)
+    app.router.add_post('/webapp/api/send-gift', _webapp_api_send_gift)
     # V3.41.0: the app-chat feature buttons — apartment / date / daily quest.
     app.router.add_get('/webapp/api/feature', _webapp_api_feature)
     app.router.add_post('/webapp/api/feature/action', _webapp_api_feature_action)

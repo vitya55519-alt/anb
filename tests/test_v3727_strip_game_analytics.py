@@ -107,7 +107,7 @@ def test_weekly_report_strip_lines_skip_admin():
         'final_chest': 3, 'final_butt': 1, 'round1': 4, 'cache_hit': 6, 'cache_new': 4})
     text = '\n'.join(lines)
     assert 'стартов 5 (3 чел.)' in text and 'грудь 3 / попа 1' in text
-    assert 'кликов 3 · запусков 1' in text and '(60%)' in text
+    assert 'кликов 3 · запусков 1' in text and '(60%' in text
     assert 'is_admin' in inspect.getsource(wr.strip_stats)
 
 

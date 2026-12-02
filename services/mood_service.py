@@ -1,0 +1,295 @@
+"""V3.72.8: live emotions. One mood score (-10..+10) per (user, heroine).
+
+The model reports a hidden tag [MOOD:state|delta] at the very start of its
+answer; the backend strips it before anything is shown, saved or voiced, moves
+the score ($0, no extra call) and remembers the tier change for the UI.
+No tag means the mood does not move. Safety rules are untouched by mood.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import zlib
+from datetime import datetime
+
+
+def _utcnow():
+    return datetime.utcnow()
+
+
+from sqlalchemy import select
+
+from models.app_models import UserCharacterMood
+from services.db import SessionLocal
+
+_log = logging.getLogger(__name__)
+
+import contextvars
+PHOTO_MOOD: contextvars.ContextVar = contextvars.ContextVar('photo_mood', default=None)
+STATES = ('angry', 'offended', 'calm', 'happy', 'aroused')
+MIN_SCORE, MAX_SCORE = -10, 10
+HISTORY_KEEP = 5
+INERTIA_MSGS = 4          # quiet messages (delta 0) before the mood drifts one step to calm
+MAX_STEP = 5              # one message never moves the score by more than this
+
+_TAG = re.compile(r'\[\s*MOOD\s*:\s*([a-zA-Z]+)\s*\|\s*([+\-−]?\s*\d+)\s*\]', re.I)
+_TAG_PARTIAL = re.compile(r'\[\s*MOOD\b[^\]\n]*$', re.I)
+
+ARCHETYPES = ('gentle', 'sassy', 'passionate', 'playful')
+# Four archetypes for every heroine: stable by id, playful is the default.
+_ARCH_OVERRIDE: dict[str, str] = {}
+
+
+def archetype_for(character_id: str) -> str:
+    cid = (character_id or '').strip().lower()
+    if cid in _ARCH_OVERRIDE:
+        return _ARCH_OVERRIDE[cid]
+    if not cid or cid.startswith(('custom', 'c_')):
+        return 'playful'
+    return ARCHETYPES[zlib.crc32(cid.encode()) % 4]
+
+
+ARCH_LINES = {
+    'gentle': 'Твой типаж: нежная. Грубость ранит тебя, ты быстро уходишь в обиду, тихая и короткая. '
+              'Тает от комплиментов, кофе и цветов.',
+    'sassy': 'Твой типаж: дерзкая. На грубость отвечаешь колкостью и быстрее злишься. '
+             'Уважаешь уверенность и достойное примирение.',
+    'passionate': 'Твой типаж: страстная. Смелый ролевой грязный разговор в режиме «Без цензуры» тебя не пугает, '
+                  'ты быстрее заводишься. Ненавидишь скуку и тупую грубость.',
+    'playful': 'Твой типаж: игривая. Первые уколы переводишь в шутку; при повторной грубости демонстративно дуешься. '
+               'Легко возвращаешься к смеху и играм.',
+}
+
+STATE_LINES = {
+    'angry': 'Сейчас ты зла: сухо, коротко, не флиртуешь, пока он не извинится или не сделает приятное.',
+    'offended': 'Сейчас ты обижена: холодно и коротко («понятно», «как хочешь»), флирт вполсилы.',
+    'calm': 'Сейчас ты спокойна, ровный тон.',
+    'happy': 'Сейчас ты рада ему: тепло, живо, ласково.',
+    'aroused': 'Сейчас ты заведена: горячий тон, сама можешь предложить фото, игру или фантазию.',
+}
+
+
+def state_for(score: int) -> str:
+    s = int(score)
+    if s <= -6:
+        return 'angry'
+    if s <= -2:
+        return 'offended'
+    if s <= 2:
+        return 'calm'
+    if s <= 6:
+        return 'happy'
+    return 'aroused'
+
+
+EMOJI = {'angry': '😡', 'offended': '😒', 'calm': '😌', 'happy': '😊', 'aroused': '🔥'}
+LABEL = {'angry': 'злится', 'offended': 'обиделась', 'calm': 'спокойна', 'happy': 'рада тебе', 'aroused': 'заведена'}
+NOTICE = {
+    'happy': '✨ Настроение улучшилось · ей приятно',
+    'aroused': '🔥 Она завелась',
+    'offended': '💔 Она обиделась на твои слова',
+    'angry': '⚡ Она разозлилась',
+    'calm': '',
+}
+
+EXPRESSION = {
+    'angry': 'angry intense gaze, furrowed brows, crossed arms or tense posture, strictly no smile, not smiling',
+    'offended': 'pouting lips, hurt offended expression, looking slightly away or glaring coldly, closed posture, '
+                'strictly no smile',
+    'calm': 'relaxed natural expression, soft subtle half-smile, calm gaze',
+    'happy': 'warm genuine smile, bright affectionate eyes, relaxed open posture',
+    'aroused': 'seductive half-lidded gaze, slightly parted lips or biting lower lip, soft blush on cheeks, '
+               'alluring confident pose',
+}
+
+
+def expression_for(state: str | None) -> str:
+    return EXPRESSION.get(state or '', '')
+
+
+def prompt_block(character_id: str, state: str, *, roleplay_ok: bool) -> str:
+    rp = ('Если в последних 3-5 репликах вы оба в откровенной ролевой сцене по взаимному согласию, '
+          'грязные слова — часть игры, не обижайся и не ломай сцену (дельта 0 или плюс). ') if roleplay_ok else (
+          'В обычном разговоре любая грубость и оскорбления («шалава», «шлюха» и т.п.) снижают настроение. ')
+    return (
+        'ЭМОЦИИ. ' + ARCH_LINES[archetype_for(character_id)] + ' ' + STATE_LINES.get(state, STATE_LINES['calm']) + ' '
+        + rp +
+        'В самом начале ответа, до всего остального, поставь скрытый тег [MOOD:состояние|дельта], '
+        'состояние одно из angry, offended, calm, happy, aroused; дельта целое число: комплимент или тепло +1..+2, '
+        'сухость 0, мелкая грубость -2, прямое оскорбление -4..-5. Тег не объясняй и не упоминай.'
+    )
+
+
+def strip_tag(text: str) -> str:
+    """Remove every [MOOD:..] tag (and a cut-off one) from a model answer."""
+    t = _TAG.sub('', text or '')
+    t = _TAG_PARTIAL.sub('', t)
+    return t.strip() if t != (text or '') else t
+
+
+def parse_tag(text: str):
+    """(state, delta) from the first tag, or None."""
+    m = _TAG.search(text or '')
+    if not m:
+        return None
+    st = m.group(1).lower()
+    try:
+        d = int(m.group(2).replace('−', '-').replace(' ', ''))
+    except ValueError:
+        return None
+    if st not in STATES:
+        st = 'calm'
+    return st, max(-MAX_STEP, min(MAX_STEP, d))
+
+
+def _row(s, uid: int, cid: str):
+    r = s.scalar(select(UserCharacterMood).where(
+        UserCharacterMood.user_id == uid, UserCharacterMood.character_id == cid))
+    if r is None:
+        r = UserCharacterMood(user_id=uid, character_id=cid, mood_score=0, mood_state='calm', history_json='[]')
+        s.add(r)
+        s.flush()
+    return r
+
+
+def get(uid: int, cid: str) -> dict:
+    with SessionLocal() as s:
+        r = s.scalar(select(UserCharacterMood).where(
+            UserCharacterMood.user_id == uid, UserCharacterMood.character_id == cid))
+        score = r.mood_score if r else 0
+        return {'score': score, 'state': state_for(score), 'archetype': archetype_for(cid),
+                'emoji': EMOJI[state_for(score)], 'label': LABEL[state_for(score)]}
+
+
+def _scaled(delta: int, archetype: str, state_hint: str | None, passion: bool) -> int:
+    d = delta
+    if d < 0:
+        if archetype == 'gentle':
+            d = int(round(d * 1.5))
+        elif archetype == 'sassy':
+            d = int(round(d * 1.25))
+        elif archetype == 'playful':
+            d = d  # jokes off the first jab: handled by quiet counter, no extra penalty
+    elif d > 0 and archetype == 'passionate' and (passion or state_hint == 'aroused'):
+        d = int(round(d * 1.3))
+    return max(-MAX_STEP - 2, min(MAX_STEP + 2, d))
+
+
+def set_score(uid: int, cid: str, score: int, *, source: str = 'set') -> tuple[str, str, int]:
+    """Hard set (gifts, admin). Returns (old_state, new_state, score)."""
+    score = max(MIN_SCORE, min(MAX_SCORE, int(score)))
+    with SessionLocal() as s:
+        r = _row(s, uid, cid)
+        old = state_for(r.mood_score)
+        r.mood_score = score
+        r.mood_state = state_for(score)
+        r.quiet_msgs = 0
+        hist = _hist(r)
+        hist.append({'d': score - 0, 's': source})
+        r.history_json = json.dumps(hist[-HISTORY_KEEP:])
+        new = r.mood_state
+        if new != old:
+            r.pending_change = f'{old}>{new}'
+        s.commit()
+    if new != old:
+        _event_changed(uid, cid, old, new, score)
+    return old, new, score
+
+
+def _hist(r) -> list:
+    try:
+        h = json.loads(r.history_json or '[]')
+        return h if isinstance(h, list) else []
+    except Exception:
+        return []
+
+
+def shift(uid: int, cid: str, delta: int, *, floor: int | None = None, source: str = 'msg',
+          passion: bool = False, state_hint: str | None = None, raw: bool = False) -> tuple[str, str, int]:
+    """Move the score. Messages go through the archetype; gifts pass raw=True."""
+    arch = archetype_for(cid)
+    d = int(delta) if raw else _scaled(int(delta), arch, state_hint, passion)
+    with SessionLocal() as s:
+        r = _row(s, uid, cid)
+        old = state_for(r.mood_score)
+        score = r.mood_score
+        if d == 0:
+            r.quiet_msgs = (r.quiet_msgs or 0) + 1
+            if r.quiet_msgs >= INERTIA_MSGS and score != 0:
+                score += -1 if score > 0 else 1   # inertia: drifts back to calm slowly
+                r.quiet_msgs = 0
+        else:
+            r.quiet_msgs = 0
+            score += d
+        if floor is not None and d > 0:
+            score = max(score, floor)
+        score = max(MIN_SCORE, min(MAX_SCORE, score))
+        r.mood_score = score
+        r.mood_state = state_for(score)
+        hist = _hist(r)
+        hist.append({'d': d, 's': source})
+        r.history_json = json.dumps(hist[-HISTORY_KEEP:])
+        new = r.mood_state
+        if new != old:
+            r.pending_change = f'{old}>{new}'
+        r.updated_at = _utcnow()
+        s.commit()
+    if new != old:
+        _event_changed(uid, cid, old, new, score)
+    return old, new, score
+
+
+def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, roleplay_ok: bool = False) -> None:
+    """Called once per answered turn with the RAW model text. Fail-silent."""
+    try:
+        got = parse_tag(raw_text)
+        if not got:
+            return
+        st, d = got
+        if roleplay_ok and d >= -2 and d < 0:
+            d = 0   # dirty talk inside a mutual explicit scene never breaks it
+        shift(uid, cid, d, passion=passion, state_hint=st)
+    except Exception:
+        _log.exception('mood apply failed')
+
+
+def pop_change(uid: int, cid: str) -> dict | None:
+    """The tier change waiting for the UI (read once)."""
+    try:
+        with SessionLocal() as s:
+            r = s.scalar(select(UserCharacterMood).where(
+                UserCharacterMood.user_id == uid, UserCharacterMood.character_id == cid))
+            if not r or not r.pending_change:
+                return None
+            old, _, new = r.pending_change.partition('>')
+            r.pending_change = ''
+            s.commit()
+        text = NOTICE.get(new, '')
+        if new == 'calm':
+            text = '✨ Настроение улучшилось · ей приятно' if old in ('angry', 'offended') else ''
+        return {'from': old, 'to': new, 'text': text} if text else None
+    except Exception:
+        return None
+
+
+def _event_changed(uid, cid, old, new, score):
+    try:
+        from services.analytics_service import track_event
+        track_event(uid, 'mood_tier_changed', character_id=cid,
+                    metadata={'character_id': cid, 'archetype': archetype_for(cid),
+                              'from_state': old, 'to_state': new, 'score': score})
+    except Exception:
+        pass
+
+
+def set_photo_mood(telegram_id: int, character_id: str) -> None:
+    """Pin her current mood for the photo about to be built (this task only)."""
+    try:
+        from services.db import SessionLocal as _S
+        from models.app_models import User
+        with _S() as s:
+            uid = s.scalar(select(User.id).where(User.telegram_id == str(telegram_id)))
+        PHOTO_MOOD.set(get(uid, character_id)['state'] if uid else None)
+    except Exception:
+        PHOTO_MOOD.set(None)

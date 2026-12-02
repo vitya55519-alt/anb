@@ -1760,6 +1760,8 @@
   <button class="st-opt" id="callUpGo" style="text-align:center;font-weight:700;background:linear-gradient(90deg,#ff5fa2,#b44cff);border:0"></button>
   <button class="st-opt" id="callUpNo" style="text-align:center"></button>
 </div></div>
+<!-- V3.72.8: «Настроение и подарки» -->
+<div class="capsheet" id="moodSheet" style="display:none"><div class="box" id="moodBox"></div></div>
 <!-- V3.64.0: «✨ Возможности» — every chat feature with what it does -->
 <div class="capsheet" id="capSheet" style="display:none"><div class="box">
   <div class="cap-h" id="capTitle"></div>
@@ -1786,6 +1788,8 @@
     <!-- V3.153.0 (Фогель, Модуль 4): «🎁 Подарки» — the cheap tier next to the
          wardrobe: what he gives her stays on her in every later photo. -->
     <button id="featGifts" class="hot"><span class="ic">🎁</span><span class="tx"><span class="lb" id="lbFeatGifts"></span><span class="ds" id="dsFeatGifts"></span></span></button>
+    <!-- V3.72.8: «🎁 Подарить подарок» — five micro-gifts that move her mood. -->
+    <button id="featMoodGift" class="hot"><span class="ic">🎁</span><span class="tx"><span class="lb">🎁 Подарить подарок</span><span class="ds">кофе, цветы, вино — меняют её настроение</span></span></button>
     <button id="featFetish" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatFetish"></span><span class="ds" id="dsFeatFetish"></span></span></button>
     <button id="featHot" class="hot"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbFeatHot"></span><span class="ds" id="dsFeatHot"></span></span></button>
     <button id="featHotCircle" class="hot"><span class="ic">🤫</span><span class="tx"><span class="lb" id="lbFeatHotCircle"></span><span class="ds" id="dsFeatHotCircle"></span></span></button>
@@ -4688,7 +4692,9 @@ function herAvatar() {
 function openChat(c) {
   CHAT = c;
   document.getElementById('chatName').textContent = c.name;
+  MOOD_SUB_TEXT = ''; MOOD = null;
   document.getElementById('chatSub').textContent = c.custom ? L.made_badge : (c.status === 'premium' ? L.prem : L.active);
+  setTimeout(() => moodRefresh(c.id), 400);
   const ph = document.getElementById('chatPhoto');
   const em = document.getElementById('chatEmoji');
   ph.style.display = 'none'; em.style.display = 'flex'; em.textContent = c.emoji;
@@ -5509,7 +5515,7 @@ async function sendChat(retryText, eventAction) {
       // the answer is her card, not a toast. His text goes back into the input
       // so tomorrow he can just press send again.
       const t = document.getElementById('chatTyping'); if (t) t.remove();
-      if (sub) sub.textContent = subWas;
+      if (sub) sub.textContent = (MOOD_SUB_TEXT || subWas);
       // V3.71.7: «уснула» — her promise for tomorrow morning goes under the card.
       const lj = await r.json().catch(() => ({}));
       if (lj && lj.sleep_hook) {
@@ -5535,7 +5541,7 @@ async function sendChat(retryText, eventAction) {
   } finally {
     const typing = document.getElementById('chatTyping');
     if (typing) typing.remove();
-    if (sub) sub.textContent = subWas;
+    if (sub) sub.textContent = (MOOD_SUB_TEXT || subWas);
     chatBusy = false;
     input.focus();
   }
@@ -5710,6 +5716,7 @@ function insertChatReply(j, chatId) {
   }
   // V3.72.7: strip-game invitation (server decides when: msg 10-12, then every 15-20).
   if (j.strip_offer) stripOfferShow(chatId);
+  if (j.mood) moodFromTurn(j.mood, chatId);
   // V3.154.0: owner ТЗ (Фогель, Модуль 2) — «Перебивки»: the event plate rides
   // under her answer and waits for his tap; nobody decides the QTE for him.
   if (j.interrupt && j.interrupt.id) {
@@ -6404,6 +6411,134 @@ function fanWaitStart(kind, box) {
   timer = setTimeout(tick, 6000 + Math.floor(Math.random() * 2000));
   return { el: el, stop: () => { if (timer) clearTimeout(timer); timer = null; } };
 }
+// V3.72.8: live emotions. The server owns the mood; this only draws the header
+// badge, the sheet with five gifts, tier-change notices and the «Помириться» button.
+let MOOD = null;
+let MOOD_SUB_TEXT = '';
+function moodApply(m) {
+  const sub = document.getElementById('chatSub');
+  if (!m || !sub) return;
+  MOOD_SUB_TEXT = m.emoji + ' ' + m.label;
+  sub.textContent = MOOD_SUB_TEXT;
+  sub.style.cursor = 'pointer';
+  sub.onclick = moodSheetOpen;
+}
+function moodNotice(change) {
+  const box = document.getElementById('chatMsgs');
+  if (!box || !change || !change.text) return;
+  box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(change.text) + '</div>');
+  box.scrollTop = box.scrollHeight;
+}
+function moodReconcileBtn(show, chatId) {
+  const box = document.getElementById('chatMsgs');
+  if (!box) return;
+  box.querySelectorAll('[data-mood-reconcile]').forEach(e => e.remove());
+  if (!show || !sameChat(chatId)) return;
+  const price = 50;
+  box.insertAdjacentHTML('beforeend', '<div class="chat-offer" data-mood-reconcile="1"><button type="button" class="mchip on">' +
+    esc('💐 Помириться · ' + price + ' 🍑') + '</button></div>');
+  const b = box.lastElementChild.querySelector('button');
+  b.addEventListener('click', () => { moodSendGift('bouquet', chatId); });
+  box.scrollTop = box.scrollHeight;
+}
+function moodFromTurn(m, chatId) {
+  if (!sameChat(chatId)) return;
+  if (MOOD) MOOD.mood = m;
+  moodApply(m);
+  moodNotice(m.change);
+  moodReconcileBtn(!!m.reconcile, chatId);
+}
+async function moodPost(path, payload) {
+  const r = await fetch(path + '?init_data=' + encodeURIComponent(tg.initData), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const j = await r.json().catch(() => ({}));
+  return { status: r.status, j: j };
+}
+async function moodRefresh(chatId) {
+  if (!tg.initData || !CHAT) return;
+  try {
+    const { j } = await moodPost('/webapp/api/mood', { character_id: chatId, action: 'get' });
+    if (!j.ok || !sameChat(chatId)) return;
+    MOOD = j;
+    moodApply(j.mood);
+    moodReconcileBtn(!!j.reconcile, chatId);
+    if (!j.onboarding_seen && !localStorage.getItem('emo_seen_v1')) moodAnnounce(chatId);
+  } catch (e) { /* the badge simply stays «доступна» */ }
+}
+function moodAnnounce(chatId) {
+  const box = document.getElementById('chatMsgs');
+  if (!box || !sameChat(chatId) || box.querySelector('[data-mood-announce]')) return;
+  box.insertAdjacentHTML('beforeend', '<div class="modenote" data-mood-announce="1"><b>' +
+    esc('✨ Новое: у девушек появились живые эмоции') + '</b><br>' +
+    esc('Теперь то, как ты общаешься, влияет на её настроение, ответы и даже выражение лица на фото. Комплименты и подарки её заводят, а грубость может обидеть — но всегда можно помириться.') +
+    '<button type="button" class="mn-b">' + esc('Понятно') + '</button></div>');
+  const b = box.lastElementChild.querySelector('.mn-b');
+  b.addEventListener('click', () => {
+    try { localStorage.setItem('emo_seen_v1', '1'); } catch (e) {}
+    const w = b.closest('[data-mood-announce]'); if (w) w.remove();
+    moodPost('/webapp/api/mood', { character_id: chatId, action: 'seen' });
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function moodSheetOpen() {
+  const sh = document.getElementById('moodSheet');
+  const bx = document.getElementById('moodBox');
+  if (!sh || !bx || !CHAT) return;
+  const m = (MOOD && MOOD.mood) || { emoji: '😌', label: 'спокойна' };
+  const gifts = (MOOD && MOOD.gifts) || [];
+  let h = '<div class="cap-h">' + esc('Настроение и подарки') + '</div>' +
+    '<div class="cap-sub">' + esc(m.emoji + ' ' + m.label + ' · подарки и тёплые слова поднимают настроение, грубость его роняет') + '</div>' +
+    '<div class="chat-media">';
+  gifts.forEach(g => {
+    h += '<button type="button" class="hot" data-gift="' + esc(g.id) + '"><span class="ic">' + esc(g.emoji) + '</span><span class="tx"><span class="lb">' +
+      esc(g.title) + '</span><span class="ds">' + esc(String(g.peaches) + ' 🍑') + '</span></span></button>';
+  });
+  h += '</div>';
+  if (MOOD && MOOD.is_admin) {
+    h += '<div class="cap-sub">' + esc('админ: задать настроение') + '</div><div class="chat-offer">';
+    ['angry', 'offended', 'calm', 'happy', 'aroused'].forEach(st => {
+      h += '<button type="button" class="mchip" data-set="' + st + '">' + esc(st) + '</button>';
+    });
+    h += '</div>';
+  }
+  h += '<button type="button" class="cap-close" id="moodClose">' + esc('Закрыть') + '</button>';
+  bx.innerHTML = h;
+  sh.style.display = 'flex';
+  const id = CHAT.id;
+  bx.querySelectorAll('[data-gift]').forEach(b => b.addEventListener('click', () => { sh.style.display = 'none'; moodSendGift(b.dataset.gift, id); }));
+  bx.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', async () => {
+    const { j } = await moodPost('/webapp/api/mood', { character_id: id, action: 'set', state: b.dataset.set });
+    if (j.ok) { MOOD = Object.assign(MOOD || {}, j); moodApply(j.mood); moodReconcileBtn(!!j.reconcile, id); moodSheetOpen(); }
+  }));
+  const cl = document.getElementById('moodClose'); if (cl) cl.addEventListener('click', () => { sh.style.display = 'none'; });
+  sh.onclick = (e) => { if (e.target === sh) sh.style.display = 'none'; };
+}
+let MOOD_GIFT_BUSY = false;
+async function moodSendGift(giftId, chatId) {
+  if (MOOD_GIFT_BUSY || !tg.initData) return;
+  MOOD_GIFT_BUSY = true;
+  try {
+    const { status, j } = await moodPost('/webapp/api/send-gift', { character_id: chatId, gift_id: giftId });
+    if (!sameChat(chatId)) return;
+    if (status === 402) { quickBuy('photo', () => moodSendGift(giftId, chatId)); return; }
+    if (!j.ok) { toast(j.refunded ? 'Не вышло, персики вернулись' : L.reply_err); return; }
+    if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
+    const box = document.getElementById('chatMsgs');
+    box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(j.gift.emoji + ' Ты подарил: ' + j.gift.title + ' · ' + j.gift.peaches + ' 🍑') + '</div>');
+    moodNotice(j.change);
+    box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.text, ts: null }));
+    if (MOOD) MOOD.mood = j.mood;
+    moodApply(j.mood);
+    moodReconcileBtn(!!j.reconcile, chatId);
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    toast(L.reply_err);
+  } finally {
+    MOOD_GIFT_BUSY = false;
+  }
+}
+const _fmg = document.getElementById('featMoodGift');
+if (_fmg) _fmg.addEventListener('click', () => { document.getElementById('capSheet').style.display = 'none'; moodSheetOpen(); });
 // V3.72.7: «Игра на раздевание» — the server drives every step and returns
 // {text, phrase, photo_url, buttons:[{act,arg,label}]}; this only draws them.
 let STRIP_BUSY = false;

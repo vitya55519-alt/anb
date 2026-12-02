@@ -288,6 +288,9 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     # Заглушка рождается один раз — в конце хода — и в историю диалога не
     # пишется, чтобы на следующем ходу модель не продолжила разговор от неё.
     answer = (answer or '').strip()
+    if '[MOOD' in answer.upper():
+        from services import mood_service as _mood_svc
+        answer = _mood_svc.strip_tag(answer).strip()
     answer = re.sub(r"^(Конечно|Разумеется|Понимаю тебя|Хорошо,? |Да,? (?:конечно|разумеется))[,!:。.\.\s]+", "", answer, flags=re.I)
     answer = re.sub(r"\n[-*•]\s", "\n", answer)  # strip markdown lists
     answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)  # strip bold
@@ -367,6 +370,8 @@ def _blocks(raw: str) -> tuple[str, str, str]:
     # чтения блоков — поэтому её нет ни в его bubble, ни в базе, ни в озвучке,
     # ни в истории, которую модель видит на следующем ходу.
     t = scene_card_service.strip_card(t)
+    from services import mood_service as _mood_svc
+    t = _mood_svc.strip_tag(t)   # V3.72.8: hidden [MOOD:..] never reaches a bubble, the DB or TTS
     from services.life_scene import strip_state
     t = strip_state(t)
     marks = [{'key': m.group(1).lower(), 'a': m.start(), 'b': m.end()} for m in _NOVEL_MARK.finditer(t)]
@@ -1283,6 +1288,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         messages.append({"role": "system", "content": lang_guard.RU_DIRECTIVE})
     # V3.72.6: lively-speech rule rides before his message; the format block stays last.
     messages.append({'role': 'system', 'content': LIVELY_RULE})
+    # V3.72.8: live emotions — her mood, archetype and the hidden [MOOD:..] tag request.
+    _mood_on = False
+    try:
+        from services import mood_service as _mood_svc
+        _mst = _mood_svc.get(db_user_id, character_id)['state']
+        _rp_ok = bool((locals().get('mode_on') or locals().get('persona_style') == 'passionate')
+                      and _adult_ok(user_id))
+        messages.append({'role': 'system', 'content': _mood_svc.prompt_block(character_id, _mst, roleplay_ok=_rp_ok)})
+        _mood_on = True
+    except Exception:
+        _logger.exception('mood block failed')
     messages.append({"role": "user", "content": user_text})
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
@@ -1358,6 +1374,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             user_id, 'ход чата: провайдеры молчат',
             getattr(r, 'error', '') or f'empty text from provider={r.provider} model={r.model}')
     else:
+        if _mood_on:
+            _mood_svc.apply_from_raw(db_user_id, character_id, r.text or '',
+                                     passion=bool(locals().get('persona_style') == 'passionate'), roleplay_ok=_rp_ok)
         thought, answer = novel_pair(r.text, duo=duo_chat)
         # V3.152.0 (Фогель, Модуль 1): the erased draft is born in this same
         # generation and leaves it right here — it never joins `answer`, never

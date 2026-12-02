@@ -3749,6 +3749,16 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
             body = _full[:0] + body[:_cut] + _extra.strip('\n') + '\n' + body[_cut:]
         else:
             body = _full
+    # V3.72.8: her mood shows on her face (angry/offended: strictly no smile).
+    try:
+        from services import mood_service as _mood
+        _mx = _mood.expression_for(_mood.PHOTO_MOOD.get()) if _mood.PHOTO_MOOD.get() not in (None, 'calm') else ''
+        if _mx and not starter:
+            _line = f'FACIAL EXPRESSION (her current mood): {_mx}.'
+            _cut2 = body.rfind(NEGATIVE_BLOCK)
+            body = (body[:_cut2] + _line + '\n' + body[_cut2:]) if _cut2 > 0 else (body.rstrip() + '\n' + _line)
+    except Exception:
+        pass
     if spicy_place:
         return no_phone_frame(duo_head + spicy_place_lock(
             request.location if request.location and scene[:40] not in request.location else scene, wardrobe) + '\n' + body)
@@ -4695,9 +4705,36 @@ async def _run_routed_photo_set(
         raise PhotoGenerationError('openai', code or 'bad_request') from exc
 
 
+def _track_photo_context(telegram_id: int, request, character_id: str) -> None:
+    """V3.72.8 (block 7): one analytics row per generated photo set. Best effort."""
+    try:
+        from config import ADMIN_TELEGRAM_IDS
+        from services import mood_service as _mood
+        from services import scene_variety as _sv
+        _h = _sv.hour_from_light(request.time_of_day) if request.time_of_day else None
+        if _h is None:
+            from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+            _h = _dt.now(_tz(_td(hours=3))).hour
+        slot = _sv.time_slot(_h)
+        tag = _sv.tag_for(request.scene)
+        scene_type = 'life_work' if tag in ('office', 'sport') else 'home'
+        tier = 'explicit' if request.spicy_level >= 5 else ('passion' if request.spicy_level > 0 else 'base')
+        track_event(ensure_user(telegram_id), 'photo_generated_context', character_id=character_id, metadata={
+            'time_slot': slot, 'scene_type': scene_type, 'outfit_tier': tier,
+            'mood_state': _mood.PHOTO_MOOD.get() or 'calm', 'from_cache': False,
+            'is_admin': telegram_id in ADMIN_TELEGRAM_IDS})
+    except Exception:
+        pass
+
+
 async def generate_photo_set(telegram_id: int, request: PhotoRequest, on_frame: Callable[[GeneratedPhoto, int], Awaitable[None]] | None = None, *, character_id: str = CHARACTER_ID, frames: int = PHOTO_SET_SIZE) -> tuple[list[GeneratedPhoto], PhotoRequest]:
     from services import spend_service
     spend_service.set_spend_user(telegram_id)
+    try:
+        from services import mood_service as _mood
+        _mood.set_photo_mood(telegram_id, character_id)
+    except Exception:
+        pass
     character = resolve_character(character_id)
     # Pinterest-style variety: underspecified ordinary requests get a fresh
     # curated/LLM idea (location + camera). Explicit and private requests pass through.
@@ -4711,7 +4748,9 @@ async def generate_photo_set(telegram_id: int, request: PhotoRequest, on_frame: 
         telegram_id, resolved.scene, provider, bool(GEMINI_IMAGE_ENABLED), bool(GEMINI_API_KEY), GEMINI_IMAGE_MODEL if provider == 'gemini_image' else '-',
     )
     try:
-        return await _run_routed_photo_set(character, telegram_id, resolved, provider, on_frame=on_frame, character_id=character_id, frames=frames), resolved
+        _out = await _run_routed_photo_set(character, telegram_id, resolved, provider, on_frame=on_frame, character_id=character_id, frames=frames)
+        _track_photo_context(telegram_id, resolved, character_id)
+        return _out, resolved
     except PhotoAppDeliveryError:
         raise
     except PhotoGenerationError:

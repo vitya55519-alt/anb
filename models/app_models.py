@@ -1122,3 +1122,18 @@ class UserSeenGameScene(Base):
     user_id: Mapped[int] = mapped_column(Integer, index=True)
     scene_cache_id: Mapped[int] = mapped_column(Integer, index=True)
     seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class UserCharacterMood(Base):
+    """V3.72.8: live mood of one heroine toward one user (-10..+10)."""
+    __tablename__ = "user_character_moods"
+    __table_args__ = (UniqueConstraint("user_id", "character_id", name="uq_user_character_mood"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    mood_score: Mapped[int] = mapped_column(Integer, default=0)
+    mood_state: Mapped[str] = mapped_column(String(16), default="calm")
+    history_json: Mapped[str] = mapped_column(Text, default="[]")
+    quiet_msgs: Mapped[int] = mapped_column(Integer, default=0)
+    pending_change: Mapped[str] = mapped_column(String(40), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

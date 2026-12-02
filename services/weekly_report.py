@@ -72,7 +72,69 @@ def _strip_lines(st: dict) -> list[str]:
         f'· игра на раздевание: стартов {started[0]} ({started[1]} чел.) · раунд 1: {st.get("round1", 0)} · '
         f'реваншей {rev[0]} (50 🍑) · финалов {fin[0]} (грудь {st.get("final_chest", 0)} / попа {st.get("final_butt", 0)})',
         f'· из финала игры в видео (400 🍑): кликов {clk[0]} · запусков {paid[0]}',
-        f'· кэш фото игры «1 к 5»: из кэша {hit} ({pct}%) · новых генераций {new}',
+        f'· кэш фото «1 к 5»: из кэша {hit} ({pct}% · экономия ~${hit * CACHE_HIT_SAVING_USD:.2f}, оценка) · новых генераций {new}',
+    ]
+
+
+CACHE_HIT_SAVING_USD = 0.04   # an estimate of one skipped photo generation, not a measured cost
+
+
+def emo_stats(s, since) -> dict:
+    """V3.72.8: slots of the day, status purchases, mood changes, micro-gifts (is_admin skipped)."""
+    import json as _json
+    names = ('photo_generated_context', 'relationship_status_bought', 'mood_tier_changed', 'micro_gift_sent')
+    rows = s.execute(select(ProductEvent.event_name, ProductEvent.metadata_json).where(
+        ProductEvent.created_at >= since, ProductEvent.event_name.in_(names))).all()
+    o = {'slots': {'morning': 0, 'day': 0, 'evening': 0, 'night': 0}, 'photos': 0, 'passion': 0,
+         'status_n': 0, 'status_top': {}, 'tier_n': 0, 'hurt_n': 0, 'aroused_n': 0,
+         'gift_n': 0, 'gift_peaches': 0, 'gift_reconcile': 0}
+    for name, meta in rows:
+        try:
+            m = _json.loads(meta or '{}')
+        except Exception:
+            m = {}
+        if m.get('is_admin'):
+            continue
+        if name == 'photo_generated_context':
+            if m.get('scene_type') == 'strip_game':
+                continue
+            o['photos'] += 1
+            if m.get('time_slot') in o['slots']:
+                o['slots'][m['time_slot']] += 1
+            if m.get('outfit_tier') in ('passion', 'explicit'):
+                o['passion'] += 1
+        elif name == 'relationship_status_bought':
+            o['status_n'] += 1
+            st = str(m.get('status') or '?')
+            o['status_top'][st] = o['status_top'].get(st, 0) + 1
+        elif name == 'mood_tier_changed':
+            o['tier_n'] += 1
+            if m.get('to_state') in ('offended', 'angry'):
+                o['hurt_n'] += 1
+            if m.get('to_state') == 'aroused':
+                o['aroused_n'] += 1
+        elif name == 'micro_gift_sent':
+            o['gift_n'] += 1
+            o['gift_peaches'] += int(m.get('peaches') or 0)
+            if m.get('was_reconcile'):
+                o['gift_reconcile'] += 1
+    return o
+
+
+def _emo_lines(e: dict) -> list[str]:
+    if not e:
+        return []
+    sl = e.get('slots') or {}
+    pp = int(round(100 * e.get('passion', 0) / e['photos'])) if e.get('photos') else 0
+    top = max((e.get('status_top') or {}).items(), key=lambda kv: kv[1], default=None)
+    return [
+        f'· фото по слотам дня: утро {sl.get("morning", 0)} · день/работа {sl.get("day", 0)} · '
+        f'вечер {sl.get("evening", 0)} · ночь {sl.get("night", 0)} (в режиме Страсть: {pp}%)',
+        f'· покупки статусов: {e.get("status_n", 0)} шт. (топ статус: {top[0] if top else "—"})',
+        f'· живые эмоции: смен настроения {e.get("tier_n", 0)} (обид/злости {e.get("hurt_n", 0)} · '
+        f'заведена {e.get("aroused_n", 0)})',
+        f'· микроподарки: {e.get("gift_n", 0)} шт. на {e.get("gift_peaches", 0)} 🍑 '
+        f'(из них «Помириться»: {e.get("gift_reconcile", 0)})',
     ]
 
 
@@ -128,6 +190,7 @@ def collect(days: int = 7) -> dict:
                     'abandoned_checkout_nudge_sent', 'abandoned_checkout_nudge_clicked', 'abandoned_checkout_converted'):
             out[key] = _events(s, since, key)
         out['strip'] = strip_stats(s, since)
+        out['emo'] = emo_stats(s, since)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
         for _m in ('rub', 'peach'):
@@ -225,6 +288,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· дожим брошенного счёта (15 мин): отправлено {ev("abandoned_checkout_nudge_sent")} · '
         f'кликнули {ev("abandoned_checkout_nudge_clicked")} · оплатили {ev("abandoned_checkout_converted")}',
         *_strip_lines(d.get('strip') or {}),
+        *_emo_lines(d.get('emo') or {}),
         f'· блюр-фото в чате: показ {ev("blur_tease_shown")} · счетов {cnt("blur_tease_invoice")} · '
         f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑',
         f'· апселл 149 ₽ после «Без цензуры»: показ {cnt("uncensored_oto_shown")} · '
