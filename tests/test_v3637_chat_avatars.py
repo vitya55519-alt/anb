@@ -91,7 +91,7 @@ def _js_function(name):
 def _run_chat_js(checks):
     names = ('esc', 'fmtTime', 'parseThought', 'messageCard', 'sameChat', 'showRecording',
              'draftPlate', 'livePlate', 'eventActions', 'historyLine', 'afterDraft', 'chatBubble',
-             'duoNames', 'playDuo', 'herAvatar', 'voicePlayer', 'vpFmt',
+             'duoNames', 'playDuo', 'splitLivelyBubbles', 'herAvatar', 'voicePlayer', 'vpFmt',
              'renderChatReply', 'insertChatReply', 'appendLiveTeaser')
     declarations = '\n'.join(_js_function(name) for name in names)
     declarations += '\n' + re.search(r'^const peachNum = .*;', SPA, re.M).group()

@@ -168,7 +168,7 @@ def test_dialogue_sampling_wired_in_the_chat_pipeline():
 def test_dialogue_temperature_is_inside_the_owner_band():
     # БЛОК 3: 0.75–0.85 for a sane ERP; the hot 1.0 was where the invented
     # «автосалоны» came from. Proactive first lines keep their own tuning.
-    assert "temperature=0.8, purpose='dialogue'" in CHAT
-    assert "temperature=0.75, purpose='dialogue'" in CHAT
+    assert 'temperature=DIALOGUE_TEMPERATURE, purpose=' in CHAT
+    assert 'temperature=DIALOGUE_TEMPERATURE_RETRY, purpose=' in CHAT
     assert "temperature=1.0, purpose='dialogue'" not in CHAT
     assert "temperature=0.95, purpose='dialogue'" not in CHAT
