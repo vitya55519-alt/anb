@@ -31,4 +31,4 @@ def test_sheet_opens_and_closes_on_row_tap():
     handler = handler[:handler.index('});')]
     assert "closest('.fm-arrow')" in handler
     assert 'openCapSheet()' in handler
-    assert "e.target.closest('.chat-media button')) closeCapSheet()" in INDEX
+    assert "e.target.closest('#capPaneMore .chat-media button')) closeCapSheet()" in INDEX

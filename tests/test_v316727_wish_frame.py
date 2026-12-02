@@ -228,7 +228,7 @@ def test_bare_frames_say_the_anatomy_plainly():
 # ── панель в Mini App ──────────────────────────────────────────────────────
 
 def test_the_panel_sits_above_the_features_strip_and_folds():
-    assert SPA.index('id="wishPanel"') < SPA.index('id="featMenuBtn"')
+    assert SPA.index('id="capSheet"') < SPA.index('id="wishPanel"')   # V3.72.9: lives in the ✨ sheet
     assert 'maxlength="300"' in SPA
     assert 'class="wishpanel' in SPA or 'class="wishpanel"' in SPA
     assert '.wishpanel.folded .wp-body { display: none; }' in SPA

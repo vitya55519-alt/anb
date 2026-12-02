@@ -215,4 +215,4 @@ def test_spa_paperclip_picks_only_her_photos():
     assert "L.fan_ref" in SPA and 'Референс: кадр с {n}' in SPA and 'Reference: frame with {n}' in SPA
     assert 'id="wishRefX"' in SPA
     assert "frame: kind === 'photo' ? '' : (st.ref || st.frame || '')" in SPA
-    assert 'type="file"' not in SPA.split('id="wishPanel"')[1].split('id="featMenuBtn"')[0]  # no phone uploads
+    assert 'type="file"' not in SPA.split('id="wishPanel"')[1].split('id="capPaneGifts"')[0]  # no phone uploads

@@ -9,10 +9,10 @@ WEBAPP = (ROOT / 'services' / 'webapp_service.py').read_text(encoding='utf-8')
 INDEX = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
 
 
-def test_price_is_700_peaches():
-    assert 'CIRCLE_PEACH_COST = _peach_env("CIRCLE_PEACH_COST", 7)' in CONFIG
+def test_price_is_400_peaches():
+    assert 'CIRCLE_PEACH_COST = _peaches("CIRCLE_PEACHES_V3729", 400)' in CONFIG
     from config import CIRCLE_PEACH_COST
-    assert CIRCLE_PEACH_COST == 700
+    assert CIRCLE_PEACH_COST == 400  # V3.72.9
 
 
 def test_bot_circle_charges_and_refunds_peaches():

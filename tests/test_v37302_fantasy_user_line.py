@@ -15,6 +15,6 @@ def test_fantasy_saves_his_wish_as_a_user_line_before_her_media():
 
 def test_header_pills_are_stacked_in_one_column():
     html = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
-    a = html.index('<div class="duocol">')
-    assert 'id="chatInvite"' in html[a:a + 400] and 'id="chatAll"' in html[a:a + 400]
-    assert '.chat-head .duocol { display: flex; flex-direction: column;' in html
+    # V3.72.9: the two-storey column is gone; the catalogue pill sits in one row
+    assert '<div class="duocol">' not in html and 'id="chatInvite"' not in html
+    assert 'class="allbtn" id="chatAll"' in html

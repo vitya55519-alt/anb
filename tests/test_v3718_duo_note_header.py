@@ -47,6 +47,6 @@ def test_system_message_cannot_be_voiced():
 
 
 def test_header_css_and_labels():
-    assert "'👗 50 девушек' : '👗 50 girls'" in SPA
+    assert "textContent = '👥 50'" in SPA   # V3.72.9: no dress icon
     assert '.chat-head .lvlchip.strk:empty { display: none !important; }' in SPA
     assert '.chat-head .allpill { max-width: none; overflow: visible;' in SPA

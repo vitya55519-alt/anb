@@ -122,4 +122,4 @@ def test_spa_sheet_and_strip_name_the_heroine_and_have_no_upload():
     assert "L.fan_pick_empty.replace('{n}', CHAT.name || '')" in SPA
     assert "L.fan_ref.replace('{n}', CHAT.name || '')" in SPA
     assert 'grid-template-columns: repeat(3, 1fr)' in SPA
-    assert 'type="file"' not in SPA.split('id="wishPanel"')[1].split('id="featMenuBtn"')[0]
+    assert 'type="file"' not in SPA.split('id="wishPanel"')[1].split('id="capPaneGifts"')[0]

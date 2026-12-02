@@ -248,14 +248,16 @@ HOT_PASS_PRODUCTS = {
 VIDEO_PEACH_COST = _peach_env("VIDEO_PEACH_COST", 20)
 # V3.71.0: owner — «кошки (кружки) сделать платными»: a circle burns ~$0.2–0.3
 # of SpicyAPI per render, so every circle is paid in peaches for everyone.
-CIRCLE_PEACH_COST = _peach_env("CIRCLE_PEACH_COST", 7)
+# V3.72.9: owner — «Записать кружочек» 400 🍑 (было 700). New env name on purpose: Railway may still hold CIRCLE_PEACH_COST=7.
+CIRCLE_PEACH_COST = _peaches("CIRCLE_PEACHES_V3729", 400)
 # V3.73.0: «🤫 тайное видео» (hot circle) — Seedance 2.5 Spicy, 5 s 480p,
 # silent (owner: lip-sync looks crooked), ~$1.08 a render. Wan 2.6 was dropped
 # after the owner's live test (face drift, plastic body).
 # V3.165.0: owner — «цену кружка не 4000, сделай 2000». Рендер 1,08 $ ≈ 97 ₽
 # по курсу 90 ₽/$, 2000 🍑 = 198 ₽ → плюс ≈ 101 ₽ с доставленного клипа.
 # Новое имя env: HOT_CIRCLE_PEACH_COST=40 на Railway вернул бы 4000 🍑.
-HOT_CIRCLE_PEACH_COST = _peaches("HOT_CIRCLE_PEACHES_V165", 2000)
+# V3.72.9: owner — «Тайное видео» 500 🍑 (было 2000); new env name again so an old value cannot bring 2000 back.
+HOT_CIRCLE_PEACH_COST = _peaches("HOT_CIRCLE_PEACHES_V3729", 500)
 HOT_CIRCLE_ENABLED = os.getenv("HOT_CIRCLE_ENABLED", "1").strip().lower() not in ("0", "false", "no", "off")
 SPICYAPI_HOT_CIRCLE_MODEL = os.getenv("SPICYAPI_HOT_CIRCLE_MODEL", "bytedance/seedance-2.5-spicy/image-to-video").strip()
 SPICYAPI_HOT_CIRCLE_RESOLUTION = os.getenv("SPICYAPI_HOT_CIRCLE_RESOLUTION", "480p").strip()
