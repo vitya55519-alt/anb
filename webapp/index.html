@@ -5708,6 +5708,8 @@ function insertChatReply(j, chatId) {
     box.insertAdjacentHTML('beforeend', `<div class="chat-offer"><button class="mchip" data-cmedia="circle">${esc(L.co_circle || '🎥')} · ${esc(pn(co.circle_price))} 🍑</button></div>`);
     if (co.hot) box.lastElementChild.insertAdjacentHTML('beforeend', `<button class="mchip on" data-cmedia="hotcircle">${esc(L.co_hot || '🔥')} · ${esc(pn(co.hot_price))} 🍑</button>`);
   }
+  // V3.72.7: strip-game invitation (server decides when: msg 10-12, then every 15-20).
+  if (j.strip_offer) stripOfferShow(chatId);
   // V3.154.0: owner ТЗ (Фогель, Модуль 2) — «Перебивки»: the event plate rides
   // under her answer and waits for his tap; nobody decides the QTE for him.
   if (j.interrupt && j.interrupt.id) {
@@ -6401,6 +6403,74 @@ function fanWaitStart(kind, box) {
   };
   timer = setTimeout(tick, 6000 + Math.floor(Math.random() * 2000));
   return { el: el, stop: () => { if (timer) clearTimeout(timer); timer = null; } };
+}
+// V3.72.7: «Игра на раздевание» — the server drives every step and returns
+// {text, phrase, photo_url, buttons:[{act,arg,label}]}; this only draws them.
+let STRIP_BUSY = false;
+function stripOfferShow(chatId) {
+  const box = document.getElementById('chatMsgs');
+  if (!box || !sameChat(chatId) || box.querySelector('[data-strip-offer]')) return;
+  const ru = LANG === 'ru';
+  box.insertAdjacentHTML('beforeend', '<div class="modenote" data-strip-offer="1">' +
+    esc(ru ? 'Сыграем на раздевание? Камень, ножницы, бумага — проиграю, сниму что-нибудь 😏' : 'Play strip? Rock-paper-scissors, if I lose I take something off 😏') +
+    '<button type="button" class="mn-b">' + esc(ru ? '🎲 Сыграть' : '🎲 Play') + '</button></div>');
+  const b = box.lastElementChild.querySelector('.mn-b');
+  if (b) b.addEventListener('click', () => { const w = b.closest('[data-strip-offer]'); if (w) w.remove(); stripRun('start', ''); });
+  box.scrollTop = box.scrollHeight;
+}
+function stripButtons(btns) {
+  const box = document.getElementById('chatMsgs');
+  if (!btns || !btns.length) return;
+  box.insertAdjacentHTML('beforeend', '<div class="chat-offer" data-strip-btns="1">' + btns.map((b, i) =>
+    '<button type="button" class="mchip on" data-i="' + i + '">' + esc(b.label) + '</button>').join('') + '</div>');
+  const row = box.lastElementChild;
+  row.querySelectorAll('button').forEach(el => el.addEventListener('click', () => {
+    const b = btns[Number(el.dataset.i)];
+    row.remove();
+    stripRun(b.act, b.arg);
+  }));
+}
+async function stripRun(act, arg) {
+  if (!CHAT || STRIP_BUSY) return;
+  if (!tg.initData) { toast(L.auth_short); return; }
+  const chatId = CHAT.id;
+  const box = document.getElementById('chatMsgs');
+  STRIP_BUSY = true;
+  try {
+    const r = await fetch('/webapp/api/chat/strip?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: chatId, act: act, arg: arg }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!sameChat(chatId)) return;
+    if (r.status === 401) { toast(L.auth_short); return; }
+    if (r.status === 402) { quickBuy('photo', () => stripRun(act, arg)); return; }
+    if (r.status === 403) {
+      if (j.error === 'premium_required') { quickBuy('spicy'); return; }
+      toast(j.error === 'adult_required' ? L.fan_adult : (j.error === 'consent' ? L.consent_needed : L.locked));
+      return;
+    }
+    if (!j.ok) {
+      if (j.refunded) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(LANG === 'ru' ? 'Не вышло, персики вернулись на баланс' : 'Failed, peaches returned') + '</div>');
+      else toast(j.error === 'busy' ? '…' : (L.pic_gen_fail || L.reply_err));
+      if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
+      return;
+    }
+    if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
+    if (j.photo_url || j.video_url) {
+      box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.phrase || '', media_kind: j.video_url ? 'video' : 'photo',
+        media_url: j.video_url || j.photo_url, nude: false, ts: null }));
+    } else if (j.phrase) {
+      box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.phrase, ts: null }));
+    }
+    if (j.text) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(j.text) + '</div>');
+    stripButtons(j.buttons);
+  } catch (e) {
+    toast(L.reply_err);
+  } finally {
+    STRIP_BUSY = false;
+    box.scrollTop = box.scrollHeight;
+  }
 }
 async function fanRun(id, kind) {
   const st = FAN_CARDS[id];

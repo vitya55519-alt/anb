@@ -26,6 +26,56 @@ def _events(s, since, name: str) -> tuple[int, int]:
     return int(row[0] or 0), int(row[1] or 0)
 
 
+STRIP_EVENTS = ('strip_game_started', 'strip_game_round_won', 'strip_game_revenge_paid', 'strip_game_final_paid',
+                'strip_game_to_video_clicked', 'strip_game_to_video_paid')
+
+
+def strip_stats(s, since) -> dict:
+    """V3.72.7: strip-game counters, commercial only (is_admin rows are skipped)."""
+    import json as _json
+    rows = s.execute(select(ProductEvent.event_name, ProductEvent.user_id, ProductEvent.metadata_json).where(
+        ProductEvent.created_at >= since,
+        ProductEvent.event_name.in_(STRIP_EVENTS + ('photo_generated_context',)))).all()
+    out = {k: [0, set()] for k in STRIP_EVENTS}
+    out.update({'final_chest': 0, 'final_butt': 0, 'round1': 0, 'cache_hit': 0, 'cache_new': 0})
+    for name, uid, meta in rows:
+        try:
+            m = _json.loads(meta or '{}')
+        except Exception:
+            m = {}
+        if m.get('is_admin'):
+            continue
+        if name == 'photo_generated_context':
+            if m.get('scene_type') == 'strip_game':
+                out['cache_hit' if m.get('from_cache') else 'cache_new'] += 1
+            continue
+        out[name][0] += 1
+        out[name][1].add(uid)
+        if name == 'strip_game_final_paid':
+            out['final_chest' if m.get('choice') == 'chest' else 'final_butt'] += 1
+        if name == 'strip_game_round_won' and m.get('round') == 1:
+            out['round1'] += 1
+    return {k: ((v[0], len(v[1])) if isinstance(v, list) else v) for k, v in out.items()}
+
+
+def _strip_lines(st: dict) -> list[str]:
+    if not st:
+        return []
+    started = st.get('strip_game_started', (0, 0))
+    rev = st.get('strip_game_revenge_paid', (0, 0))
+    fin = st.get('strip_game_final_paid', (0, 0))
+    clk = st.get('strip_game_to_video_clicked', (0, 0))
+    paid = st.get('strip_game_to_video_paid', (0, 0))
+    hit, new = st.get('cache_hit', 0), st.get('cache_new', 0)
+    pct = int(round(100 * hit / (hit + new))) if hit + new else 0
+    return [
+        f'· игра на раздевание: стартов {started[0]} ({started[1]} чел.) · раунд 1: {st.get("round1", 0)} · '
+        f'реваншей {rev[0]} (50 🍑) · финалов {fin[0]} (грудь {st.get("final_chest", 0)} / попа {st.get("final_butt", 0)})',
+        f'· из финала игры в видео (400 🍑): кликов {clk[0]} · запусков {paid[0]}',
+        f'· кэш фото игры «1 к 5»: из кэша {hit} ({pct}%) · новых генераций {new}',
+    ]
+
+
 def collect(days: int = 7) -> dict:
     now = _now()
     since = now - timedelta(days=days)
@@ -77,6 +127,7 @@ def collect(days: int = 7) -> dict:
                     'fantasy_photo_delivered', 'fantasy_v5s_delivered', 'fantasy_v10s_delivered',
                     'abandoned_checkout_nudge_sent', 'abandoned_checkout_nudge_clicked', 'abandoned_checkout_converted'):
             out[key] = _events(s, since, key)
+        out['strip'] = strip_stats(s, since)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
         for _m in ('rub', 'peach'):
@@ -173,6 +224,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· дожим в первые минуты: {ev("first_minutes_nudge_sent")}',
         f'· дожим брошенного счёта (15 мин): отправлено {ev("abandoned_checkout_nudge_sent")} · '
         f'кликнули {ev("abandoned_checkout_nudge_clicked")} · оплатили {ev("abandoned_checkout_converted")}',
+        *_strip_lines(d.get('strip') or {}),
         f'· блюр-фото в чате: показ {ev("blur_tease_shown")} · счетов {cnt("blur_tease_invoice")} · '
         f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑',
         f'· апселл 149 ₽ после «Без цензуры»: показ {cnt("uncensored_oto_shown")} · '

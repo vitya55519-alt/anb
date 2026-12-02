@@ -16935,6 +16935,13 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             payload['circle_offer'] = offer
     except Exception:
         logger.warning('circle offer failed user=%s', telegram_id, exc_info=True)
+    # V3.72.7: strip-game invitation at his 10-12th message, then every 15-20.
+    try:
+        offer_ok = await asyncio.to_thread(_strip_offer_due, telegram_id, uid, character_id)
+        if offer_ok:
+            payload['strip_offer'] = True
+    except Exception:
+        logger.warning('strip offer failed user=%s', telegram_id, exc_info=True)
     voice_url = None
     # V3.139.0: owner ТЗ — in a duo chat the two lines are two messages, each
     # in her own voice. Without Premium the free taste stays ONE note a turn
@@ -20500,6 +20507,286 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
     return web.json_response(out, status=status)
 
 
+def _strip_offer_due(telegram_id: int, uid: int, character_id: str) -> bool:
+    """True when the chat reply should carry the strip-game invitation."""
+    from sqlalchemy import func, select
+    from services import strip_game
+    from models.app_models import Message as MessageRow
+    if not (has_accepted(telegram_id) and is_adult_confirmed(telegram_id)):
+        return False
+    with SessionLocal() as s:
+        n = s.scalar(select(func.count()).select_from(MessageRow).where(
+            MessageRow.user_id == uid, MessageRow.character_id == character_id,
+            MessageRow.role == 'user')) or 0
+    return strip_game.offer_due(telegram_id, int(n))
+
+
+_STRIP_LOCKS: dict[int, asyncio.Lock] = {}
+
+
+def _strip_local_hour(telegram_id: int):
+    try:
+        from zoneinfo import ZoneInfo
+        user = get_user(telegram_id)
+        tz = (user.timezone if user and user.timezone else 'Europe/Moscow')
+        return dt.datetime.now(ZoneInfo(tz)).hour
+    except Exception:
+        return None
+
+
+async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
+    """V3.72.7: «Игра на раздевание». Actions: start, move, pick, revenge, final,
+    animate, giveup. The server decides every round; peaches are bought-only
+    (revenge 50, final 250, animate 400), taken before the render and returned
+    on any failure. Admin plays free. consent and adult_confirmed are required."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    from services import strip_game as sg, strip_game_phrases as sgp, fantasy_service, photo_service
+    act = str(body.get('act') or 'start')
+    arg = str(body.get('arg') or '')
+    character_id = str(body.get('character_id', ''))
+    if act not in ('start', 'move', 'pick', 'revenge', 'final', 'animate', 'giveup') or not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    telegram_id = int(telegram_id)
+    is_admin = telegram_id in ADMIN_TELEGRAM_IDS
+    lock = _STRIP_LOCKS.setdefault(telegram_id, asyncio.Lock())
+    if lock.locked():
+        return web.json_response({'ok': False, 'error': 'busy'}, status=429)
+
+    def _gate():
+        if is_custom_character(character_id):
+            if not get_custom_character_by_id(character_id):
+                return web.json_response({'ok': False, 'error': 'unknown_character'}, status=400)
+            if _custom_premium_gate_block(character_id, telegram_id):
+                return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)
+        else:
+            card = get_card(character_id)
+            if not card or card.status not in ('active', 'premium'):
+                return web.json_response({'ok': False, 'error': 'locked'}, status=403)
+            if card.status == 'premium' and not is_premium(telegram_id):
+                return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)
+        if not has_accepted(telegram_id):
+            return web.json_response({'ok': False, 'error': 'consent'}, status=403)
+        if not is_adult_confirmed(telegram_id):
+            return web.json_response({'ok': False, 'error': 'adult_required'}, status=403)
+        return ensure_user(telegram_id, user_info.get('first_name') or '',
+                           language_code=user_info.get('language_code'))
+
+    gated = await asyncio.to_thread(_gate)
+    if not isinstance(gated, int):
+        return gated
+    uid = gated
+    await asyncio.to_thread(_remember_character, telegram_id, character_id)
+
+    def _ev(name, **meta):
+        try:
+            track_event(uid, name, metadata={'character_id': character_id, 'is_admin': is_admin, **meta})
+        except Exception:
+            pass
+
+    async def _spend(amount):
+        if is_admin:
+            return True
+        from services.payments import spend_peaches
+        return bool(await asyncio.to_thread(spend_peaches, telegram_id, amount, paid_only=True))
+
+    async def _refund(amount, tag):
+        if is_admin:
+            return
+        from services.payments import grant_photo_credits
+        await asyncio.to_thread(grant_photo_credits, telegram_id, amount, f'strip_refund:{tag}', bonus=False)
+
+    async def _render(stage, st, pick=''):
+        """-> (url, filename, from_cache). Stages 0-1 go through the 1:5 pool; the final is always fresh."""
+        bundle = st['bundle']
+        if stage < 2:
+            hit = await asyncio.to_thread(sg.cache_get, uid, character_id, stage, bundle['time_bucket'],
+                                          bundle['tier'], pick)
+            if hit:
+                owner, _, fname = hit['image_url'].partition('/')
+                path = await asyncio.to_thread(webapp_service.chat_media_file_path, int(owner), fname)
+                if path:
+                    data = await asyncio.to_thread(path.read_bytes)
+                    new = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, data,
+                                                  path.suffix.lstrip('.') or 'jpg', 'image/jpeg')
+                    return f'/webapp/media/{new}', new, True
+        from services import spend_service as _ss
+        _ss.set_spend_user(telegram_id)
+        _ss.set_spend_source('strip_game_final' if stage >= 2 else 'strip_game_stage')
+        data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
+                                                  theme_text=sg.stage_prompt(stage, bundle, pick), wish=True)
+        _HOT_MEDIA_HINT.pop(telegram_id, None)
+        if not data:
+            raise RuntimeError('empty_photo')
+        name = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, data, ext or 'jpg',
+                                       mime or 'image/jpeg')
+        if stage < 2:
+            await asyncio.to_thread(sg.cache_save, uid, character_id, stage, bundle, f'{telegram_id}/{name}', pick)
+        return f'/webapp/media/{name}', name, False
+
+    def _round_payload(st, lead=''):
+        kind = st['round_kind']
+        text = (lead + '\n' if lead else '') + sg.round_intro(kind)
+        return text, sg.round_buttons(kind)
+
+    def _out(**kw):
+        kw.setdefault('ok', True)
+        kw['credits_left'] = get_photo_credits(telegram_id)
+        return web.json_response(kw)
+
+    async with lock:
+        st = await asyncio.to_thread(sg.get_state, telegram_id)
+        if act == 'start':
+            if st and st.get('char') == character_id and st.get('phase') != 'done':
+                pass  # resume the running game below
+            else:
+                if st:
+                    await asyncio.to_thread(sg.clear_state, telegram_id)
+                passion = await asyncio.to_thread(photo_service.scenes_open_in_explicit_mode, telegram_id)
+                bundle = sg.make_bundle(_strip_local_hour(telegram_id), bool(passion))
+                marital = await asyncio.to_thread(photo_service.marital_status_for, telegram_id, character_id)
+                key = sgp.key_for_status(marital)
+                st = sg.new_game(telegram_id, character_id, bundle, key, game_no=random.randrange(3))
+                _ev('strip_game_started', status=key, time_slot=bundle['time_bucket'], passion_mode=bool(passion))
+                try:
+                    url, name, cached = await _render(0, st)
+                except Exception as exc:
+                    logger.warning('strip start render failed user=%s: %s', telegram_id, str(exc)[:200])
+                    await asyncio.to_thread(sg.clear_state, telegram_id)
+                    return web.json_response({'ok': False, 'error': 'gen'}, status=502)
+                st['last_media'] = name
+                await asyncio.to_thread(sg.save_state, telegram_id, st)
+                _ev('photo_generated_context', time_slot=bundle['time_bucket'], scene_type='strip_game',
+                    outfit_tier=bundle['tier'], from_cache=cached)
+                phrase = sgp.pick(telegram_id, st['status_key'])
+                await asyncio.to_thread(save_message, uid, character_id, 'assistant', phrase,
+                                        media_kind='photo', media_url=url)
+                text, buttons = _round_payload(st)
+                return _out(phrase=phrase, photo_url=url, text=text, buttons=buttons, phase='round')
+        if not st or st.get('char') != character_id:
+            return web.json_response({'ok': False, 'error': 'no_game'}, status=409)
+
+        if act == 'giveup':
+            await asyncio.to_thread(sg.clear_state, telegram_id)
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant',
+                                    sg.summary_line(st, 'ты сдался'), origin='system')
+            return _out(text='Ладно, сдался так сдался. Была классная игра 😉', buttons=[], phase='done')
+
+        if act == 'move' and st['phase'] == 'round':
+            res = sg.play_round(st['round_kind'], arg)
+            if res['result'] == 'draw':
+                text, buttons = _round_payload(st, f"{res['detail']} — ничья, ещё раз")
+                return _out(text=text, buttons=buttons, phase='round')
+            if res['result'] == 'lose':
+                st['phase'] = 'lost'
+                await asyncio.to_thread(sg.save_state, telegram_id, st)
+                phrase = sgp.pick(telegram_id, 'lose_revenge')
+                return _out(text=f"{res['detail']}\n{phrase}", phase='lost', buttons=[
+                    {'act': 'revenge', 'arg': '', 'label': f'🔁 Реванш · {sg.REVENGE_PEACHES} 🍑'},
+                    {'act': 'giveup', 'arg': '', 'label': 'Сдаться'}])
+            st['wins'] += 1
+            _ev('strip_game_round_won', round=st['wins'], choice=arg, from_cache=None)
+            if st['wins'] == 1:
+                st['phase'] = 'pick1'
+                await asyncio.to_thread(sg.save_state, telegram_id, st)
+                return _out(text=f"{res['detail']} — ты выиграл. Что с неё снять?", phase='pick1', buttons=[
+                    {'act': 'pick', 'arg': 'top', 'label': '👕 Снять верх'},
+                    {'act': 'pick', 'arg': 'bottom', 'label': '🩳 Снять низ'}])
+            st['phase'] = 'final'
+            await asyncio.to_thread(sg.save_state, telegram_id, st)
+            phrase = sgp.pick(telegram_id, 'final_choice')
+            return _out(text=phrase, phase='final', buttons=[
+                {'act': 'final', 'arg': 'chest', 'label': f'👙 Снять верх · {sg.FINAL_PEACHES} 🍑'},
+                {'act': 'final', 'arg': 'butt', 'label': f'🍑 Снять трусики · {sg.FINAL_PEACHES} 🍑'}])
+
+        if act == 'pick' and st['phase'] == 'pick1' and arg in ('top', 'bottom'):
+            try:
+                url, name, cached = await _render(1, st, arg)
+            except Exception as exc:
+                logger.warning('strip stage1 render failed user=%s: %s', telegram_id, str(exc)[:200])
+                return web.json_response({'ok': False, 'error': 'gen'}, status=502)
+            st.update({'phase': 'round', 'stage': 1, 'pick': arg, 'last_media': name,
+                       'round_kind': sg.round_kind(st['game_no'], 1)})
+            await asyncio.to_thread(sg.save_state, telegram_id, st)
+            _ev('photo_generated_context', time_slot=st['bundle']['time_bucket'], scene_type='strip_game',
+                outfit_tier=st['bundle']['tier'], from_cache=cached)
+            phrase = sgp.pick(telegram_id, st['status_key'])
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', phrase,
+                                    media_kind='photo', media_url=url)
+            text, buttons = _round_payload(st, 'Ещё раунд — выиграешь и я сниму ещё.')
+            return _out(phrase=phrase, photo_url=url, text=text, buttons=buttons, phase='round')
+
+        if act == 'revenge' and st['phase'] == 'lost':
+            if not await _spend(sg.REVENGE_PEACHES):
+                return web.json_response({'ok': False, 'error': 'credits', 'cost': sg.REVENGE_PEACHES}, status=402)
+            _ev('strip_game_revenge_paid', peaches=sg.REVENGE_PEACHES)
+            st['phase'] = 'round'
+            await asyncio.to_thread(sg.save_state, telegram_id, st)
+            text, buttons = _round_payload(st, 'Реванш!')
+            return _out(text=text, buttons=buttons, phase='round')
+
+        if act == 'final' and st['phase'] == 'final' and arg in ('chest', 'butt'):
+            if not await _spend(sg.FINAL_PEACHES):
+                return web.json_response({'ok': False, 'error': 'credits', 'cost': sg.FINAL_PEACHES}, status=402)
+            job = uuid.uuid4().hex
+            try:
+                url, name, cached = await _render(2, st, arg)
+            except Exception as exc:
+                logger.warning('strip final render failed user=%s: %s', telegram_id, str(exc)[:200])
+                await _refund(sg.FINAL_PEACHES, job)
+                return web.json_response({'ok': False, 'error': 'gen', 'refunded': not is_admin,
+                                          'credits_left': get_photo_credits(telegram_id)}, status=502)
+            _ev('strip_game_final_paid', choice=arg, peaches=sg.FINAL_PEACHES)
+            _ev('photo_generated_context', time_slot=st['bundle']['time_bucket'], scene_type='strip_game',
+                outfit_tier='explicit', from_cache=False)
+            st.update({'phase': 'done_final', 'stage': 2, 'last_media': name, 'final_pick': arg})
+            await asyncio.to_thread(sg.save_state, telegram_id, st)
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', '💋', media_kind='photo', media_url=url)
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant',
+                                    sg.summary_line(st, 'ты выиграл оба раунда'), origin='system')
+            return _out(photo_url=url, text='Нравится? Могу оживить этот кадр.', phase='done_final', buttons=[
+                {'act': 'animate', 'arg': '', 'label': f'🎬 Оживить этот кадр · {sg.ANIMATE_PEACHES} 🍑'},
+                {'act': 'giveup', 'arg': '', 'label': 'Закончить'}])
+
+        if act == 'animate' and st['phase'] == 'done_final':
+            _ev('strip_game_to_video_clicked')
+            fpath = await asyncio.to_thread(webapp_service.chat_media_file_path, telegram_id, st['last_media'])
+            if not fpath:
+                return web.json_response({'ok': False, 'error': 'bad_frame'}, status=400)
+            if not await _spend(sg.ANIMATE_PEACHES):
+                return web.json_response({'ok': False, 'error': 'credits', 'cost': sg.ANIMATE_PEACHES}, status=402)
+            job = uuid.uuid4().hex
+            try:
+                src = await asyncio.to_thread(fpath.read_bytes)
+                data = await fantasy_service.render_video(
+                    src, 'image/png' if fpath.suffix.lower() == '.png' else 'image/jpeg',
+                    'she smiles at the camera and moves slowly and naturally, subtle sensual motion',
+                    character_id, 'video5', telegram_id)
+            except Exception as exc:
+                logger.warning('strip animate failed user=%s: %s', telegram_id, str(exc)[:200])
+                await _refund(sg.ANIMATE_PEACHES, job)
+                return web.json_response({'ok': False, 'error': 'gen', 'refunded': not is_admin,
+                                          'credits_left': get_photo_credits(telegram_id)}, status=502)
+            vname = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, data, 'mp4', 'video/mp4')
+            vurl = f'/webapp/media/{vname}'
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', '🎬', media_kind='video', media_url=vurl)
+            _ev('strip_game_to_video_paid', peaches=sg.ANIMATE_PEACHES)
+            await asyncio.to_thread(sg.clear_state, telegram_id)
+            return _out(video_url=vurl, text='', phase='done', buttons=[])
+
+        return web.json_response({'ok': False, 'error': 'bad_state'}, status=409)
+
+
 async def _webapp_api_fantasy_photos(request: web.Request) -> web.Response:
     """V3.73.0: the 📎 in «✨ Фантазия» — only her photos already generated in this
     chat (never an upload from the phone: no real people go to the uncensored model)."""
@@ -22256,6 +22543,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/wish', _webapp_api_chat_wish)
     app.router.add_post('/webapp/api/chat/fantasy', _webapp_api_chat_fantasy)
     app.router.add_get('/webapp/api/character-photos', _webapp_api_fantasy_photos)
+    app.router.add_post('/webapp/api/chat/strip', _webapp_api_chat_strip)
     # V3.41.0: the app-chat feature buttons — apartment / date / daily quest.
     app.router.add_get('/webapp/api/feature', _webapp_api_feature)
     app.router.add_post('/webapp/api/feature/action', _webapp_api_feature_action)
