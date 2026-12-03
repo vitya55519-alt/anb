@@ -270,7 +270,8 @@ def shift(uid: int, cid: str, delta: int, *, floor: int | None = None, source: s
     return old, new, score
 
 
-def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, roleplay_ok: bool = False) -> None:
+def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, roleplay_ok: bool = False,
+                   uncensored: bool = False) -> None:
     """Called once per answered turn with the RAW model text. Fail-silent."""
     try:
         got = parse_tag(raw_text)
@@ -279,6 +280,12 @@ def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, 
         st, d = got
         if roleplay_ok and d >= -2 and d < 0:
             d = 0   # dirty talk inside a mutual explicit scene never breaks it
+        # V3.73.4: in «Без цензуры» or while she is aroused, rough or dominant dirty talk
+        # never lowers the mood (no offended/angry, no 💔 plate); only warming passes.
+        if d < 0 and (uncensored or get(uid, cid)['state'] == 'aroused'):
+            d = 0
+            if st in ('offended', 'angry'):
+                st = None
         shift(uid, cid, d, passion=passion, state_hint=st)
     except Exception:
         _log.exception('mood apply failed')

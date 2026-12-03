@@ -1,0 +1,32 @@
+"""V3.73.4: the single exit filter for her text. Service lines (КАДР:, СЦЕНА:) never reach
+a chat bubble (Telegram or Mini App), the stored message or the voice (TTS)."""
+from __future__ import annotations
+
+import re
+
+# a line that starts with the tag (any case, optional markdown/quote marks before it)
+_LINE_TAG = re.compile(r'(?im)^[ \t>*_\-–—]*(?:КАДР|СЦЕНА)[ \t*_]*[:：=][^\n]*')
+# the tag in the middle of a line: only the shouted form, so «любимая сцена: ты» survives
+_MID_TAG = re.compile(r'(?<![\w])(?:КАДР|СЦЕНА)[ \t*_]*[:：=][^\n]*')
+
+
+def strip_service_tags(text: str) -> str:
+    t = text or ''
+    if not re.search(r'(?i)кадр|сцена', t):
+        return t.strip()
+    t = _LINE_TAG.sub('', t)
+    t = _MID_TAG.sub('', t)
+    t = re.sub(r'[ \t]+\n', '\n', t)
+    t = re.sub(r'\n{3,}', '\n\n', t)
+    return t.strip()
+
+
+def is_blank(text: str) -> bool:
+    """Nothing speakable left: only spaces and punctuation."""
+    return not re.search(r'\w', text or '')
+
+
+def sanitize_for_output(text: str) -> str:
+    """Text for a bubble or the voice; '' means do not send, do not speak."""
+    t = strip_service_tags(text)
+    return '' if is_blank(t) else t
