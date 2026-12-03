@@ -1,0 +1,122 @@
+"""V3.73.9: the last gate before a prompt leaves for Seedream 4.5 (fal or SpicyAPI).
+
+1. English only: Russian wardrobe/location/story words become short English tags, names are
+   transliterated, anything left is dropped, so the request never contains Cyrillic.
+2. Framing: a waist-up / medium shot never names legs, stockings, garters or shoes (the model folds
+   them behind the head); a full-body shot is told to stand upright or sit naturally.
+3. One strengthened negative on every generation.
+The function is idempotent and never raises."""
+from __future__ import annotations
+
+import re
+
+CYR = re.compile(r'[а-яА-ЯёЁ]')
+
+UNIFIED_NEGATIVE = (
+    'contorted body, twisted torso, legs behind head, impossible pose, extra limbs, extra arms, extra hands, '
+    'three arms, three hands, extra legs, extra fingers, mutated hands, deformed anatomy, fused limbs, '
+    'awkward posture, bad proportions'
+)
+
+# longest phrases first
+_RU_EN = [
+    ('свадебное платье', 'wedding dress'), ('чулки', 'stockings'), ('подвязк', 'garter'), ('каблуки', 'heels'),
+    ('туфли', 'shoes'), ('платье', 'dress'), ('юбка', 'skirt'), ('юбку', 'skirt'), ('футболк', 't-shirt'),
+    ('джинсы', 'jeans'), ('шорты', 'shorts'), ('свитер', 'sweater'), ('рубашк', 'shirt'), ('топ', 'top'),
+    ('бельё', 'lingerie'), ('белье', 'lingerie'), ('купальник', 'swimsuit'), ('халат', 'robe'),
+    ('чёрн', 'black'), ('черн', 'black'), ('бел', 'white'), ('красн', 'red'), ('син', 'blue'),
+    ('зелён', 'green'), ('зелен', 'green'), ('розов', 'pink'), ('жёлт', 'yellow'), ('желт', 'yellow'),
+    ('кафе', 'cafe'), ('кофе', 'coffee'), ('парк', 'park'), ('пляж', 'beach'), ('море', 'sea'),
+    ('спальн', 'bedroom'), ('кухн', 'kitchen'), ('улиц', 'street'), ('офис', 'office'), ('дом', 'home'),
+    ('ночь', 'night'), ('вечер', 'evening'), ('утр', 'morning'), ('окн', 'window'), ('цветы', 'flowers'),
+    ('букет', 'bouquet'), ('кольц', 'ring'), ('свадьб', 'wedding'), ('зеркал', 'mirror'),
+    ('она', 'she'), ('заскочила', 'stopped by'), ('за', 'for'), ('у', 'by'),
+]
+_TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
+               ['a', 'b', 'v', 'g', 'd', 'e', 'yo', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's',
+                't', 'u', 'f', 'kh', 'ts', 'ch', 'sh', 'shch', '', 'y', '', 'e', 'yu', 'ya']))
+
+
+def _translit(word: str) -> str:
+    out = ''.join(_TR.get(c.lower(), c) for c in word)
+    return out[:1].upper() + out[1:] if word[:1].isupper() else out
+
+
+def to_english(text: str) -> str:
+    """No Cyrillic in the result. Dictionary stems first, capitalised leftovers (names) transliterated,
+    other leftover words dropped."""
+    if not text or not CYR.search(text):
+        return text
+
+    def word(m: re.Match) -> str:
+        w = m.group(0)
+        low = w.lower()
+        for stem, en in _RU_EN:
+            if low == stem or (len(stem) > 2 and low.startswith(stem)):
+                return en
+        return _translit(w) if w[:1].isupper() else ''
+    t = re.sub(r'[а-яА-ЯёЁ]+', word, text)
+    t = re.sub(r'[ \t]{2,}', ' ', t)
+    t = re.sub(r'\s+([,.;:])', r'\1', t)
+    t = re.sub(r'([,;])\s*([,;.])', r'\2', t)
+    return t
+
+
+_WAIST_UP = re.compile(r'waist-up|waist up|medium shot|chest up|from (?:the )?chest|from (?:the )?waist|'
+                       r'bust shot|half-length|upper body|head and shoulders', re.I)
+_FULL_BODY = re.compile(r'full-body|full body|head to toe|whole dress|full length', re.I)
+_LOWER = re.compile(r'\b(?:stockings?|garters?|garter belt|heels?|high heels|shoes?|sandals?|boots?|sneakers?|'
+                    r'pumps|legs?|thighs?|knees?|calves|feet|foot|barefoot|skirt hem|skirt bottom|thigh-highs?)\b', re.I)
+# identity text and the negative stay untouched; every other line loses its lower-body clauses
+_KEEP_LINES = ('Avoid', 'BODY IDENTITY')
+
+
+def _crop_line(line: str) -> str:
+    if line.startswith('ANATOMY:'):
+        return re.sub(r'\bthighs?, ', '', line)
+    head, sep, body = line.partition(':')
+    if not sep:
+        head, body = '', line
+    parts = re.split(r'(?<=[,;.])\s+|\s+—\s+', body.strip())
+    kept = [p for p in parts if not _LOWER.search(p)]
+    if len(kept) == len(parts):
+        return line
+    if not kept:
+        return ''
+    t = ((head + ': ') if sep else '') + ' '.join(kept)
+    return t.rstrip(' ,;') + ('.' if not t.rstrip(' ,;').endswith('.') else '')
+
+
+def crop_lower_body(prompt: str) -> str:
+    out = []
+    for line in prompt.split('\n'):
+        if line.startswith(_KEEP_LINES) or 'BODY IDENTITY' in line or not _LOWER.search(line):
+            out.append(line)
+        else:
+            out.append(_crop_line(line))
+    return '\n'.join(out)
+
+
+FULL_BODY_LINE = 'FULL-BODY FRAME: full-body shot, standing upright or sitting naturally on a chair, two arms only, natural proportions.'
+
+
+def finalize(prompt: str) -> str:
+    try:
+        t = prompt or ''
+        if not t:
+            return t
+        t = to_english(t)
+        positive = re.split(r'\nAvoid', t, maxsplit=1)[0]
+        cam = [l for l in positive.split('\n') if l.startswith(('CAMERA/POSE:', 'POSE NOTE:'))]
+        frame = '\n'.join(cam) or positive
+        if _WAIST_UP.search(frame) and not _FULL_BODY.search(frame):
+            t = crop_lower_body(t)
+        elif _FULL_BODY.search(frame) and FULL_BODY_LINE not in t:
+            t = t.rstrip() + '\n' + FULL_BODY_LINE
+        if 'two arms only' not in t:
+            t = t.rstrip() + '\nANATOMY: two arms only, two hands total, natural anatomy.'
+        if 'contorted body' not in t:
+            t = t.rstrip() + '\nAvoid: ' + UNIFIED_NEGATIVE + '.'
+        return t
+    except Exception:
+        return prompt

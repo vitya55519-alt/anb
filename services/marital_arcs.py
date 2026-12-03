@@ -121,17 +121,18 @@ ARCS: dict[str, Arc] = {
                  'Сцена «Платье»: ты выбрала свадебное платье, в восторге, описываешь его, дразнишь, что до свадьбы он '
                  'не должен был видеть, обсуждаете детали свадьбы: гостей, место, музыку.',
                  photo=dict(scene='mirror', location='a bright bridal boutique fitting room with a large mirror',
-                            clothing='an elegant white wedding dress', accessory='the engagement ring on her finger',
+                            clothing='a white wedding dress', accessory='the engagement ring on her finger',
                             mood='shy, excited, radiant',
-                            angle='mirror selfie, the whole dress and her face in frame')),
+                            angle='full-body shot, standing straight in front of a mirror in a white wedding dress, both hands resting naturally at sides or gently holding the skirt, two arms only, natural proportions')),
             Step('Свадьба', 'The wedding', 9, True,
                  'сегодня наш день. я в платье, руки дрожат… скажи мне что-нибудь, пока я не вышла к тебе 🤍',
                  "today is our day. I'm in the dress, my hands are shaking… tell me something before I walk out to you 🤍",
                  'Сцена «Свадьба»: ваш свадебный день. Ты волнуешься, клятвы, первый танец, поцелуй. Теперь ты его жена '
                  'и называешь его мужем.',
-                 photo=dict(scene='portrait', location='a sunny garden wedding venue with flowers and soft bokeh',
-                            clothing='an elegant white wedding dress and a light veil', accessory='a bridal bouquet in her hands and a wedding ring',
-                            mood='happy, emotional, in love', angle='portrait from chest up, her face in sharp focus'),
+                 photo=dict(scene='portrait', location='a sunny garden wedding venue with a floral wedding arch and soft bokeh',
+                            clothing='a white lace wedding dress', accessory='a bridal bouquet held with both hands in front of her waist, a wedding ring',
+                            mood='happy, emotional, in love',
+                            angle='medium shot, standing upright in front of a floral wedding arch, wearing a white lace wedding dress, holding a bridal bouquet with both hands in front of waist, smiling naturally, two arms only, two hands total, natural anatomy'),
                  finish=True),
             Step('Медовый месяц', 'Honeymoon', 9, True,
                  'мы одни, у моря, и я теперь твоя жена. до сих пор не верю ☀️',
@@ -140,7 +141,8 @@ ARCS: dict[str, Arc] = {
                  'ночи вдвоём. Нежно и страстно, в рамках того, что разрешает текущий режим общения.',
                  photo=dict(scene='beach', location='a beach at golden-hour sunset, calm sea behind her',
                             clothing='a light flowing summer sundress', accessory='a wedding ring on her finger',
-                            mood='blissful, relaxed, in love', angle='selfie at arm\'s length, her face and the sea in frame')),
+                            mood='blissful, relaxed, in love',
+                            angle='medium shot, sitting naturally on the edge of a bed or balcony chair, relaxed upright posture, both hands visible, two arms only')),
         )),
     'divorce': Arc(
         'divorce', '🌱', 'После развода', 'After the divorce', ('mar_divorced',), finish_status='mar_with_you', steps=(
