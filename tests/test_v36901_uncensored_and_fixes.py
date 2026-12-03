@@ -128,7 +128,7 @@ def test_prompt_block_after_character_and_style_tail_last():
     ch = {'name': 'Анна', 'age': 26, 'personality': {}}
     p = cs.build_system_prompt(ch, 'rel', [], user_name='И', uncensored_block=PROMPT_BLOCK)
     assert p.index('ХАРАКТЕР') < p.index('в режиме «Без цензуры» (18+)') < p.index('ГЛАВНОЕ ПРАВИЛО')
-    assert 'только взрослые' in PROMPT_BLOCK            # the hard limits stay in the mode
+    assert 'только взрослые' in PROMPT_BLOCK.lower()            # the hard limits stay in the mode
     plain = cs.build_system_prompt(ch, 'rel', [], user_name='И')
     assert 'в режиме «Без цензуры» (18+)' not in plain
     for text in (p, plain):
