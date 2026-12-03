@@ -1004,6 +1004,8 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
     frames so every next shot copies the figure of the previous one. Callers
     without the flag keep the old bytes-or-None contract untouched.
     """
+    from services.seedream_prompt import finalize as _finalize_prompt
+    prompt = _finalize_prompt(prompt)  # V3.73.9
     if not SPICYAPI_KEY:
         logger.error("SPICYAPI_KEY not configured")
         return (None, None) if return_url else None

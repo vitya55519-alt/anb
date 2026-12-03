@@ -1783,7 +1783,9 @@ NEGATIVE_BLOCK = (
     'mutated hands, deformed anatomy, fused fingers, '
     'duplicate limbs, distorted anatomy, text, watermark, random accessories, overprocessed beauty filters, '
     'a long fully protruding or extra tongue, fake plastic-looking tongue, deformed mouth interior, teeth clipping through lips, '
-    'and underwear worn over the outfit: bra over the top, panties over jeans or any lingerie as outerwear.'
+    'and underwear worn over the outfit: bra over the top, panties over jeans or any lingerie as outerwear. '
+    'contorted body, twisted torso, legs behind head, impossible pose, three hands, extra legs, '
+    'fused limbs, awkward posture, bad proportions.'
 )
 # V3.166.12: the head line of every frame — the camera is never in her hand.
 # Written without the words the rewriter below replaces, so it survives its own
@@ -3823,15 +3825,16 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
             body = (body[:_cut2] + _line + '\n' + body[_cut2:]) if _cut2 > 0 else (body.rstrip() + '\n' + _line)
     except Exception:
         pass
+    from services.seedream_prompt import finalize as _finalize
     if spicy_place:
-        return no_phone_frame(duo_head + spicy_place_lock(
-            request.location if request.location and scene[:40] not in request.location else scene, wardrobe) + '\n' + body)
-    return no_phone_frame(duo_head + enforce_private_location(
+        return _finalize(no_phone_frame(duo_head + spicy_place_lock(
+            request.location if request.location and scene[:40] not in request.location else scene, wardrobe) + '\n' + body))
+    return _finalize(no_phone_frame(duo_head + enforce_private_location(
         body,
         f'{request.story_detail} {request.clothing} {request.location} {request.angle}',
         intimate=private_look and seedream,
         starter=starter,
-    ))
+    )))
 
 
 _HANDS_IN_WARDROBE = re.compile(
@@ -4148,6 +4151,8 @@ async def _seedream_request(
     only transport timeouts and transient HTTP errors.  Policy/validation 4xx
     responses are returned immediately so we never try to bypass provider safety.
     """
+    from services.seedream_prompt import finalize as _finalize_prompt
+    prompt = _finalize_prompt(prompt)  # V3.73.9: English only, framing-safe, unified negative
     global _fal_down_until
     if not FAL_KEY:
         raise PhotoGenerationError('seedream45', 'FAL_KEY is not configured')

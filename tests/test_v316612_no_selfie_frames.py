@@ -66,7 +66,7 @@ def test_lock_is_trimmed_last_by_the_spicy_fitter():
 
 
 def test_both_render_guards_call_the_sanitizer():
-    assert 'return no_phone_frame(' in PHOTO
+    assert 'no_phone_frame(' in PHOTO and '_finalize(no_phone_frame(' in PHOTO
     assert '"prompt": _fit_spicy_prompt(no_phone_frame(prompt))' in PRIVATE
 
 

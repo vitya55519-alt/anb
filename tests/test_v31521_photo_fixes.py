@@ -93,7 +93,7 @@ def test_the_duo_head_declares_both_women_first():
     req = ps.PhotoRequest(scene='selfie', location='a sunny cafe terrace', with_guest='kamila_01')
     prompt = ps._build_prompt(req, 0, seedream=True, relationship_level=2, character_id='anna_01')
     assert prompt.startswith('TWO WOMEN IN FRAME: two girls together, interacting, two women in frame.')
-    assert 'Girl 1: ' in prompt and 'Girl 2: Камила' in prompt
+    assert 'Girl 1: ' in prompt and 'Girl 2: Kamila' in prompt
     assert 'jet-black' in prompt            # the guest's own look, not a guess
     assert prompt.index('Girl 2:') < prompt.index('SCENE:')
 
