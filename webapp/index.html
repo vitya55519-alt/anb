@@ -6737,8 +6737,11 @@ let MOOD_GIFT_BUSY = false;
 async function moodSendGift(giftId, chatId) {
   if (MOOD_GIFT_BUSY || !tg.initData) return;
   MOOD_GIFT_BUSY = true;
+  const tbox = document.getElementById('chatMsgs');
+  if (tbox) { tbox.insertAdjacentHTML('beforeend', '<div class="typing" id="chatTypingGift">' + esc(L.typing_now) + '</div>'); tbox.scrollTop = tbox.scrollHeight; }
   try {
     const { status, j } = await moodPost('/webapp/api/send-gift', { character_id: chatId, gift_id: giftId });
+    const tg0 = document.getElementById('chatTypingGift'); if (tg0) tg0.remove();
     if (!sameChat(chatId)) return;
     if (status === 402) { quickBuy('photo', () => moodSendGift(giftId, chatId)); return; }
     if (!j.ok) { toast(j.refunded ? 'Не вышло, персики вернулись' : L.reply_err); return; }
@@ -6752,6 +6755,7 @@ async function moodSendGift(giftId, chatId) {
     moodReconcileBtn(!!j.reconcile, chatId);
     box.scrollTop = box.scrollHeight;
   } catch (e) {
+    const tg1 = document.getElementById('chatTypingGift'); if (tg1) tg1.remove();
     toast(L.reply_err);
   } finally {
     MOOD_GIFT_BUSY = false;

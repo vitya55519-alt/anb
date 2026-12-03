@@ -1,7 +1,8 @@
 """V3.72.8: micro-gifts (named gifts_service in the TZ; that name is the Stars gift shop already). Five gifts, 30-150 peaches, each moves her mood.
 
-Her answer is a fixed line per archetype (no LLM call, $0, never breaks the
-safety rules). The charge is bought-peaches only; admin sends free.
+V3.73.3: her answer is a live dialogue turn (the gift lands in the history as a
+user-side event); the fixed REPLIES line per archetype is only the fallback when
+the model fails. The charge is bought-peaches only; admin sends free.
 """
 from __future__ import annotations
 
@@ -49,6 +50,20 @@ REPLIES = {
         'jewelry': ['стоп, это мне? ты серьёзно?! ладно, я в шоке и счастлива', 'вау, блестяшка! ты теперь мой любимый'],
     },
 }
+
+
+def event_text(gift_id: str, res: dict) -> str:
+    """The user-side action written into the dialogue history before her live answer."""
+    old = mood.LABEL.get(res.get('from'), res.get('from') or '')
+    new = mood.LABEL.get(res.get('to'), res.get('to') or '')
+    score = int(res.get('score') or 0)
+    if res.get('reconcile'):
+        return (f'[Пользователь искренне извинился и подарил букет на примирение. Твоё настроение вышло из минуса: '
+                f'было «{old}», стало «{new}» ({score:+d}). Отреагируй естественно: покажи, что ты оттаиваешь, '
+                f'в контексте вашей ссоры.]')
+    return (f'[Пользователь подарил тебе: {GIFTS[gift_id]["title"]}. Твоё настроение улучшилось: '
+            f'было «{old}», стало «{new}» ({score:+d}). Отреагируй естественно в своём характере и в контексте '
+            f'текущего разговора.]')
 
 
 def catalog() -> list[dict]:
