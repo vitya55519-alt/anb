@@ -729,6 +729,10 @@ def build_private_photo_prompt(
     if bust_lock:
         parts.append(bust_lock)
     
+    # V3.73.5: two arms, two hands — and what is NOT allowed — in every private frame too
+    from services.photo_service import ANATOMY_NEGATIVE, ANATOMY_RULE
+    parts.append(ANATOMY_RULE)
+    parts.append(f"AVOID: {ANATOMY_NEGATIVE}.")
     # Общие правила
     parts.append("High quality realistic smartphone-style photo, natural skin, detailed")
     if use_reference:

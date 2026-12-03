@@ -87,6 +87,26 @@ def anchor_user_content(user_text: str, names) -> str:
     return f'{anchor}\n\n{user_text}' if anchor else user_text
 
 
+def cross_context_line(db_user_id: int, host_id: str, guest_id: str | None, per_side: int = 2) -> str:
+    """V3.73.5: solo <-> duo bridge. A duo starts knowing, in 1-3 short lines, where each
+    girl's own chat with him stopped; nothing is copied wholesale, so the prompt stays small."""
+    if not guest_id:
+        return ''
+    out = []
+    try:
+        for cid in (guest_id, host_id):
+            rows = [m for m in get_recent_messages(db_user_id, cid, 6) if (m.content or '').strip()][-per_side:]
+            if rows:
+                last = ' / '.join(('он' if m.role == 'user' else 'она') + ': ' + (m.content or '').strip()[:90]
+                                  for m in rows)
+                out.append(f'{cid}: {last}')
+    except Exception:
+        return ''
+    if not out:
+        return ''
+    return 'Коротко, на чём остановились раньше (не пересказывай, просто помни): ' + ' | '.join(out[:3])
+
+
 def _cap_history_tail(messages: list[dict]) -> list[dict]:
     idx = [i for i, m in enumerate(messages) if m.get('role') in ('user', 'assistant')]
     keep, used = 0, 0
@@ -237,8 +257,8 @@ async def _gen(messages, **kw):
 # пузыря знаком |||; _clean() превращает его в обычный абзац (\n\n), а бот и
 # Mini App уже умеют показывать абзацы отдельными пузырями с паузой «печатает…».
 LIVELY_BUBBLE_MAX = 3
-DIALOGUE_TEMPERATURE = 0.88
-DIALOGUE_TEMPERATURE_RETRY = 0.85
+DIALOGUE_TEMPERATURE = 0.85   # V3.73.5: MiniMax dialogue is held in 0.8-0.85
+DIALOGUE_TEMPERATURE_RETRY = 0.8
 LIVELY_RULE = (
     'ЖИВАЯ РЕЧЬ. Пиши как в мессенджере: 1-3 коротких пузыря, между пузырями ставь знак |||. '
     'Один пузырь допустим, если мысль одна. Разговорный язык («блин», «ну хз», «серьёзно?», «ой всё», «да ну тебя»), '
@@ -1156,6 +1176,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         messages.append({"role": "system", "content": marital_reminder})
     if guest_reminder:
         messages.append({"role": "system", "content": guest_reminder})
+        _xc = cross_context_line(db_user_id, character_id, locals().get('guest_id'))
+        if _xc:
+            messages.append({"role": "system", "content": _xc})
     # V3.64.1: a «Квартира» / «Свидание» tap is played as a live scene — the
     # direction sits right before his action so she acts it out with a hook.
     _life_pending = None
