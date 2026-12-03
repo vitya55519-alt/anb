@@ -222,7 +222,7 @@ def _put(telegram_id: int, character_id: str, item: dict) -> None:
 
 
 def public(telegram_id: int, character_id: str, status: str, level: int, premium: bool,
-           adult: bool, lang: str = 'ru') -> dict:
+           adult: bool, lang: str = 'ru', admin: bool = False) -> dict:
     """What her page shows: the arc for this status and every step's state."""
     arc = arc_for(status)
     if not arc:
@@ -234,7 +234,11 @@ def public(telegram_id: int, character_id: str, status: str, level: int, premium
     steps, next_found = [], False
     for i, st in enumerate(arc.steps):
         state, why = 'done', ''
-        if i not in done:
+        if admin:
+            # V3.73.7: the owner opens any step from any level (the 18+ gate stays)
+            state = 'next' if not (arc.adult and not adult) else 'locked'
+            why = '' if state == 'next' else 'adult'
+        elif i not in done:
             if next_found:
                 state, why = 'locked', 'prev'
             else:
@@ -250,9 +254,10 @@ def public(telegram_id: int, character_id: str, status: str, level: int, premium
                     state, why = 'locked', 'wait'
         steps.append({'i': i, 'title': st.title_en if en else st.title_ru, 'level': st.level,
                       'premium': bool(st.premium or arc.premium), 'state': state, 'why': why,
-                      'ring': st.ring, 'photo': bool(st.photo)})
+                      'ring': st.ring, 'photo': bool(st.photo), 'was_done': i in done})
     return {'arc': {'key': arc.key, 'emoji': arc.emoji, 'title': arc.title_en if en else arc.title_ru,
-                    'steps': steps, 'complete': len(done) >= len(arc.steps), 'ring_price': RING_PEACHES}}
+                    'steps': steps, 'complete': len(done) >= len(arc.steps) and not admin, 'ring_price': RING_PEACHES,
+                    'admin': bool(admin)}}
 
 
 def waiting(item: dict, arc: Arc) -> bool:
@@ -260,10 +265,14 @@ def waiting(item: dict, arc: Arc) -> bool:
     return act.get('arc') == arc.key and int(act.get('n') or 0) < WAIT_MESSAGES
 
 
-def check_step(arc: Arc, idx: int, done: set, level: int, premium: bool, adult: bool, wait: bool = False) -> str:
+def check_step(arc: Arc, idx: int, done: set, level: int, premium: bool, adult: bool, wait: bool = False,
+               admin: bool = False) -> str:
     """'' when he may open step idx now, else the reason."""
     if not 0 <= idx < len(arc.steps):
         return 'bad_request'
+    if admin:
+        # V3.73.7: the owner tests every stage from level 1, without Premium, in any order, again.
+        return 'adult' if (arc.adult and not adult) else ''
     if idx in done:
         return 'done'
     if any(i not in done for i in range(idx)):

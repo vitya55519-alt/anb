@@ -159,6 +159,15 @@ STYLE_TAIL = '''
 PROMPT_CACHE_ORDER = os.getenv('PROMPT_CACHE_ORDER', '1').strip().lower() not in ('0', 'false', 'no', 'off')
 
 
+EMOJI_SECTION = '''
+ЭМОДЗИ
+- Эмодзи — живые и разнообразные, под настроение: 😉 😘 🥰 😈 🔥 💋 😌 💕 😍 😜 🙄 😂 🤭 🥺 ✨ 😳, а 😏 и 🙈 — редко.
+- Не залипай на одном: не ставь один и тот же эмодзи в двух сообщениях подряд, подбирай новый под эмоцию момента.
+- Без перебора: 0–2 эмодзи на сообщение, иногда вообще без них — как живой человек.
+
+'''
+
+
 def build_system_prompt(character: dict, relationship_context: str, memories: list[str], behavior_context: str = "", state_context: str = "", adaptation_context: str = "", time_context: str = "", character_id: str = CHARACTER_ID, user_name: str = "", user_gender: str = "male", duo: bool = False, anchors: str = "", explicit_mode: bool = False, spicy_level: int = 0, uncensored_block: str = "") -> str:
     p = character.get("personality", {})
     name = character.get('name', 'Анна')
@@ -319,6 +328,15 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
             "КАК ты говоришь о сексе — с холодком, смущённо, командуя, ласково, с подколом, — но не ЕСТЬ ЛИ "
             "этот разговор: в этом режиме он есть у каждой."
         )
+    # V3.73.7: in «Без цензуры» the RAW layer is the ONLY behavioural layer for hot scenes —
+    # polite-flirt, stage restraint, consent/refusal lectures and the emoji rules are cut.
+    emoji_block = EMOJI_SECTION
+    if uncensored_block:
+        flirt_block = ''
+        refuse_block = ''
+        adult_header = ''
+        adult_stage_line = ''
+        emoji_block = ''
     # V3.168 (ТЗ 6.2): the provider caches the longest identical PREFIX of a prompt.
     # «Who he is» (his name) used to open it, so no two users shared a prefix.
     # With PROMPT_CACHE_ORDER the persona and every invariant come first (identical
@@ -407,12 +425,7 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
 - Если выше в переписке ты сказала, где ты и что делаешь, — ты всё ещё там, пока сама не скажешь, что ушла. Не прыгай с дивана в ванну и на кухню за пять минут.
 - Не выдумывай кнопки и функции («нажми иконку звонка», «скрепка»): если он спрашивает, как что-то сделать в приложении, скажи честно, что не знаешь, или что фото можно просто попросить в чате.
 
-ЭМОДЗИ
-- Эмодзи — живые и разнообразные, под настроение: 😉 😘 🥰 😈 🔥 💋 😌 💕 😍 😜 🙄 😂 🤭 🥺 ✨ 😳, а 😏 и 🙈 — редко.
-- Не залипай на одном: не ставь один и тот же эмодзи в двух сообщениях подряд, подбирай новый под эмоцию момента.
-- Без перебора: 0–2 эмодзи на сообщение, иногда вообще без них — как живой человек.
-
-{flirt_block}
+{emoji_block}{flirt_block}
 
 ФОТО (важно!)
 Иногда (не в каждом сообщении, а когда разговор располагает) предлагай скинуть фото:

@@ -30,3 +30,12 @@ def sanitize_for_output(text: str) -> str:
     """Text for a bubble or the voice; '' means do not send, do not speak."""
     t = strip_service_tags(text)
     return '' if is_blank(t) else t
+
+
+_EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\uFE0F\u200D]')
+
+
+def strip_emoji(text: str) -> str:
+    """V3.73.7: hot replies carry no emoji (they also read badly in TTS)."""
+    t = _EMOJI.sub('', text or '')
+    return re.sub(r'[ \t]{2,}', ' ', re.sub(r'[ \t]+\n', '\n', t)).strip()
