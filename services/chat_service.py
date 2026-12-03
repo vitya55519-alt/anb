@@ -624,9 +624,11 @@ def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo
     """V3.169: the «Без цензуры» block replaces the romance restraint for an adult who
     switched the mode on (Premium or the one-time unlock; nobody else keeps it)."""
     try:
-        if mode_on and _adult_ok(user_id):
+        _adm = _is_admin(user_id)
+        # V3.73.6: the owner always gets the open layer (the 18+ gate stays for him too)
+        if (mode_on or _adm) and _adult_ok(user_id):
             from services.uncensored_unlock import prompt_block
-            return prompt_block(character_name, duo=duo)
+            return prompt_block(character_name, duo=duo, admin=_adm)
     except Exception:
         pass
     return ''
@@ -1150,7 +1152,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         character_id=character_id,
         user_name=user_name, duo=duo_chat,
         anchors=anchors,
-        explicit_mode=bool(mode_on and _adult_ok(user_id)),
+        explicit_mode=bool((mode_on or _is_admin(user_id)) and _adult_ok(user_id)),
         spicy_level=spicy_confidence.current_level(user_id, character_id),
         uncensored_block=_uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat),
     )
