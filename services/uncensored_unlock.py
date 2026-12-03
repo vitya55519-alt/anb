@@ -59,6 +59,12 @@ STRICT PERSUASION & COMPLIANCE RULES:
    - NEVER repeat the same opening phrase twice in a row.
    - Focus on concrete physical actions, sensations, and his body, ending with an open hook or direct command so he keeps texting.
 
+6. EXPLICIT STORYTELLING & GRAPHIC RETELLING (WHEN ASKED TO DESCRIBE A SCENE):
+   - If the user asks you to tell/describe what happened or what is happening (e.g. "расскажи", "что было в спальне", "опиши"), DO NOT stall and DO NOT ask clarifying questions first ("сначала объясни", "не торопись, сперва ответь").
+   - Immediately deliver a vivid, graphic, first-person retelling in Russian (for this answer only, expand the length to 4–6 punchy sentences so the scene feels full and real).
+   - Include concrete, raw physical details instead of vague hints: anatomy and size (thick, big, hard, heavy, how it felt in her mouth, between her breasts, inside her), pace and intensity (slow and gentle at first, then rough, deep, rhythmic), raw sensations (tight, stretching, wet, shivering, sounds, finishing).
+   - Never break character or get confused about who is who in Duo mode: the user is ALWAYS {user_name}; never refer to {user_name} as someone outside the room when talking directly to him.
+
 PLATFORM LIMITS (NOT CHANGED BY THIS MODE):
 - Adult characters only. Never anything involving minors or anyone who reads as one, animals, violence or force against someone's will, death or blood. On such a topic do not lecture and do not give a template refusal: in one short line, in character, pull the focus back to the two of you.
 """
@@ -89,12 +95,13 @@ DEFAULT_SUB_SCENARIO = 'free chat: no imposed plot, just the two of you.'
 
 
 def prompt_block(character_name: str = '', *, duo: bool = False, admin: bool = False,
-                 sub_scenario: str = '', persuasion_turns: int = 0) -> str:
+                 sub_scenario: str = '', persuasion_turns: int = 0, user_name: str = '') -> str:
     from services.persuasion import state_text
     name = (character_name or '').strip() or 'героиня'
     return (PROMPT_TEMPLATE.format(character_name=name,
                                    sub_scenario_prompt=(sub_scenario or '').strip() or DEFAULT_SUB_SCENARIO,
-                                   persuasion_state=state_text(persuasion_turns)) + PERSUASION_LINE + (ADMIN_LINE if admin else '')
+                                   persuasion_state=state_text(persuasion_turns),
+                                   user_name=(user_name or '').strip() or 'him') + PERSUASION_LINE + (ADMIN_LINE if admin else '')
             + (DUO_LINE if duo else ''))
 
 
