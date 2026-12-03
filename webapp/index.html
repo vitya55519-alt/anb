@@ -4683,6 +4683,10 @@ function chatBubble(roleOrM, content, ts) {
   // V3.39.0: media messages (photo / circle / voice) render like in the bot
   // dialog — round video for circles, a player for voice, a photo otherwise.
   let m = (roleOrM && typeof roleOrM === 'object') ? roleOrM : { role: roleOrM, content: content, ts: ts };
+  // V3.73.8: separators | and || never show, even in lines stored before the fix
+  if (m.role !== 'user' && typeof m.content === 'string' && m.content.indexOf('|') >= 0) {
+    m = Object.assign({}, m, { content: m.content.replace(/\s*\|+\s*/g, ' ').trim() });
+  }
   // V3.71.8: a system note («Алиса ушла») is a neutral plate, never her voice.
   if (m.role !== 'user' && (m.origin === 'system' || m.system)) {
     return '<div class="modenote">' + esc(m.content) + '</div>';
@@ -5376,6 +5380,7 @@ async function setGuest(characterId, guestId) {
     CHAT.duo = j.guest ? j.guest.name : null;
     CHAT.guest = j.guest || null;
     renderGuest(characterId, j.guest, true);
+    renderArrived(ARRIVED_LIST); pollChatArrived();   // V3.73.8: the roster changed — repaint the top banner
     if (j.reply) {
       const empty = box.querySelector('.chat-empty');
       if (empty) empty.remove();
@@ -7561,7 +7566,9 @@ function waitForChatPhoto(characterId) {
 let ARRIVED_TIMER = null;
 let ARRIVED_LIST = [];
 function renderArrived(list) {
-  ARRIVED_LIST = list || [];
+  // V3.73.8: a girl who is IN this chat (the duo guest) is not «arrived» — her banner never sticks
+  const _g = CHAT && CHAT.guest ? CHAT.guest.id : '';
+  ARRIVED_LIST = (list || []).filter(c => !_g || c.id !== _g);
   const bar = document.getElementById('arrivedBar');
   if (!bar) return;
   if (!ARRIVED_LIST.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
@@ -7586,7 +7593,8 @@ async function pollChatArrived() {
   const fromChat = CHAT.id;
   try {
     const r = await fetch('/webapp/api/chat/arrived?init_data=' + encodeURIComponent(tg.initData || '') +
-      '&except=' + encodeURIComponent(fromChat), { cache: 'no-store' });
+      '&except=' + encodeURIComponent(fromChat) +
+      '&guest=' + encodeURIComponent(CHAT.guest ? CHAT.guest.id : ''), { cache: 'no-store' });
     const j = await r.json();
     // он успел уйти к другой (или закрыть чат), пока шёл запрос — не показываем
     if (!CHAT || CHAT.id !== fromChat) return;

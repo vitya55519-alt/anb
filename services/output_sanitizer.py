@@ -10,8 +10,19 @@ _LINE_TAG = re.compile(r'(?im)^[ \t>*_\-–—]*(?:КАДР|СЦЕНА)[ \t*_]*[
 _MID_TAG = re.compile(r'(?<![\w])(?:КАДР|СЦЕНА)[ \t*_]*[:：=][^\n]*')
 
 
-def strip_service_tags(text: str) -> str:
+_PIPES = re.compile(r'[ \t]*\|+[ \t]*')
+
+
+def strip_pipes(text: str) -> str:
+    """V3.73.8: the bubble separators | and || never reach a bubble, the DB or the voice."""
     t = text or ''
+    if '|' not in t:
+        return t
+    return re.sub(r'[ \t]{2,}', ' ', _PIPES.sub(' ', t)).strip()
+
+
+def strip_service_tags(text: str) -> str:
+    t = strip_pipes(text or '')
     if not re.search(r'(?i)кадр|сцена', t):
         return t.strip()
     t = _LINE_TAG.sub('', t)

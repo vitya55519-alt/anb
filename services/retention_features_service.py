@@ -2228,6 +2228,9 @@ def random_proactive_photo(character_id: str | None = None,
     simply means «no photo», the caller falls back to plain text.
     With user_id (the DB id) the pick rotates per user and is recorded."""
     from models.app_models import ProactivePhoto, ProductEvent
+    from services.persuasion import cute_photo_blocked
+    if cute_photo_blocked(user_id, character_id):
+        return None
     try:
         with SessionLocal() as s:
             q = select(ProactivePhoto.id, ProactivePhoto.kind, ProactivePhoto.created_at)

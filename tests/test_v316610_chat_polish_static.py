@@ -131,7 +131,7 @@ def test_the_arrived_route_reads_the_same_unread_as_the_badges():
     # ни одной новой счётойки: тот же api_chat_list, что и у бейджей «Чатов»
     assert 'webapp_service.api_chat_list(uid, telegram_id)' in handler
     assert "if not row.get('unread') or row.get('last_role') != 'assistant':" in handler
-    assert "if row.get('id') == except_id:" in handler
+    assert "row.get('id') == except_id" in handler
     assert 'if len(arrived) >= 3:' in handler
     assert "row.get('last_message')" in handler
     # опрос только читает — отметить прочитанным он не имеет права
