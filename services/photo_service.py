@@ -1769,9 +1769,18 @@ HANDS_RULE = (
     'add a hand gesture. Count the arms before finishing: exactly two. '
     'Exactly two arms, two hands and ten fingers in total — no third arm, no extra hand, no extra limbs.'
 )
+# V3.73.5: strictly two arms in every frame, the same words for the studio and the private builders.
+ANATOMY_RULE = (
+    'ANATOMY: two arms only, two hands total. State both hands: the left hand rests on one named place '
+    '(her hip, thigh, the bed or her own body) and the right hand does the one gesture the pose names; '
+    'never four or five hand actions in one frame, no hand reaches toward the viewer.'
+)
+ANATOMY_NEGATIVE = ('extra limbs, extra hands, extra arms, three arms, three hands, extra fingers, mutated hands, '
+                    'deformed anatomy, fused fingers')
 NEGATIVE_BLOCK = (
     'Avoid identity drift, generic doll-like face, plastic skin, asymmetrical eyes, warped hands, extra fingers, '
-    'a third hand or arm, three hands, more than two hands, extra limbs, '
+    'a third hand or arm, three hands, three arms, more than two hands, extra limbs, extra hands, extra arms, '
+    'mutated hands, deformed anatomy, fused fingers, '
     'duplicate limbs, distorted anatomy, text, watermark, random accessories, overprocessed beauty filters, '
     'a long fully protruding or extra tongue, fake plastic-looking tongue, deformed mouth interior, teeth clipping through lips, '
     'and underwear worn over the outfit: bra over the top, panties over jeans or any lingerie as outerwear.'
@@ -3680,6 +3689,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     # prompt reached SpicyAPI with «exactly two arms» already trimmed off —
     # that is the third arm in the owner's screenshot.
     hands_lock = f'{HANDS_RULE}\n'
+    hands_lock += f'{ANATOMY_RULE}\n'
     if art_style(character_id) == 'photo':
         hands_lock += real_skin_lock(character_id)
     # V3.167.18: accessories ride at the head with concrete examples; at the

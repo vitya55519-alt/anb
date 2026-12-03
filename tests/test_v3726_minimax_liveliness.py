@@ -31,8 +31,8 @@ def test_rule_text_has_requirements():
 
 
 def test_sampling_params_in_range():
-    assert 0.85 <= cs.DIALOGUE_TEMPERATURE <= 0.92
-    assert 0.85 <= cs.DIALOGUE_TEMPERATURE_RETRY <= 0.92
+    assert 0.8 <= cs.DIALOGUE_TEMPERATURE <= 0.85
+    assert 0.8 <= cs.DIALOGUE_TEMPERATURE_RETRY <= 0.85
     assert "mm_kwargs['top_p'] = 0.92" in inspect.getsource(llm)
 
 

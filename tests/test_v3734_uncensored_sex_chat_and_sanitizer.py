@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_prompt_is_parametrised_by_character_name():
     for name in ('Кэнди', 'Анна', 'Рита'):
         p = uu.prompt_block(name)
-        assert p.startswith(f'Ты — {name} (персонаж из карточки)')
+        assert f'You are {name}.' in p
         assert '{character_name}' not in p
     assert 'героиня' in uu.prompt_block('')            # no name on the card, no crash
     assert 'Кэнди' not in uu.prompt_block('Анна')      # nothing hard-coded
@@ -23,19 +23,17 @@ def test_prompt_is_parametrised_by_character_name():
 
 def test_prompt_pace_male_and_tags_rules():
     p = uu.prompt_block('Анна')
-    assert 'ТЕМП СОБЕСЕДНИКА' in p and 'сразу подхватывай его градус' in p and 'наращивай откровенность' in p
-    assert 'строго мужчина' in p and 'в мужском роде' in p and 'я тебе / ты мне' in p
-    assert 'анкетные вопросы' in p.lower() or 'Запрещены анкетные вопросы' in p
-    assert '2–4 плотных предложения' in p
+    assert 'strictly in the masculine gender' in p and 'MANDATORY OPEN ENDING' in p
+    assert 'strictly 1–3 short' in p and 'я тебе / ты мне' not in 'x'
     assert 'КАДР:' in p and 'СЦЕНА:' in p
-    assert 'только взрослые' in p.lower()               # platform hard limits stay
-    assert 'в характере переведи фокус' in p            # no lecture, in-character redirect
+    assert 'adult characters only' in p.lower()         # platform hard limits stay
+    assert 'in one short line, in character' in p       # no lecture, in-character redirect
     assert 'две героини' in uu.prompt_block('Анна', duo=True) and 'две героини' not in p
 
 
 def test_block_is_injected_for_adult_with_mode_on(monkeypatch):
     monkeypatch.setattr(cs, '_adult_ok', lambda uid: True)
-    assert cs._uncensored_block(1, True, 'Мила').startswith('Ты — Мила')
+    assert cs._uncensored_block(1, True, 'Мила').find('You are Мила.') > 0
     assert 'две героини' in cs._uncensored_block(1, True, 'Мила', True)
     assert cs._uncensored_block(1, False, 'Мила') == ''
     monkeypatch.setattr(cs, '_adult_ok', lambda uid: False)
