@@ -273,6 +273,12 @@ LIVELY_RULE = (
     '4) «а я весь день про тебя думала, представляешь» '
     'Не пиши слово «пузырь» и не объясняй формат.'
 )
+LIVELY_RULE_RAW = (
+    'ЖИВАЯ РЕЧЬ. Пиши как в мессенджере: 1-3 коротких пузыря, между пузырями знак |||. Разговорный язык, '
+    'без канцелярита и без пересказа его слов. Без условий, без «сначала заслужи», без торга и без пауз. '
+    'Каждое сообщение заканчивается крючком: горячим вопросом или прямым приказом. Без эмодзи. '
+    'Не пиши слово «пузырь» и не объясняй формат.'
+)
 _BUBBLE_MARK = re.compile(r'\s*\|\|\|+\s*')
 _CLICHES = re.compile(
     r'мурашки\s+(?:\w+\s+){0,2}по\s+(?:коже|телу|спине)|сердце\s+(?:\w+\s+){0,2}забилось\s+чаще|'
@@ -620,7 +626,8 @@ def _is_admin(telegram_id: int) -> bool:
         return False
 
 
-def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo: bool = False) -> str:
+def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo: bool = False,
+                      sub_scenario: str = '') -> str:
     """V3.169: the «Без цензуры» block replaces the romance restraint for an adult who
     switched the mode on (Premium or the one-time unlock; nobody else keeps it)."""
     try:
@@ -628,10 +635,18 @@ def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo
         # V3.73.6: the owner always gets the open layer (the 18+ gate stays for him too)
         if (mode_on or _adm) and _adult_ok(user_id):
             from services.uncensored_unlock import prompt_block
-            return prompt_block(character_name, duo=duo, admin=_adm)
+            return prompt_block(character_name, duo=duo, admin=_adm, sub_scenario=sub_scenario)
     except Exception:
         pass
     return ''
+
+
+def _sub_scenario_prompt(db_user_id: int, character_id: str, status: str = '') -> str:
+    try:
+        from services.sub_scenarios import prompt_for
+        return prompt_for(db_user_id, character_id, status)
+    except Exception:
+        return ''
 
 
 def _adult_ok(telegram_id: int) -> bool:
@@ -1145,6 +1160,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     except Exception:
         _logger.warning('anchors block failed user=%s', user_id, exc_info=True)
         anchors = ''
+    _unc_block = _uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat,
+                                   sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital))
+    _unc_on = bool(_unc_block)
     system = build_system_prompt(
         character, rel_context, [m.content for m in memories], (persona + '\n' if persona else '') + (spicy_line + '\n' if spicy_line else '') + (style_line + '\n' if style_line else '') + behavior + ('\n' + dna if dna else '') + ('\n' + competency if competency else '') + ('\n' + diversity if diversity else ''), state_context(user_id, character_id), adaptation,
         time_context=_time_context(user_id, character_id, level=adaptation_level,
@@ -1154,7 +1172,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         anchors=anchors,
         explicit_mode=bool((mode_on or _is_admin(user_id)) and _adult_ok(user_id)),
         spicy_level=spicy_confidence.current_level(user_id, character_id),
-        uncensored_block=_uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat),
+        uncensored_block=_unc_block,
     )
     # V3.171.4: once in his first session, around his 8th-10th message, she leaves a
     # hook for tomorrow morning (services/d1_return.py). Never in a duo chat or a task.
@@ -1274,7 +1292,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     _short = live_talk.rhythm_kind(user_text) == 'short'
     _bargained = live_talk.bargained_recently(_her_recent)
     # V3.63.12: one concrete hook for this reply, right before his message.
-    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context:
+    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and not _unc_on:
         hook = next_hook(user_id, character_id, behavior_kind, has_memories=bool(memories),
                          short=_short and live_talk.ENABLED, no_game=_bargained)
         if hook:
@@ -1288,7 +1306,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.104.0: «память как подарок» — he is back after a pause, so she brings
     # up one thing he told her before, herself (services/memory_gift.py).
     gift = None
-    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and memories:
+    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and memories and not _unc_on:
         try:
             from services import memory_gift
             _mine = [m for m in history if m.role == 'user']
@@ -1322,7 +1340,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # V3.105.0: no «especially» in the middle of a Russian line
         messages.append({"role": "system", "content": lang_guard.RU_DIRECTIVE})
     # V3.72.6: lively-speech rule rides before his message; the format block stays last.
-    messages.append({'role': 'system', 'content': LIVELY_RULE})
+    messages.append({'role': 'system', 'content': LIVELY_RULE_RAW if _unc_on else LIVELY_RULE})
     # V3.72.8: live emotions — her mood, archetype and the hidden [MOOD:..] tag request.
     _mood_on = False
     try:
@@ -1330,7 +1348,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _mst = _mood_svc.get(db_user_id, character_id)['state']
         _rp_ok = bool((locals().get('mode_on') or locals().get('persona_style') == 'passionate')
                       and _adult_ok(user_id))
-        messages.append({'role': 'system', 'content': _mood_svc.prompt_block(character_id, _mst, roleplay_ok=_rp_ok)})
+        messages.append({'role': 'system', 'content': _mood_svc.prompt_block(character_id, _mst, roleplay_ok=_rp_ok, uncensored=_unc_on)})
         _mood_on = True
     except Exception:
         _logger.exception('mood block failed')
@@ -1468,7 +1486,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 answer, [user_text] + [m.content for m in history if m.role == 'user'], user_id, db_user_id)
     if not behavior_kind.startswith('task') and not scene and not care_kind:
         answer = live_talk.fit_rhythm(answer, user_text)
-    answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
+    if _unc_on:
+        from services.output_sanitizer import strip_emoji
+        answer = strip_emoji(answer)
+    else:
+        answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     if not behavior_kind.startswith('task'):
         answer = casual_punctuation(answer)
     # V3.140.0: the [INVITE_FRIEND] tag never reaches history or the user — it

@@ -127,10 +127,10 @@ def test_prompt_block_after_character_and_style_tail_last():
     from services.uncensored_unlock import PROMPT_BLOCK
     ch = {'name': 'Анна', 'age': 26, 'personality': {}}
     p = cs.build_system_prompt(ch, 'rel', [], user_name='И', uncensored_block=PROMPT_BLOCK)
-    assert p.index('ХАРАКТЕР') < p.index('RAW 18+ SEXUAL ENGAGEMENT') < p.index('ГЛАВНОЕ ПРАВИЛО')
+    assert p.index('ХАРАКТЕР') < p.index('MINIMAX-M2-HER') < p.index('ГЛАВНОЕ ПРАВИЛО')
     assert 'adult characters only' in PROMPT_BLOCK.lower()            # the hard limits stay in the mode
     plain = cs.build_system_prompt(ch, 'rel', [], user_name='И')
-    assert 'RAW 18+ SEXUAL ENGAGEMENT' not in plain
+    assert 'MINIMAX-M2-HER' not in plain
     for text in (p, plain):
         assert text.rstrip().endswith('но никогда не предлагай купить фото напрямую.')
         assert text.index('[СТИЛЬ И РИТМ ПЕРЕПИСКИ]') < text.index('[ПАМЯТЬ И ЭМОЦИОНАЛЬНАЯ ИНЕРЦИЯ]') \

@@ -110,7 +110,7 @@ def test_app_shows_free_and_never_confirms_a_free_change():
     assert "const cost = price ? peachNum(price) + ' 🍑' : L.marital_free;" in render
     assert 'L.marital_confirm' not in INDEX
     assert "document.getElementById('charMaritalVal').textContent = L['marital_'" in render
-    assert "if (b.dataset.ms === cur) return;" in render and 'chooseMarital(c, b.dataset.ms)' in render
+    assert "if (b.dataset.ms === cur) { toggleSubs(c); return; }" in render and 'chooseMarital(c, b.dataset.ms)' in render
     choose = INDEX[INDEX.index('async function chooseMarital('):INDEX.index('async function choosePersona(')]
     assert "if (typeof j.marital_price === 'number') { c.marital_price = j.marital_price; renderMarital(c); }" in choose
     assert "if (r.status === 402) { c.marital = prev; renderMarital(c); toast(L.marital_no_peaches); showTab('shop'); return; }" in choose

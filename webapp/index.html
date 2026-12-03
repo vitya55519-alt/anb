@@ -886,6 +886,12 @@
   .charcta { display: block; width: calc(100% - 32px); margin: 14px 16px; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   .mchips { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; width: 100%; box-sizing: border-box; }
   .mchips::-webkit-scrollbar { display: none; }
+  .msubs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; width: 100%; }
+  .msubs.open { grid-template-rows: 1fr; }
+  .msubs > .msubs_in { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .msub { text-align: left; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: inherit; font: inherit; font-size: 13px; width: 100%; box-sizing: border-box; }
+  .msub small { display: block; opacity: .65; margin-top: 2px; font-size: 12px; }
+  .msub.on { border-color: var(--accent, #ff5d8f); background: rgba(255,93,143,.14); }
   .mchip { width: 100%; box-sizing: border-box; text-align: left; background: var(--card2); border: 1px solid rgba(255,255,255,.12); color: var(--text); font-size: 14px; padding: 10px 14px; border-radius: 14px; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
   .chat-offer { margin: 4px 0 10px; display: flex; }
   /* V3.125.0: «это фото — 300 🍑 · осталось …» under a photo paid with peaches */
@@ -2023,7 +2029,7 @@
     <button class="tunebtn" id="charTune" style="display:none"></button>
     <!-- V3.51.0: story player entry, right under the path bar (choice -> result) -->
     <!-- V3.59.5: her relationship status for this user — bends how she chats -->
-    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="marc" id="charArc"></div></div></div>
+    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="marc" id="charArc"></div></div></div>
     <!-- V3.78.0: «🎬 Сюжеты» — Premium role-play storylines -->
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
     <!-- V3.157.0: «🏆 Трофеи Страсти» — the six fantasies this pair lived through -->
@@ -5506,7 +5512,7 @@ function renderMarital(c) {
   document.getElementById('charMaritalLbl').textContent = L.marital_lbl;
   document.getElementById('charMaritalVal').textContent = L['marital_' + cur.slice(4)] || '';
   loadMaritalArc(c);
-  const price = Number(c.marital_price) || 0;
+  const price = (ME && ME.admin) ? 0 : (Number(c.marital_price) || 0);   // V3.73.7: the owner changes status free
   // V3.146.0: 0 means his FIRST change is still waiting — say «free», not nothing.
   const cost = price ? peachNum(price) + ' 🍑' : L.marital_free;
   const chips = document.getElementById('charMaritalChips');
@@ -5514,9 +5520,50 @@ function renderMarital(c) {
     '<button class="mchip' + (k === cur ? ' on' : '') + '" data-ms="' + esc(k) + '">' +
     esc(L['marital_' + k.slice(4)]) + (k === cur ? '' : ' <small>· ' + esc(cost) + '</small>') + '</button>').join('');
   chips.querySelectorAll('.mchip').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.ms === cur) return;
+    if (b.dataset.ms === cur) { toggleSubs(c); return; }
+    SUBS_OPEN = true;
     chooseMarital(c, b.dataset.ms);
   }));
+  loadSubs(c);
+}
+
+// V3.73.7: «завязки» — the situations under the current status; one tap saves it and the next reply plays it.
+let SUBS_OPEN = true;
+let SUBS = null;
+function toggleSubs(c) {
+  SUBS_OPEN = !SUBS_OPEN;
+  const box = document.getElementById('charSubs');
+  if (box) box.classList.toggle('open', SUBS_OPEN);
+}
+async function loadSubs(c) {
+  const box = document.getElementById('charSubs');
+  if (!box || !c || !c.id || !tg.initData) return;
+  let j = null;
+  try {
+    const r = await fetch('/webapp/api/subscenarios?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(c.id));
+    j = await r.json();
+  } catch (e) { j = null; }
+  if (!j || !j.ok || CHARPAGE !== c) return;
+  SUBS = j;
+  box.innerHTML = '<div class="msubs_in">' + (j.options || []).map(o =>
+    '<button class="msub' + (o.id === j.current ? ' on' : '') + '" data-sid="' + esc(o.id) + '">' + esc(o.title) +
+    '<small>' + esc(o.desc) + '</small></button>').join('') + '</div>';
+  box.classList.toggle('open', SUBS_OPEN && (j.options || []).length > 0);
+  box.querySelectorAll('.msub').forEach(b => b.addEventListener('click', () => pickSub(c, b.dataset.sid)));
+}
+async function pickSub(c, sid) {
+  if (!tg.initData) { toast(L.auth_short); return; }
+  try {
+    const r = await fetch('/webapp/api/chat/subscenario?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: c.id, sub_scenario: sid }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { toast(j.error === 'consent' ? L.consent_needed : L.reply_err); return; }
+    if (SUBS) SUBS.current = sid;
+    document.querySelectorAll('#charSubs .msub').forEach(x => x.classList.toggle('on', x.dataset.sid === sid));
+    toast(L.marital_saved);
+  } catch (e) { toast(L.reply_err); }
 }
 
 // V3.134.0: «💔 Уведи её», «💍 Предложение и свадьба», «🌱 После развода»,
@@ -5533,6 +5580,13 @@ async function loadMaritalArc(c) {
   const a = j.arc;
   const icon = { done: '✅', next: '▶', locked: '🔒' };
   let html = '<div class="mh">' + esc(a.emoji + ' ' + a.title) + '</div>';
+  if (a.admin) {
+    // V3.73.7: the owner opens any stage from any level, again and again
+    html += a.steps.map(st => '<button class="go admgo" data-i="' + st.i + '">' + esc((st.i + 1) + ' · ' + st.title) + (st.was_done ? ' ✅' : '') + '</button>').join('');
+    box.innerHTML = html;
+    box.querySelectorAll('.admgo').forEach(b => b.onclick = () => openMaritalStep(c, Number(b.dataset.i)));
+    return;
+  }
   a.steps.forEach(st => {
     const tail = st.state === 'done' ? '' : (st.why === 'level' || st.state === 'locked' ? esc(L.arc_lvl) + ' ' + st.level : '') + (st.premium ? ' 💎' : '') + (st.photo ? ' 📸' : '');
     html += '<div class="ms ' + st.state + '">' + icon[st.state] + ' ' + (st.i + 1) + ' · ' + esc(st.title) + '<small>' + tail + '</small></div>';

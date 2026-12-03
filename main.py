@@ -18513,6 +18513,7 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
             if free_change and owner is not None:
                 owner.marital_change_free_used = True
             row.marital_status = new_value
+            row.sub_scenario = None   # V3.73.7: a new status starts with its default завязка
             # V3.61.9: on levels 7-8 «замужем → свободна» is a scene, not a
             # silent flip: she left him for the user and arrives with a suitcase.
             from services.relationship_engine import TAKEN_STATUSES, PREMIUM_STAGES
@@ -18569,6 +18570,73 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
                               **({'marital_price': next_price['value']} if next_price else {})})
 
 
+def _effective_marital(uid: int, character_id: str) -> str:
+    from models.relationship_models import UserCharacterRelationship as _R
+    with SessionLocal() as session:
+        cur = session.scalar(select(_R.marital_status).where(_R.user_id == uid, _R.character_id == character_id))
+    return cur or webapp_service._default_marital(character_id, is_custom_character(character_id)) or 'mar_single'
+
+
+async def _webapp_api_subscenarios(request: web.Request) -> web.Response:
+    """V3.73.7: «завязки» of her current marital status and the one he picked."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    character_id = str(request.query.get('character_id', ''))[:64]
+    if not telegram_id or not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import sub_scenarios
+
+    def _read():
+        uid = ensure_user(telegram_id, user_info.get('first_name') or '', language_code=user_info.get('language_code'))
+        status = _effective_marital(uid, character_id)
+        picked = sub_scenarios.get(uid, character_id)
+        if sub_scenarios.status_of(picked) != status:
+            picked = ''
+        opts = sub_scenarios.options(status)
+        return {'status': status, 'options': opts, 'current': picked or (opts[0]['id'] if status == 'mar_single' else ''),
+                'is_admin': telegram_id in ADMIN_TELEGRAM_IDS}
+
+    data = await asyncio.to_thread(_read)
+    return web.json_response({'ok': True, **data}, headers={'Cache-Control': 'no-store'})
+
+
+async def _webapp_api_chat_subscenario(request: web.Request) -> web.Response:
+    """V3.73.7: one tap saves the завязка; her next message plays it (the prompt is built per turn)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    character_id = str(body.get('character_id', ''))[:64]
+    sub_id = str(body.get('sub_scenario', ''))[:32]
+    if not telegram_id or not character_id or not sub_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import sub_scenarios
+
+    def _save():
+        if not has_accepted(telegram_id):
+            return 'consent'
+        uid = ensure_user(telegram_id, user_info.get('first_name') or '', language_code=user_info.get('language_code'))
+        if sub_scenarios.status_of(sub_id) != _effective_marital(uid, character_id):
+            return 'bad_request'
+        sub_scenarios.set_for(uid, character_id, None if sub_id == sub_scenarios.DEFAULT_ID else sub_id)
+        track_event(uid, 'sub_scenario_set', character_id=character_id, metadata={'id': sub_id})
+        return None
+
+    err = await asyncio.to_thread(_save)
+    if err:
+        return web.json_response({'ok': False, 'error': err}, status=403 if err == 'consent' else 400)
+    return web.json_response({'ok': True, 'sub_scenario': sub_id})
+
+
 async def _webapp_api_marital_arc(request: web.Request) -> web.Response:
     """V3.134.0: her marital story for the status he picked — steps and locks."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
@@ -18584,7 +18652,9 @@ async def _webapp_api_marital_arc(request: web.Request) -> web.Response:
     def _get():
         status, level, premium, adult = _sync_marital_ctx(telegram_id, character_id)
         return {'status': status, 'level': level,
-                **marital_arcs.public(telegram_id, character_id, status, level, premium, adult, lang)}
+                'is_admin': telegram_id in ADMIN_TELEGRAM_IDS,
+                **marital_arcs.public(telegram_id, character_id, status, level, premium, adult, lang,
+                                      admin=telegram_id in ADMIN_TELEGRAM_IDS)}
 
     try:
         data = await asyncio.to_thread(_get)
@@ -18645,7 +18715,8 @@ async def _webapp_api_marital_arc_step(request: web.Request) -> web.Response:
         item = marital_arcs.progress(telegram_id, character_id)
         done = set(item['arcs'].get(arc.key, []))
         why = marital_arcs.check_step(arc, idx, done, level, premium, adult,
-                                      wait=telegram_id not in ADMIN_TELEGRAM_IDS and marital_arcs.waiting(item, arc))
+                                      wait=telegram_id not in ADMIN_TELEGRAM_IDS and marital_arcs.waiting(item, arc),
+                                      admin=telegram_id in ADMIN_TELEGRAM_IDS)
         if why:
             return why
         step = arc.steps[idx]
@@ -22775,6 +22846,8 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/chat/followup', _webapp_api_chat_followup)  # V3.167.3 §3
     app.router.add_post('/webapp/api/chat/persona', _webapp_api_chat_persona)
     app.router.add_post('/webapp/api/chat/marital', _webapp_api_chat_marital)
+    app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
+    app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
     app.router.add_get('/webapp/api/marital/arc', _webapp_api_marital_arc)
     app.router.add_post('/webapp/api/marital/arc/step', _webapp_api_marital_arc_step)
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)
