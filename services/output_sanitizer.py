@@ -21,8 +21,33 @@ def strip_pipes(text: str) -> str:
     return re.sub(r'[ \t]{2,}', ' ', _PIPES.sub(' ', t)).strip()
 
 
+_CJK = re.compile(r'[\u4e00-\u9fff\u3400-\u4dbf]+')
+_DUP_NAME = re.compile(r'(?im)^([^\W\d_][\w -]{1,24}?)[ \t]*:[ \t]*\1[ \t]*:[ \t]*')
+
+
+def strip_cjk(text: str) -> str:
+    """V3.74.0: stray Chinese characters in a Russian reply are cut («перед ним跪?» -> «перед ним?»)."""
+    t = text or ''
+    if not _CJK.search(t):
+        return t
+    t = _CJK.sub('', t)
+    t = re.sub(r'[ \t]{2,}', ' ', t)
+    return re.sub(r'[ \t]+([?!.,;:])', r'\1', t).strip()
+
+
+def strip_dup_name(text: str) -> str:
+    """«Милана: Милана: Не торопись» -> «Милана: Не торопись» (a duo line that repeats its speaker)."""
+    t = text or ''
+    for _ in range(3):
+        n = _DUP_NAME.sub(lambda m: m.group(1) + ': ', t)
+        if n == t:
+            break
+        t = n
+    return t
+
+
 def strip_service_tags(text: str) -> str:
-    t = strip_pipes(text or '')
+    t = strip_dup_name(strip_cjk(strip_pipes(text or '')))
     if not re.search(r'(?i)кадр|сцена', t):
         return t.strip()
     t = _LINE_TAG.sub('', t)

@@ -1785,7 +1785,8 @@ NEGATIVE_BLOCK = (
     'a long fully protruding or extra tongue, fake plastic-looking tongue, deformed mouth interior, teeth clipping through lips, '
     'and underwear worn over the outfit: bra over the top, panties over jeans or any lingerie as outerwear. '
     'contorted body, twisted torso, legs behind head, impossible pose, three hands, extra legs, '
-    'fused limbs, awkward posture, bad proportions.'
+    'fused limbs, awkward posture, bad proportions, '
+    'baggy clothes, baggy dress, oversized, shapeless outfit, frumpy.'
 )
 # V3.166.12: the head line of every frame — the camera is never in her hand.
 # Written without the words the rewriter below replaces, so it survives its own
@@ -1954,48 +1955,75 @@ def _appearance_traits_en(character_id: str) -> str:
 # V3.73.8: a joint photo gives every woman her OWN outfit, left and right, in contrasting colour and cut.
 DUO_NEGATIVE = (' matching outfits, identical clothes, same dress, twin outfits, same color clothing, '
                 'extra limbs, extra hands, extra arms, three arms.')
-DUO_OUTFITS_CASUAL = (
-    ('black', 'a tight black lace top and denim shorts'),
-    ('red', 'a red silk slip dress'),
-    ('white', 'a white fitted crop top and a pleated mini skirt'),
-    ('blue', 'a navy blue wrap dress'),
-    ('green', 'an emerald green satin blouse and black leather trousers'),
-    ('pink', 'a soft pink knit sweater and a short denim skirt'),
-    ('yellow', 'a yellow sundress with thin straps'),
-    ('purple', 'a violet bodycon dress'),
-    ('beige', 'a beige trench coat over a black bodysuit'),
+# V3.74.0: ONE wardrobe for every relationship level — a public pool and a private pool, no level gates.
+PUBLIC_WARDROBE_POOL = (
+    'an unbuttoned white shirt revealing a black lace bra underneath',
+    'a sheer blouse over a lace bralette',
+    'a tight mini dress with a deep neckline',
+    'a deep-cut backless mini dress',
+    'a fitted bodycon dress',
+    'a fitted crop top and a tight mini skirt',
+    'a silk camisole top with lace trim and tight jeans',
+    'an off-shoulder fitted top and denim shorts',
 )
-DUO_OUTFITS_INTIMATE = (
-    ('black', 'a black lace bralette and matching black panties'),
-    ('red', 'a red satin chemise'),
-    ('white', 'a white cotton bra and panties set'),
-    ('blue', 'a deep blue silk robe loosely tied'),
-    ('pink', 'a pink mesh bodysuit'),
-    ('green', 'an emerald green lace lingerie set'),
+PRIVATE_WARDROBE_POOL = (
+    'a black lacy lingerie set',
+    'a red silk robe slipping off her shoulders',
+    'a sheer lace bodysuit',
+    'an open shirt with no bra and lace panties',
 )
+# only for the nude scenes the user asked for (and the age gate already passed)
+PRIVATE_NUDE_POOL = ('topless in lace panties', 'fully nude')
+_NUDE_SCENES = {'nude', 'topless', 'explicit', 'morning_nude'}
+_PUBLIC_GROUPS = {'day_casual', 'warm_outdoor', 'evening', 'fashion'}
+PUBLIC_LOCATIONS = {'park', 'street', 'cafe', 'restaurant', 'bar', 'terrace', 'rooftop', 'embankment', 'club'}
+_ANY_LEVEL_POOLS = set(PUBLIC_WARDROBE_POOL) | set(PRIVATE_WARDROBE_POOL) | set(PRIVATE_NUDE_POOL)
+# baggy clothes never reach a frame, and a public frame is never nude
+BAGGY_NEGATIVE = 'baggy clothes, baggy dress, oversized, shapeless outfit, frumpy'
+PUBLIC_NEGATIVE = 'full nudity, naked, nude, topless, exposed nipples'
+_COLOR_WORDS = ('black', 'white', 'red', 'blue', 'navy', 'green', 'emerald', 'pink', 'yellow', 'purple', 'violet',
+                'beige', 'denim')
+
+
+def location_type(scene: str, location: str = '') -> str:
+    """'public' for a street, park, cafe, restaurant, bar, terrace ...; 'private' for the bedroom family."""
+    sc = (scene or '').lower()
+    if SCENE_GROUP.get(sc) in _PUBLIC_GROUPS or sc in PUBLIC_LOCATIONS:
+        return 'public'
+    return 'private'
+
+
+def _outfit_colors(text: str) -> set:
+    low = (text or '').lower()
+    return {c for c in _COLOR_WORDS if re.search(rf'\b{c}\b', low)}
+
+
+DUO_OUTFITS_CASUAL = tuple((','.join(sorted(_outfit_colors(o))), o) for o in PUBLIC_WARDROBE_POOL)
+DUO_OUTFITS_INTIMATE = tuple((','.join(sorted(_outfit_colors(o))), o) for o in PRIVATE_WARDROBE_POOL)
 
 
 def duo_outfits(host_wardrobe: str, intimate: bool = False, rng=None) -> tuple[str, str]:
-    """(left, right): the host keeps the outfit already chosen for her; the guest gets one that differs in
-    colour and cut (never a colour word the host's outfit already contains)."""
+    """(left, right): both women are at the SAME level of openness (one pool), the host keeps the outfit
+    already chosen for her and the guest gets a different cut in a different colour."""
     import random as _random
     rng = rng or _random
-    pool = list(DUO_OUTFITS_INTIMATE if intimate else DUO_OUTFITS_CASUAL)
+    pool = [o[1] for o in (DUO_OUTFITS_INTIMATE if intimate else DUO_OUTFITS_CASUAL)]
     host = (host_wardrobe or '').strip().rstrip('.')
-    low = host.lower()
     if not host:
-        left = rng.choice(pool)[1]
-        pool = [o for o in pool if o[1] != left]
-        host = left
-        low = left.lower()
-    free = [o for o in pool if o[0] not in low and o[1].lower() not in low]
-    right = rng.choice(free or pool)[1]
-    return host, right
+        host = rng.choice(pool)
+    hc = _outfit_colors(host)
+    free = [o for o in pool if o.lower() not in host.lower() and not (_outfit_colors(o) & hc)]
+    free = free or [o for o in pool if o.lower() not in host.lower()] or pool
+    return host, rng.choice(free)
 
 
-def duo_wardrobe_text(host_name: str, guest_name: str, left: str, right: str) -> str:
-    return (f'Woman on the left ({host_name}): wearing {left}. '
-            f'Woman on the right ({guest_name}): wearing {right}. '
+def duo_wardrobe_text(host_name: str, guest_name: str, left: str, right: str,
+                      left_anchor: str = '', right_anchor: str = '') -> str:
+    la = f'{left_anchor}, ' if left_anchor else ''
+    ra = f'{right_anchor}, ' if right_anchor else ''
+    return (f'Woman on the left ({host_name}): {la}wearing {left}. '
+            f'Woman on the right ({guest_name}): {ra}wearing {right}. '
+            'Both women are dressed at the same level of openness and in the same mood, never one nude and the other covered up. '
             'Strictly different outfits, distinct contrasting clothing colors and styles for each woman, '
             'two arms only per person.')
 
@@ -2958,6 +2986,9 @@ def _photo_style(character_id: str) -> dict:
 def _wardrobe_pool(scene: str, level: int, season: str, *, character_id: str = '') -> list[str]:
     group = SCENE_GROUP.get(scene, 'day_casual')
     level = max(1, min(6, int(level)))
+    # V3.74.0: the wardrobe does not depend on the relationship level — one public pool, one private pool.
+    if group == 'adult':
+        return list(PRIVATE_WARDROBE_POOL) + (list(PRIVATE_NUDE_POOL) if scene in _NUDE_SCENES else [])
     # V3.43.8: character-specific wardrobe from photo_style when available.
     # Each built-in heroine now has her own age-appropriate outfits; the
     # generic level pools remain the fallback for Anna, custom personas and
@@ -2974,9 +3005,11 @@ def _wardrobe_pool(scene: str, level: int, season: str, *, character_id: str = '
             # look matronly («как у бабки», owner).
             if style.get('wardrobe_exclusive'):
                 return list(char_wardrobe[group])
+            if group in _PUBLIC_GROUPS:
+                return list(char_wardrobe[group]) + list(PUBLIC_WARDROBE_POOL)
             extra =[x for x in WARDROBE_LEVEL_POOLS.get(group, {}).get(level, []) if x not in char_wardrobe[group]]
             return list(char_wardrobe[group]) + extra
-    pool = list(WARDROBE_LEVEL_POOLS[group][level])
+    pool = list(PUBLIC_WARDROBE_POOL) if group in _PUBLIC_GROUPS else list(WARDROBE_LEVEL_POOLS[group][level])
 
     # Outdoor summer scenes must never accidentally get winter styling.
     # The explicit pool already uses summer garments; for other groups we filter
@@ -3150,7 +3183,7 @@ def _choose_progression_outfits(telegram_id: int, request: PhotoRequest, season:
         if not usable:
             usable = unused or pool
         chosen = random.choice(usable)
-        if not has_char_wardrobe:
+        if not has_char_wardrobe and chosen not in _ANY_LEVEL_POOLS:
             # Generic pool: color diversity per frame as before.
             if favorite_color and 'orange' not in favorite_color.lower() and i == 0 \
                     and SCENE_GROUP.get(request.scene) != 'adult' and random.random() < 0.35:
@@ -3659,8 +3692,12 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         underlay_rule = ''
     if request.with_guest and not starter:
         _left, _right = duo_outfits(wardrobe, intimate=bool(INTIMATE_LOOK.search(wardrobe or '')))
+        try:
+            _la, _ra = _appearance_traits_en(character_id), _appearance_traits_en(request.with_guest)
+        except Exception:
+            _la = _ra = ''
         wardrobe = duo_wardrobe_text(_character_display_name_safe(character_id),
-                                     _character_display_name_safe(request.with_guest), _left, _right)
+                                     _character_display_name_safe(request.with_guest), _left, _right, _la, _ra)
     tier_framing = ''
     scene_tiers = PRIVATE_SCENE_TIERS.get(request.scene)
     if scene_tiers and not force_safe and not starter:
@@ -3795,6 +3832,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{QUALITY_BLOCK}\n'
         f'{NEGATIVE_BLOCK}'
         + (DUO_NEGATIVE if request.with_guest else '')
+        + (f' {PUBLIC_NEGATIVE}.' if location_type(request.scene, request.location) == 'public' and not private_look else '')
         + bust_lock_tail,
         character_id,
     )
