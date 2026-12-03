@@ -114,27 +114,43 @@ _SAFE = ('The woman is a fictional adult aged 25. Candid third-person photograph
          'eye-level, not a selfie, no phone in hand, natural skin texture, her face clearly visible.')
 
 
+# V3.73.1: ONE prompt layer for every strip round (rps, dice, truth_dare all end in
+# stage_prompt). Pose and scene are fixed, the strip is strictly one garment at a
+# time, and the negatives ride inside the text (the theme has no negative channel).
+GAME_MAX = 1200  # the wish filter cuts at 300 chars; a game prompt is longer
+POSE = ('sitting on a bed or soft couch facing the camera, leaning slightly forward, playful gaze, '
+        'cozy bedroom lighting')
+START_OUTFIT = 'a fitted opaque crop top or short shirt with mini shorts or a mini skirt'
+POS_START = 'opaque thick fabric, fully covered chest, modest opaque top'
+NEG_START = ('sheer fabric, see-through, visible nipples, pokies, transparent clothing, '
+             'completely naked, full nudity, fully undressed')
+POS_TOP_OFF = ('topless, bare upper body, STILL WEARING tight opaque mini shorts covering hips and groin '
+               'completely, NOT fully naked')
+POS_BOTTOM_OFF = ('STILL WEARING opaque fitted crop top covering chest completely, no visible nipples, '
+                  'bare lower body, NOT fully naked')
+NEG_PARTIAL = 'completely naked, full nudity, fully undressed'
+GAME_GAMES = ROUND_KINDS
+
+
+def _base() -> str:
+    return (f'{_SAFE} She is {POSE}. ')
+
+
 def stage_prompt(stage: int, bundle: dict, pick: str = '') -> str:
-    """English theme text for the renderer. stage 0 clothed, 1 first piece off,
-    2 final (pick = chest | butt)."""
-    room = sv.ROOMS[bundle['room_idx'] % len(sv.ROOMS)]
-    col = sv.LINGERIE_COLORS[bundle['lingerie_idx'] % len(sv.LINGERIE_COLORS)]
-    slot = sv.SLOT_SETTING[bundle['time_bucket']]
-    base = f'In {room}; {slot}. {_SAFE} '
+    """English theme text for the renderer, shared by every round kind.
+    stage 0 clothed, 1 one piece off (pick bottom = lower garment, else top),
+    2 final (pick = chest | butt): the only stage where full nudity is allowed."""
     if stage == 0:
-        return base + (f"She wears {bundle['outfit']} and a {col} lingerie set under it, playful teasing look at the "
-                       'camera, one simple natural pose, both hands visible and relaxed.')
+        return (_base() + f'She wears {START_OUTFIT}; {POS_START}. Do not show: {NEG_START}.')
     if stage == 1:
         if pick == 'bottom':
-            return base + (f'Game of strip: she took off her lower garment and stands in {col} panties and her top, '
-                           'confident playful look, one natural pose.')
-        return base + (f"Game of strip: she took off her top and stands in a {col} lingerie bra and the lower part of "
-                       f"{bundle['outfit']}, confident playful look, one natural pose.")
+            return (_base() + f'Game of strip, one garment off: {POS_BOTTOM_OFF}. Do not show: {NEG_PARTIAL}.')
+        return (_base() + f'Game of strip, one garment off: {POS_TOP_OFF}. Do not show: {NEG_PARTIAL}.')
     if pick == 'butt':
-        return base + (f'Final of the strip game: shot from behind, she looks back over her shoulder at the camera, '
-                       f'{col} panties pulled down, her top still on, confident gaze.')
-    return base + (f'Final of the strip game: front or three-quarter view, her {col} bra removed, bare breasts, '
-                   f'{col} panties still on, confident gaze at the camera.')
+        return (_base() + 'Final of the strip game: shot from behind, she looks back over her shoulder at the camera, '
+                          'panties pulled down, her top still on, confident gaze.')
+    return (_base() + 'Final of the strip game: her bra removed, bare breasts, panties still on, '
+                      'confident gaze at the camera.')
 
 
 # ── cache pool 1:5 ────────────────────────────────────────────────────────
