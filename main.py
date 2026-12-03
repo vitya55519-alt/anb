@@ -2300,6 +2300,13 @@ async def handle_photo_request(chat_id: int, telegram_id: int, request: PhotoReq
         await _start_photo_background(chat_id, telegram_id, request, 'admin')
         return
 
+    # V3.73.1: offended or angry, she refuses the hot frame in text and points to the bouquet.
+    if spicy_needs_premium(request):
+        from services import mood_service as _mood_gate
+        if await asyncio.to_thread(_mood_gate.intimacy_blocked, telegram_id, get_user_character(telegram_id)):
+            await bot.send_message(chat_id, _mood_gate.INTIMACY_REFUSAL)
+            return
+
     # V3.139.0: owner ТЗ (Задачи 5–6) — «сфоткайтесь вдвоём» is a duo thing.
     # A man with Premium gets the real joint frame (the second girl rides into
     # the prompt as reference images 3–4); a man without Premium gets a heavily
@@ -19130,7 +19137,7 @@ def _hot_scene_is_nude(scene) -> bool:
 
 
 async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, cosplay: bool = False,
-                            theme_text: str = '', series: bool = False, wish: bool = False):
+                            theme_text: str = '', series: bool = False, wish: bool = False, theme_max: int = 0):
     """V3.45: generate a private/cosplay photo via SpicyAPI.
 
     V3.165.0 (#104): ``series`` is one frame of «Серия кадров» — the caller bills
@@ -19185,7 +19192,7 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
             # No key = the theme running in this chat. Unknown/refused theme: no
             # render at all, so nobody is charged for a frame nobody asked for.
             from services import fetish_mode
-            theme_item = (fetish_mode.photo_theme_text(theme_text, max_len=fetish_mode.WISH_MAX)
+            theme_item = (fetish_mode.photo_theme_text(theme_text, max_len=fetish_mode.WISH_MAX if not theme_max else theme_max)
                           if wish else
                           fetish_mode.photo_theme_text(theme_text) if theme_text
                           else fetish_mode.photo_theme(telegram_id, character_id, type_id))
@@ -20093,6 +20100,12 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         # Premium for bought peaches (paid_only) at the one frame price. Premium
         # and the pass keep their free shots — that logic lives in the
         # generators, this gate only refuses a render nobody can pay for.
+        if (kind == 'hot' or (kind == 'photo' and spicy_needs_premium(PhotoRequest(scene=scene)))) \
+                and telegram_id not in ADMIN_TELEGRAM_IDS:
+            from services import mood_service as _mood_gate
+            if _mood_gate.intimacy_blocked(telegram_id, character_id):
+                return web.json_response({'ok': False, 'error': 'mood_blocked', 'reconcile': True,
+                                          'message': _mood_gate.INTIMACY_REFUSAL}, status=403)
         if kind == 'hot' and telegram_id not in ADMIN_TELEGRAM_IDS and not is_premium(telegram_id):
             from services.private_photo_service import (get_category_cost, get_private_photo_usage,
                                                         unlocked_scene_categories)
@@ -20836,8 +20849,12 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
         from services import spend_service as _ss
         _ss.set_spend_user(telegram_id)
         _ss.set_spend_source('admin' if is_admin else ('strip_game_final' if stage >= 2 else 'strip_game_stage'))
+        # V3.73.1: a round never inherits the mood look; the round rules alone set the frame.
+        from services import mood_service as _mood_iso
+        _mood_iso.PHOTO_MOOD.set(None)
         data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
-                                                  theme_text=sg.stage_prompt(stage, bundle, pick), wish=True)
+                                                  theme_text=sg.stage_prompt(stage, bundle, pick), wish=True,
+                                                  theme_max=sg.GAME_MAX)
         _HOT_MEDIA_HINT.pop(telegram_id, None)
         if not data:
             raise RuntimeError('empty_photo')

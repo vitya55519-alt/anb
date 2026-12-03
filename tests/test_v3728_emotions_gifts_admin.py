@@ -131,8 +131,8 @@ def test_chat_service_wires_the_block_and_the_tag():
 def test_expression_by_mood_state():
     for st in ('angry', 'offended'):
         e = mood.expression_for(st)
-        assert 'strictly no smile' in e
-    assert 'half-lidded' in mood.expression_for('aroused') and 'blush' in mood.expression_for('aroused')
+        assert 'glare' in e or 'pouting' in e
+    assert 'parted lips' in mood.expression_for('aroused') and 'flushed' in mood.expression_for('aroused')
     assert 'genuine smile' in mood.expression_for('happy')
     assert 'half-smile' in mood.expression_for('calm')
 
@@ -147,8 +147,8 @@ def test_photo_prompt_carries_the_mood_expression():
         body = ps._build_prompt(req, 0, seedream=True)
     finally:
         mood.PHOTO_MOOD.reset(tok)
-    assert 'FACIAL EXPRESSION (her current mood): angry intense gaze' in body
-    assert 'strictly no smile' in body
+    assert 'FACIAL EXPRESSION (her current mood): furrowed brows' in body
+    assert 'stern annoyed glare' in body
     assert 'FACIAL EXPRESSION (her current mood)' not in ps._build_prompt(req, 0, seedream=True)
 
 

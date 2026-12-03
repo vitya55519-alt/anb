@@ -93,15 +93,41 @@ NOTICE = {
     'calm': '',
 }
 
+# V3.73.1: expression, gaze, pose and light only. Never a word about clothes:
+# the wardrobe belongs to the request or the game round.
 EXPRESSION = {
-    'angry': 'angry intense gaze, furrowed brows, crossed arms or tense posture, strictly no smile, not smiling',
-    'offended': 'pouting lips, hurt offended expression, looking slightly away or glaring coldly, closed posture, '
-                'strictly no smile',
-    'calm': 'relaxed natural expression, soft subtle half-smile, calm gaze',
-    'happy': 'warm genuine smile, bright affectionate eyes, relaxed open posture',
-    'aroused': 'seductive half-lidded gaze, slightly parted lips or biting lower lip, soft blush on cheeks, '
-               'alluring confident pose',
+    'angry': 'furrowed brows, stern annoyed glare at camera, pursed lips, tense closed posture, '
+             'sharp contrast lighting',
+    'offended': 'pouting lips, looking slightly away from camera, closed posture with crossed arms, '
+                'cool muted lighting',
+    'calm': 'calm natural expression, slight relaxed half-smile, casual everyday posture',
+    'happy': 'warm genuine smile, playful sparkling eyes, open relaxed posture, soft natural lighting',
+    'aroused': 'flushed cheeks, parted lips, seductive gaze directly at camera, leaning closer, '
+               'warm dim atmospheric lighting',
 }
+MOOD_PHOTO_BLOCK = EXPRESSION
+INTIMACY_BLOCKED = ('offended', 'angry')
+INTIMACY_REFUSAL = ('Нет, я сейчас обижена, ни горячих фото, ни близости. Помирись со мной: '
+                    '💐 Помириться · 50 🍑')
+
+
+def blocks_intimacy(state: str | None) -> bool:
+    return (state or '') in INTIMACY_BLOCKED
+
+
+def intimacy_blocked(telegram_id: int, character_id: str) -> bool:
+    """True while she is offended or angry (admins test freely, never blocked)."""
+    try:
+        from config import ADMIN_TELEGRAM_IDS
+        if int(telegram_id) in ADMIN_TELEGRAM_IDS:
+            return False
+        from services.db import SessionLocal as _S
+        from models.app_models import User
+        with _S() as s:
+            uid = s.scalar(select(User.id).where(User.telegram_id == str(telegram_id)))
+        return bool(uid) and blocks_intimacy(get(uid, character_id)['state'])
+    except Exception:
+        return False
 
 
 def expression_for(state: str | None) -> str:

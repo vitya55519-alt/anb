@@ -30,10 +30,8 @@ def test_bundle_locks_one_room_outfit_lingerie_and_slot():
     assert b['time_bucket'] == 'morning' and b['tier'] == 'base'
     assert sg.make_bundle(14, True)['tier'] == 'passion'
     p0, p1 = sg.stage_prompt(0, b), sg.stage_prompt(1, b, 'top')
-    room = sg.sv.ROOMS[b['room_idx']]
-    assert room in p0 and room in p1
-    col = sg.sv.LINGERIE_COLORS[b['lingerie_idx']]
-    assert col in p0 and col in p1
+    # V3.73.1: one fixed bed/couch scene for every round (no random room, no lingerie colour)
+    assert 'sitting on a bed or soft couch' in p0 and 'sitting on a bed or soft couch' in p1
     assert 'not a selfie' in p0 and 'fictional adult' in p0
 
 

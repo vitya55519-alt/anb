@@ -6488,6 +6488,10 @@ async function requestMedia(kind, scene, opts) {
       // V3.87.0: spicy photos / «Наедине» / hot circle — the Premium pay sheet in place.
       if (j.error === 'premium_required') { quickBuy('spicy', () => requestMedia(kind, scene, opts)); return; }
       if (j.error === 'month_required') { toast(L.video_month || L.need_premium); quickBuy('month'); return; }
+      if (j.error === 'mood_blocked') {
+        if (sameChat(chatId)) { box.insertAdjacentHTML('beforeend', chatBubble({role:'bot', content: j.message || '', ts: null})); box.scrollTop = box.scrollHeight; }
+        return;
+      }
       toast(j.error === 'consent' ? L.consent_needed : (j.error === 'adult_confirm' ? L.adult_confirm_needed : L.locked));
       return;
     }
