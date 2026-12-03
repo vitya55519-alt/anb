@@ -17969,6 +17969,13 @@ async def _webapp_api_chat_arrived(request: web.Request) -> web.Response:
     if not telegram_id:
         return web.json_response({'ok': False, 'error': 'auth'}, status=401)
     except_id = str(request.query.get('except', ''))[:64]
+    guest_except = str(request.query.get('guest', ''))[:64]   # V3.73.8: the duo guest is in this chat
+    if not guest_except and except_id:
+        try:
+            from services.chat_guest_service import get_guest as _get_guest
+            guest_except = _get_guest(telegram_id, except_id) or ''
+        except Exception:
+            guest_except = ''
 
     def _load():
         uid = ensure_user(telegram_id, user_info.get('first_name') or '',
@@ -17980,7 +17987,7 @@ async def _webapp_api_chat_arrived(request: web.Request) -> web.Response:
     for row in chats:
         if not row.get('unread') or row.get('last_role') != 'assistant':
             continue
-        if row.get('id') == except_id:
+        if row.get('id') == except_id or (guest_except and row.get('id') == guest_except):
             continue
         arrived.append({
             'id': row['id'],

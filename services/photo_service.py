@@ -1949,6 +1949,55 @@ def _appearance_traits_en(character_id: str) -> str:
     return text or 'an adult woman with her own face, hair and figure'
 
 
+# V3.73.8: a joint photo gives every woman her OWN outfit, left and right, in contrasting colour and cut.
+DUO_NEGATIVE = (' matching outfits, identical clothes, same dress, twin outfits, same color clothing, '
+                'extra limbs, extra hands, extra arms, three arms.')
+DUO_OUTFITS_CASUAL = (
+    ('black', 'a tight black lace top and denim shorts'),
+    ('red', 'a red silk slip dress'),
+    ('white', 'a white fitted crop top and a pleated mini skirt'),
+    ('blue', 'a navy blue wrap dress'),
+    ('green', 'an emerald green satin blouse and black leather trousers'),
+    ('pink', 'a soft pink knit sweater and a short denim skirt'),
+    ('yellow', 'a yellow sundress with thin straps'),
+    ('purple', 'a violet bodycon dress'),
+    ('beige', 'a beige trench coat over a black bodysuit'),
+)
+DUO_OUTFITS_INTIMATE = (
+    ('black', 'a black lace bralette and matching black panties'),
+    ('red', 'a red satin chemise'),
+    ('white', 'a white cotton bra and panties set'),
+    ('blue', 'a deep blue silk robe loosely tied'),
+    ('pink', 'a pink mesh bodysuit'),
+    ('green', 'an emerald green lace lingerie set'),
+)
+
+
+def duo_outfits(host_wardrobe: str, intimate: bool = False, rng=None) -> tuple[str, str]:
+    """(left, right): the host keeps the outfit already chosen for her; the guest gets one that differs in
+    colour and cut (never a colour word the host's outfit already contains)."""
+    import random as _random
+    rng = rng or _random
+    pool = list(DUO_OUTFITS_INTIMATE if intimate else DUO_OUTFITS_CASUAL)
+    host = (host_wardrobe or '').strip().rstrip('.')
+    low = host.lower()
+    if not host:
+        left = rng.choice(pool)[1]
+        pool = [o for o in pool if o[1] != left]
+        host = left
+        low = left.lower()
+    free = [o for o in pool if o[0] not in low and o[1].lower() not in low]
+    right = rng.choice(free or pool)[1]
+    return host, right
+
+
+def duo_wardrobe_text(host_name: str, guest_name: str, left: str, right: str) -> str:
+    return (f'Woman on the left ({host_name}): wearing {left}. '
+            f'Woman on the right ({guest_name}): wearing {right}. '
+            'Strictly different outfits, distinct contrasting clothing colors and styles for each woman, '
+            'two arms only per person.')
+
+
 def duo_head_lock(character_id: str, guest_id: str) -> str:
     """V3.152.1 (Задача 3): the first line of a duo IMAGE_PROMPT declares TWO
     women and names both looks. The identity lock below it is singular by
@@ -1964,7 +2013,7 @@ def duo_head_lock(character_id: str, guest_id: str) -> str:
         'the other, a shared laugh, both faces visible. Never one woman alone in the frame, never a merged face, '
         'never a third person; each keeps her own face, hair and figure. DIFFERENT OUTFITS: each girl wears her '
         'own clothes in a different colour, cut and style — never identical, never matching, never the same '
-        'swimwear or lingerie set on both.'
+        'swimwear or lingerie set on both. Avoid:' + DUO_NEGATIVE
     )
 
 # Задача 5: the intimate look and a public venue do not belong in one photo.
@@ -3606,6 +3655,10 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         # or a blanket.
         wardrobe = STARTER_WARDROBE
         underlay_rule = ''
+    if request.with_guest and not starter:
+        _left, _right = duo_outfits(wardrobe, intimate=bool(INTIMATE_LOOK.search(wardrobe or '')))
+        wardrobe = duo_wardrobe_text(_character_display_name_safe(character_id),
+                                     _character_display_name_safe(request.with_guest), _left, _right)
     tier_framing = ''
     scene_tiers = PRIVATE_SCENE_TIERS.get(request.scene)
     if scene_tiers and not force_safe and not starter:
@@ -3739,6 +3792,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{safety}\n'
         f'{QUALITY_BLOCK}\n'
         f'{NEGATIVE_BLOCK}'
+        + (DUO_NEGATIVE if request.with_guest else '')
         + bust_lock_tail,
         character_id,
     )
