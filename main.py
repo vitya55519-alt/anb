@@ -15906,6 +15906,8 @@ def _tts_text(text: str) -> str:
     line goes on (emoji, «)))», «хаха» become laughs / sighs in
     services/voice_humanize.py); otherwise the old letters-and-punctuation cut."""
     from services import voice_humanize
+    from services.output_sanitizer import sanitize_for_output
+    text = sanitize_for_output(text)   # V3.73.4: no КАДР:/СЦЕНА: is ever spoken
     if voice_humanize.ENABLED:
         return (text or '')[:600]
     return ''.join(ch for ch in (text or '') if ch.isalnum() or ch in ' .,!?:;-—…()«»\'\n')[:600]

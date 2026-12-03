@@ -6572,12 +6572,15 @@ function fanWaitStart(kind, box) {
 // V3.72.8: live emotions. The server owns the mood; this only draws the header
 // badge, the sheet with five gifts, tier-change notices and the «Помириться» button.
 let MOOD = null;
+const MOOD_SEEN = {};
+function MOOD_SEEN_SET(id, st) { MOOD_SEEN[id] = st; }
 let MOOD_SUB_TEXT = '';
 function moodApply(m) {
   const sub = document.getElementById('chatSub');
   if (!m || !sub) return;
   MOOD_SUB_TEXT = m.emoji + ' ' + m.label;
   sub.textContent = chatSubText();
+  if (CHAT && m.state) MOOD_SEEN_SET(CHAT.id, m.state);
 }
 function moodNotice(change) {
   const box = document.getElementById('chatMsgs');
@@ -6597,11 +6600,22 @@ function moodReconcileBtn(show, chatId) {
   b.addEventListener('click', () => { moodSendGift('bouquet', chatId); });
   box.scrollTop = box.scrollHeight;
 }
+const MOOD_RANK = { angry: 0, offended: 1, calm: 2, happy: 3, aroused: 4 };
 function moodFromTurn(m, chatId) {
   if (!sameChat(chatId)) return;
   if (MOOD) MOOD.mood = m;
+  const prev = MOOD_SEEN[chatId];
   moodApply(m);
-  moodNotice(m.change);
+  // the header and the feed plates tell one story: a tier change the server already
+  // consumed elsewhere still gets its plate, so the status never moves silently
+  let chg = m.change;
+  if (!(chg && chg.text) && prev && prev !== m.state && MOOD_RANK[m.state] != null && MOOD_RANK[prev] != null) {
+    const up = MOOD_RANK[m.state] > MOOD_RANK[prev];
+    const t = m.state === 'aroused' ? '🔥 Она завелась' : (up ? '✨ Настроение улучшилось · ей приятно'
+      : (m.state === 'angry' ? '⚡ Она разозлилась' : (m.state === 'offended' ? '💔 Она обиделась на твои слова' : '')));
+    if (t) chg = { text: t };
+  }
+  moodNotice(chg);
   moodReconcileBtn(!!m.reconcile, chatId);
 }
 async function moodPost(path, payload) {

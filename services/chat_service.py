@@ -288,6 +288,13 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     # Заглушка рождается один раз — в конце хода — и в историю диалога не
     # пишется, чтобы на следующем ходу модель не продолжила разговор от неё.
     answer = (answer or '').strip()
+    _had_tags = False
+    if re.search(r'(?i)кадр|сцена', answer):
+        # before plain_message(): it would read «КАДР:» as a speaker's name and keep the rest
+        from services.output_sanitizer import strip_service_tags as _sst
+        _pre = _sst(answer)
+        _had_tags = _pre != answer
+        answer = _pre
     if '[MOOD' in answer.upper():
         from services import mood_service as _mood_svc
         answer = _mood_svc.strip_tag(answer).strip()
@@ -298,7 +305,10 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     answer = lively_bubbles(answer)
     answer = scrub_cliches(answer)
     answer = re.sub(r"\n{3,}", "\n\n", answer)
-    return answer.strip()
+    # V3.73.4: the one exit point — no КАДР:/СЦЕНА: line reaches a bubble, the DB or the voice
+    from services.output_sanitizer import is_blank, strip_service_tags
+    cleaned = strip_service_tags(answer)
+    return '' if ((_had_tags or cleaned != answer.strip()) and is_blank(cleaned)) else cleaned
 
 
 # V3.138.0: owner — «это не переписка, это театральная пьеса». MiniMax keeps
@@ -590,13 +600,13 @@ def _is_admin(telegram_id: int) -> bool:
         return False
 
 
-def _uncensored_block(user_id: int, mode_on: bool) -> str:
+def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo: bool = False) -> str:
     """V3.169: the «Без цензуры» block replaces the romance restraint for an adult who
     switched the mode on (Premium or the one-time unlock; nobody else keeps it)."""
     try:
         if mode_on and _adult_ok(user_id):
-            from services.uncensored_unlock import PROMPT_BLOCK
-            return PROMPT_BLOCK
+            from services.uncensored_unlock import prompt_block
+            return prompt_block(character_name, duo=duo)
     except Exception:
         pass
     return ''
@@ -1122,7 +1132,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         anchors=anchors,
         explicit_mode=bool(mode_on and _adult_ok(user_id)),
         spicy_level=spicy_confidence.current_level(user_id, character_id),
-        uncensored_block=_uncensored_block(user_id, mode_on),
+        uncensored_block=_uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat),
     )
     # V3.171.4: once in his first session, around his 8th-10th message, she leaves a
     # hook for tomorrow morning (services/d1_return.py). Never in a duo chat or a task.
@@ -1376,7 +1386,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     else:
         if _mood_on:
             _mood_svc.apply_from_raw(db_user_id, character_id, r.text or '',
-                                     passion=bool(locals().get('persona_style') == 'passionate'), roleplay_ok=_rp_ok)
+                                     passion=bool(locals().get('persona_style') == 'passionate'), roleplay_ok=_rp_ok,
+                                     uncensored=bool(mode_on and _adult_ok(user_id)))
         thought, answer = novel_pair(r.text, duo=duo_chat)
         # V3.152.0 (Фогель, Модуль 1): the erased draft is born in this same
         # generation and leaves it right here — it never joins `answer`, never

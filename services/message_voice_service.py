@@ -51,6 +51,8 @@ def _source_part(telegram_id: int, message: Message, part: int) -> tuple[str, st
 
     # Historical <think> blocks predate the structured THOUGHT/DRAFT parser.
     visible = message_block(_THINK.sub('', message.content or '')).strip()
+    from services.output_sanitizer import sanitize_for_output
+    visible = sanitize_for_output(visible)
     lines = duo_lines(visible)
     speaker_id = message.character_id
     if lines:

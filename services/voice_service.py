@@ -410,6 +410,11 @@ async def synthesize_bytes(text: str, voice: str | None = None, character_id: st
     language of the text itself. An explicit legacy `voice` style still wins.
     """
     v = voice if voice in _EDGE_VOICE_MAP else TTS_VOICE
+    # V3.73.4: the last guard before the voice — service lines are cut, an empty rest is not spoken
+    from services.output_sanitizer import sanitize_for_output
+    text = sanitize_for_output(text)
+    if not text:
+        raise ValueError('empty_text_after_sanitize')
 
     # V3.106.0: a spoken line — laughs, sighs, pauses as Grok speech tags; the
     # fallbacks below get the same line without the tags.
