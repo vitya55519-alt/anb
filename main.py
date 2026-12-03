@@ -20697,9 +20697,8 @@ async def _webapp_api_send_gift(request: web.Request) -> web.Response:
         if not await asyncio.to_thread(spend_peaches, telegram_id, price, paid_only=True):
             return web.json_response({'ok': False, 'error': 'no_credits', 'price': price}, status=402)
     try:
+        # the gift is booked once: charge + mood move happen here, before any model call
         res = await asyncio.to_thread(micro_gifts.apply, uid, character_id, gift_id)
-        text = micro_gifts.reply_line(mood.archetype_for(character_id), gift_id)
-        await asyncio.to_thread(save_message, uid, character_id, 'assistant', text)
         await asyncio.to_thread(_remember_character, telegram_id, character_id)
     except Exception:
         logger.exception('send gift failed user=%s gift=%s', telegram_id, gift_id)
@@ -20713,11 +20712,28 @@ async def _webapp_api_send_gift(request: web.Request) -> web.Response:
             'was_reconcile': bool(res['reconcile']), 'is_admin': is_admin})
     except Exception:
         pass
-    m = await asyncio.to_thread(mood.get, uid, character_id)
+    # V3.73.3: her reaction is a live dialogue turn with the already updated mood; the
+    # event rides in as his action. Any model failure falls back to the old template.
     chg = await asyncio.to_thread(mood.pop_change, uid, character_id)
+    llm_ok = True
+    try:
+        _ans = await asyncio.wait_for(anna_reply(
+            telegram_id, 'ты', micro_gifts.event_text(gift_id, res), character_id=character_id), timeout=75)
+        text = message_block(_ans or '').strip()
+        if not text:
+            raise ValueError('empty_reply')
+    except Exception:
+        logger.exception('gift reaction llm failed user=%s gift=%s (fallback template, no recharge)', telegram_id, gift_id)
+        llm_ok = False
+        text = micro_gifts.reply_line(mood.archetype_for(character_id), gift_id)
+        try:
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', text)
+        except Exception:
+            pass
+    m = await asyncio.to_thread(mood.get, uid, character_id)
     from services.payments import get_photo_credits
     left = await asyncio.to_thread(get_photo_credits, telegram_id)
-    return web.json_response({'ok': True, 'gift': {'id': gift_id, 'emoji': g['emoji'], 'title': g['title'], 'peaches': price},
+    return web.json_response({'ok': True, 'llm': llm_ok, 'gift': {'id': gift_id, 'emoji': g['emoji'], 'title': g['title'], 'peaches': price},
                               'text': text, 'mood': m, 'change': chg, 'credits_left': left,
                               'reconcile': m['state'] in ('offended', 'angry')})
 

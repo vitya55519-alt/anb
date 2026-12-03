@@ -205,6 +205,10 @@ def _prep(monkeypatch, tid, credits, admin=False):
     monkeypatch.setattr(main, 'is_custom_character', lambda c: False)
     monkeypatch.setattr(main, '_remember_character', lambda t, c: None)
     monkeypatch.setattr(main, 'ADMIN_TELEGRAM_IDS', {tid} if admin else set())
+
+    async def _fake_reply(*a, **k):  # V3.73.3: her gift reaction is an LLM turn
+        return 'ну спасибо'
+    monkeypatch.setattr(main, 'anna_reply', _fake_reply)
     return uid
 
 
