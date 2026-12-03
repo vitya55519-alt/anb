@@ -1775,6 +1775,7 @@
         <div class="sub" id="chatSub"></div>
         <span class="lvlchip" id="chatLvl" style="display:none"></span>
         <span class="lvlchip strk" id="chatStreak" style="display:none"></span>
+        <div class="sub" id="chatPov" style="display:none"></div>
       </div>
     </div>
     <button class="allbtn" id="chatAll" type="button"></button>
@@ -2034,6 +2035,7 @@
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
     <!-- V3.157.0: «🏆 Трофеи Страсти» — the six fantasies this pair lived through -->
     <div class="charblock foldable fold" id="charTrophies" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charTrophiesLbl"></span><span class="pv" id="charTrophiesVal"></span></div><div class="pbody"><div class="trow" id="charTrophyRow"></div><div class="tnote" id="charTrophyNote"></div></div></div>
+    <div class="charblock" id="charPov" style="display:none"></div>
     <div class="charblock" id="charBio"></div>
     <!-- V3.44.8: author link — opens the author's public page (author funnel) -->
     <button class="charcta" id="charAuthor" style="display:none;background:var(--card);color:var(--accent)"></button>
@@ -4817,6 +4819,7 @@ function openChat(c) {
   CHAT_BASE_SUB = c.custom ? L.made_badge : (c.status === 'premium' ? L.prem : L.active);
   chatHeadRender();
   setTimeout(() => moodRefresh(c.id), 400);
+  povBadge(c.id, null); povRefreshBadge(c.id);
   const ph = document.getElementById('chatPhoto');
   const em = document.getElementById('chatEmoji');
   ph.style.display = 'none'; em.style.display = 'flex'; em.textContent = c.emoji;
@@ -5530,6 +5533,7 @@ function renderMarital(c) {
     chooseMarital(c, b.dataset.ms);
   }));
   loadSubs(c);
+  loadPov(c);
 }
 
 // V3.73.7: «завязки» — the situations under the current status; one tap saves it and the next reply plays it.
@@ -5569,6 +5573,70 @@ async function pickSub(c, sid) {
     document.querySelectorAll('#charSubs .msub').forEach(x => x.classList.toggle('on', x.dataset.sid === sid));
     toast(L.marital_saved);
   } catch (e) { toast(L.reply_err); }
+}
+
+// V3.74.1: owner-only «От лица девушки». The server answers 403 to anyone else, and then nothing is drawn.
+let POV = null;   // {cid, mode, role, trait}
+let POV_SEL = { role: 'boyfriend', trait: 'calm_gentle', open: false };
+async function povFetch(cid, body) {
+  if (!tg.initData) return null;
+  try {
+    const r = body
+      ? await fetch('/webapp/api/pov?init_data=' + encodeURIComponent(tg.initData), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ character_id: cid }, body)) })
+      : await fetch('/webapp/api/pov?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(cid));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch (e) { return null; }
+}
+function povRoleTitle(j, id) { const o = (j.roles || []).find(x => x.id === id); return o ? o.title : id; }
+function povBadge(cid, j) {
+  const el = document.getElementById('chatPov');
+  if (!el) return;
+  if (!j || j.pov_mode !== 'as_girl' || !CHAT || CHAT.id !== cid) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = '';
+  el.innerHTML = '🎭 Ты: ' + esc(CHAT.name) + ' · Он: ' + esc(povRoleTitle(j, j.ai_male_role)) +
+    ' <button type="button" id="povExit" style="margin-left:6px;font:inherit;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit">обычный режим</button>';
+  const b = document.getElementById('povExit');
+  if (b) b.onclick = async () => { const r = await povFetch(cid, { pov_mode: 'default' }); povBadge(cid, r); if (r) { POV = null; toast('Обычный режим'); } };
+}
+async function povRefreshBadge(cid) {
+  const j = await povFetch(cid, null);
+  povBadge(cid, j);
+}
+async function loadPov(c) {
+  const box = document.getElementById('charPov');
+  if (!box || !c || !c.id) return;
+  const j = await povFetch(c.id, null);
+  if (!j || CHARPAGE !== c) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  renderPov(c, j);
+}
+function renderPov(c, j) {
+  const box = document.getElementById('charPov');
+  const on = j.pov_mode === 'as_girl';
+  let h = '<button class="msub' + (on ? ' on' : '') + '" id="povToggle" type="button">🎭 Режим админа: От лица девушки' + (on ? ' · включён' : '') + '</button>';
+  if (POV_SEL.open || on) {
+    h += '<div class="msubs_in" style="margin-top:8px"><div class="mh">С кем общаешься</div>' +
+      (j.roles || []).map(o => '<button class="msub povrole' + ((on ? j.ai_male_role : POV_SEL.role) === o.id ? ' on' : '') + '" data-v="' + esc(o.id) + '" type="button">' + esc(o.title) + '</button>').join('') +
+      '<div class="mh">Характер</div>' +
+      (j.traits || []).map(o => '<button class="msub povtrait' + ((on ? j.ai_male_trait : POV_SEL.trait) === o.id ? ' on' : '') + '" data-v="' + esc(o.id) + '" type="button">' + esc(o.title) + '<small>' + esc(o.desc) + '</small></button>').join('') +
+      '<button class="go" id="povGo" type="button">' + (on ? 'Применить' : 'Включить и открыть чат') + '</button>' +
+      (on ? '<button class="msub" id="povOff" type="button">Вернуться в обычный режим</button>' : '') + '</div>';
+  }
+  box.innerHTML = h;
+  document.getElementById('povToggle').onclick = () => { POV_SEL.open = !POV_SEL.open; renderPov(c, j); };
+  box.querySelectorAll('.povrole').forEach(b => b.onclick = () => { POV_SEL.role = b.dataset.v; if (on) j.ai_male_role = b.dataset.v; renderPov(c, j); });
+  box.querySelectorAll('.povtrait').forEach(b => b.onclick = () => { POV_SEL.trait = b.dataset.v; if (on) j.ai_male_trait = b.dataset.v; renderPov(c, j); });
+  const go = document.getElementById('povGo');
+  if (go) go.onclick = async () => {
+    const r = await povFetch(c.id, { pov_mode: 'as_girl', ai_male_role: on ? j.ai_male_role : POV_SEL.role, ai_male_trait: on ? j.ai_male_trait : POV_SEL.trait });
+    if (!r) { toast(L.reply_err); return; }
+    POV = { cid: c.id }; POV_SEL.open = false; renderPov(c, r); toast('Режим включён');
+    if (typeof openChat === 'function') openChat(c);
+  };
+  const off = document.getElementById('povOff');
+  if (off) off.onclick = async () => { const r = await povFetch(c.id, { pov_mode: 'default' }); if (r) { POV = null; renderPov(c, r); povBadge(c.id, r); toast('Обычный режим'); } };
 }
 
 // V3.134.0: «💔 Уведи её», «💍 Предложение и свадьба», «🌱 После развода»,
