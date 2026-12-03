@@ -18644,6 +18644,46 @@ async def _webapp_api_chat_subscenario(request: web.Request) -> web.Response:
     return web.json_response({'ok': True, 'sub_scenario': sub_id})
 
 
+async def _webapp_api_pov(request: web.Request) -> web.Response:
+    """V3.74.1: owner-only «От лица девушки». GET = state + options, POST = set / leave the mode.
+    Anyone who is not in ADMIN_TELEGRAM_IDS gets 403 on both."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import pov_mode
+    if not pov_mode.is_admin(telegram_id):
+        return web.json_response({'ok': False, 'error': 'forbidden'}, status=403)
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+    character_id = str((body.get('character_id') if body else request.query.get('character_id', '')) or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+
+    def _work():
+        uid = ensure_user(telegram_id, user_info.get('first_name') or '', language_code=user_info.get('language_code'))
+        if request.method == 'POST':
+            err = pov_mode.set_mode(uid, character_id, telegram_id, str(body.get('pov_mode', ''))[:12],
+                                    str(body.get('ai_male_role', ''))[:24], str(body.get('ai_male_trait', ''))[:24])
+            if err:
+                return {'ok': False, 'error': err, '_status': 403 if err == 'forbidden' else 400}
+            track_event(uid, 'pov_mode_set', character_id=character_id, metadata={'mode': body.get('pov_mode')})
+        st = pov_mode.get(uid, character_id, telegram_id)
+        return {'ok': True, 'pov_mode': st['pov_mode'], 'ai_male_role': st['ai_male_role'],
+                'ai_male_trait': st['ai_male_trait'], **pov_mode.options()}
+
+    out = await asyncio.to_thread(_work)
+    status = out.pop('_status', 200)
+    return web.json_response(out, status=status, headers={'Cache-Control': 'no-store'})
+
+
 async def _webapp_api_marital_arc(request: web.Request) -> web.Response:
     """V3.134.0: her marital story for the status he picked — steps and locks."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
@@ -20674,6 +20714,13 @@ def _strip_offer_due(telegram_id: int, uid: int, character_id: str) -> bool:
     from models.app_models import Message as MessageRow
     if not (has_accepted(telegram_id) and is_adult_confirmed(telegram_id)):
         return False
+    # V3.74.1: «После полуночи» and a live persuasion/hot scene are never interrupted by a game invitation
+    try:
+        from services import explicit_mode, persuasion
+        if explicit_mode.is_on(get_user(telegram_id)) or persuasion.current(uid, character_id) > 0:
+            return False
+    except Exception:
+        pass
     with SessionLocal() as s:
         n = s.scalar(select(func.count()).select_from(MessageRow).where(
             MessageRow.user_id == uid, MessageRow.character_id == character_id,
@@ -22855,6 +22902,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/marital', _webapp_api_chat_marital)
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
+    app.router.add_get('/webapp/api/pov', _webapp_api_pov)
+    app.router.add_post('/webapp/api/pov', _webapp_api_pov)
     app.router.add_get('/webapp/api/marital/arc', _webapp_api_marital_arc)
     app.router.add_post('/webapp/api/marital/arc/step', _webapp_api_marital_arc_step)
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)

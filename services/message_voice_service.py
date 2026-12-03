@@ -52,8 +52,13 @@ def _source_part(telegram_id: int, message: Message, part: int) -> tuple[str, st
     # Historical <think> blocks predate the structured THOUGHT/DRAFT parser.
     visible = message_block(_THINK.sub('', message.content or '')).strip()
     from services.output_sanitizer import sanitize_for_output
-    visible = sanitize_for_output(visible)
+    # V3.74.1: the duo format still separates speakers with « | » in stored text, so the lines are split
+    # first and every line is cleaned (pipes included) afterwards.
     lines = duo_lines(visible)
+    if lines:
+        lines = [(who, sanitize_for_output(txt)) for who, txt in lines]
+    else:
+        visible = sanitize_for_output(visible)
     speaker_id = message.character_id
     if lines:
         if part >= len(lines):
@@ -121,6 +126,13 @@ def reserve(telegram_id: int, character_id: str, message_id: int, *, part: int =
             Message.character_id == character_id, Message.role == 'assistant'))
         if source is None or getattr(source, 'origin', None) == 'system':
             return _error('not_found')   # V3.71.8: system plates are never voiced
+        # V3.74.1: in the owner's «От лица девушки» the man does not speak with her voice
+        try:
+            from services import pov_mode as _pov
+            if _pov.active(user.id, character_id, telegram_id):
+                return _error('pov_no_voice')
+        except Exception:
+            pass
         row = session.scalar(select(MessageVoice).where(
             MessageVoice.user_id == user.id, MessageVoice.message_id == message_id,
             MessageVoice.part == part))

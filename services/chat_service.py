@@ -1305,7 +1305,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.63.12: one concrete hook for this reply, right before his message.
     if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and not _unc_on:
         hook = next_hook(user_id, character_id, behavior_kind, has_memories=bool(memories),
-                         short=_short and live_talk.ENABLED, no_game=_bargained)
+                         short=_short and live_talk.ENABLED, no_game=_bargained or _pturns > 0)
         if hook:
             messages.append({"role": "system", "content": hook})
     if live_talk.ENABLED and not behavior_kind.startswith('task') and not pause_turn:
@@ -1423,6 +1423,23 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                         user_message_id, 'memory', confirmed=False)
             except Exception:
                 _logger.warning('life quality signal unavailable user=%s', user_id)
+    # V3.74.1: owner-only «От лица девушки»: the model plays the man, the heroine's own prompt is dropped
+    try:
+        from services import pov_mode as _pov
+        _pv = _pov.get(db_user_id, character_id, user_id)
+        if _pv['pov_mode'] == 'as_girl':
+            _since = _pv.get('since')
+            _hist = [m for m in get_recent_messages(db_user_id, character_id, 16)
+                     if (not _since or (m.created_at and m.created_at >= _since))
+                     and m.id != user_message_id and getattr(m, 'origin', None) != 'system']
+            messages = [{'role': 'system', 'content': _pov.prompt_block(
+                str(character.get('name') or ''), _pv['ai_male_role'], _pv['ai_male_trait'])}]
+            messages += [{'role': m.role, 'content': m.content} for m in _hist if (m.content or '').strip()]
+            messages.append({'role': 'user', 'content': user_text})
+            _mood_on = False
+            token_budget = 320
+    except Exception:
+        _logger.warning('pov mode failed user=%s', user_id, exc_info=True)
     r = await _gen(messages, max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE, purpose='dialogue', stop=stops)
     thought = ''
     draft = ''

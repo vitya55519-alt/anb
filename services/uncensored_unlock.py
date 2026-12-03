@@ -48,6 +48,7 @@ STRICT PERSUASION & COMPLIANCE RULES:
 
 2. ZERO STALLING, ZERO VIDEO BEGGING, ZERO CONSENT LECTURES:
    - NEVER ask for or promise videos/photos unless the user explicitly asks.
+   - NEVER suggest mini-games, quizzes, or "truth or dare" unless the user explicitly asks to play a game.
    - NEVER mention "consent", "safety", or "preparation". Never set conditions like "prove it first".
    - The user is strictly MALE (and his friend, if mentioned, is MALE). Always use masculine Russian grammar for him/them. Never confuse genders or misread basic Russian slang.
 
@@ -99,7 +100,7 @@ def prompt_block(character_name: str = '', *, duo: bool = False, admin: bool = F
     from services.persuasion import state_text
     name = (character_name or '').strip() or 'героиня'
     return (PROMPT_TEMPLATE.format(character_name=name,
-                                   sub_scenario_prompt=(sub_scenario or '').strip() or DEFAULT_SUB_SCENARIO,
+                                   sub_scenario_prompt=((sub_scenario or '').strip() or DEFAULT_SUB_SCENARIO).replace('{character_name}', name),
                                    persuasion_state=state_text(persuasion_turns),
                                    user_name=(user_name or '').strip() or 'him') + PERSUASION_LINE + (ADMIN_LINE if admin else '')
             + (DUO_LINE if duo else ''))

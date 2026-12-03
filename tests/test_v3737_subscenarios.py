@@ -62,8 +62,9 @@ def test_five_statuses_have_sub_scenarios_and_prompts():
         for o in opts:
             ids.append(o['id'])
             text = ss.prompt_text(o['id'], st)
-            assert text and text in uu.prompt_block('Анна', sub_scenario=text)
-            assert 'Active scenario: ' + text in uu.prompt_block('Анна', sub_scenario=text)
+            shown = text.replace('{character_name}', 'Анна')
+            assert text and shown in uu.prompt_block('Анна', sub_scenario=text)
+            assert 'Active scenario: ' + shown in uu.prompt_block('Анна', sub_scenario=text)
     assert len(ids) == len(set(ids)) and 'free_chat' in ids
     assert 'knows' in ss.prompt_text('he_knows') and 'watch' in ss.prompt_text('she_watches')
     assert ss.prompt_text('he_knows', 'mar_single') == ''   # another status: ignored
