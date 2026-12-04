@@ -156,7 +156,7 @@ def record_image_spend(engine: str, scene: str, cost_usd: float, *,
             from services.analytics_service import track_event
             from models.app_models import User
             with SessionLocal() as s2:
-                uid = s2.scalar(select(User.id).where(User.telegram_id == int(tg)))
+                uid = s2.scalar(select(User.id).where(User.telegram_id == str(int(tg))))
             if uid:
                 track_event(int(uid), 'image_source', metadata={'source': src, 'engine': str(engine)[:48]})
     except Exception:
