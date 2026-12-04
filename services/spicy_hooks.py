@@ -22,6 +22,18 @@ SPICY_DAILY_HOOKS: tuple[str, ...] = (
     'ему тем же; еле выскочила, до сих пор вся горит',
 )
 
+import re
+
+_DAY_TALK = re.compile(r'как\s+(?:у\s+тебя\s+)?(?:дела|жизнь|ты\b|прошёл|прошел|день)|чем\s+(?:занима|заня)|что\s+(?:нового|делала|делаешь)|how\s+was\s+your\s+day|what\s+are\s+you\s+up\s+to|how\s+are\s+you',
+                       re.IGNORECASE)
+
+
+def wants_day_talk(text: str) -> bool:
+    """True only for a short small-talk question about her day, never for a scene he is playing out."""
+    t = (text or '').strip()
+    return bool(t) and len(t) <= 80 and bool(_DAY_TALK.search(t))
+
+
 _LAST: dict[int, list[int]] = {}
 _HELD: dict[int, tuple[float, str]] = {}
 HOLD_SECONDS = 1800

@@ -20041,7 +20041,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             # V3.74.5: two stages in the SAME place and the SAME clothes: 0 -> 1 (top lifted, bottoms down,
             # skirt up) -> 2 (nude). The reference photo carries the location; stage 2 repeats stage 1's variant.
             from services import undress_stages
-            new_stage = undress_stages.next_stage(stage_box[0], frame_nude=False)
+            new_stage = undress_stages.next_stage(stage_box[0], nude=False)
             _ctx = undress_stages.parse_ctx(stage_box[1])
             _variant = _ctx.get('variant') or (undress_stages.pick_variant(_ctx.get('outfit', '')) if new_stage == 1 else '')
             prompt = undress_stages.stage_prompt(new_stage, location=_ctx.get('location', ''),
