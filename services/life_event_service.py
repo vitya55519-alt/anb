@@ -299,6 +299,14 @@ def _system_prompt(name: str, when: str, tastes: list[str], temperament: str,
         from services.life_scene import PARTICIPATION_RULE
         # Replace the control cliffhanger, rather than asking for both formats.
         bits[-1] = PARTICIPATION_RULE
+    if mode_on:
+        # V3.74.3: a spicy moment instead of «попила кофе»; consensual, she chooses
+        try:
+            from services.spicy_hooks import SPICY_DAILY_HOOKS
+            bits.append('Вместо бытовухи можно рассказать пикантный момент (без сцены, один намёк): '
+                        + random.choice(SPICY_DAILY_HOOKS) + '.')
+        except Exception:
+            pass
     if tastes:
         bits.append('Зацепка для момента (одна из твоих тем/вкусов): ' + random.choice(tastes) + '.')
     if mem:
