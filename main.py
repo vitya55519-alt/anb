@@ -19758,6 +19758,12 @@ def _undress_prompt(telegram_id: int, character_id: str, *, safe: bool = False) 
                       + '\nUNDRESS REVEAL:' + UNDRESS_PROMPT + reveal
                       + ('' if safe else UNDRESS_NUDE_LOCK) + jewels + room_line
                       + '\n' + UNDRESS_TAIL + UNDRESS_AMATEUR_LOCK), False
+    extra, secret = _undress_secret_suffix(telegram_id, character_id)
+    return prompt + extra, secret
+
+
+def _undress_secret_suffix(telegram_id: int, character_id: str) -> tuple[str, bool]:
+    """The husband / boyfriend is in the room: the extra prompt line and the «secret» flag."""
     try:
         from services import scene_card_service
         from services.webapp_service import _batch_marital, _default_marital
@@ -19766,11 +19772,10 @@ def _undress_prompt(telegram_id: int, character_id: str, *, safe: bool = False) 
         who = {'mar_married': 'husband', 'mar_boyfriend': 'boyfriend'}.get(status)
         near, _ = scene_card_service.together_with(telegram_id, character_id)
         if who and near is not False:
-            prompt += UNDRESS_SECRET_NO_FINGER.format(who=who)
-            secret = True
+            return UNDRESS_SECRET_NO_FINGER.format(who=who), True
     except Exception:
         logger.warning('undress marital lookup failed user=%s', telegram_id)
-    return prompt, secret
+    return '', False
 
 
 def _media_sig(telegram_id: int, filename: str) -> str:
@@ -19925,6 +19930,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             return starter_photo_service.body_for(starter_id)
         return path.read_bytes()
 
+    stage_box: list = [0, '']   # [undress_stage, undress_ctx json] of the frame he tapped
+
     def _her_photo(uid: int, kinds: tuple[str, ...]) -> tuple[bool, bool]:
         # Only HER generated photo in this chat — never a picture the user
         # uploaded (those must never reach the uncensored engine).
@@ -19933,13 +19940,14 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         from sqlalchemy import select as _select
         from models.app_models import Message
         with SessionLocal() as session:
-            row = session.execute(_select(Message.media_nude).where(
+            row = session.execute(_select(Message.media_nude, Message.undress_stage, Message.undress_ctx).where(
                 Message.user_id == uid, Message.character_id == character_id,
                 Message.role == 'assistant', Message.media_kind.in_(kinds),
                 Message.media_url == src_url,
             ).limit(1)).first()
         if row is None:
             return False, False
+        stage_box[:] = [int(row[1] or 0), row[2] or '']
         return True, bool(row[0])
 
     def _gate():
@@ -19976,6 +19984,10 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         from services import undress_nudity
         if frame_nude or undress_nudity.is_nude(telegram_id, character_id):
             return uid, None, 'already'
+        # V3.74.5: a Premium user finishing a frame he already started («Раздеть ещё») is not asked for a
+        # second daily allowance; the first stage was the counted one.
+        if is_premium(telegram_id) and stage_box[0] == 1:
+            return uid, None, 'free_more'
         # V3.86.0: owner — «раздеть» only with Premium, the button sold Premium.
         # V3.132.0: a «Раздеть» bought on its own (50 ₽) works without Premium.
         # V3.138.0: owner — «не за 50 руб, а за 25, только цену в персиках»: without
@@ -20026,30 +20038,31 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             src = (f'{PUBLIC_BASE_URL}/webapp/sstarter/{starter_id}/{_starter_sig(starter_id)}' if starter_id
                    else f'{PUBLIC_BASE_URL}/webapp/smedia/{int(telegram_id)}/{filename}/{_media_sig(telegram_id, filename)}')
             refs = [src, f'{PUBLIC_BASE_URL}/webapp/photo/{character_id}?i=0']
-            prompt, secret = await asyncio.to_thread(_undress_prompt, telegram_id, character_id)
-            # V3.167.17: «полный» кадр (без белья) помечается в истории, чтобы
-            # пластина «Раздеть» под ним больше не появлялась. Мягкий заход —
-            # бельё, он остаётся обычным кадром.
-            revealed = True
+            # V3.74.5: two stages in the SAME place and the SAME clothes: 0 -> 1 (top lifted, bottoms down,
+            # skirt up) -> 2 (nude). The reference photo carries the location; stage 2 repeats stage 1's variant.
+            from services import undress_stages
+            new_stage = undress_stages.next_stage(stage_box[0], frame_nude=False)
+            _ctx = undress_stages.parse_ctx(stage_box[1])
+            _variant = _ctx.get('variant') or (undress_stages.pick_variant(_ctx.get('outfit', '')) if new_stage == 1 else '')
+            prompt = undress_stages.stage_prompt(new_stage, location=_ctx.get('location', ''),
+                                                 outfit=_ctx.get('outfit', ''), variant=_variant)
+            secret = False
+            if new_stage == 2:
+                _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
+                prompt += _extra
+            revealed = new_stage == 2
             data = await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene='undress', breaker=False)
             if not data:
-                # V3.61.10: one more try with the chat photo alone — the face
-                # crop as a second reference can make the edit fail.
-                logger.warning('undress first try empty user=%s character=%s error=%s',
-                               telegram_id, character_id, spicyapi_last_error())
+                # V3.61.10: one more try with the chat photo alone — the face crop as a second
+                # reference can make the edit fail.
+                logger.warning('undress first try empty user=%s character=%s stage=%s error=%s',
+                               telegram_id, character_id, new_stage, spicyapi_last_error())
                 data = await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs[:1], scene='undress', breaker=False)
-            if not data:
-                # V3.61.12: some girls never undressed — the engine kept
-                # refusing the bolder pick. Last try: the gentlest reveal.
-                logger.warning('undress second try empty user=%s character=%s error=%s',
-                               telegram_id, character_id, spicyapi_last_error())
-                prompt, secret = await asyncio.to_thread(_undress_prompt, telegram_id, character_id, safe=True)
-                data = await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs[:1], scene='undress', breaker=False)
-                revealed = bool(data)
             if not data:
                 raise PhotoGenerationError('spicyapi', spicyapi_last_error() or 'empty_result')
             ext, mime, kind = 'jpg', 'image/jpeg', 'photo'
             content = random.choice(UNDRESS_SECRET_LINES if secret else UNDRESS_LINES)
+            _stage_ctx = undress_stages.dump_ctx(_ctx.get('location', ''), _ctx.get('outfit', ''), _variant)
     except Exception as exc:
         logger.exception('photo action failed user=%s action=%s', telegram_id, action)
         await asyncio.to_thread(webapp_service.record_generation_failure, telegram_id, action,
@@ -20063,7 +20076,9 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         url = f'/webapp/media/{name}'
         webapp_service.record_generation(telegram_id, kind, character_id, f'{action}: {media_url}', name)
         save_message(uid, character_id, 'assistant', content, media_kind=kind, media_url=url,
-                     media_nude=bool(revealed))
+                     media_nude=bool(revealed),
+                     undress_stage=(new_stage if action == 'undress' else 0),
+                     undress_ctx=(_stage_ctx if action == 'undress' else None))
         if action == 'animate' and pay == 'peaches':
             if not spend_peaches(telegram_id, webapp_service.WEBAPP_VIDEO_COST_CREDITS, paid_only=True):
                 logger.warning('webapp photo animation peach race user=%s', telegram_id)
@@ -20073,7 +20088,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             # closes she is already naked in this dialog, so the next tap offers
             # a new shot instead of charging for the same nudity again.
             from services import undress_nudity
-            undress_nudity.mark(telegram_id, character_id)
+            if new_stage == 2:
+                undress_nudity.mark(telegram_id, character_id)
             if pay in ('free', 'trial'):
                 note_today(uid, f'undress_{pay}', character_id)
             elif pay == 'peaches':
@@ -20085,6 +20101,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 from services import undress_credits
                 undress_credits.spend(telegram_id)
         return {'ok': True, 'kind': kind, 'url': url, 'content': content, 'nude': bool(revealed),
+                'stage': (new_stage if action == 'undress' else 0),
                 'credits_left': get_photo_credits(telegram_id)}
 
     out = await asyncio.to_thread(_deliver)

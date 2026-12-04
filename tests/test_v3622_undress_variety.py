@@ -44,5 +44,5 @@ def test_secret_moment_never_adds_a_third_hand():
     assert 'exactly two arms and two hands' in main.UNDRESS_SECRET_NO_FINGER
     # V3.167.17: руки описаны в позе выше, поэтому секрет говорит только про голову.
     assert 'without moving her head or her pose' in main.UNDRESS_SECRET_NO_FINGER
-    src = __import__('inspect').getsource(main._undress_prompt)
-    assert 'prompt += UNDRESS_SECRET_NO_FINGER.format(who=who)' in src
+    src = __import__('inspect').getsource(main._undress_secret_suffix)
+    assert 'UNDRESS_SECRET_NO_FINGER.format(who=who)' in src
