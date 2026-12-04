@@ -635,8 +635,13 @@ def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo
         # V3.73.6: the owner always gets the open layer (the 18+ gate stays for him too)
         if (mode_on or _adm) and _adult_ok(user_id):
             from services.uncensored_unlock import prompt_block
+            try:
+                from services.spicy_hooks import pick as _hook_pick
+                _hook = _hook_pick(int(user_id))
+            except Exception:
+                _hook = ''
             return prompt_block(character_name, duo=duo, admin=_adm, sub_scenario=sub_scenario,
-                                persuasion_turns=persuasion_turns, user_name=user_name)
+                                persuasion_turns=persuasion_turns, user_name=user_name, daily_hook=_hook)
     except Exception:
         pass
     return ''

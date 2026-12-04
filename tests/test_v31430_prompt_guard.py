@@ -157,7 +157,7 @@ def test_dialogue_sampling_wired_in_the_chat_pipeline():
     assert "stops = stop_sequences(user_name)" in CHAT
     assert "purpose='dialogue', stop=stops" in CHAT
     assert 'stop=stop_sequences(user_name)' in CHAT
-    assert CHAT.count('user_name=user_name') == 4
+    assert CHAT.count('user_name=user_name') == 6
     assert "user_name=user_name, duo=duo_chat" in CHAT
     assert "mm_kwargs['stop'] = stop" in LLM
     assert "kwargs['stop'] = stop" in LLM
