@@ -627,7 +627,8 @@ def _is_admin(telegram_id: int) -> bool:
 
 
 def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo: bool = False,
-                      sub_scenario: str = '', persuasion_turns: int = 0, user_name: str = '') -> str:
+                      sub_scenario: str = '', persuasion_turns: int = 0, user_name: str = '',
+                      user_text: str = '') -> str:
     """V3.169: the «Без цензуры» block replaces the romance restraint for an adult who
     switched the mode on (Premium or the one-time unlock; nobody else keeps it)."""
     try:
@@ -636,8 +637,8 @@ def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo
         if (mode_on or _adm) and _adult_ok(user_id):
             from services.uncensored_unlock import prompt_block
             try:
-                from services.spicy_hooks import pick as _hook_pick
-                _hook = _hook_pick(int(user_id))
+                from services.spicy_hooks import pick as _hook_pick, wants_day_talk
+                _hook = _hook_pick(int(user_id)) if wants_day_talk(user_text) else ''
             except Exception:
                 _hook = ''
             return prompt_block(character_name, duo=duo, admin=_adm, sub_scenario=sub_scenario,
@@ -1177,7 +1178,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _logger.warning('persuasion counter failed user=%s', user_id, exc_info=True)
     _unc_block = _uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat,
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
-                                   persuasion_turns=_pturns, user_name=user_name)
+                                   persuasion_turns=_pturns, user_name=user_name, user_text=user_text)
     _unc_on = bool(_unc_block)
     system = build_system_prompt(
         character, rel_context, [m.content for m in memories], (persona + '\n' if persona else '') + (spicy_line + '\n' if spicy_line else '') + (style_line + '\n' if style_line else '') + behavior + ('\n' + dna if dna else '') + ('\n' + competency if competency else '') + ('\n' + diversity if diversity else ''), state_context(user_id, character_id), adaptation,

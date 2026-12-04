@@ -57,6 +57,11 @@ def test_ctx_round_trip_and_endpoint_wiring():
     assert us.parse_ctx('') == {} and us.parse_ctx('not json') == {}
     src = (ROOT / 'main.py').read_text()
     assert 'undress_stages.next_stage(stage_box[0]' in src
+    # the call must match the real signature (the first deploy shipped frame_nude= and every tap failed)
+    call = re.search(r'undress_stages\.next_stage\(([^)]*)\)', src).group(1)
+    kw = re.findall(r'(\w+)=', call)
+    import inspect
+    assert set(kw) <= set(inspect.signature(us.next_stage).parameters), kw
     assert 'if new_stage == 2:\n                undress_nudity.mark' in src     # only the nude frame opens the window
     assert "'stage': (new_stage if action == 'undress' else 0)" in src
     assert "stage_box[0] == 1" in src

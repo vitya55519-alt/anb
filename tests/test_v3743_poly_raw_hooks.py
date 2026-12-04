@@ -15,7 +15,8 @@ def test_blocks_present_solo_and_duo():
         assert 'общая дырочка' in p and 'я только твоя' in p
         assert 'RAW HUMAN SPEECH, NATURAL RUSSIAN PROFANITY & REAL EMOTIONS' in p
         assert 'да ну нахуй' in p.lower() and 'WRONG: "я возьму в рот' in p
-        assert 'SPICY DAILY LIFE HOOKS (NO BORING SMALL TALK)' in p
+        assert 'SPICY DAILY LIFE HOOKS (ONLY WHEN HE ASKS ABOUT YOUR DAY)' in p
+        assert 'NEVER use it in the middle of a sex scene' in p
         assert "Today's event to bring up" in p and '{' not in p
 
 
@@ -40,3 +41,14 @@ def test_no_cliches_and_no_forced_touch_in_hooks():
 def test_chat_service_and_life_event_use_hooks():
     assert 'daily_hook=_hook' in (ROOT / 'services/chat_service.py').read_text()
     assert 'SPICY_DAILY_HOOKS' in (ROOT / 'services/life_event_service.py').read_text()
+
+
+def test_hook_only_for_day_questions_never_for_a_scene():
+    for t in ('как дела?', 'Чем занимаешься', 'как прошёл день', 'что нового'):
+        assert sh.wants_day_talk(t), t
+    for t in ('Мы идем по парковке втроем, как ощущения что тебя ебли 25 сантиметровые члены ?',
+              'Ты нем по минету на заднем сиденье должна', 'Мы кончили в тебя', ''):
+        assert not sh.wants_day_talk(t), t
+    import pathlib
+    src = (pathlib.Path(__file__).resolve().parent.parent / 'services/chat_service.py').read_text()
+    assert 'if wants_day_talk(user_text)' in src and 'user_text=user_text)' in src
