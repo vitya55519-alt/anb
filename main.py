@@ -20733,8 +20733,10 @@ def _strip_offer_due(telegram_id: int, uid: int, character_id: str) -> bool:
         return False
     # V3.74.1: «После полуночи» and a live persuasion/hot scene are never interrupted by a game invitation
     try:
-        from services import explicit_mode, persuasion
-        if explicit_mode.is_on(get_user(telegram_id)) or persuasion.current(uid, character_id) > 0:
+        from services import persuasion
+        # V3.74.7: the «Страсть» flag is a standing setting for Premium and admin, so it no
+        # longer blocks the invitation (it hid the game forever); only a live scene does.
+        if persuasion.current(uid, character_id) > 0:
             return False
     except Exception:
         pass
