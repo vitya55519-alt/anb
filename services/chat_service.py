@@ -1411,8 +1411,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # role is only safe as messages[0] for MiniMax); the saved line stays his text.
     for _i in range(len(messages) - 1, -1, -1):
         if messages[_i].get('role') == 'user':
-            messages[_i] = {**messages[_i],
-                            'content': anchor_user_content(messages[_i].get('content') or '', anchor_names)}
+            _c = anchor_user_content(messages[_i].get('content') or '', anchor_names)
+            if _unc_on:
+                from services.uncensored_unlock import GROUP_REMINDER
+                _c = GROUP_REMINDER + '\n' + _c
+            messages[_i] = {**messages[_i], 'content': _c}
             break
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
