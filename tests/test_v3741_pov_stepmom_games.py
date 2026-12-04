@@ -24,7 +24,7 @@ def test_no_auto_game_offer_in_uncensored_after_10_to_15_messages(monkeypatch):
     monkeypatch.setattr(main, 'is_adult_confirmed', lambda t: True)
     monkeypatch.setattr(strip_game, 'offer_due', lambda t, n, rng=None: True)
     monkeypatch.setattr(explicit_mode, 'is_on', lambda u: True)
-    assert main._strip_offer_due(tid, uid, 'lexi_01') is False       # uncensored: never
+    assert main._strip_offer_due(tid, uid, 'lexi_01') is True        # V3.74.7: standing Страсть flag no longer hides the game
     monkeypatch.setattr(explicit_mode, 'is_on', lambda u: False)
     assert main._strip_offer_due(tid, uid, 'lexi_01') is True        # normal mode: unchanged
     monkeypatch.setattr(persuasion, 'current', lambda u, c: 3)
