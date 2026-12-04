@@ -39,3 +39,10 @@ def test_idempotency_key_is_stable_until_provider_answers():
     pps._spicy_pending_keys.clear()                         # provider answered
     assert pps._idempotency_key('m', block) != k1
     assert pps._idempotency_key('m', {**block, 'enable_thinking': True}) != pps._idempotency_key('m', block)
+
+
+def test_image_source_uid_lookup_compares_telegram_id_as_string():
+    import pathlib
+    src = pathlib.Path('services/spend_service.py').read_text()
+    assert 'User.telegram_id == str(int(tg))' in src
+    assert 'User.telegram_id == int(tg)' not in src
