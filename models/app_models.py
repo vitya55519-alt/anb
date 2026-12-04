@@ -407,6 +407,10 @@ class Message(Base):
     # мягкий заход с бельём — нет. `_auto_migrate_all_tables` добавляет колонку,
     # старые строки читаются как обычный кадр.
     media_nude: Mapped[bool | None] = mapped_column(Boolean, nullable=True, default=False)
+    # V3.74.5: two-stage «Раздеть»: 0 plain frame, 1 partly undressed (same place, same clothes), 2 nude.
+    # `undress_ctx` is a JSON {location, outfit, variant}, English only, so stage 2 repeats stage 1's place.
+    undress_stage: Mapped[int | None] = mapped_column(Integer, nullable=True, default=0)
+    undress_ctx: Mapped[str | None] = mapped_column(Text, nullable=True)
     actions_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 

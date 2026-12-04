@@ -40,7 +40,7 @@ def test_gate_uses_credit_and_spends_only_on_success():
     gate = MAIN.split('    def _gate():', 1)[1].split('    uid, err, pay = await', 1)[0]
     assert "return uid, None, 'credit'" in gate
     assert gate.index('is_adult_confirmed') < gate.index("'credit'")
-    deliver = MAIN.split('    def _deliver():', 1)[1].split('    out = await', 1)[0]
+    deliver = MAIN.split('\n    def _deliver():', 1)[1].split('\n    out = await', 1)[0]
     assert "pay == 'credit'" in deliver and 'undress_credits.spend(telegram_id)' in deliver
 
 

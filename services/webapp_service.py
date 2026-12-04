@@ -1305,6 +1305,7 @@ def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, ope
                  # не рисует под ним пластину «🔥 Раздеть», платить за то, с чего
                  # уже всё снято.
                  'nude': bool(getattr(m, 'media_nude', False)),
+                 'stage': 2 if getattr(m, 'media_nude', False) else int(getattr(m, 'undress_stage', 0) or 0),
                  'media_url': getattr(m, 'media_url', None)}
         from services.memory_service import message_actions
         entry['actions'] = message_actions(getattr(m, 'actions_json', None))
