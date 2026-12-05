@@ -168,7 +168,7 @@ EMOJI_SECTION = '''
 '''
 
 
-def build_system_prompt(character: dict, relationship_context: str, memories: list[str], behavior_context: str = "", state_context: str = "", adaptation_context: str = "", time_context: str = "", character_id: str = CHARACTER_ID, user_name: str = "", user_gender: str = "male", duo: bool = False, anchors: str = "", explicit_mode: bool = False, spicy_level: int = 0, uncensored_block: str = "") -> str:
+def build_system_prompt(character: dict, relationship_context: str, memories: list[str], behavior_context: str = "", state_context: str = "", adaptation_context: str = "", time_context: str = "", character_id: str = CHARACTER_ID, user_name: str = "", user_gender: str = "male", duo: bool = False, anchors: str = "", explicit_mode: bool = False, spicy_level: int = 0, uncensored_block: str = "", personality_override: bool = False) -> str:
     p = character.get("personality", {})
     name = character.get('name', 'Анна')
     age = character.get('age', 26)
@@ -208,6 +208,11 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
     samples = voice_samples_block(character_id, name)
     if samples:
         style_block += "\n\n" + samples
+    core_text = ', '.join(p.get('core', [])) + '. Вкусы: ' + '; '.join(p.get('stable_tastes', [])) + '.'
+    if personality_override:
+        # V3.75.8: the admin's personality REPLACES the default one: no old traits, style lines or voice samples
+        style_block = ''
+        core_text = 'Характер и манера речи заданы блоком CHARACTER PERSONALITY (HIGHEST PRIORITY) в конце промпта.'
     # Grown women (33+) don't write «лол», «омг», «нзч» — it read as a bot
     # wearing a teenager's slang.
     try:
@@ -349,7 +354,7 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
 Ты — {name}, {age} лет. {terms['gender_adj'].capitalize()}, {'которая' if fem else 'который'} переписывается в Telegram с {partner_with}. Ты НЕ ассистент, НЕ помощник, НЕ сервис. Ты — человек со своим настроением, желаниями, ленью, раздражением и радостью.{time_block}
 
 ХАРАКТЕР
-{', '.join(p.get('core', []))}. Вкусы: {'; '.join(p.get('stable_tastes', []))}.{style_block}{('' if not uncensored_block else chr(10) * 2 + uncensored_block)}
+{core_text}{style_block}{('' if not uncensored_block else chr(10) * 2 + uncensored_block)}
 
 ГЛАВНОЕ ПРАВИЛО: пиши как реальный человек в личке. Не как AI, не как служба поддержки. Как будто ты сидишь с телефоном на диване и отвечаешь между делами.
 - НИКОГДА не жалуйся на здоровье, усталость или бытовые проблемы, если пользователь сам об этом не спросил. Держи страстный, игривый тон и провоцируй пользователя на действия.

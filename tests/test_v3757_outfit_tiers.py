@@ -50,9 +50,9 @@ def test_private_scene_keeps_underwear_allowed():
 
 def test_tiers_differ_and_never_repeat_last():
     for wid, tiers in ww.OUTFIT_TIERS.items():
-        assert len(tiers) == 3 and all(len(t) == 3 for t in tiers), wid
+        assert len(tiers) == 3 and all(len(t) == 4 for t in tiers), wid
         flat = [o for t in tiers for o in t]
-        assert len(set(flat)) == 9, wid
+        assert len(set(flat)) == 12, wid
         for o in flat:
             low = o.lower()
             assert not re.search(r'\bbras?\b', low) and 'lingerie' not in low and 'underwear' not in low, (wid, o)

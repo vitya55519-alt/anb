@@ -146,4 +146,4 @@ def test_nothing_softens_the_words_on_the_voice_path():
     assert 'said = message_block(' in MAIN or 'said = message_block' in CHAT
     # служебный блок промпта никогда не попадает в ответ: он только в system
     assert 'explicit_mode.mode_rules' in CHAT
-    assert 'system = build_system_prompt' in CHAT
+    assert '_build_prompt_for(user_id, character_id)(' in CHAT

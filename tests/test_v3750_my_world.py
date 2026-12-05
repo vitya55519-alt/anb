@@ -44,7 +44,7 @@ def test_prompt_block_rule_and_memory():
 def test_custom_config_parse_and_storage():
     raw = 'sure: {"custom_outfits_en":["a","b","c","d","e"],"custom_locations_en":["x","y"],"is_historical":true,"quick_buttons":["🏛 Форум","🛁 Термы"]}'
     cfg = mw.parse_custom_config(raw)
-    assert len(cfg['custom_outfits_en']) == 4 and cfg['is_historical'] and len(cfg['quick_buttons']) == 2
+    assert len(cfg['custom_outfits_en']) == 5 and cfg['is_historical'] and len(cfg['quick_buttons']) == 2
     assert mw.parse_custom_config('garbage')['custom_outfits_en'] == []
     tg = _tg()
     mw.set_world(tg, 'a_01', 'custom', custom_prompt='Древний Рим', config=cfg)

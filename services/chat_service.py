@@ -39,6 +39,26 @@ _logger = logging.getLogger(__name__)
 _BACKGROUND_TASKS: set[asyncio.Task] = set()
 
 
+def _build_prompt_for(user_id, character_id: str):
+    """build_system_prompt with the admin personality flag: an active override replaces the default character block."""
+    import functools
+    try:
+        from services import personality_override as _po
+        flag = bool(_po.resolve(character_id, user_id))
+    except Exception:
+        flag = False
+    return functools.partial(build_system_prompt, personality_override=flag)
+
+
+def _style_directive(user_id, character_id: str) -> str:
+    """Hidden last-second reminder before the user's message: it beats the inertia of the last 15-20 messages."""
+    try:
+        from services import personality_override as _po
+        return _po.style_directive(character_id, user_id)
+    except Exception:
+        return ''
+
+
 def _personality_block(user_id, character_id: str) -> str:
     """V3.75.6: admin-edited personality (admin_only > global) as a HIGHEST PRIORITY block; '' by default."""
     try:
@@ -1215,7 +1235,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
                                    persuasion_turns=_pturns, user_name=user_name, user_text=user_text)
     _unc_on = bool(_unc_block)
-    system = build_system_prompt(
+    system = _build_prompt_for(user_id, character_id)(
         character, rel_context, [m.content for m in memories], (persona + '\n' if persona else '') + (spicy_line + '\n' if spicy_line else '') + (style_line + '\n' if style_line else '') + behavior + ('\n' + dna if dna else '') + ('\n' + competency if competency else '') + ('\n' + diversity if diversity else ''), state_context(user_id, character_id), adaptation,
         time_context=_time_context(user_id, character_id, level=adaptation_level,
                                    marital_status=novel_marital, spicy_open=bool(spicy_line)),
@@ -1409,6 +1429,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     except Exception:
         _logger.exception('mood block failed')
     messages.append({'role': 'system', 'content': CONSISTENCY_BLOCK})
+    _sd = _style_directive(user_id, character_id)
+    if _sd:
+        messages.append({'role': 'system', 'content': _sd})
     messages.append({"role": "user", "content": user_text})
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
@@ -1727,7 +1750,7 @@ async def proactive_reply(user_id: int, user_name: str, hours_inactive: int, lan
         adaptation = build_adaptation_context(db_user_id, get_relationship_level(user_id, character_id), character_id)
     except Exception:
         adaptation = build_adaptation_context(db_user_id, 1, character_id)
-    system = build_system_prompt(
+    system = _build_prompt_for(user_id, character_id)(
         character, rel_context, [m.content for m in memories],
         (TOPIC_PUSH_LINE if topic and sum(1 for m in history if m.role == 'user') >= 2 else
          "Напиши одну короткую спонтанную реплику первой. Не объясняй, зачем пишешь, и закончи её "
@@ -1856,7 +1879,7 @@ async def morning_callback(user_id: int, user_name: str, language_code: str | No
         except Exception:
             story_line = ''
     keep_line = keep_line + story_line
-    system = build_system_prompt(
+    system = _build_prompt_for(user_id, character_id)(
         character, rel_context, [m.content for m in memories],
         keep_line + (EVENING_CALLBACK_LINE if evening else
         "Сейчас утро, и ты пишешь ему первой. Продолжи ваш вчерашний разговор: вспомни одну конкретную деталь "
@@ -1985,7 +2008,7 @@ async def paid_moment(user_id: int, user_name: str, moment: str, language_code: 
             adaptation = build_adaptation_context(db_user_id, 1, character_id)
         from services import lang_guard
         lang = lang_guard.lang_for_push(db_user_id, language_code)
-        system = build_system_prompt(
+        system = _build_prompt_for(user_id, character_id)(
             character, rel_context, [m.content for m in memories],
             line + (lang_guard.name_line(lang) or " Пиши на том же языке, на котором пишет он."),
             state_context(user_id, character_id), adaptation,

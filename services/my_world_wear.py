@@ -21,39 +21,74 @@ WARDROBE: dict[str, list[tuple]] = {
         ('🤍', 'Тонкая льняная сорочка', 'Thin linen chemise', 400, 'thin semi-sheer off-shoulder medieval linen chemise, low neckline showing cleavage, barefoot, candlelit stone room, no coat, no bag'),
         ('👑', 'Наряд королевы с декольте', "Queen's gown", 500, 'luxurious revealing medieval queen gown, gold embroidered tight corset bodice, deep cleavage, open shoulders, royal jewelry, no coat, no bag'),
         ('🍺', 'Корсет трактирщицы', "Tavern maid's corset", 350, 'tight laced medieval tavern wench corset over low-cut white blouse pushed off shoulders, deep cleavage, short layered skirt, no coat, no bag'),
+        ('🌙', 'Шёлковая накидка на голое тело', 'Silk cloak over bare skin', 450, 'a loose silk royal cloak worn open over bare skin, deep neckline, bare legs, gold clasp at the neck, candlelit bedchamber, no coat, no bag'),
+        ('🛁', 'Тонкое платье после купальни', 'Thin dress after the bath', 400, 'thin damp linen dress clinging to the body after a bath, deep neckline, bare shoulders, loose wet hair, barefoot, no coat, no bag'),
+        ('🐎', 'Дорожная туника с поясом', 'Travelling tunic and belt', 300, 'short fitted medieval travelling tunic with a deep laced neckline and a wide belt, tight leggings, tall leather boots, no coat, no bag'),
+        ('🍷', 'Расшнурованный корсет и бокал', 'Unlaced corset', 450, 'half-unlaced burgundy medieval corset with deep cleavage over a loose silk shirt falling off the shoulders, short skirt with a high slit, no coat, no bag'),
+        ('🌿', 'Летнее платье со спущенными плечами', 'Summer off-shoulder dress', 300, 'light summer medieval linen dress sliding off both shoulders with a low laced neckline, bare ankles, sandals, no coat, no bag'),
     ],
     'dark_fantasy': [
         ('🧝‍♀️', 'Шёлковое платье эльфийки', "Elf's silk dress", 350, 'revealing flowing silk elven dress with plunging neckline, deep cleavage, open back and a high leg slit, bare shoulders, no coat, no bag'),
         ('⚔️', 'Откровенная кожаная броня', 'Revealing leather armor', 450, 'revealing fitted fantasy leather armor with deep plunging neckline, cleavage, bare midriff and exposed thighs, no coat, no bag'),
         ('🔮', 'Полупрозрачная мантия мага', "Sheer mage's robe", 400, 'sheer enchanted mage robe with glowing runes, open at the front down to the waist, deep cleavage, bare shoulders and a high slit, no coat, no bag'),
+        ('🌑', 'Платье ведьмы с разрезом', 'Witch dress with a slit', 400, 'fitted black velvet witch dress with a deep plunging neckline and a thigh-high slit, silver moon pendant, no coat, no bag'),
+        ('🐺', 'Шкуры и кожаный лиф', 'Furs and leather bodice', 400, 'tight leather bodice with deep cleavage and soft fur wraps on the shoulders and hips, bare midriff, laced boots, no coat, no bag'),
+        ('🧙\u200d♀️', 'Эльфийская накидка', 'Elven mantle', 350, 'sheer silver elven mantle open at the front over a fitted pale-green dress with a plunging neckline, bare shoulders, no coat, no bag'),
+        ('🕯', 'Ритуальное облачение', 'Ritual vestments', 450, 'revealing ritual vestments of black silk with gold runes, open sides, deep cleavage, bare legs, no coat, no bag'),
+        ('🏹', 'Наряд лучницы', 'Archer outfit', 300, 'tight green archer corset with a deep neckline, short leather skirt, bracers and thigh-high boots, quiver on the back, no coat, no bag'),
     ],
     'space': [
         ('👩‍🚀', 'Обтягивающий скафандр', 'Skin-tight spacesuit', 350, 'tight glossy white sci-fi spacesuit unzipped low at the chest showing cleavage, off the shoulders, high-cut hips, no coat, no bag'),
         ('✨', 'Серебристый кибер-комбинезон', 'Silver cyber jumpsuit', 450, 'silver metallic futuristic jumpsuit with deep plunging neckline, side and waist cut-outs, bare shoulders, high-cut hips, no coat, no bag'),
         ('🛸', 'Лёгкий костюм для каюты', 'Light cabin outfit', 300, 'light soft futuristic lounge set with a very low neckline showing cleavage, bare midriff and short shorts, no coat, no bag'),
+        ('🚀', 'Форма капитана нараспашку', 'Captain uniform, open', 350, 'fitted futuristic captain uniform jacket worn open with a deep neckline and a very short skirt, thigh-high boots, no coat, no bag'),
+        ('🌌', 'Лёгкий халат из голографической ткани', 'Holographic robe', 450, 'sheer holographic fabric robe loosely tied at the waist, deep cleavage, bare legs, no coat, no bag'),
+        ('🪐', 'Облегающий комбинезон механика', 'Mechanic jumpsuit', 300, 'tight grey mechanic jumpsuit unzipped to the navel with rolled sleeves, tool belt, boots, no coat, no bag'),
+        ('💫', 'Платье для приёма на станции', 'Station reception dress', 400, 'futuristic silver gown with an open back, plunging neckline and a high thigh slit, glowing accents, no coat, no bag'),
+        ('🛰', 'Невесомый шёлковый топ и шорты', 'Zero-g silk set', 300, 'light flowing silk crop top with a low neckline and short shorts, bare midriff, bare legs, no coat, no bag'),
     ],
     'cyberpunk': [
         ('⚡', 'Неоновый латексный кэтсьют', 'Neon latex catsuit', 450, 'neon-trimmed glossy catsuit unzipped deep at the chest showing cleavage, tight and revealing, high-cut hips, no coat, no bag'),
         ('🕶', 'Кожаная куртка и мини-топ', 'Leather jacket and mini top', 350, 'short cropped leather jacket falling off the shoulders over a tight low-cut mini top, deep cleavage, bare midriff, micro skirt, no bag'),
         ('💎', 'Прозрачный сетчатый боди', 'Sheer mesh bodysuit', 400, 'sheer mesh bodysuit with neon lines, plunging neckline, cleavage, high-cut hips, revealing, no coat, no bag'),
+        ('🌃', 'Неоновое мини-платье', 'Neon mini dress', 400, 'tight neon-lit mini dress with a deep neckline and side cut-outs, thigh-high platform boots, no coat, no bag'),
+        ('🚗', 'Кожаный комбинезон на молнии', 'Leather zip jumpsuit', 350, 'tight black leather jumpsuit unzipped deep at the chest, silver zipper details, platform boots, no coat, no bag'),
+        ('💻', 'Худи-кроп и мини-юбка хакера', 'Hacker crop hoodie', 300, 'cropped neon hoodie slipping off one shoulder over a tight top, tiny pleated skirt, thigh-high socks, no coat, no bag'),
+        ('🍸', 'Блестящее платье из бара', 'Bar sequin dress', 400, 'glittering sequin mini dress with a plunging neckline and open back, high heels, no coat, no bag'),
+        ('🔮', 'Голографический топ и шорты', 'Holo top and shorts', 350, 'holographic bralette-style top with deep cleavage under an open translucent jacket, tiny shorts, platform boots, no bag'),
     ],
     'pirates': [
         ('🏴‍☠️', 'Корсет и рваная рубашка', 'Corset and torn shirt', 350, 'tight leather corset over a torn open white pirate shirt pushed off the shoulders, deep cleavage, short skirt, boots, no coat, no bag'),
         ('🏝', 'Тропическая накидка', 'Tropical wrap', 300, 'light tropical silk wrap loosely tied at the hip with a low bikini top, deep cleavage, bare midriff, high slit, barefoot, no coat, no bag'),
         ('⚓', 'Мундир капитана на голое тело', "Captain's coat, nothing under", 450, "a captain's naval coat worn open over bare skin with a sash, deep cleavage, bare midriff, thigh-high boots, no bag"),
+        ('🌊', 'Мокрая белая рубашка', 'Wet white shirt', 400, 'wet white pirate shirt clinging to the body and unlaced to the navel, short skirt, bare legs, barefoot, no coat, no bag'),
+        ('🗺', 'Наряд штурмана', 'Navigator outfit', 300, 'fitted navigator vest with a deep neckline over a white shirt tied under the chest, tight breeches, tall boots, no coat, no bag'),
+        ('💎', 'Платье знатной пленницы', 'Noble captive gown', 450, 'torn silk noblewoman gown with a deep neckline and off-shoulder sleeves, high slit, gold jewelry, no coat, no bag'),
+        ('🍺', 'Костюм таверны', 'Tavern costume', 300, 'low-cut laced tavern bodice with puffed sleeves pushed off the shoulders, short ruffled skirt, boots, no coat, no bag'),
+        ('🦜', 'Красная шёлковая блуза и пояс', 'Red silk blouse and sash', 350, 'red silk pirate blouse unbuttoned low with a wide sash, tight breeches, thigh-high boots, no coat, no bag'),
     ],
     'zombie': [
         ('🔫', 'Рваный кроп-топ и шорты', 'Ripped crop top and shorts', 300, 'slightly ripped tight crop top with cleavage and short shorts, bare midriff, combat boots, no coat, no bag'),
         ('🥾', 'Тактический костюм в обтяжку', 'Tight tactical suit', 400, 'tight black tactical suit unzipped deep to the waist showing cleavage, utility belt, revealing, no coat, no bag'),
         ('🔥', 'Кожаная портупея и майка', 'Leather harness and tank', 450, 'tight low-cut tank top with a leather chest harness and thigh holster, deep cleavage, bare midriff, short shorts, no coat, no bag'),
+        ('🚗', 'Кожанка и майка с вырезом', 'Biker jacket and tank', 350, 'fitted leather biker jacket over a tight low-cut tank top, short shorts, boots, no bag'),
+        ('🛒', 'Рубашка на голое тело', 'Shirt over bare skin', 400, "an oversized men's flannel shirt worn open and slipping off one shoulder, bare legs, survival boots, no coat, no bag"),
+        ('🏚', 'Бодик выживальщицы', 'Survival bodysuit', 400, 'tight dark survival bodysuit with an open zipper at the chest, utility belt, boots, no coat, no bag'),
+        ('🎒', 'Рваные джинсовые шорты и топ', 'Ripped shorts and top', 300, 'tight cropped tank top with deep cleavage, very short ripped denim shorts, belt with holster, boots, no coat, no bag'),
+        ('🩹', 'Накидка из пледа', 'Blanket wrap', 350, 'a soft tartan blanket wrapped loosely around the body over a thin tank top, bare shoulders and legs, candlelit shelter, no coat, no bag'),
     ],
     'japan': [
         ('👘', 'Шёлковое кимоно (приспущенное)', 'Silk kimono (slipping)', 350, 'silk kimono slipping off the shoulders with a deep open neckline showing cleavage, tied loosely with an obi, high slit, no coat, no bag'),
         ('🌸', 'Короткая юката', 'Short yukata', 300, 'short floral yukata loosely tied, open neckline showing cleavage, bare shoulders and thighs, no coat, no bag'),
         ('🌙', 'Прозрачный шёлковый халат', 'Sheer silk robe', 450, 'sheer silk robe loosely belted and open at the chest, deep cleavage, bare shoulders, no coat, no bag'),
+        ('🏮', 'Юката с глубоким вырезом', 'Deep-neck yukata', 350, 'short silk yukata with a deep neckline, loosely tied obi, bare legs, geta sandals, no coat, no bag'),
+        ('🌸', 'Кимоно с цветами сакуры', 'Sakura kimono', 400, 'pale pink silk kimono with sakura blossoms slipping off both shoulders, loose obi, tabi socks, no coat, no bag'),
+        ('🍵', 'Наряд чайной церемонии', 'Tea ceremony outfit', 300, 'fitted silk kimono with a loosened collar showing the collarbone and cleavage, slit at the thigh, no coat, no bag'),
+        ('🎋', 'Мико: белый верх и красные хакама', 'Miko outfit', 350, 'miko shrine maiden outfit: white kimono top open at the chest and short red hakama skirt, bare legs, tabi socks, no coat, no bag'),
+        ('🌙', 'Лунная накидка', 'Moonlit haori', 450, 'sheer silk haori worn open over bare skin, loose obi, deep neckline, bare legs, moonlit terrace, no coat, no bag'),
     ],
 }
-CUSTOM_PRICES = (300, 350, 400, 450)
+CUSTOM_PRICES = (300, 350, 400, 450, 300, 350, 400, 450, 500, 500)
 
 # Dressed-scene outfits by relationship level, 3 tiers x 3 looks per world (levels 1-3 / 4-6 / 7-10).
 # Every look stays in the clothes of the world and never names underwear: bra and lingerie belong to the
@@ -137,6 +172,35 @@ OUTFIT_TIERS: dict[str, list[list[str]]] = {
          'short loosely tied yukata falling open at the chest, bare shoulders and thighs, loose obi'],
     ],
 }
+# the 4th look of every tier: 12 dressed looks per world (4 per tier)
+_TIER_EXTRA = {
+    'medieval': ['fitted emerald green velvet dress with a square neckline and long sleeves, gold belt, soft boots',
+                 'light summer linen dress sliding off both shoulders with a low ribbon-laced neckline, bare ankles, sandals',
+                 'thin semi-sheer off-shoulder linen chemise with a low neckline, barefoot, candlelit stone room'],
+    'dark_fantasy': ['fitted midnight-blue velvet cloak dress with a high slit and long sleeves, silver clasp, tall boots',
+                     'tight leather corset over a sheer black blouse with a plunging neckline, short dark skirt, boots',
+                     'barely-there sheer silver-thread gown with deep cleavage and an open back, moonstone jewelry'],
+    'space': ['fitted red engineer jumpsuit with rolled sleeves zipped to the collar, tool belt, magnetic boots',
+              'tight metallic halter top with a deep neckline, short flight skirt, thigh-high boots',
+              'unzipped chrome bodysuit with bare shoulders and side cut-outs, thin glowing belt, high boots'],
+    'cyberpunk': ['fitted white techwear jacket with neon seams over a black top, tight pants, platform boots',
+                  'cropped neon-pink jacket over a deep-neckline mesh top, tiny pleated skirt, platform boots',
+                  'tight holographic bodysuit with plunging neckline and cut-outs, thigh-high boots, glowing choker'],
+    'pirates': ['fitted pirate captain waistcoat over a white shirt with the collar open, tight breeches, tall boots, tricorn hat',
+                'knotted striped shirt tied under the chest with a low neckline, short skirt, sash, boots',
+                'wet white pirate shirt clinging and unlaced to the navel, short skirt, bare legs, sea-spray, barefoot'],
+    'zombie': ['fitted leather biker jacket over a tight black tee, dark jeans, boots',
+               'tight white tank top tied above the navel, short cargo shorts, tactical belt and boots',
+               'oversized unbuttoned denim shirt over a tight low-cut tank, micro shorts, bare legs, boots'],
+    'japan': ['fitted school-festival yukata with a neat obi and flower hairpin, geta sandals',
+              'short silk kimono-dress with a loosened collar and a bare shoulder, obi belt, tabi socks',
+              'sheer white under-kimono nagajuban loosely tied at the waist, open collar, bare legs'],
+}
+for _wid, _ex in _TIER_EXTRA.items():
+    for _i, _t in enumerate(OUTFIT_TIERS.get(_wid, [])):
+        if _i < len(_ex) and _ex[_i] not in _t:
+            _t.append(_ex[_i])
+
 TIER_BOUNDS = (3, 6)   # relationship level <=3 -> tier 0, <=6 -> tier 1, else tier 2
 
 
@@ -145,20 +209,27 @@ def tier_for_level(level: int) -> int:
     return 0 if lv <= TIER_BOUNDS[0] else (1 if lv <= TIER_BOUNDS[1] else 2)
 
 
-_LAST_OUTFIT: dict = {}
+_LAST_OUTFIT: dict = {}   # key -> the last 4 looks handed out
+MEMO = 4
 
 
 def pick_tier_outfit(world_id: str, level: int, key=None) -> str:
-    """One dressed look for this level's tier; never the same as the last one handed out for ``key``."""
+    """One dressed look for this level's tier; the last 4 looks handed out for ``key`` are skipped
+    (when the tier has fewer fresh looks than that, only as many recent ones as still leave a choice)."""
     pool = (OUTFIT_TIERS.get(world_id) or [])
     if not pool:
         return ''
     opts = pool[tier_for_level(level)]
-    last = _LAST_OUTFIT.get(key)
-    fresh = [o for o in opts if o != last] or opts
+    recent = list(_LAST_OUTFIT.get(key) or [])
+    fresh = opts
+    for n in range(len(recent), 0, -1):
+        cand = [o for o in opts if o not in recent[-n:]]
+        if cand:
+            fresh = cand
+            break
     choice = random.choice(fresh)
     if key is not None:
-        _LAST_OUTFIT[key] = choice
+        _LAST_OUTFIT[key] = (recent + [choice])[-MEMO:]
         if len(_LAST_OUTFIT) > 5000:
             _LAST_OUTFIT.clear()
     return choice
@@ -296,7 +367,7 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
     wid = world.get('world_id')
     rows = []
     if wid == 'custom':
-        for i, o in enumerate((world.get('outfits') or [])[:4]):
+        for i, o in enumerate((world.get('outfits') or [])[:10]):
             rows.append({'id': f'w{i}', 'emoji': '👗', 'name': str(o)[:40].capitalize(), 'price': CUSTOM_PRICES[i], 'prompt': str(o)})
         return rows
     for i, (em, ru, en, price, pr) in enumerate(WARDROBE.get(wid, [])):
