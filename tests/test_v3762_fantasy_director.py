@@ -54,7 +54,7 @@ def test_director_fallbacks(monkeypatch):
 def test_wired_before_qwen_with_old_route_fallback():
     i = MAIN.index('_fp.enhance_fantasy_prompt(')
     j = MAIN.index('if not _change:\n                    _change = await fantasy_service.translate_prompt', i)
-    k = MAIN.index('_qwen_scene_photo(telegram_id, character_id, _change, frame_name)', j)
+    k = MAIN.index('_qwen_scene_photo(telegram_id, character_id, _change, frame_name,', j)
     assert i < j < k and "_d['final_prompt']" in MAIN[i:j]
 
 
@@ -77,3 +77,14 @@ def test_change_from_request_drops_junk():
     R = types.SimpleNamespace
     assert f(R(location='Bori', clothing='', angle='she,', hairstyle='')) == ''
     assert 'red dress' in f(R(location='rooftop at night', clothing='red dress', angle='', hairstyle=''))
+
+
+def test_outfit_kept_unless_user_names_clothes_or_nudity():
+    assert fp.keeps_outfit('Девушка делает мужчине минет')
+    assert not fp.keeps_outfit('голая в душе')
+    assert not fp.keeps_outfit('в красном платье в баре')
+    r = fp.parse_reply('PROMPT: naked woman giving oral sex to a standing man using the photo as a visual reference, side view, warm light\nNEG: x\nNSFW: yes', keep_outfit=True)
+    assert r and 'naked' not in r['prompt_en'] and 'photo' not in r['prompt_en']
+    r2 = fp.parse_reply('PROMPT: naked woman standing in a shower, warm light, medium shot\nNEG: x\nNSFW: yes', keep_outfit=False)
+    assert 'naked' in r2['prompt_en']
+    assert 'exact outfit she wears in the reference photo' in MAIN and 'keep_outfit=_keep' in MAIN
