@@ -26,10 +26,10 @@ def test_fewshot_shape_and_sampling(monkeypatch):
                                               world='medieval', chat=['ignored'], telegram_id=7))
     assert f.kw['temperature'] == 0.05 and f.kw['top_p'] == 0.5 and f.kw['max_tokens'] == 150
     roles = [m['role'] for m in f.msgs]
-    assert roles == ['system'] + ['user', 'assistant'] * 5 + ['user']
+    assert roles == ['system'] + ['user', 'assistant'] * 6 + ['user']
     assert f.msgs[-1]['content'] == 'INPUT: раком на столе в чулках | WORLD: medieval'
     assert 'ignored' not in str(f.msgs)
-    assert d['is_explicit'] and d['final_prompt'].startswith('brunette, green eyes, naked')
+    assert d['is_explicit'] and d['final_prompt'].startswith('brunette, green eyes, naked')  # anchor kwarg still honoured
     assert fp.last_prompt(7) == d
 
 
@@ -60,3 +60,20 @@ def test_wired_before_qwen_with_old_route_fallback():
 
 def test_rules_keep_adult_limits():
     assert 'minor, animal, violence or force' in fp.SYSTEM
+
+
+def test_edit_scene_prompt_is_not_wrapped_and_world_not_passed():
+    src = (pathlib.Path(__file__).resolve().parent.parent / 'services' / 'private_photo_service.py').read_text()
+    assert "_raw_edit = scene == 'qwen_scene'" in src and 'if _raw_edit:\n            no_phone_frame = lambda p: p' in src
+    i = MAIN.index('_fp.enhance_fantasy_prompt(')
+    assert "anchor=''" in MAIN[i:i + 200] and "_wn = ''" in MAIN[i - 600:i]
+
+
+def test_change_from_request_drops_junk():
+    i = MAIN.index('def _change_from_request'); j = MAIN.index('async def _qwen_source_url')
+    ns = {}
+    exec(MAIN[i:j], ns)
+    f = ns['_change_from_request']
+    R = types.SimpleNamespace
+    assert f(R(location='Bori', clothing='', angle='she,', hairstyle='')) == ''
+    assert 'red dress' in f(R(location='rooftop at night', clothing='red dress', angle='', hairstyle=''))

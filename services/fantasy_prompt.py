@@ -47,6 +47,10 @@ SHOTS = [
      "completely naked standing inside a glass walk-in shower, wet glowing skin with water droplets running down "
      "breasts and body, steamy glass, warm moody light, medium shot, raw candid photo",
      "clothes, bra, panties, swimsuit, bad anatomy, deformed hands, extra limbs", "yes"),
+    ("делает минет мужчине", "none",
+     "naked woman kneeling in front of a standing man seen only from the waist down, her lips wrapped around his erect "
+     "penis, looking up at camera, close-up side view, soft bedroom light, raw candid photo",
+     "clothes, bra, panties, extra penises, extra limbs, bad anatomy, deformed hands, fused fingers", "yes"),
     ("в кожаной броне в пещере с факелом", "dark_fantasy",
      "wearing revealing dark fantasy leather armor bodice with deep cleavage, standing in a dark stone cave holding "
      "a burning wooden torch, warm firelight, medium shot, raw candid photo",
