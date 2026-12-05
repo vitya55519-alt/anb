@@ -31,7 +31,7 @@ GIRLS = [
         look='original synthetic adult woman 22 y.o.; glamorous blonde influencer — big voluminous honey-platinum blonde blowout waves with a side part, light blue-green eyes, soft feathered brows, small upturned nose, plump glossy pink lips, peachy glowing skin, gold bracelet',
         preserve=['big voluminous honey-platinum blonde waves with a side part', 'light blue-green eyes', 'plump glossy pink lips', 'peachy glowing skin', 'slim waist with a very large full bust (Russian size 6, F cup)'],
         lock='Yulya is a glamorous 22-year-old adult influencer. Preserve her face, blonde hair and very curvy figure from the canonical references in every photo.',
-        body='a petite hourglass build with a tiny waist, round full hips and a very large full natural-looking bust (Russian size 6, F cup)',
+        body='a curvy hourglass build with a tiny waist, round full hips and a very large full natural-looking bust (Russian size 6, F cup)',
         pace=1.2, pace_hint='Темперамент Юли: сладкая кокетка — с первых сообщений флиртует, шлёт селфи и спрашивает, что ему в ней нравится; заводится быстро и легко становится откровенной.',
         voice='Leda', manner='sweet, playful and purring, with a giggle, ', ara=False, partner='Макар',
         hook='«Ой. Я лайкнула твоё фото в три ночи. Это вышло случайно… Но раз уж ты заметил — может, напишешь? 🍒»',

@@ -15,7 +15,7 @@ CYR = re.compile(r'[а-яА-ЯёЁ]')
 UNIFIED_NEGATIVE = (
     'contorted body, twisted torso, legs behind head, impossible pose, extra limbs, extra arms, extra hands, '
     'three arms, three hands, extra legs, extra fingers, mutated hands, deformed anatomy, fused limbs, '
-    'awkward posture, bad proportions'
+    'awkward posture, bad proportions, flat chest, small breasts, uneven breasts'
 )
 
 # longest phrases first

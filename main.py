@@ -342,14 +342,18 @@ PHOTO_MENU_ORDER = [
 # stacked a pool hairstyle on top of the costume hair); empty strings keep the
 # generic pools for the classic costumes.
 COSPLAY_COSTUMES = {
-    'maid': ('🖤 Горничная', 'a cute french-maid cosplay: black dress, white apron, lace headband', '', ''),
-    'nurse': ('💉 Медсестра', 'a playful nurse cosplay: white dress and cap with a red cross', '', ''),
-    'cat': ('🐱 Кошка-герл', 'a catgirl cosplay with cat ears, a bell collar and a tail', '', ''),
-    'bunny': ('🐰 Банни', 'a bunny cosplay with long ears, a bow tie and fluffy cuffs', '', ''),
-    'elf': ('🧝 Эльфийка', 'a fantasy elf cosplay: leaf-green dress, circlet, pointed ears', '', ''),
+    'maid': ('🖤 Горничная', 'french maid cosplay, black dress with white lace apron, frilly headband, thigh-high stockings', '', ''),
+    'nurse': ('💉 Медсестра', 'sexy nurse cosplay, tight short white nurse dress unbuttoned at chest, stethoscope, white stockings', '', ''),
+    'cat': ('🐈‍⬛ Женщина-кошка', 'catwoman cosplay, tight black leather catsuit unzipped at cleavage, cat ears, seductive pose', '', ''),
+    'bunny': ('🐰 Зайка', 'black satin bunny girl bodysuit, bunny ears headband, sheer black tights, high heels', '', ''),
+    'elf': ('🧝 Эльфийка', 'fantasy elf princess cosplay, pointed elf ears, revealing emerald silk fantasy dress', '', ''),
     'witch': ('🧙 Ведьмочка', 'a witch cosplay: pointed hat and a dark cloak with silver clasps', '', ''),
     'superhero': ('🦸 Супергероиня', 'a sleek superheroine cosplay with a domino mask and a cape', '', ''),
-    'police': ('🚔 Полицейская', 'a police cosplay uniform with a peaked cap and a shiny badge', '', ''),
+    'police': ('🚔 Полицейская', 'female police officer cosplay, tight dark blue uniform shirt unbuttoned, badge, short skirt', '', ''),
+    'office': ('💼 Секретарша', 'office siren cosplay, sheer white blouse, tight black pencil skirt, glasses, stockings', '', ''),
+    'vampire': ('🦇 Вампирша', 'gothic vampire cosplay, black and crimson lace corset dress, velvet choker', '', ''),
+    'stewardess': ('✈️ Стюардесса', 'flight attendant cosplay, tight fitted uniform, neck scarf, short skirt', '', ''),
+    'student': ('🎓 Студентка (21+)', 'adult college student (21+) cosplay, knotted white shirt, short plaid skirt, knee-high socks', '', ''),
     # V3.31.6: sexy + popular video-game heroines (owner request). The label
     # names the recognisable character; the prompt describes her iconic costume
     # concretely and stays fully clothed so it clears provider moderation.
@@ -21399,7 +21403,7 @@ def _webapp_api_feature_impl(request: web.Request) -> web.Response:
             items.append({
                 'id': c['id'],
                 'emoji': '🎭',
-                'title': c['name'],
+                'title': (c.get('name_en') or c['name']) if lang == EN else c['name'],
                 'subtitle': c.get('outfit', '')[:40],
                 'locked': False,
             })
