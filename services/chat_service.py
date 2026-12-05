@@ -39,6 +39,15 @@ _logger = logging.getLogger(__name__)
 _BACKGROUND_TASKS: set[asyncio.Task] = set()
 
 
+def _personality_block(user_id, character_id: str) -> str:
+    """V3.75.6: admin-edited personality (admin_only > global) as a HIGHEST PRIORITY block; '' by default."""
+    try:
+        from services import personality_override as _po, chat_guest_service as _cgs
+        return _po.block_for(character_id, user_id, _cgs.get_guest(user_id, character_id) or '')
+    except Exception:
+        return ''
+
+
 def _spawn_background(coro, label: str) -> None:
     """Run an auxiliary coroutine after the reply without making the user wait."""
     async def _guarded():
@@ -1198,6 +1207,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         spicy_level=spicy_confidence.current_level(user_id, character_id),
         uncensored_block=_unc_block,
     )
+    system += _personality_block(user_id, character_id)
     # V3.171.4: once in his first session, around his 8th-10th message, she leaves a
     # hook for tomorrow morning (services/d1_return.py). Never in a duo chat or a task.
     if novel_layers and not scene:
@@ -1711,6 +1721,7 @@ async def proactive_reply(user_id: int, user_name: str, hours_inactive: int, lan
         anchors=await asyncio.to_thread(anchor_service.anchors_block, db_user_id, character_id),
         spicy_level=spicy_confidence.current_level(user_id, character_id),
     )
+    system += _personality_block(user_id, character_id)
     messages = [{"role": "system", "content": system}]
     for m in history:
         content = message_block(m.content) if m.role == 'assistant' else m.content
@@ -1841,6 +1852,7 @@ async def morning_callback(user_id: int, user_name: str, language_code: str | No
         anchors=await asyncio.to_thread(anchor_service.anchors_block, db_user_id, character_id),
         spicy_level=spicy_confidence.current_level(user_id, character_id),
     )
+    system += _personality_block(user_id, character_id)
     messages = [{"role": "system", "content": system}] + [{"role": m.role, "content": m.content} for m in history]
     messages.append({"role": "user", "content": ("Вечер. Напиши ему первой: как прошёл его день, с привязкой к тому, что ты о нём знаешь."
                                                  if evening else "Утро. Напиши ему первой, продолжая вчерашний разговор.")})
@@ -1962,6 +1974,7 @@ async def paid_moment(user_id: int, user_name: str, moment: str, language_code: 
             user_name=user_name,
             spicy_level=spicy_confidence.current_level(user_id, character_id),
         )
+        system += _personality_block(user_id, character_id)
         messages = [{"role": "system", "content": system}] + [{"role": m.role, "content": m.content} for m in history]
         messages.append({"role": "user", "content": "Напиши ему первой."})
         r = await generate_text(messages, max_tokens=140, temperature=0.95, purpose='proactive')

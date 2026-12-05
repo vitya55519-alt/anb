@@ -18894,6 +18894,61 @@ async def _webapp_api_pov(request: web.Request) -> web.Response:
     return web.json_response(out, status=status, headers={'Cache-Control': 'no-store'})
 
 
+def _default_personality_text(character_id: str) -> str:
+    """Readable summary of the code-defined character, shown in the admin editor as the starting text."""
+    try:
+        from services.character_service import get_character
+        c = get_character(character_id) or {}
+        comm = ((c.get('personality') or {}).get('communication') or {})
+        parts = [f'{k}: {comm[k]}' for k in ('tone', 'humor', 'flirting', 'initiative', 'message_length') if comm.get(k)]
+        return '. '.join(parts)[:1500]
+    except Exception:
+        return ''
+
+
+async def _webapp_api_admin_personality(request: web.Request) -> web.Response:
+    """V3.75.6: admin-only editor of a heroine's personality. GET = state, POST {character_id, scope, text, action: save|reset}.
+    Everyone outside ADMIN_TELEGRAM_IDS gets 403 on both. Looks (Seedream) are never touched."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = webapp_service.init_data_user(pairs).get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import personality_override as po
+    from services.pov_mode import is_admin
+    if not is_admin(telegram_id):
+        return web.json_response({'ok': False, 'error': 'forbidden'}, status=403)
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+    character_id = str((body.get('character_id') if body else request.query.get('character_id', '')) or '')[:64]
+    if not character_id or not get_card(character_id) and not is_custom_character(character_id):
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+
+    def _work():
+        if request.method == 'POST':
+            scope = 'global' if str(body.get('scope')) == 'global' else 'admin_only'
+            if str(body.get('action')) == 'reset':
+                po.reset(character_id, scope)
+            else:
+                err = po.save(character_id, scope, str(body.get('text') or ''))
+                if err:
+                    return {'ok': False, 'error': err, '_status': 400}
+        eff = po.resolve(character_id, telegram_id)
+        return {'ok': True, 'active': eff.get('text') or '', 'active_scope': eff.get('scope') or '',
+                'admin_only': po._get(character_id, 'admin_only'), 'global': po._get(character_id, 'global'),
+                'default': _default_personality_text(character_id),
+                'presets': [{'id': i, 'title': t, 'text': x} for i, t, x in po.PRESETS]}
+
+    out = await asyncio.to_thread(_work)
+    status = out.pop('_status', 200)
+    return web.json_response(out, status=status, headers={'Cache-Control': 'no-store'})
+
+
 async def _webapp_api_marital_arc(request: web.Request) -> web.Response:
     """V3.134.0: her marital story for the status he picked — steps and locks."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
@@ -23200,6 +23255,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
     app.router.add_get('/webapp/api/pov', _webapp_api_pov)
     app.router.add_post('/webapp/api/pov', _webapp_api_pov)
+    app.router.add_get('/webapp/api/admin/personality', _webapp_api_admin_personality)
+    app.router.add_post('/webapp/api/admin/personality', _webapp_api_admin_personality)
     app.router.add_get('/webapp/api/marital/arc', _webapp_api_marital_arc)
     app.router.add_post('/webapp/api/marital/arc/step', _webapp_api_marital_arc_step)
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)
