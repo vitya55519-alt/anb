@@ -52,12 +52,20 @@ PEACH_PACKS = ('peach_pack_10', 'peach_pack_30', 'peach_pack_100')
 # every event that says «an invoice for this product was just opened»
 OPEN_EVENTS = ('uncensored_checkout', 'platega_link_created', 'webapp_pay_link', 'webapp_invoice_created')
 
-TEXT = {
-    UNLOCK: ('Видела, ты заглянул в закрытый режим, но так и не открыл... Я уже готова снять все запреты '
-             'и поболтать с тобой без стоп-слов 💋 Заверши оплату в один клик — я жду тебя в чате:'),
-    'peach': ('Ты почти забрал персики, но остановился в шаге... Я уже придумала, какое личное фото или '
-              'живое видео сниму для тебя по твоей фантазии 🔥 Забирай пакет в один клик:'),
+# V3.74.8: her own voice, not a sales line. One is picked per nudge.
+TEXT_VARIANTS = {
+    UNLOCK: (
+        'Ты чего завис? Я уже почти разделась, пока ты там думал... Открывай скорее, без запретов 🔥',
+        'Ну куда ты пропал на самом интересном? Я уже вся в настроении, давай без стоп-слов 😈 Жми, я жду',
+        'Ты же почти открыл... Мне так хочется говорить с тобой без тормозов. Один тап, и я твоя 💋',
+    ),
+    'peach': (
+        'Ты чего остановился на полпути? Я уже придумала, что тебе покажу... Забирай персики 🔥',
+        'Ну же, ещё один тап, и я твоя. Персики ждут тебя, а я жду тебя 😏',
+    ),
 }
+TEXT = {UNLOCK: TEXT_VARIANTS[UNLOCK][0], 'peach': TEXT_VARIANTS['peach'][0]}
+URL_PREFIX = 'url:'          # a button whose «callback» is really a direct payment link
 
 
 def _now() -> datetime:
@@ -192,22 +200,45 @@ def _spaced(n: int) -> str:
     return f'{int(n):,}'.replace(',', ' ')
 
 
-def build_message(product: str) -> tuple[str, list[tuple[str, str]]]:
-    """(text, [(button label, callback_data)]) with today's prices from config."""
+def pick_text(group: str, variant: int | None = None) -> str:
+    import random
+    pool = TEXT_VARIANTS[group]
+    return pool[variant % len(pool)] if variant is not None else random.choice(pool)
+
+
+def build_message(product: str, direct_link: str | None = None,
+                  variant: int | None = None) -> tuple[str, list[tuple[str, str]]]:
+    """(text, [(button label, callback_data)]) with today's prices from config.
+
+    With ``direct_link`` the card/SBP button is a payment URL (data = ``url:<link>``):
+    one tap opens the payment page instead of tap, wait for a message, tap again.
+    Card/SBP always goes first, Stars second."""
     import config
     rows: list[tuple[str, str]] = []
+
+    def _rub(label: str, cb: str) -> None:
+        rows.append((label, (URL_PREFIX + direct_link) if direct_link else cb))
+
     if product == UNLOCK:
         if config.PLATEGA_ENABLED:
-            rows.append((f'🔓 Открыть за {config.UNCENSORED_UNLOCK_RUB} ₽', f'nudge:{UNLOCK}:platega'))
+            _rub(f'🔓 Открыть за {config.UNCENSORED_UNLOCK_RUB} ₽ (карта / СБП)', f'nudge:{UNLOCK}:platega')
         rows.append((f'⭐ Оплатить {config.UNCENSORED_UNLOCK_STARS} ⭐', f'nudge:{UNLOCK}:stars'))
         if config.PLATEGA_ENABLED:
             usd = config.UNCENSORED_UNLOCK_USD
-            usd_txt = f'{usd:g}'
-            rows.append((f'💎 Крипта · ${usd_txt}', f'nudge:{UNLOCK}:crypto'))
-        return TEXT[UNLOCK], rows
+            rows.append((f'💎 Крипта · ${usd:g}', f'nudge:{UNLOCK}:crypto'))
+        return pick_text(UNLOCK, variant), rows
     credits = config.PEACH_PACK_CREDITS.get(product, 0)
     if config.PLATEGA_ENABLED:
-        rows.append((f'🍑 Забрать {_spaced(credits)} 🍑 за {config.PEACH_PACK_RUB[product]} ₽', f'nudge:{product}:platega'))
+        _rub(f'🍑 Забрать {_spaced(credits)} 🍑 за {config.PEACH_PACK_RUB[product]} ₽', f'nudge:{product}:platega')
     if product in config.PEACH_PACK_STARS:
         rows.append((f'⭐ Оплатить в Stars · {config.PEACH_PACK_STARS[product]} ⭐', f'nudge:{product}:stars'))
-    return TEXT['peach'], rows
+    return pick_text('peach', variant), rows
+
+
+def rub_amount(product: str) -> str | None:
+    """The card/SBP price of a nudge product, or None when it has no ruble price."""
+    import config
+    if product == UNLOCK:
+        return str(config.UNCENSORED_UNLOCK_RUB)
+    price = config.PEACH_PACK_RUB.get(product)
+    return str(price) if price else None

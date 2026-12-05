@@ -110,13 +110,13 @@ def test_buttons_carry_todays_prices(monkeypatch):
     monkeypatch.setattr(config, 'PLATEGA_ENABLED', True)
     text, rows = AC.build_message('uncensored_unlock')
     labels = [r[0] for r in rows]
-    assert 'Видела, ты заглянул в закрытый режим' in text
-    assert f'🔓 Открыть за {config.UNCENSORED_UNLOCK_RUB} ₽' in labels and config.UNCENSORED_UNLOCK_RUB == 90
+    assert text in AC.TEXT_VARIANTS['uncensored_unlock']
+    assert f'🔓 Открыть за {config.UNCENSORED_UNLOCK_RUB} ₽ (карта / СБП)' in labels and config.UNCENSORED_UNLOCK_RUB == 90
     assert f'⭐ Оплатить {config.UNCENSORED_UNLOCK_STARS} ⭐' in labels and config.UNCENSORED_UNLOCK_STARS == 75
     assert any(l.startswith('💎 Крипта · $1') for l in labels)
     text, rows = AC.build_message('peach_pack_10')
     labels = [r[0] for r in rows]
-    assert 'Ты почти забрал персики' in text
+    assert text in AC.TEXT_VARIANTS['peach']
     assert labels[0] == '🍑 Забрать 1 000 🍑 за 99 ₽' and config.PEACH_PACK_RUB['peach_pack_10'] == 99
     assert any(l.startswith('⭐ Оплатить в Stars') for l in labels)
     assert {r[1] for r in rows} == {'nudge:peach_pack_10:platega', 'nudge:peach_pack_10:stars'}

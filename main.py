@@ -2910,6 +2910,15 @@ async def d1_bonus_voice_cb(cq: types.CallbackQuery):
         await bot.send_voice(cq.message.chat.id, BufferedInputFile(audio, filename=f'{char_id}.ogg'))
         await asyncio.to_thread(d1.mark, uid, d1.USED_EVENT, char_id)
         try:
+            # V3.74.8: the voice ended inside the bot and nobody came back; a one-tap button into the chat follows it.
+            from services.scheduler_service import _chat_open_markup
+            _kb = _chat_open_markup(char_id, lang)
+            if _kb is not None:
+                await bot.send_message(cq.message.chat.id, d1.FOLLOW_UP_TEXT.get(lang, d1.FOLLOW_UP_TEXT['ru']),
+                                       reply_markup=_kb)
+        except Exception:
+            logger.warning('d1 follow-up button failed user=%s', tg, exc_info=True)
+        try:
             filename = await asyncio.to_thread(webapp_service.save_chat_media, tg, audio, 'ogg', 'audio/ogg')
             await asyncio.to_thread(save_message, uid, char_id, 'assistant', line,
                                     media_kind='voice', media_url=f'/webapp/media/{filename}')
@@ -7180,12 +7189,16 @@ async def _blur_source(character_id: str):
     return _reference_photo(character_id)
 
 
-def _blur_keyboard(tease_id: str, has_peach: bool) -> InlineKeyboardMarkup:
+def _blur_keyboard(tease_id: str, has_peach: bool, pay_url: str | None = None) -> InlineKeyboardMarkup:
+    """V3.74.8: with a ready card/SBP link the ruble button is a URL button (one tap to the
+    payment page instead of tap, wait, tap). Without one it stays the old callback button."""
     from config import BLUR_TEASE_RUB, BLUR_TEASE_PEACHES
-    rub = InlineKeyboardButton(text=f'🔓 Открыть за {BLUR_TEASE_RUB} ₽', callback_data=f'blur_unlock_rub:{tease_id}')
+    label = f'🔓 Открыть фото · {BLUR_TEASE_RUB} ₽'
+    rub = (InlineKeyboardButton(text=label, url=pay_url) if pay_url
+           else InlineKeyboardButton(text=label, callback_data=f'blur_unlock_rub:{tease_id}'))
     if has_peach:
         return InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text=f'🍑 Открыть за {BLUR_TEASE_PEACHES} 🍑', callback_data=f'blur_unlock_peach:{tease_id}')], [rub]])
+            [rub], [InlineKeyboardButton(text=f'🍑 Открыть за {BLUR_TEASE_PEACHES} 🍑', callback_data=f'blur_unlock_peach:{tease_id}')]])
     return InlineKeyboardMarkup(inline_keyboard=[
         [rub], [InlineKeyboardButton(text='🍑 Пополнить персики', callback_data='credits:open')]])
 
@@ -7209,12 +7222,21 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
         from config import BLUR_TEASE_PEACHES
         has_peach = await asyncio.to_thread(get_paid_peaches, telegram_id) >= BLUR_TEASE_PEACHES
         tease_id = await asyncio.to_thread(blur_tease.create, telegram_id, character_id)
-        kb = _blur_keyboard(tease_id, has_peach)
+        pay_url = None
+        if PLATEGA_ENABLED:
+            try:
+                from config import BLUR_TEASE_RUB
+                _oid = await asyncio.to_thread(platega_service.create_order, telegram_id, blur_tease.PRODUCT,
+                                               str(BLUR_TEASE_RUB))
+                pay_url = await platega_service.create_payment(_oid, str(BLUR_TEASE_RUB), telegram_id=telegram_id)
+            except Exception:
+                logger.warning('blur tease link failed user=%s', telegram_id, exc_info=True)
+        kb = _blur_keyboard(tease_id, has_peach, pay_url)
         fid = blur_tease.cached_file_id(character_id)
         sent = None
         if fid:
             try:
-                sent = await bot.send_photo(telegram_id, fid, caption=blur_tease.CAPTION, reply_markup=kb)
+                sent = await bot.send_photo(telegram_id, fid, caption=blur_tease.caption(), reply_markup=kb)
             except Exception:
                 sent = None
         if sent is None:
@@ -7224,12 +7246,12 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
                 body = await asyncio.to_thread(blur_tease.blur_bytes, source)
                 blur_tease.remember_blur(character_id, body)
             sent = await bot.send_photo(telegram_id, types.BufferedInputFile(body, filename='blur.jpg'),
-                                        caption=blur_tease.CAPTION, reply_markup=kb)
+                                        caption=blur_tease.caption(), reply_markup=kb)
             if sent.photo:
                 blur_tease.remember_file_id(character_id, sent.photo[-1].file_id)
         await asyncio.to_thread(track_event, uid, 'blur_tease_shown',
                                 metadata={'character_id': character_id, 'tease_id': tease_id,
-                                          'peach': bool(has_peach)})
+                                          'peach': bool(has_peach), 'direct_link': bool(pay_url)})
     except Exception:
         logger.warning('blur tease failed user=%s', telegram_id, exc_info=True)
 
@@ -13779,7 +13801,25 @@ async def _platega_callback(request: web.Request) -> web.Response:
     elif status in (platega_service.STATUS_CANCELED, platega_service.STATUS_CHARGEBACKED):
         new_status = 'chargedback' if status == platega_service.STATUS_CHARGEBACKED else 'canceled'
         if platega_service.mark_canceled(order['id'], json.dumps(body, ensure_ascii=False), new_status):
-            logger.warning('Platega order %s -> %s transaction=%s', order['id'], new_status, transaction_id)
+            # V3.74.8: say WHY an invoice died. A cancel that arrives ~30 min after creation is the
+            # gateway's own expiry (he opened the page and left); a quick one is a left or declined page.
+            _age = None
+            try:
+                _created = order.get('created_at')
+                if _created:
+                    _age = round((dt.datetime.utcnow() - _created).total_seconds() / 60.0, 1)
+            except Exception:
+                _age = None
+            _why = ('chargeback' if new_status == 'chargedback' else
+                    ('expired' if (_age is not None and _age >= 28) else 'left_or_declined'))
+            logger.warning('Platega order %s -> %s transaction=%s product=%s age_min=%s reason=%s',
+                           order['id'], new_status, transaction_id, order.get('product'), _age, _why)
+            try:
+                await asyncio.to_thread(track_event, ensure_user(order['telegram_id']), 'platega_order_closed',
+                                        metadata={'product': order.get('product'), 'status': new_status,
+                                                  'reason': _why, 'age_min': _age})
+            except Exception:
+                logger.warning('platega_order_closed event failed order=%s', order['id'], exc_info=True)
     else:
         logger.warning('Platega callback unknown status=%s order=%s', status, order['id'])
     # docs: answer 200 OK on everything processed (or ignored on purpose).
@@ -15257,6 +15297,9 @@ async def _webapp_api_pay_link(request: web.Request) -> web.Response:
         if not link:
             # No SCI fallback exists (that was a FreeKassa thing) — 502 so the
             # frontend toasts its pay-link error instead of a dead tab.
+            logger.error('webapp pay_link failed user=%s product=%s method=%s', telegram_id, product_id, method)
+            await asyncio.to_thread(track_event, uid, 'webapp_pay_link_failed',
+                                    metadata={'product': product_id, 'method': method})
             return web.json_response({'ok': False, 'error': 'invoice'}, status=502)
         await asyncio.to_thread(track_event, uid, 'webapp_pay_link', metadata={'product': product_id, 'method': method})
         return web.json_response({'ok': True, 'url': link})

@@ -44,6 +44,22 @@ EVENING_TEXT = {
     'ru': 'Я тут записала тебе голосовое… и не уверена, что стоит его отправлять 🙈 Оно только для тебя и ненадолго — послушаешь?',
     'en': "I recorded a voice note for you… and I'm not sure I should send it 🙈 It's only for you, and only for a little while. Want to hear it?",
 }
+
+def evening_text(lang: str, key: int) -> str:
+    """V3.74.8: a spicy cliffhanger for ru (SPICY_TEASERS, the same pick as her chat hooks),
+    plus the voice note as a bonus. The old «записала голосовое…» line returned nobody
+    (8 sent, 0 came back), so the first thing he reads is a story he wants to answer."""
+    if lang == 'ru':
+        try:
+            from services import spicy_hooks
+            return spicy_hooks.teaser_for(int(key)) + '\n\nИ да, я записала тебе голосовое, оно ненадолго 🎧'
+        except Exception:
+            pass
+    return EVENING_TEXT.get(lang, EVENING_TEXT['ru'])
+
+
+FOLLOW_UP_TEXT = {'ru': 'Ответь мне здесь, я жду 😏', 'en': 'Answer me here, I am waiting 😏'}
+
 EVENING_BUTTON = {'ru': '🎧 Послушать голосовое (бесплатно)', 'en': '🎧 Listen to the voice note (free)'}
 VOICE_LINES = {
     'ru': ('Привет… это я. Я весь день думала о нашем разговоре, и знаешь, мне хочется рассказать тебе кое-что, '

@@ -1654,6 +1654,8 @@ async def _life_review(bot):
     never sends it twice even across restarts. No user-facing push."""
     from config import ADMIN_TELEGRAM_IDS
     from services import life_experiment as life
+    if life.CLOSED:
+        return
     try:
         if not await asyncio.to_thread(life.review_due):
             return
@@ -1769,17 +1771,18 @@ async def _d1_return(bot):
                     logger.warning('d1 morning touch not delivered user=%s', uid)
                 continue
             from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-            text = d1.EVENING_TEXT.get(lang, d1.EVENING_TEXT['ru'])
+            text = d1.evening_text(lang, uid)
+            _open_first = _chat_open_markup(char_id, lang)
             await asyncio.to_thread(d1.mark, uid, d1.EVENING_EVENT, char_id,
                                     {'expires_at': d1.evening_expires(), 'd1_bonus_voice': True})
-            kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+            kb = InlineKeyboardMarkup(inline_keyboard=[])
+            # V3.74.8: the one-tap way into her dialog goes FIRST (answering her is the point;
+            # opening the app also resets the unanswered counter), the free voice note second.
+            if _open_first is not None:
+                kb.inline_keyboard.extend(_open_first.inline_keyboard)
+            kb.inline_keyboard.append([InlineKeyboardButton(
                 text=d1.EVENING_BUTTON.get(lang, d1.EVENING_BUTTON['ru']),
-                callback_data=f'{d1.CALLBACK_PREFIX}{char_id}'[:64])]])
-            # V3.71.7: a direct way into her dialog too — opening the app resets
-            # the unanswered counter.
-            _open_kb = _chat_open_markup(char_id, lang)
-            if _open_kb is not None:
-                kb.inline_keyboard.extend(_open_kb.inline_keyboard)
+                callback_data=f'{d1.CALLBACK_PREFIX}{char_id}'[:64])])
             await bot.send_message(tg, text, reply_markup=kb)
             _to_app_chat(uid, tg, char_id, text)
         except TelegramForbiddenError:
@@ -2027,11 +2030,26 @@ async def _abandoned_checkout(bot):
         uid, telegram_id, product = row['uid'], row['telegram_id'], row['product']
         char_id = row['character_id'] or CHARACTER_ID
         try:
-            text, buttons = ac.build_message(product)
+            # V3.74.8: a fresh card/SBP link goes straight into the first button (one tap
+            # to the payment page). No open-invoice event is written here, so this never
+            # restarts the 15-minute clock. A failed link falls back to the old callback button.
+            link = None
+            amount = ac.rub_amount(product)
+            from config import PLATEGA_ENABLED
+            if PLATEGA_ENABLED and amount:
+                try:
+                    from services import platega_service
+                    order_id = await asyncio.to_thread(platega_service.create_order, telegram_id, product, amount)
+                    link = await platega_service.create_payment(order_id, amount, telegram_id=telegram_id)
+                except Exception:
+                    logger.warning('abandoned checkout link failed user=%s product=%s', telegram_id, product, exc_info=True)
+            text, buttons = ac.build_message(product, direct_link=link)
             if not buttons:
                 continue
             await asyncio.to_thread(ac.mark_sent, uid, product, char_id)   # first: a failed send never loops
-            kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t, callback_data=d)] for t, d in buttons])
+            kb = InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text=t, url=d[len(ac.URL_PREFIX):]) if d.startswith(ac.URL_PREFIX)
+                 else InlineKeyboardButton(text=t, callback_data=d)] for t, d in buttons])
             await bot.send_message(telegram_id, text, reply_markup=kb)
             _to_app_chat(uid, telegram_id, char_id, text)
         except TelegramForbiddenError:

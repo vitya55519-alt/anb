@@ -22,7 +22,10 @@ from models.app_models import (
 from services.db import SessionLocal
 
 EXPERIMENT_KEY = 'life_participation_v1'
-ENABLED = os.getenv('LIFE_EXPERIMENT_ENABLED', '1') == '1'
+# V3.74.8: the run is closed (+0.2 pp, noise; the 700-per-arm sample will not come).
+# Everyone gets the control behaviour; the env switch can no longer reopen it by accident.
+CLOSED = True
+ENABLED = (not CLOSED) and os.getenv('LIFE_EXPERIMENT_ENABLED', '0') == '1'
 ENROLLMENT = timedelta(days=14)
 REPLY_WINDOW = timedelta(hours=24)
 RETURN_WINDOW = timedelta(days=7)
