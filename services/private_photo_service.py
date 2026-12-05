@@ -49,6 +49,7 @@ from config import (
     SPICYAPI_ENABLE_THINKING,
     SPICYAPI_IMAGE_TIMEOUT,
     SPICYAPI_ESTIMATED_COST_USD,
+    SPICYAPI_QWEN_EDIT_COST_USD,
     CHARACTER_ID,
     PUBLIC_BASE_URL,
 )
@@ -1026,6 +1027,10 @@ def _free_source_blocked() -> bool:
         return False
 
 
+def _is_qwen_edit(model: str) -> bool:
+    return str(model or '').startswith('alibaba/qwen-image-spicy')
+
+
 async def _spicyapi_render(model: str, prompt: str, image_urls: Optional[List[str]], scene: str = 'private', *,
                            return_url: bool = False, breaker: bool = True):
     """V3.169: a caller that set no source (a $0.036 row showed up as 'unlabeled')
@@ -1113,7 +1118,15 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
             input_block.pop("enable_thinking", None)
         if image_urls:
             input_block["image_urls"] = image_urls
-        if _spicy_thinking_override.get(model) is not None:
+        if _is_qwen_edit(model):
+            # V3.76: Qwen Image Edit Spicy takes ONE source image and one instruction; its schema forbids every other
+            # field (aspect_ratio, resolution, output_format, image_urls[]) — an unknown field is a 400.
+            if not image_urls:
+                logger.error('Qwen edit needs a source image, scene=%s', scene)
+                _spicy_note_error('qwen_needs_image')
+                return (None, None) if return_url else None
+            input_block = {'prompt': input_block['prompt'], 'image_url': image_urls[0]}
+        if _spicy_thinking_override.get(model) is not None and not _is_qwen_edit(model):
             input_block["enable_thinking"] = _spicy_thinking_override[model]
         logger.info(f"SpicyAPI: creating task, source={spend_service.current_spend_source()} "
                     f"scene={scene} user={spend_service._spend_user.get()} model={model}, "
@@ -1188,7 +1201,7 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
         _spicy_note_error(e)
     # A task that reached createTask is billed regardless of the outcome.
     spend_service.record_image_spend(
-        'spicyapi', scene, SPICYAPI_ESTIMATED_COST_USD,
+        'spicyapi', scene, SPICYAPI_QWEN_EDIT_COST_USD if _is_qwen_edit(model) else SPICYAPI_ESTIMATED_COST_USD,
         billed=task_accepted, success=bool(result),
     )
     if return_url:

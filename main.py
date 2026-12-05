@@ -20358,7 +20358,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             content = '🎬 ожила для тебя'
         else:
             from services.private_photo_service import _spicyapi_render, spicyapi_last_error
-            from config import SPICYAPI_IMAGE_MODEL
+            from config import SPICYAPI_IMAGE_MODEL, SPICYAPI_EDIT_MODEL
             src = (f'{PUBLIC_BASE_URL}/webapp/sstarter/{starter_id}/{_starter_sig(starter_id)}' if starter_id
                    else f'{PUBLIC_BASE_URL}/webapp/smedia/{int(telegram_id)}/{filename}/{_media_sig(telegram_id, filename)}')
             refs = [src, f'{PUBLIC_BASE_URL}/webapp/photo/{character_id}?i=0']
@@ -20381,7 +20381,15 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
                 prompt += _extra
             revealed = new_stage == 2
-            data = await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene='undress', breaker=False)
+            data = None
+            if SPICYAPI_EDIT_MODEL:
+                # V3.76: Qwen Image Edit Spicy edits the chat photo itself (one source image, one instruction)
+                data = await _spicyapi_render(SPICYAPI_EDIT_MODEL, prompt, refs[:1], scene='undress', breaker=False)
+                if not data:
+                    logger.warning('undress qwen edit empty user=%s character=%s stage=%s error=%s',
+                                   telegram_id, character_id, new_stage, spicyapi_last_error())
+            if not data:
+                data = await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene='undress', breaker=False)
             if not data:
                 # V3.61.10: one more try with the chat photo alone — the face crop as a second
                 # reference can make the edit fail.

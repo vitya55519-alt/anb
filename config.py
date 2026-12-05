@@ -313,6 +313,11 @@ SPICYAPI_IMAGE_MODEL = os.getenv("SPICYAPI_IMAGE_MODEL", "bytedance/seedream-5.5
 # nudity. The exact t2i model id is provider-specific, so it is env-overridable;
 # if the default is wrong the admin toast now shows the real SpicyAPI error and
 # this can be corrected from Railway without a redeploy.
+# V3.76: Qwen Image Edit Spicy (uncensored, ONE source image + one instruction, $0.038 a frame). It edits the frame
+# the user already has, so «Раздеть» tries it first and falls back to SPICYAPI_IMAGE_MODEL when it returns nothing.
+# Empty value = off (the old Seedream-only path).
+SPICYAPI_EDIT_MODEL = os.getenv("SPICYAPI_EDIT_MODEL", "alibaba/qwen-image-spicy-edit/edit").strip()
+SPICYAPI_QWEN_EDIT_COST_USD = float(os.getenv("SPICYAPI_QWEN_EDIT_COST_USD", "0.038"))
 SPICYAPI_T2I_MODEL = os.getenv("SPICYAPI_T2I_MODEL", "bytedance/seedream-5.5/text-to-image").strip()
 # V3.64.4: 90s cut off live jobs. Logs 17–19.10: successful Seedream 5.0 Pro
 # edits took 34–75s, and the failed one was still «running» at 91s while the
