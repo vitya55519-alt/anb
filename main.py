@@ -82,6 +82,7 @@ from services.photo_idea_service import (
 )
 from config import PREMIUM_TRIAL_DAYS, PREMIUM_TRIAL_STARS, PLATEGA_PREMIUM_TRIAL_PRICE_RUB  # V3.88.0
 from config import UNDRESS_ONE_ENABLED, UNDRESS_ONE_PRICE_RUB, UNDRESS_ONE_STARS  # V3.132.0
+from config import SPICYAPI_QWEN_EDIT_COST_USD  # V3.77
 from services.payments import trial_eligible, starter_pack_eligible  # V3.88.0 / V3.168.1
 from services.payments import record_payment, get_photo_credits, get_paid_peaches, record_refund, grant_premium, revoke_premium, consume_photo_credit, grant_photo_credits, has_credit_grant, revoke_photo_credits, spend_peaches, photo_peaches_ready, spend_photo_peaches
 from services.bot_description import apply_bot_descriptions
@@ -16723,7 +16724,11 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             if pooled:
                 data, mime, ext = pooled
             elif req is not None and (req.location or req.customized) and scene == 'selfie':
-                data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, req)
+                _q = await _qwen_scene_photo(telegram_id, character_id, _change_from_request(req))
+                if _q:
+                    data, mime, ext = _q
+                else:
+                    data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, req)
             else:
                 data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id)
         except Exception as exc:
@@ -20875,6 +20880,57 @@ async def _webapp_api_chat_wish(request: web.Request) -> web.Response:
     return web.json_response(out)
 
 
+def _change_from_request(req) -> str:
+    """The English change list for Qwen from a PhotoRequest the scene extractor filled in."""
+    bits = []
+    if getattr(req, 'location', ''):
+        bits.append('place: ' + req.location)
+    if getattr(req, 'clothing', ''):
+        bits.append('wearing: ' + req.clothing)
+    if getattr(req, 'angle', ''):
+        bits.append('pose, action and camera: ' + req.angle)
+    if getattr(req, 'hairstyle', ''):
+        bits.append('hair: ' + req.hairstyle)
+    return '; '.join(bits)
+
+
+async def _qwen_source_url(telegram_id: int, character_id: str, frame_name: str = '') -> str:
+    """Public URL of the photo Qwen edits: the picked frame, else her newest photo in this chat, else her canonical photo."""
+    from services import fantasy_service
+    name = str(frame_name or '').rsplit('/', 1)[-1].split('?')[0]
+    if name:
+        uid = await asyncio.to_thread(ensure_user, telegram_id, '')
+        if await asyncio.to_thread(fantasy_service.frame_is_hers, uid, character_id, name):
+            return f'{PUBLIC_BASE_URL}/webapp/smedia/{int(telegram_id)}/{name}/{_media_sig(telegram_id, name)}'
+    urls = await asyncio.to_thread(fantasy_service.her_photos, int(telegram_id), character_id, 1)
+    if urls:
+        name = urls[0].rsplit('/', 1)[-1]
+        return f'{PUBLIC_BASE_URL}/webapp/smedia/{int(telegram_id)}/{name}/{_media_sig(telegram_id, name)}'
+    return f'{PUBLIC_BASE_URL}/webapp/photo/{character_id}?i=0'
+
+
+async def _qwen_scene_photo(telegram_id: int, character_id: str, change_en: str, frame_name: str = ''):
+    """V3.77: «Фантазия» and the chat photo by his words go through Qwen Image Edit Spicy first: one source photo of her
+    plus one instruction. Returns (bytes, mime, ext) or None, so the caller falls back to the Seedream route."""
+    from config import SPICYAPI_EDIT_MODEL
+    change_en = ' '.join(str(change_en or '').split())[:700]
+    if not SPICYAPI_EDIT_MODEL or not change_en:
+        return None
+    try:
+        from services.private_photo_service import _spicyapi_render, spicyapi_last_error
+        src = await _qwen_source_url(telegram_id, character_id, frame_name)
+        prompt = ('EDIT THE REFERENCE PHOTO: show the same adult woman (25+) with the identical face, hair colour, body and '
+                  'large natural bust, and change the scene as follows: ' + change_en +
+                  '. Photorealistic, natural skin, five fingers on each hand, no phone in frame.')
+        data = await _spicyapi_render(SPICYAPI_EDIT_MODEL, prompt, [src], scene='qwen_scene', breaker=False)
+        if data:
+            return data, 'image/jpeg', 'jpg'
+        logger.warning('qwen scene photo empty user=%s character=%s error=%s', telegram_id, character_id, spicyapi_last_error())
+    except Exception:
+        logger.warning('qwen scene photo failed user=%s', telegram_id, exc_info=True)
+    return None
+
+
 async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
     """V3.72.0: «✨ Фантазия» — карточка с тремя кнопками: фото (250 🍑),
     живое видео 5 с (400 🍑) и длинное 10 с (800 🍑). Только купленные
@@ -20978,8 +21034,16 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
     async def _work():
         try:
             if kind == 'photo':
-                data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
-                                                          theme_text=text, wish=True)
+                from services import spend_service as _ss
+                _ss.set_spend_user(telegram_id)
+                _q = await _qwen_scene_photo(telegram_id, character_id,
+                                             await fantasy_service.translate_prompt(text, character_id), frame_name)
+                if _q:
+                    data, mime, ext = _q
+                    _HOT_MEDIA_HINT[telegram_id] = ('spicyapi', SPICYAPI_QWEN_EDIT_COST_USD)
+                else:
+                    data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
+                                                              theme_text=text, wish=True)
                 if not data:
                     return await _fail('empty_photo')
                 media_kind = 'photo'
