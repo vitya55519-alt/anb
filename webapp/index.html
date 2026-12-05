@@ -2055,6 +2055,7 @@
     <!-- V3.157.0: «🏆 Трофеи Страсти» — the six fantasies this pair lived through -->
     <div class="charblock foldable fold" id="charTrophies" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charTrophiesLbl"></span><span class="pv" id="charTrophiesVal"></span></div><div class="pbody"><div class="trow" id="charTrophyRow"></div><div class="tnote" id="charTrophyNote"></div></div></div>
     <div class="charblock" id="charPov" style="display:none"></div>
+    <div class="charblock" id="charPersona" style="display:none"></div>
     <div class="charblock" id="charBio"></div>
     <!-- V3.44.8: author link — opens the author's public page (author funnel) -->
     <button class="charcta" id="charAuthor" style="display:none;background:var(--card);color:var(--accent)"></button>
@@ -5588,6 +5589,7 @@ function renderMarital(c) {
   }));
   loadSubs(c);
   loadPov(c);
+  loadPersona(c);
 }
 
 // V3.73.7: «завязки» — the situations under the current status; one tap saves it and the next reply plays it.
@@ -5691,6 +5693,67 @@ function renderPov(c, j) {
   };
   const off = document.getElementById('povOff');
   if (off) off.onclick = async () => { const r = await povFetch(c.id, { pov_mode: 'default' }); if (r) { POV = null; renderPov(c, r); povBadge(c.id, r); toast('Обычный режим'); } };
+}
+
+// V3.75.6: admin-only «🛠 Админ: изменить характер». The server answers 403 to anyone else, and then nothing is drawn.
+let PERSONA = { open: false, scope: 'admin_only' };
+async function personaFetch(cid, body) {
+  if (!tg.initData) return null;
+  try {
+    const r = body
+      ? await fetch('/webapp/api/admin/personality?init_data=' + encodeURIComponent(tg.initData), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ character_id: cid }, body)) })
+      : await fetch('/webapp/api/admin/personality?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(cid));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch (e) { return null; }
+}
+async function loadPersona(c) {
+  const box = document.getElementById('charPersona');
+  if (!box || !c || !c.id) return;
+  const j = await personaFetch(c.id, null);
+  if (!j || CHARPAGE !== c) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  renderPersona(c, j);
+}
+function renderPersona(c, j) {
+  const box = document.getElementById('charPersona');
+  const cur = PERSONA.scope === 'global' ? (j.global || j.active || j.default) : (j.admin_only || j.active || j.default);
+  let h = '<button class="msub" id="perToggle" type="button">🛠 Админ: изменить характер' + (j.active ? ' · свой (' + (j.active_scope === 'global' ? 'для всех' : 'только я') + ')' : '') + '</button>';
+  if (PERSONA.open) {
+    h += '<div class="msubs_in" style="margin-top:8px"><div class="mh">Быстрые пресеты</div><div>' +
+      (j.presets || []).map(o => '<button class="msub perpreset" data-v="' + esc(o.id) + '" type="button">' + esc(o.title) + '</button>').join('') + '</div>' +
+      '<div class="mh">Характер и манера общения</div>' +
+      '<textarea id="perText" rows="6" maxlength="2000" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font:inherit">' + esc(cur || '') + '</textarea>' +
+      '<div class="mh">Область</div>' +
+      '<button class="msub perscope' + (PERSONA.scope === 'admin_only' ? ' on' : '') + '" data-v="admin_only" type="button">👤 Только для меня (тест)</button>' +
+      '<button class="msub perscope' + (PERSONA.scope === 'global' ? ' on' : '') + '" data-v="global" type="button">🌍 Для всех</button>' +
+      '<button class="go" id="perSave" type="button">Сохранить</button>' +
+      '<button class="msub" id="perReset" type="button">Сбросить к дефолту</button></div>';
+  }
+  box.innerHTML = h;
+  document.getElementById('perToggle').onclick = () => { PERSONA.open = !PERSONA.open; renderPersona(c, j); };
+  box.querySelectorAll('.perpreset').forEach(b => b.onclick = () => {
+    const o = (j.presets || []).find(x => x.id === b.dataset.v);
+    if (o) document.getElementById('perText').value = o.text;
+  });
+  box.querySelectorAll('.perscope').forEach(b => b.onclick = () => {
+    const t = document.getElementById('perText'); const keep = t ? t.value : '';
+    PERSONA.scope = b.dataset.v; renderPersona(c, j);
+    const t2 = document.getElementById('perText'); if (t2 && keep) t2.value = keep;
+  });
+  const sv = document.getElementById('perSave');
+  if (sv) sv.onclick = async () => {
+    const r = await personaFetch(c.id, { action: 'save', scope: PERSONA.scope, text: document.getElementById('perText').value });
+    if (!r) { toast(L.reply_err); return; }
+    toast('Сохранено'); renderPersona(c, r);
+  };
+  const rs = document.getElementById('perReset');
+  if (rs) rs.onclick = async () => {
+    const r = await personaFetch(c.id, { action: 'reset', scope: PERSONA.scope });
+    if (!r) { toast(L.reply_err); return; }
+    toast('Сброшено к дефолту'); renderPersona(c, r);
+  };
 }
 
 // V3.134.0: «💔 Уведи её», «💍 Предложение и свадьба», «🌱 После развода»,
@@ -7224,8 +7287,14 @@ function renderPhotoScenes(j) {
   let html = '<div class="featlist">';
   if (worldOn() && (WORLD.scenes || []).length) {
     // V3.75.2: in «Мой мир» only the world's own places (2 ordinary + 2 private 18+).
-    html += (WORLD.scenes || []).map(sc => '<div class="featitem" data-wscene="' + esc(sc.id) + '" data-priv="' + (sc.private ? '1' : '0') + '">'
-      + '<div class="fem">' + esc(sc.emoji) + '</div><div class="fet"><div class="fen">' + esc(sc.name) + '</div></div></div>').join('') + '</div>';
+    const _wsc = (sc) => '<div class="featitem" data-wscene="' + esc(sc.id) + '" data-priv="' + (sc.private ? '1' : '0') + '">'
+      + '<div class="fet"><div class="fen">' + esc(((sc.emoji ? sc.emoji + ' ' : '') + sc.name)) + '</div></div></div>';
+    const _grid = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 8px">';
+    const _reg = (WORLD.scenes || []).filter(sc => !sc.private), _prv = (WORLD.scenes || []).filter(sc => sc.private);
+    html = '<div class="featlist">';
+    if (_reg.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Образы мира' : 'World looks') + '</div>' + _grid + _reg.map(_wsc).join('') + '</div>';
+    if (_prv.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Приват 18+' : 'Private 18+') + '</div>' + _grid + _prv.map(_wsc).join('') + '</div>';
+    html += '</div>';
     box.innerHTML = html;
     box.querySelectorAll('[data-wscene]').forEach(el => el.addEventListener('click', () => {
       closeFeature();

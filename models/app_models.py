@@ -1159,3 +1159,15 @@ class UserWorld(Base):
     lang: Mapped[str] = mapped_column(String(4), default="ru")
     started_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class CharacterPersonalityOverride(Base):
+    """V3.75.6: admin-edited personality of a heroine. scope 'global' = every user, 'admin_only' = admin chats only
+    (a test before the roll-out). One row per (character, scope). Table is auto-created by create_all."""
+    __tablename__ = "character_personality_overrides"
+    __table_args__ = (UniqueConstraint("character_id", "scope", name="uq_personality_override"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    scope: Mapped[str] = mapped_column(String(12), nullable=False)
+    custom_personality: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

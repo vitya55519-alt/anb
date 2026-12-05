@@ -36,7 +36,9 @@ WORLD_EXPLICIT_RULE = ('In intimate and uncensored scenes too, her clothes, bed,
                        'glamorous world outfits and the same era-true places.')
 ANTI_MODERN_NEGATIVE = ('modern clothes, modern lingerie, modern bra, lace bra, wristwatch, watch, zipper, latex, '
                         'pantyhose, nylon tights, jeans, sneakers, modern glass, tumbler, smartphone, electricity, '
-                        'modern room, car, modern hairstyle')
+                        'modern room, car, modern hairstyle, handbag, purse, shoulder bag, modern coat, trench coat, '
+                        'overcoat, jacket, blazer, modest closed dress, high neckline, conservative clothing, '
+                        'modern leather boots')
 GLAMOUR_POSITIVE = ('flawless glowing skin, gorgeous seductive face, well-groomed hair, stylish fitted outfit, '
                     'cinematic glamour lighting, Hollywood action heroine aesthetic')
 ZOMBIE_OUTFIT = ('tight slightly ripped crop top showing cleavage, tight distressed denim shorts, leather thigh '
@@ -182,6 +184,7 @@ def _view(row) -> dict | None:
         'outfits': list(cfg.get('custom_outfits_en') or []) if custom else list(base['outfits']),
         'locations': list(cfg.get('custom_locations_en') or []) if custom else list(base['locations']),
         'quick_buttons': list(cfg.get('quick_buttons') or []),
+        'custom_scenes': list(cfg.get('custom_scenes') or []) if custom else [],
         'hairstyle': str(cfg.get('custom_hairstyle_en') or '') if custom else '',
         'msg_count': int(row.msg_count or 0),
     }
@@ -289,11 +292,24 @@ def parse_custom_config(raw: str) -> dict:
         d = {}
     return {
         'custom_outfits_en': [str(x)[:160] for x in (d.get('custom_outfits_en') or [])][:4],
-        'custom_locations_en': [str(x)[:120] for x in (d.get('custom_locations_en') or [])][:3],
+        'custom_locations_en': [str(x)[:120] for x in (d.get('custom_locations_en') or [])][:8],
+        'custom_scenes': _clean_scenes(d.get('custom_scenes')),
         'is_historical': bool(d.get('is_historical')),
         'custom_hairstyle_en': str(d.get('custom_hairstyle_en') or '')[:140],
         'quick_buttons': [str(x)[:40] for x in (d.get('quick_buttons') or [])][:2],
     }
+
+
+def _clean_scenes(raw) -> list[dict]:
+    """6-8 photo scenes of a custom world: {label (user language, leading emoji), prompt (English), private}."""
+    out = []
+    for x in (raw if isinstance(raw, list) else []):
+        if not isinstance(x, dict):
+            continue
+        label, prompt = str(x.get('label') or '').strip()[:40], str(x.get('prompt') or '').strip()[:160]
+        if label and prompt:
+            out.append({'label': label, 'prompt': prompt, 'private': bool(x.get('private'))})
+    return out[:8]
 
 
 async def generate_custom_config(text: str, lang: str = 'ru') -> dict:
@@ -301,12 +317,14 @@ async def generate_custom_config(text: str, lang: str = 'ru') -> dict:
     from services.llm_provider_service import generate_text
     sys = ('You design a story setting for an adult roleplay photo series (all characters are adults). Reply with ONLY '
            'a JSON object with keys: custom_outfits_en (3-4 sexy, glamorous outfits strictly true to this era, '
-           'English), custom_locations_en (2-3 locations of the era, English), is_historical (true if the setting '
+           'English), custom_locations_en (6-8 locations of the era, English), custom_scenes (6-8 photo scenes of this world: '
+           'an array of objects {label: short button label with one leading emoji, prompt: English place description, '
+           'private: false for 3-4 ordinary places and true for 3-4 intimate private places like a bedchamber, bath or candlelit room}), is_historical (true if the setting '
            'predates modern technology), custom_hairstyle_en (one era-true sexy hairstyle, English, max 15 words), quick_buttons (2 short location button labels in '
            + ('English' if lang == 'en' else 'Russian') + ', each with one leading emoji).')
     try:
         r = await generate_text([{'role': 'system', 'content': sys}, {'role': 'user', 'content': (text or '')[:200]}],
-                                max_tokens=500, temperature=0.7, purpose='my_world_config')
+                                max_tokens=900, temperature=0.7, purpose='my_world_config')
         cfg = parse_custom_config(getattr(r, 'text', '') or str(r))
     except Exception:
         _log.warning('my_world custom config failed', exc_info=True)
