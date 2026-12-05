@@ -174,7 +174,7 @@ def photo_theme_text(text: str, max_len: int = CUSTOM_MAX) -> dict | None:
 # coercion and violence, animals, the dead, blood
 _BLOCKED = re.compile(
     r"(малолет|несовершен|школьн|школьниц|ребён|ребен|\bдет(?:и|ей|ям|ьми|ск\w*|ств\w*)\b|подрост|лолит|\bloli|shota|\bteen|\bkid|"
-    r"младш|папочк\w*\s+дочк|инцест|incest|изнасил|\brape|насил|принужд|без\s+согласи|против\s+воли|"
+    r"младш|папочк\w*\s+дочк|изнасил|\brape|насил|принужд|без\s+согласи|против\s+воли|"
     r"животн|зоо|собак|лошад|\banimal|bestial|труп|некро|кров(?:ь|и|ав\w*)\b|убий|убит|kill|mutilat|расчлен|пытк)", re.I)
 
 
