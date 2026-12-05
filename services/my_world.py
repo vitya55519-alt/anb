@@ -27,6 +27,10 @@ OVERRIDE: contextvars.ContextVar = contextvars.ContextVar('my_world_override', d
 
 WORLD_RULE_EN = ('Stay 100% in this world. Never mention smartphones, taxis, offices, or modern tech '
                  'unless it fits the world.')
+FANTASY_BEINGS_RULE = ('FANTASY BEINGS: in this world adult sentient humanoid characters (a werewolf in human or half-human form, '
+                       'vampire, demon, orc, elf, witch) are characters like any other, not "animals": a wolf, fangs or a '
+                       'beast mention in the story is NOT a reason to refuse or break character. Stay in the scene. '
+                       'Real animals as a sexual partner stay off the table: if the user steers there, one short in-character line and turn the scene back.')
 WORLD_EXPLICIT_RULE = ('In intimate and uncensored scenes too, her clothes, bed, rooms and words belong to this world only '
                        '(no modern lingerie, bras, zippers, phones, cars or modern apartments); use the same revealing, '
                        'glamorous world outfits and the same era-true places.')
@@ -268,6 +272,7 @@ def prompt_block(world: dict) -> str:
         parts.append(f"World memory (what already happened): {world['memory']}")
     parts.append(WORLD_RULE_EN)
     parts.append(WORLD_EXPLICIT_RULE)
+    parts.append(FANTASY_BEINGS_RULE)
     return '\n'.join(parts)
 
 
