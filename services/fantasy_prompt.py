@@ -25,6 +25,8 @@ SYSTEM = (
     "- Translate ONLY what is in INPUT. Never invent extra objects, people, clothes, dialogue, or story.\n"
     "- Keep PROMPT short (20-45 words), strictly visual third-person English (pose, angle, exact clothes or nudity, "
     "place, lighting).\n"
+    "- Never mention a photo, reference or picture in PROMPT, and never describe her face, hair or figure.\n"
+    "- Mention clothes or nudity ONLY if INPUT does; otherwise leave her outfit out.\n"
     "- Never censor adult slang or 18+. Drop any minor, animal, violence or force element and keep the rest.\n"
     "- Output ONLY 3 lines and nothing else:\n"
     "PROMPT: <english visual prompt>\nNEG: <english negative tags>\nNSFW: <yes or no>"
@@ -48,7 +50,7 @@ SHOTS = [
      "breasts and body, steamy glass, warm moody light, medium shot, raw candid photo",
      "clothes, bra, panties, swimsuit, bad anatomy, deformed hands, extra limbs", "yes"),
     ("делает минет мужчине", "none",
-     "naked woman kneeling in front of a standing man seen only from the waist down, her lips wrapped around his erect "
+     "woman kneeling in front of a standing man seen only from the waist down, her lips wrapped around his erect "
      "penis, looking up at camera, close-up side view, soft bedroom light, raw candid photo",
      "clothes, bra, panties, extra penises, extra limbs, bad anatomy, deformed hands, fused fingers", "yes"),
     ("в кожаной броне в пещере с факелом", "dark_fantasy",
@@ -69,7 +71,20 @@ def _clean(s: str) -> str:
     return ' '.join(s.split()).strip(' ,.;')
 
 
-def parse_reply(raw: str) -> dict | None:
+_NUDE_WORDS = re.compile(r'голая|голой|голую|гола\b|без одежды|раздет|обнаж|топлес|нагая|нагой|nude|naked|topless', re.I)
+_CLOTHES_WORDS = re.compile(r'платье|юбк|футболк|майк|блуз|рубашк|костюм|белье|бельё|лифчик|трус|чулк|корсет|купальник|джинс|шорт|'
+                            r'халат|пижам|плащ|куртк|форм[аеуы]|наряд|одежд|dress|skirt|shirt|lingerie|bikini|stockings|corset', re.I)
+_REF_TALK = re.compile(r'\b(?:using|based on|from|as)\s+(?:the|a)\s+(?:photo|picture|image|reference)[^,.]*[,.]?\s*', re.I)
+_LOOK_TALK = re.compile(r'\b(?:naked|nude|completely naked|fully naked)\s+(?=woman|girl|her)', re.I)
+
+
+def keeps_outfit(raw_text: str) -> bool:
+    """True when the user named neither nudity nor clothes: she keeps the outfit of the reference photo."""
+    t = raw_text or ''
+    return not (_NUDE_WORDS.search(t) or _CLOTHES_WORDS.search(t))
+
+
+def parse_reply(raw: str, keep_outfit: bool = False) -> dict | None:
     """PROMPT / NEG / NSFW lines -> dict, or None when the answer is not a clean converter output."""
     raw = raw or ''
     m = re.search(r'PROMPT:\s*(.+)', raw)
@@ -78,7 +93,9 @@ def parse_reply(raw: str) -> dict | None:
     # voice check on the raw line: quotes and *actions* are stripped later, a first-person line is a roleplay slip
     if _BAD_VOICE.search(re.sub(r"\*[^*]*\*", ' ', m.group(1))):
         return None
-    prompt = _clean(m.group(1))
+    prompt = _clean(_REF_TALK.sub(' ', m.group(1)))
+    if keep_outfit:
+        prompt = _clean(_LOOK_TALK.sub('', prompt))
     words = prompt.split()
     if len(words) < 5 or len(words) > 70:
         return None
@@ -108,7 +125,7 @@ async def enhance_fantasy_prompt(text: str, *, anchor: str = '', world: str = ''
         r = await asyncio.wait_for(generate_text(
             build_messages(text, world), max_tokens=MAX_TOKENS, temperature=TEMPERATURE,
             top_p=TOP_P, purpose='opening'), TIMEOUT_S)
-        out = parse_reply(getattr(r, 'text', ''))
+        out = parse_reply(getattr(r, 'text', ''), keep_outfit=keeps_outfit(text))
     except Exception as exc:
         logger.warning('[FANTASY_FINAL] converter failed (%s), old prompt route', type(exc).__name__)
         return None
@@ -117,8 +134,9 @@ async def enhance_fantasy_prompt(text: str, *, anchor: str = '', world: str = ''
         return None
     final = f'{anchor.strip().rstrip(".,")}, {out["prompt_en"]}' if anchor else out['prompt_en']
     out['final_prompt'] = final
-    logger.info('[FANTASY_FINAL] raw=%r -> final_prompt=%r | neg=%r | nsfw=%s',
-                text[:200], final[:500], out['negative_prompt_en'][:200], out['is_explicit'])
+    out['keep_outfit'] = keeps_outfit(text)
+    logger.info('[FANTASY_FINAL] raw=%r -> final_prompt=%r | neg=%r | nsfw=%s | keep_outfit=%s',
+                text[:200], final[:500], out['negative_prompt_en'][:200], out['is_explicit'], out['keep_outfit'])
     if telegram_id:
         _LAST[int(telegram_id)] = out
     return out

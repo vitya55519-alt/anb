@@ -16724,7 +16724,8 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             if pooled:
                 data, mime, ext = pooled
             elif req is not None and (req.location or req.customized) and scene == 'selfie':
-                _q = await _qwen_scene_photo(telegram_id, character_id, _change_from_request(req))
+                _q = await _qwen_scene_photo(telegram_id, character_id, _change_from_request(req),
+                                             keep_outfit=not getattr(req, 'clothing', ''))
                 if _q:
                     data, mime, ext = _q
                 else:
@@ -20911,7 +20912,8 @@ async def _qwen_source_url(telegram_id: int, character_id: str, frame_name: str 
     return f'{PUBLIC_BASE_URL}/webapp/photo/{character_id}?i=0'
 
 
-async def _qwen_scene_photo(telegram_id: int, character_id: str, change_en: str, frame_name: str = ''):
+async def _qwen_scene_photo(telegram_id: int, character_id: str, change_en: str, frame_name: str = '',
+                           keep_outfit: bool = False):
     """V3.77: «Фантазия» and the chat photo by his words go through Qwen Image Edit Spicy first: one source photo of her
     plus one instruction. Returns (bytes, mime, ext) or None, so the caller falls back to the Seedream route."""
     from config import SPICYAPI_EDIT_MODEL
@@ -20921,9 +20923,12 @@ async def _qwen_scene_photo(telegram_id: int, character_id: str, change_en: str,
     try:
         from services.private_photo_service import _spicyapi_render, spicyapi_last_error
         src = await _qwen_source_url(telegram_id, character_id, frame_name)
-        prompt = ('EDIT THE REFERENCE PHOTO: show the same adult woman (25+) with the identical face, hair colour, body and '
-                  'large natural bust, and change the scene as follows: ' + change_en +
-                  '. Photorealistic, natural skin, five fingers on each hand, no phone in frame.')
+        prompt = ('EDIT THE REFERENCE PHOTO. Keep the same adult woman (25+) exactly: identical face, eyes, hairstyle, hair colour, '
+                  'skin tone, body shape and large natural bust'
+                  + (', and the exact outfit she wears in the reference photo, unchanged (only moved or pulled aside as the action needs)'
+                     if keep_outfit else '')
+                  + '. Change only the pose, action, camera angle and setting as follows: ' + change_en.rstrip('. ') +
+                  '. Photorealistic, natural skin, sharp focus, correct anatomy, five fingers on each hand.')
         data = await _spicyapi_render(SPICYAPI_EDIT_MODEL, prompt, [src], scene='qwen_scene', breaker=False)
         if data:
             return data, 'image/jpeg', 'jpg'
@@ -21039,6 +21044,7 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
                 from services import spend_service as _ss
                 _ss.set_spend_user(telegram_id)
                 _change = ''
+                _keep = False
                 try:
                     from services import fantasy_prompt as _fp, my_world as _mw
                     _w = await asyncio.to_thread(_mw.get_world, telegram_id, character_id)
@@ -21049,11 +21055,13 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
                         text, anchor='', world=_wn, telegram_id=telegram_id)
                     if _d:
                         _change = _fp.with_negative(_d['final_prompt'], _d['negative_prompt_en'])
+                        _keep = bool(_d.get('keep_outfit'))
                 except Exception:
                     logger.warning('fantasy director failed user=%s', telegram_id, exc_info=True)
                 if not _change:
                     _change = await fantasy_service.translate_prompt(text, character_id)
-                _q = await _qwen_scene_photo(telegram_id, character_id, _change, frame_name)
+                _q = await _qwen_scene_photo(telegram_id, character_id, _change, frame_name,
+                                             keep_outfit=_keep)
                 if _q:
                     data, mime, ext = _q
                     _HOT_MEDIA_HINT[telegram_id] = ('spicyapi', SPICYAPI_QWEN_EDIT_COST_USD)
