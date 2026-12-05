@@ -62,7 +62,7 @@ def test_seedream_tags_zombie_medieval_default():
     mw.set_world(tg, 'a_01', 'zombie')
     mw.activate(tg, 'a_01')
     z = sp.finalize(base)
-    assert 'Hollywood action heroine aesthetic' in z and 'tight distressed denim shorts' in z
+    assert 'Hollywood action heroine aesthetic' in z and any(o in z for t in __import__('services.my_world_wear', fromlist=['x']).OUTFIT_TIERS['zombie'] for o in t)
     assert 'dirty face, muddy skin' in z and 'modern clothes' not in z
     assert sp.finalize(z).count('Hollywood action heroine') == 1
     mw.set_world(tg, 'a_01', 'medieval')

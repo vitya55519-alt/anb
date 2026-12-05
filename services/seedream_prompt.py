@@ -134,6 +134,9 @@ def finalize(prompt: str) -> str:
                 if not _edit:
                     from services import my_world_wear
                     t = my_world_wear.scrub_modern(t, keep_outfit=_w.get('world_id') == 'zombie')
+                    if not my_world.PRIVATE_SCENE.get():
+                        # dressed scene: the level rules talk about lingerie outlines and bodycon dresses — the tier outfit replaces them
+                        t = '\n'.join(l for l in t.split('\n') if not l.startswith(('Relationship visual level', 'LEVEL VISUAL')))
                 _pos, extra_neg = my_world.photo_tags(_w, edit=_edit, duo=('TWO WOMEN IN FRAME' in t or 'BOTH of them' in t))
                 if _pos:
                     t = t.rstrip() + '\n' + _pos
