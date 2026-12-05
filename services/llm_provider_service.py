@@ -211,6 +211,7 @@ async def generate_text(
     temperature: float = 0.9,
     purpose: str = 'dialogue',
     stop: list[str] | None = None,
+    top_p: float | None = None,
 ) -> LLMResult:
     """One provider, two attempts: прямой MiniMax → авто-повтор → пусто.
 
@@ -265,6 +266,8 @@ async def generate_text(
             # V3.167.3: думать меньше — с первого запроса, а не только с повтора.
             if effort_supported and MINIMAX_DIALOGUE_EFFORT:
                 mm_kwargs['reasoning_effort'] = MINIMAX_DIALOGUE_EFFORT
+        if top_p is not None and purpose != 'dialogue':
+            mm_kwargs['top_p'] = float(top_p)  # V3.77.3: the fantasy converter runs nearly greedy
         if stop:
             mm_kwargs['stop'] = stop
         # V3.63.4: M3 spends its reasoning inside the same answer budget — short
