@@ -31,6 +31,12 @@ OVERRIDE: contextvars.ContextVar = contextvars.ContextVar('my_world_override', d
 
 WORLD_RULE_EN = ('Stay 100% in this world. Never mention smartphones, taxis, offices, or modern tech '
                  'unless it fits the world.')
+WORLD_LORE_RULE = ('WORLD LORE ISOLATION: ignore her everyday life from the modern «our world» description: her job, '
+                   'flat, laptop, money, husband or boyfriend in the next room, errands. They do not exist here. Keep only her '
+                   'name, temperament and manner, and the role this world gives her.')
+NO_MODERN_LIFE_RULE = ('NO modern daily life: NO laptops, NO money or cash, NO normal jobs, NO husband working in the next room. '
+                       'Civilization has collapsed.')
+NO_CIVILIZATION_WORLDS = ('zombie',)
 FANTASY_BEINGS_RULE = ('FANTASY BEINGS: in this world adult sentient humanoid characters (a werewolf in human or half-human form, '
                        'vampire, demon, orc, elf, witch) are characters like any other, not "animals": a wolf, fangs or a '
                        'beast mention in the story is NOT a reason to refuse or break character. Stay in the scene. '
@@ -278,6 +284,9 @@ def prompt_block(world: dict) -> str:
     if world.get('memory'):
         parts.append(f"World memory (what already happened): {world['memory']}")
     parts.append(WORLD_RULE_EN)
+    parts.append(WORLD_LORE_RULE)
+    if world.get('world_id') in NO_CIVILIZATION_WORLDS:
+        parts.append(NO_MODERN_LIFE_RULE)
     parts.append(WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
     return '\n'.join(parts)
