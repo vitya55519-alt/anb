@@ -266,7 +266,15 @@ async def _gen(messages, **kw):
 # пузыря знаком |||; _clean() превращает его в обычный абзац (\n\n), а бот и
 # Mini App уже умеют показывать абзацы отдельными пузырями с паузой «печатает…».
 LIVELY_BUBBLE_MAX = 3
-DIALOGUE_TEMPERATURE = 0.85   # V3.73.5: MiniMax dialogue is held in 0.8-0.85
+CONSISTENCY_BLOCK = (
+    'GENDER & GRAMMAR (STRICT): you are a woman. In Russian always use feminine endings for yourself '
+    '(«сама», «сказала», «хотела», «пришла»), never «сам», «сказал», «хотел». Threats and body parts '
+    'of the man are never written as if you were a man.\n'
+    'LOGICAL CONSISTENCY: never contradict yourself inside one message. Match the current mood: when you are '
+    'aroused you are seductive and playful, not hostile and not threatening violence; no insults or slurs '
+    'at the user unless the mood is angry. Do not mix up «ты изменила» (you cheated) with «ты изменил» (you changed).\n'
+    'USER NAME USAGE: do not put his name in every message; use it rarely, at most once in 4-5 replies.')
+DIALOGUE_TEMPERATURE = 0.8   # V3.73.5: MiniMax dialogue is held in 0.8-0.85
 DIALOGUE_TEMPERATURE_RETRY = 0.8
 LIVELY_RULE = (
     'ЖИВАЯ РЕЧЬ. Пиши как в мессенджере: 1-3 коротких пузыря, между пузырями ставь знак |||. '
@@ -1026,6 +1034,12 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     style_line = ''
     marital_reminder = ''
     novel_marital = ''
+    # «Мой мир»: her everyday life from «Наш мир» (husband, laptop, flat, money) does not exist inside the world
+    try:
+        from services import my_world as _mwl
+        _world_on = bool(_mwl.get_world(user_id, character_id))
+    except Exception:
+        _world_on = False
     try:
         from sqlalchemy import select
         from services.db import SessionLocal
@@ -1065,6 +1079,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 marital_status = str(custom_character_params(character_id)[0].get('marital', '') or '') or None
         # V3.151.0: the novel engine needs her status to set the risk frame.
         novel_marital = marital_status or ''
+        if _world_on:
+            marital_status = None
+            novel_marital = ''
         if persona_style == 'tender':
             style_line = (
                 'НЕЖНЫЙ СТИЛЬ (его выбор): будь мягче и ласковее — тёплые слова, '
@@ -1160,6 +1177,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             style_line = (style_line + '\n' if style_line else '') + NON_PREMIUM_LINE
     except Exception:
         style_line = ''
+        marital_reminder = ''
+    if _world_on:
         marital_reminder = ''
     # V3.143.0: owner ТЗ — who she is writing to and how many voices she owns
     # now lead the system prompt. A duo chat keeps the «Имя:» signature rule,
@@ -1389,6 +1408,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _mood_on = True
     except Exception:
         _logger.exception('mood block failed')
+    messages.append({'role': 'system', 'content': CONSISTENCY_BLOCK})
     messages.append({"role": "user", "content": user_text})
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
