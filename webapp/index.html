@@ -2051,7 +2051,7 @@
     <!-- V3.78.0: «🎬 Сюжеты» — Premium role-play storylines -->
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
     <!-- V3.75.0: «🌍 Мой мир» row between storylines and fantasies -->
-    <button type="button" class="charblock" id="charWorld" style="display:none;width:100%;text-align:left;white-space:normal"><span id="charWorldLbl"></span> <span id="charWorldVal" style="opacity:.7"></span></button>
+    <div class="charblock foldable fold" id="charWorld" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charWorldLbl"></span><span class="pv" id="charWorldVal"></span></div></div>
     <!-- V3.157.0: «🏆 Трофеи Страсти» — the six fantasies this pair lived through -->
     <div class="charblock foldable fold" id="charTrophies" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charTrophiesLbl"></span><span class="pv" id="charTrophiesVal"></span></div><div class="pbody"><div class="trow" id="charTrophyRow"></div><div class="tnote" id="charTrophyNote"></div></div></div>
     <div class="charblock" id="charPov" style="display:none"></div>
@@ -4080,8 +4080,38 @@ function wdItem(id) {
   for (const sec of (WD ? WD.sections : [])) for (const it of sec.items) if (it.id === id) return it;
   return null;
 }
+function worldOn() { return !!(WORLD && WORLD.id && WORLD.id !== 'default'); }
+// V3.75.2: inside «Мой мир» the wardrobe is a plain list of the world's outfits (no modern pictures).
+function renderWorldWardrobe() {
+  document.getElementById('wdMoodV').textContent = WD.mood_label + ' · ' + WD.mood;
+  document.getElementById('wdMoodBar').style.width = Math.max(4, Math.min(100, WD.mood)) + '%';
+  document.getElementById('wdTabWear').classList.toggle('on', true);
+  document.getElementById('wdTabRoom').classList.toggle('on', false);
+  const items = WORLD.wardrobe || [];
+  document.getElementById('wdList').innerHTML = '<div class="featlist">' + items.map(it => '<button type="button" class="plotitem" data-wo="' + esc(it.id) + '">'
+    + '<span class="pe">' + esc(it.emoji) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + esc(String(it.price)) + ' \ud83c\udf51</div></span></button>').join('') + '</div>';
+  document.getElementById('wdAct').innerHTML = '<div class="cap-sub">' + esc(L.wd_pick) + '</div>';
+  document.querySelectorAll('#wdList [data-wo]').forEach(b => b.onclick = async () => {
+    const it = items.find(x => x.id === b.dataset.wo);
+    if (!it || !CHAT) return;
+    document.querySelectorAll('#wdList [data-wo]').forEach(x => x.disabled = true);
+    try {
+      const r = await fetch('/webapp/api/world/outfit?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: CHAT.id, outfit_id: it.id }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 402) { toast(needPeaches(j.cost || it.price)); quickBuy('peaches'); return; }
+      if (!j.ok) { toast(L.reply_err); return; }
+      document.getElementById('wdSheet').style.display = 'none';
+      celebrate(['\ud83d\udc57', '\ud83d\udc97', '\u2728']);
+      if (typeof loadMe === 'function') loadMe();
+      waitForDatePhoto(CHAT.id, L.wd_wait);
+    } catch (e) { toast(L.reply_err); }
+    finally { document.querySelectorAll('#wdList [data-wo]').forEach(x => x.disabled = false); }
+  });
+}
 function renderWardrobe() {
   if (WD_TAB === 'room') { renderHome(); return; }
+  if (worldOn() && (WORLD.wardrobe || []).length) { renderWorldWardrobe(); return; }
   document.getElementById('wdMoodV').textContent = WD.mood_label + ' · ' + WD.mood;
   document.getElementById('wdMoodBar').style.width = Math.max(4, Math.min(100, WD.mood)) + '%';
   document.getElementById('wdTabWear').classList.toggle('on', WD_TAB === 'wear');
@@ -6624,7 +6654,7 @@ async function requestMedia(kind, scene, opts) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: chatId, kind: kind, scene: scene || '', joint: !!opts.joint,
-                             nudge: opts.nudge || '', theme_text: opts.theme_text || '' }),
+                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '' }),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 402) {
@@ -6748,7 +6778,7 @@ function moodReconcileBtn(show, chatId) {
   box.insertAdjacentHTML('beforeend', '<div class="chat-offer" data-mood-reconcile="1"><button type="button" class="mchip on">' +
     esc('💐 Помириться · ' + price + ' 🍑') + '</button></div>');
   const b = box.lastElementChild.querySelector('button');
-  b.addEventListener('click', () => { moodSendGift('bouquet', chatId); });
+  b.addEventListener('click', () => { moodSendGift(worldReconcileGift(), chatId); });
   box.scrollTop = box.scrollHeight;
 }
 const MOOD_RANK = { angry: 0, offended: 1, calm: 2, happy: 3, aroused: 4 };
@@ -6873,14 +6903,14 @@ function moodModalDraw() {
   if (!w || !card || !CHAT) return;
   const m = (MOOD && MOOD.mood) || { score: 0, state: 'calm' };
   let price = 50;
-  ((MOOD && MOOD.gifts) || []).forEach(g => { if (g.id === 'bouquet') price = g.peaches; });
+  ((MOOD && MOOD.gifts) || []).forEach(g => { if (g.id === worldReconcileGift()) price = g.peaches; });
   card.innerHTML = moodModalHtml(m, CHAT.name, !!(MOOD && MOOD.is_admin), price);
   const id = CHAT.id;
   document.getElementById('mmClose').addEventListener('click', moodModalClose);
   const act = document.getElementById('mmAct');
   act.addEventListener('click', () => {
     moodModalClose();
-    if (act.dataset.mmAct === 'gift') openCapSheet('gifts', 'chip'); else moodSendGift('bouquet', id);
+    if (act.dataset.mmAct === 'gift') openCapSheet('gifts', 'chip'); else moodSendGift(worldReconcileGift(), id);
   });
   card.querySelectorAll('[data-mm-set]').forEach(b => b.addEventListener('click', async () => {
     const { j } = await moodPost('/webapp/api/mood', { character_id: id, action: 'set', state: b.dataset.mmSet });
@@ -7192,6 +7222,17 @@ function renderPhotoScenes(j) {
   const byId = {};
   (j.items || []).forEach(it => { byId[it.id] = it; });
   let html = '<div class="featlist">';
+  if (worldOn() && (WORLD.scenes || []).length) {
+    // V3.75.2: in «Мой мир» only the world's own places (2 ordinary + 2 private 18+).
+    html += (WORLD.scenes || []).map(sc => '<div class="featitem" data-wscene="' + esc(sc.id) + '" data-priv="' + (sc.private ? '1' : '0') + '">'
+      + '<div class="fem">' + esc(sc.emoji) + '</div><div class="fet"><div class="fen">' + esc(sc.name) + '</div></div></div>').join('') + '</div>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-wscene]').forEach(el => el.addEventListener('click', () => {
+      closeFeature();
+      requestMedia('photo', el.dataset.priv === '1' ? 'personal' : 'selfie', { joint: featJoint, world_scene: el.dataset.wscene });
+    }));
+    return;
+  }
   SCENE_GROUPS.forEach(g => {
     // V3.75.0: outside the real world the modern places (cafe, gym, office, yoga…) are hidden.
     if (WORLD && WORLD.id && WORLD.id !== 'default' && ['everyday', 'evening', 'places'].includes(g.key)) return;
@@ -10320,6 +10361,7 @@ document.getElementById('heatSheet').addEventListener('click', (e) => { if (e.ta
 
 // V3.75.0: «🌍 Мой мир» — world sheet, chat bar with the way back, card row.
 let WORLD = { id: 'default' };
+function worldReconcileGift() { return (WORLD && WORLD.id && WORLD.id !== 'default') ? 'w_flowers' : 'bouquet'; }
 function worldUrl(q) { return '/webapp/api/world?init_data=' + encodeURIComponent(tg.initData || '') + (q || ''); }
 async function loadWorld(cid, open) {
   try {
@@ -10351,13 +10393,14 @@ function applyWorldBar(w) {
         body: JSON.stringify({ character_id: CHAT.id, guest_id: guest, world_id: 'default' }) });
     } catch (e) {}
     applyWorldBar(null);
+    if (typeof moodRefresh === 'function') moodRefresh(CHAT.id);
     toast(L.world_back);
   };
 }
 async function refreshWorldBar(cid) {
   const j = await loadWorld(cid, false);
   if (!CHAT || CHAT.id !== cid) return;
-  applyWorldBar(j ? j.world : null);
+  applyWorldBar(j ? Object.assign({}, j.world, { wardrobe: j.wardrobe || [], scenes: j.scenes || [], gifts: j.gifts || [] }) : null);
 }
 async function loadWorldRow(c) {
   const row = document.getElementById('charWorld');
@@ -10365,8 +10408,9 @@ async function loadWorldRow(c) {
   const j = await loadWorld(c.id, false);
   if (!j || !CHARPAGE || CHARPAGE.id !== c.id) return;
   document.getElementById('charWorldLbl').textContent = L.world_row;
-  document.getElementById('charWorldVal').textContent = '· ' + j.world.name;
+  document.getElementById('charWorldVal').textContent = j.world.name;
   row.style.display = '';
+  row.classList.add('fold');
   row.onclick = () => openWorldSheet(c);
 }
 async function openWorldSheet(chat) {

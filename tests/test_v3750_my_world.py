@@ -68,7 +68,7 @@ def test_seedream_tags_zombie_medieval_default():
     mw.set_world(tg, 'a_01', 'medieval')
     mw.activate(tg, 'a_01')
     m = sp.finalize(base)
-    assert 'modern clothes, jeans, sneakers, smartphone, electricity, modern room, car' in m
+    assert mw.ANTI_MODERN_NEGATIVE in m
     # an Undress edit keeps the reference photo's clothes and place: no new outfit line
     e = sp.finalize('EDIT THE REFERENCE PHOTO, keep everything.\ncompletely nude')
     assert 'OUTFIT' not in e and 'modern clothes' in e

@@ -17,6 +17,14 @@ GIFTS = {
     'berries':  {'emoji': '🍓', 'title': 'Клубника и игристое', 'peaches': 100, 'delta': 6, 'push_aroused': True},
     'jewelry':  {'emoji': '💎', 'title': 'Украшение', 'peaches': 150, 'delta': 10, 'set_score': 10, 'level_bonus': 6.0},
 }
+# V3.75.2: the same gifts, dressed for a «Мой мир» world (the modern coffee and sparkling are hidden there).
+WORLD_GIFTS = {
+    'w_wine':    {'emoji': '🍷', 'title': 'Кубок вина', 'peaches': 50, 'delta': 4, 'alias': 'wine'},
+    'w_flowers': {'emoji': '💐', 'title': 'Полевые цветы', 'peaches': 30, 'delta': 5, 'reconcile': True, 'min_up': 2, 'alias': 'bouquet'},
+    'w_jewel':   {'emoji': '💍', 'title': 'Золотое украшение', 'peaches': 150, 'delta': 10, 'set_score': 10, 'level_bonus': 6.0, 'alias': 'jewelry'},
+    'w_scarf':   {'emoji': '🧣', 'title': 'Шёлковый платок', 'peaches': 75, 'delta': 5, 'alias': 'berries'},
+}
+GIFTS.update(WORLD_GIFTS)
 RECONCILE_GIFT = 'bouquet'
 RECONCILE_PEACHES = GIFTS[RECONCILE_GIFT]['peaches']
 
@@ -66,12 +74,19 @@ def event_text(gift_id: str, res: dict) -> str:
             f'текущего разговора.]')
 
 
-def catalog() -> list[dict]:
-    return [{'id': k, 'emoji': v['emoji'], 'title': v['title'], 'peaches': v['peaches']} for k, v in GIFTS.items()]
+def catalog(world: dict | None = None, lang: str = 'ru') -> list[dict]:
+    if world:
+        from services import my_world_wear
+        en = {g[0]: g[3] for g in my_world_wear.WORLD_GIFTS}
+        return [{'id': k, 'emoji': v['emoji'], 'title': en[k] if lang == 'en' else v['title'], 'peaches': v['peaches']}
+                for k, v in WORLD_GIFTS.items()]
+    return [{'id': k, 'emoji': v['emoji'], 'title': v['title'], 'peaches': v['peaches']}
+            for k, v in GIFTS.items() if k not in WORLD_GIFTS]
 
 
 def reply_line(archetype: str, gift_id: str, rng=random) -> str:
     pool = REPLIES.get(archetype) or REPLIES['playful']
+    gift_id = GIFTS.get(gift_id, {}).get('alias', gift_id)
     return rng.choice(pool[gift_id])
 
 
