@@ -112,7 +112,7 @@ def test_chat_media_accepts_and_gates_the_scene():
     assert "requires_adult_confirmation(PhotoRequest(scene=scene)) and not is_adult_confirmed(telegram_id)" in CHAT_MEDIA
     assert "'error': 'adult_confirm'" in CHAT_MEDIA
     # V3.167.4: у ручки появился попутчик-гость, кадр зовёт его в аргументах.
-    assert 'await _webapp_media_photo(telegram_id, character_id, scene, guest_id)' in CHAT_MEDIA
+    assert 'await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene)' in CHAT_MEDIA
     # her caption is scene-flavored, like the bot's delivery
     assert 'random.choice(AUTO_CAPTIONS.get(scene' in CHAT_MEDIA
 
@@ -134,7 +134,7 @@ def test_frontend_photo_button_opens_the_scene_menu():
     # V3.166.10: кадр едет в тот диалог, из которого его заказали, а не в тот,
     # что открыт к моменту генерации.
     assert "body: JSON.stringify({ character_id: chatId, kind: kind, scene: scene || '', joint: !!opts.joint," in INDEX
-    assert "theme_text: opts.theme_text || '' })" in INDEX
+    assert "theme_text: opts.theme_text || '', world_scene: opts.world_scene || '' })" in INDEX
     # the 18+ gate is explained in the user's language
     assert "j.error === 'adult_confirm' ? L.adult_confirm_needed" in INDEX
     assert '.featgroup {' in INDEX
@@ -175,6 +175,7 @@ def _app_photo_namespace():
     assert {node.name for node in helpers} == names
     ns = {
         'PhotoRequest': SimpleNamespace,
+        '_world_ctx': lambda fn: fn,
         'PhotoGenerationError': RuntimeError,
         'bot': object(),
         'is_custom_character': Mock(return_value=False),

@@ -22,10 +22,17 @@ _log = logging.getLogger(__name__)
 DEFAULT = 'default'
 MEMORY_EVERY = 18          # messages between world_memory refreshes (15-20)
 WORLD_CTX: contextvars.ContextVar = contextvars.ContextVar('my_world_ctx', default=None)
+# a tapped wardrobe outfit / world scene for the NEXT render in this task: {'outfit': str, 'location': str}
+OVERRIDE: contextvars.ContextVar = contextvars.ContextVar('my_world_override', default=None)
 
 WORLD_RULE_EN = ('Stay 100% in this world. Never mention smartphones, taxis, offices, or modern tech '
                  'unless it fits the world.')
-ANTI_MODERN_NEGATIVE = 'modern clothes, jeans, sneakers, smartphone, electricity, modern room, car'
+WORLD_EXPLICIT_RULE = ('In intimate and uncensored scenes too, her clothes, bed, rooms and words belong to this world only '
+                       '(no modern lingerie, bras, zippers, phones, cars or modern apartments); use the same revealing, '
+                       'glamorous world outfits and the same era-true places.')
+ANTI_MODERN_NEGATIVE = ('modern clothes, modern lingerie, modern bra, lace bra, wristwatch, watch, zipper, latex, '
+                        'pantyhose, nylon tights, jeans, sneakers, modern glass, tumbler, smartphone, electricity, '
+                        'modern room, car, modern hairstyle')
 GLAMOUR_POSITIVE = ('flawless glowing skin, gorgeous seductive face, well-groomed hair, stylish fitted outfit, '
                     'cinematic glamour lighting, Hollywood action heroine aesthetic')
 ZOMBIE_OUTFIT = ('tight slightly ripped crop top showing cleavage, tight distressed denim shorts, leather thigh '
@@ -171,6 +178,7 @@ def _view(row) -> dict | None:
         'outfits': list(cfg.get('custom_outfits_en') or []) if custom else list(base['outfits']),
         'locations': list(cfg.get('custom_locations_en') or []) if custom else list(base['locations']),
         'quick_buttons': list(cfg.get('quick_buttons') or []),
+        'hairstyle': str(cfg.get('custom_hairstyle_en') or '') if custom else '',
         'msg_count': int(row.msg_count or 0),
     }
 
@@ -259,6 +267,7 @@ def prompt_block(world: dict) -> str:
     if world.get('memory'):
         parts.append(f"World memory (what already happened): {world['memory']}")
     parts.append(WORLD_RULE_EN)
+    parts.append(WORLD_EXPLICIT_RULE)
     return '\n'.join(parts)
 
 
@@ -277,6 +286,7 @@ def parse_custom_config(raw: str) -> dict:
         'custom_outfits_en': [str(x)[:160] for x in (d.get('custom_outfits_en') or [])][:4],
         'custom_locations_en': [str(x)[:120] for x in (d.get('custom_locations_en') or [])][:3],
         'is_historical': bool(d.get('is_historical')),
+        'custom_hairstyle_en': str(d.get('custom_hairstyle_en') or '')[:140],
         'quick_buttons': [str(x)[:40] for x in (d.get('quick_buttons') or [])][:2],
     }
 
@@ -287,7 +297,7 @@ async def generate_custom_config(text: str, lang: str = 'ru') -> dict:
     sys = ('You design a story setting for an adult roleplay photo series (all characters are adults). Reply with ONLY '
            'a JSON object with keys: custom_outfits_en (3-4 sexy, glamorous outfits strictly true to this era, '
            'English), custom_locations_en (2-3 locations of the era, English), is_historical (true if the setting '
-           'predates modern technology), quick_buttons (2 short location button labels in '
+           'predates modern technology), custom_hairstyle_en (one era-true sexy hairstyle, English, max 15 words), quick_buttons (2 short location button labels in '
            + ('English' if lang == 'en' else 'Russian') + ', each with one leading emoji).')
     try:
         r = await generate_text([{'role': 'system', 'content': sys}, {'role': 'user', 'content': (text or '')[:200]}],
@@ -349,17 +359,35 @@ def activate(telegram_id, character_id: str) -> dict | None:
     return w
 
 
-def photo_tags(world: dict | None, edit: bool = False) -> tuple[str, str]:
+def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tuple[str, str]:
     """(positive line, negative line) for a Seedream prompt in this world; ('', '') in the real world."""
     if not world:
         return '', ''
+    from services import my_world_wear as _w
     pos = [f"SETTING: {world['setting']}." if world.get('setting') else '', GLAMOUR_POSITIVE + '.']
-    if not edit:   # an Undress edit keeps the reference photo's own place and clothes — the same setting
-        if world['world_id'] == 'zombie':
-            pos.append('OUTFIT: ' + ZOMBIE_OUTFIT + '.')
+    if not edit:   # an Undress edit keeps the reference photo's own place, clothes and hair — the same setting
+        ov = OVERRIDE.get() or {}
+        if ov.get('outfit'):
+            outfit = ov['outfit']
+        elif world['world_id'] == 'zombie':
+            outfit = ZOMBIE_OUTFIT
         elif world.get('outfits'):
-            pos.append('OUTFIT (fits this world): ' + random.choice(world['outfits']) + '.')
-        if world.get('locations'):
+            outfit = random.choice(world['outfits'])
+        else:
+            outfit = ''
+        hair = _w.hairstyle(world)
+        if outfit:
+            pos.append(('OUTFIT (both women wear this, revealing and glamorous): ' if duo else 'OUTFIT (fits this world): ')
+                       + outfit + '.')
+        if hair:
+            pos.append(('HAIRSTYLE (both women, hair colour unchanged): ' if duo else 'HAIRSTYLE (hair colour unchanged): ')
+                       + hair + '.')
+        if duo:
+            pos.append('BOTH WOMEN keep their own faces from the references, with flawless glowing skin, a gorgeous '
+                       'seductive face and large natural breasts; neither looks plain or like a peasant.')
+        if ov.get('location'):
+            pos.append('LOCATION: ' + ov['location'] + '.')
+        elif world.get('locations'):
             pos.append('LOCATION: ' + random.choice(world['locations']) + '.')
     neg = []
     if world.get('historical'):

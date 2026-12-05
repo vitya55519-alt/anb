@@ -120,7 +120,11 @@ def finalize(prompt: str) -> str:
             from services import my_world
             _w = my_world.WORLD_CTX.get()
             if _w and 'SETTING:' not in t:
-                _pos, extra_neg = my_world.photo_tags(_w, edit=t.lstrip().startswith('EDIT THE REFERENCE'))
+                _edit = t.lstrip().startswith('EDIT THE REFERENCE')
+                if not _edit:
+                    from services import my_world_wear
+                    t = my_world_wear.scrub_modern(t, keep_outfit=_w.get('world_id') == 'zombie')
+                _pos, extra_neg = my_world.photo_tags(_w, edit=_edit, duo=('TWO WOMEN IN FRAME' in t or 'BOTH of them' in t))
                 if _pos:
                     t = t.rstrip() + '\n' + _pos
         except Exception:

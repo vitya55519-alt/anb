@@ -12361,7 +12361,15 @@ async def _on_relationship_stage_up(telegram_id: int, old_stage: str, new_stage:
         special = _level_up_scene(new_stage, branch, taken)
         if special:
             text += '\n\n' + special[0]
-        if unlocks:
+        try:
+            from services import my_world as _mw_lv
+            _in_world = await asyncio.to_thread(_mw_lv.get_world, telegram_id, character_id) is not None
+        except Exception:
+            _in_world = False
+        if _in_world:
+            # V3.75.2: in «Мой мир» the modern places (gym, cinema, car, yoga…) are not what opens.
+            text += '\n\nОна стала ещё откровеннее с тобой в этом мире.'
+        elif unlocks:
             text += '\n\nТеперь доступно:\n' + '\n'.join('• ' + u for u in unlocks)
         if not special:
             text += '\n\nи небольшой подарок от меня 🤍'
@@ -18438,9 +18446,74 @@ def _world_lang(telegram_id) -> str:
         return 'ru'
 
 
+async def _deliver_world_outfit_photo(telegram_id: int, character_id: str, uid: int, name: str, prompt: str,
+                                      price: int) -> None:
+    """V3.75.2: the try-on photo of a «Мой мир» outfit; the whole price goes back if the render fails."""
+    from services import my_world
+    my_world.OVERRIDE.set({'outfit': prompt})
+    data = None
+    try:
+        data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, PhotoRequest(scene='outfit'))
+    except Exception as exc:
+        logger.exception('world outfit photo failed user=%s', telegram_id)
+        await asyncio.to_thread(webapp_service.record_generation_failure, telegram_id, 'photo', character_id,
+                                name, f'world outfit: {type(exc).__name__}: {exc}')
+    if data:
+        def _save():
+            filename = webapp_service.save_chat_media(telegram_id, data, ext, mime)
+            cap = '📸 ' + name
+            save_message(uid, character_id, 'assistant', cap, media_kind='photo', media_url=f'/webapp/media/{filename}')
+            return cap
+        _app_ping(telegram_id, character_id, await asyncio.to_thread(_save), 'photo')
+        return
+
+    def _sorry():
+        if price and telegram_id not in ADMIN_TELEGRAM_IDS:
+            add_peaches(telegram_id, price)
+        save_message(uid, character_id, 'assistant',
+                     'фото сейчас не получилось 🙈 ' + (f'вернула тебе {price} 🍑' if price and telegram_id not in ADMIN_TELEGRAM_IDS else ''))
+    await asyncio.to_thread(_sorry)
+
+
+async def _webapp_api_world_outfit(request: web.Request) -> web.Response:
+    """V3.75.2: tap on a «Мой мир» wardrobe button — pay the price, she puts it on and sends a photo."""
+    from services import my_world, my_world_wear
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    tg_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not tg_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(tg_id)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    character_id = str(body.get('character_id', ''))[:64]
+    outfit_id = str(body.get('outfit_id', ''))[:20]
+    if not await asyncio.to_thread(has_accepted, telegram_id):
+        return web.json_response({'ok': False, 'error': 'consent'}, status=403)
+    w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id) if character_id else None
+    item = next((x for x in my_world_wear.wardrobe_items(w) if x['id'] == outfit_id), None)
+    if not item:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    price = int(item['price'])
+    admin = telegram_id in ADMIN_TELEGRAM_IDS
+    if not admin and not await asyncio.to_thread(spend_peaches, telegram_id, price):
+        return web.json_response({'ok': False, 'error': 'insufficient_peaches', 'cost': price}, status=402)
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+    try:
+        track_event(uid, 'world_outfit_buy', character_id=character_id,
+                    metadata={'world': w['world_id'], 'outfit': outfit_id, 'price': 0 if admin else price})
+    except Exception:
+        pass
+    _spawn_background(_deliver_world_outfit_photo(telegram_id, character_id, uid, item['name'], item['prompt'], price))
+    return web.json_response({'ok': True, 'photo_pending': True,
+                              'credits': await asyncio.to_thread(get_photo_credits, telegram_id)})
+
+
 async def _webapp_api_world(request: web.Request) -> web.Response:
     """V3.75.0: «🌍 Мой мир» — GET state + presets; POST start / exit (one world for a Duo's two girls)."""
-    from services import my_world
+    from services import my_world, my_world_wear
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
     if not pairs:
         return web.json_response({'ok': False, 'error': 'auth'}, status=401)
@@ -18458,6 +18531,8 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
             'world': ({'id': w['world_id'], 'name': my_world.world_name(w['world_id'], lang),
                        'buttons': my_world.location_buttons(w, lang)} if w else
                       {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
+            'wardrobe': my_world_wear.wardrobe_items(w, lang), 'scenes': my_world_wear.scene_items(w, lang),
+            'gifts': my_world_wear.gift_items(w, lang),
             'presets': my_world.catalog(lang), 'chips': my_world.CUSTOM_CHIPS[lang]})
     try:
         body = await request.json()
@@ -19357,7 +19432,7 @@ async def _webapp_pipeline_photo(telegram_id: int, character_id: str, request: P
 
 @_world_ctx
 async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 'selfie',
-                              guest_id: str = ''):
+                              guest_id: str = '', world_scene: str = ''):
     """V3.39.0: a personal in-character photo. V3.43.7: now through the real
     photo pipeline with the scene the app's picker chose — the figure follows
     the declared BODY IDENTITY instead of an improvised face-swap body."""
@@ -19370,6 +19445,16 @@ async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 
     angle = _random.choice(variants) if variants else ''
     # V3.139.0: owner ТЗ (Задача 6) — «Свидание втроем» passes the second girl
     # into the same frame; without her id this is the ordinary single photo.
+    if world_scene:
+        # V3.75.2: «Какое фото?» inside a world — the tapped world place goes to the Seedream gate.
+        try:
+            from services import my_world, my_world_wear
+            _w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+            _hit = next((x for x in my_world_wear.scene_items(_w) if x['id'] == world_scene), None)
+            if _hit:
+                my_world.OVERRIDE.set({'location': _hit['prompt']})
+        except Exception:
+            logger.debug('world scene override failed', exc_info=True)
     return await _webapp_pipeline_photo(
         telegram_id, character_id,
         PhotoRequest(scene=scene, angle=angle, with_guest=guest_id or ''),
@@ -20294,6 +20379,7 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         except Exception:
             pass
     scene = str(body.get('scene') or 'selfie')[:80]
+    world_scene = str(body.get('world_scene') or '')[:30]   # V3.75.2: a «Мой мир» scene id (w_*); the scene above stays the gate id
     # V3.165.0 (#104): «фото по фетишу» со СВОЕЙ темой — his own words travel in
     # their own field, never inside the colon-separated scene id. The hard-limit
     # filter is the server's (fetish_mode.clean_custom); this only caps transport.
@@ -20452,7 +20538,7 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     uid = gated
     try:
         if kind == 'photo':
-            data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id)
+            data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene)
         elif kind == 'circle':
             data, mime, ext = await _webapp_media_circle(telegram_id, character_id)
         elif kind == 'hotcircle':
@@ -20954,7 +21040,13 @@ async def _webapp_api_mood(request: web.Request) -> web.Response:
         await asyncio.to_thread(mood.set_score, uid, character_id, _MOOD_ADMIN_STATES[st], source='admin')
     m = await asyncio.to_thread(mood.get, uid, character_id)
     seen = bool(await asyncio.to_thread(_MOOD_SEEN.get, telegram_id))
-    return web.json_response({'ok': True, 'mood': m, 'archetype': m['archetype'], 'gifts': micro_gifts.catalog(),
+    try:
+        from services import my_world as _mw_g
+        _gw = await asyncio.to_thread(_mw_g.get_world, telegram_id, character_id)
+    except Exception:
+        _gw = None
+    return web.json_response({'ok': True, 'mood': m, 'archetype': m['archetype'],
+                              'gifts': micro_gifts.catalog(_gw, _world_lang(telegram_id)),
                               'onboarding_seen': seen, 'is_admin': is_admin,
                               'reconcile': m['state'] in ('offended', 'angry')})
 
@@ -23073,6 +23165,7 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/chat/level', _webapp_api_chat_level)
     app.router.add_get('/webapp/api/world', _webapp_api_world)
     app.router.add_post('/webapp/api/world', _webapp_api_world)
+    app.router.add_post('/webapp/api/world/outfit', _webapp_api_world_outfit)
     app.router.add_post('/webapp/api/d1/event', _webapp_api_d1_event)
     app.router.add_post('/webapp/api/chat/level/pick', _webapp_api_chat_level_pick)
     app.router.add_post('/webapp/api/chat/branch', _webapp_api_chat_branch)
