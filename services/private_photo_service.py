@@ -76,6 +76,28 @@ def _fetish_types() -> list:
 # this product is «движок не должен фильтровать промпт».
 ADULT_RENDER_CATEGORIES = frozenset({'fully_nude', 'nude_art', 'fetish'})
 
+# V3.75.0: «Фантазия» — his words outrank every added wardrobe tag. A dense-clothing
+# request (wedding dress, suit, uniform, armor) never gets lingerie / sheer / nipple tags.
+_DENSE_CLOTHES = re.compile(
+    r'wedding dress|bridal|\bsuit\b|business suit|uniform|armou?r|ball gown|evening gown|'
+    r'свадебн|костюм|форм[аеуы]|доспех|брон[яи]|вечернее платье|деловой', re.I)
+_ASKED_REVEALING = re.compile(
+    r'nude|naked|topless|bare|lingerie|sheer|transparent|see-through|nipple|bikini|underwear|'
+    r'голая|голой|обнаж|прозрачн|бель[её]|без одежды|топлес|купальник', re.I)
+CLOTHED_FANTASY_NEGATIVE = 'nightgown, lingerie, sheer fabric, transparent clothes, see-through'
+
+
+def theme_is_dense_clothing(theme: str) -> bool:
+    t = theme or ''
+    return bool(t and _DENSE_CLOTHES.search(t) and not _ASKED_REVEALING.search(t))
+
+
+def theme_forbids_revealing(theme: str) -> bool:
+    """True when he did not ask for sheer / nipples / lingerie himself."""
+    t = theme or ''
+    return bool(t and not _ASKED_REVEALING.search(t))
+
+
 # Фото «наедине» — категории
 PRIVATE_PHOTO_CATEGORIES = {
     "lingerie": {
@@ -90,6 +112,14 @@ PRIVATE_PHOTO_CATEGORIES = {
             {"id": "braziliana", "name_ru": "🍑 Бразильские трусики", "name_en": "🩳 Brazilian"},
             {"id": "bows", "name_ru": "🎀 Бельё с бантиками", "name_en": "Lingerie with bows"},
             {"id": "fishnet", "name_ru": "🕸️ Бельё в сетку", "name_en": "🕸️ Fishnet lingerie"},
+            {"id": "corset_garter", "name_ru": "🖤 Корсет, пояс и чулки", "name_en": "Corset + garter belt", "prompt": "satin lace-up corset with garter belt and thigh-high stockings"},
+            {"id": "mesh_bodysuit", "name_ru": "🕸 Боди-сетка", "name_en": "Mesh bodysuit", "prompt": "sheer black mesh bodysuit"},
+            {"id": "harness", "name_ru": "⛓ Портупея", "name_en": "Harness set", "prompt": "strappy black harness lingerie set"},
+            {"id": "silk_slip", "name_ru": "🥂 Шёлковая комбинация", "name_en": "Silk slip", "prompt": "silk slip lingerie with lace trim"},
+            {"id": "sheer_robe", "name_ru": "🪽 Прозрачный пеньюар", "name_en": "Sheer robe", "prompt": "sheer lace robe worn open over matching lingerie"},
+            {"id": "leather_set", "name_ru": "🖤 Кожаное бельё", "name_en": "Faux leather set", "prompt": "black faux leather strappy bra and panties"},
+            {"id": "sporty", "name_ru": "🏃 Спортивное", "name_en": "Sporty set", "prompt": "tight sporty cotton bralette and high-cut thong"},
+            {"id": "micro", "name_ru": "🔥 Микро-бикини", "name_en": "Micro set", "prompt": "tiny micro string lingerie set"},
         ]
     },
     "nude_art": {
@@ -192,6 +222,16 @@ PRIVATE_PHOTO_CATEGORIES = {
 
 # Косплей — 25 образов из игр/аниме/поп-культуры
 COSPLAY_CHARACTERS = [
+    {"id": "nurse", "name": "💉 Медсестра", "name_en": "💉 Nurse", "hair": "natural hair", "outfit": "sexy nurse cosplay, tight short white nurse dress unbuttoned at chest, white stockings", "accessories": "stethoscope, white nurse cap"},
+    {"id": "maid", "name": "🖤 Горничная", "name_en": "🖤 French Maid", "hair": "natural hair", "outfit": "french maid cosplay, black dress with white lace apron, thigh-high stockings", "accessories": "frilly headband"},
+    {"id": "police", "name": "🚔 Полицейская", "name_en": "🚔 Police Officer", "hair": "natural hair", "outfit": "female police officer cosplay, tight dark blue uniform shirt unbuttoned, short skirt", "accessories": "badge, police cap"},
+    {"id": "bunny", "name": "🐰 Зайка", "name_en": "🐰 Bunny Girl", "hair": "natural hair", "outfit": "black satin bunny girl bodysuit, sheer black tights, high heels", "accessories": "bunny ears headband"},
+    {"id": "catwoman", "name": "🐈‍⬛ Женщина-кошка", "name_en": "🐈‍⬛ Catwoman", "hair": "natural hair", "outfit": "tight black leather catsuit unzipped at cleavage, seductive pose", "accessories": "cat ears"},
+    {"id": "office", "name": "💼 Секретарша", "name_en": "💼 Office Siren", "hair": "natural hair", "outfit": "office siren cosplay, sheer white blouse, tight black pencil skirt, stockings", "accessories": "glasses"},
+    {"id": "elf_princess", "name": "🧝 Эльфийка", "name_en": "🧝 Elf Princess", "hair": "long flowing hair", "outfit": "fantasy elf princess cosplay, revealing emerald silk fantasy dress", "accessories": "pointed elf ears"},
+    {"id": "vampire", "name": "🦇 Вампирша", "name_en": "🦇 Gothic Vampire", "hair": "long dark hair", "outfit": "gothic vampire cosplay, black and crimson lace corset dress", "accessories": "velvet choker"},
+    {"id": "flight_attendant", "name": "✈️ Стюардесса", "name_en": "✈️ Flight Attendant", "hair": "neat styled hair", "outfit": "flight attendant cosplay, tight fitted uniform, short skirt", "accessories": "neck scarf"},
+    {"id": "student", "name": "🎓 Студентка (21+)", "name_en": "🎓 College Student (21+)", "hair": "natural hair in a high ponytail", "outfit": "adult college student (21+) cosplay, knotted white shirt, short plaid skirt, knee-high socks", "accessories": "none"},
     {"id": "2b", "name": "🐱 2B (NieR: Automata)", "hair": "silver-white short bob", "outfit": "black gothic lolita dress with thigh-high slit, black thigh-high boots, black gloves", "accessories": "black blindfold over eyes"},
     {"id": "mikasa", "name": "🔴 Микаса (Attack on Titan)", "hair": "long straight black hair", "outfit": "white shirt unbuttoned at top, brown corset belt, short brown skirt, brown knee-high boots", "accessories": "brown harness straps on thighs"},
     {"id": "rei", "name": "💜 Рей Аянами (Evangelion)", "hair": "short blue bob", "outfit": "blue plugsuit (tight bodysuit) with deep V-neckline, blue and white color scheme", "accessories": "none"},
@@ -272,6 +312,10 @@ LINGERIE_COLORS = [
     {"id": "royal",   "name_ru": "💙 Синее",      "name_en": "Royal blue", "word": "royal blue"},
     {"id": "purple",  "name_ru": "💜 Фиолетовое", "name_en": "Purple",  "word": "purple / violet"},
     {"id": "pink",    "name_ru": "🌸 Розовое",    "name_en": "Pink",    "word": "soft pink"},
+    {"id": "champagne","name_ru": "🥂 Шампань",    "name_en": "Champagne","word": "champagne"},
+    {"id": "dustypink","name_ru": "🩰 Пыльно-розовое","name_en": "Dusty pink","word": "dusty pink"},
+    {"id": "deeppurple","name_ru": "🔮 Глубокий фиолетовый","name_en": "Deep purple","word": "deep purple"},
+    {"id": "leopard", "name_ru": "🐆 Леопардовое", "name_en": "Leopard print","word": "leopard print"},
 ]
 
 
@@ -653,7 +697,7 @@ def build_private_photo_prompt(
                 parts.append(f"SCENE: {type_data['prompt']}.")
         # V3.60.1: not always the same black lace — every lingerie/bra shot
         # draws its own cut (and colour, unless the player picked one).
-        if request.category in ("lingerie", "suggestive") and request.type_id not in ("corset", "bodysuit", "fishnet", "coat", "shirt"):
+        if request.category in ("lingerie", "suggestive") and request.type_id not in ("corset", "bodysuit", "fishnet", "coat", "shirt", "corset_garter", "mesh_bodysuit", "harness", "silk_slip", "sheer_robe", "leather_set", "sporty", "micro"):
             parts.append(f"BRA: {random.choice(BRA_CUT_POOL)}"
                          + ("" if request.color else f", in {random.choice(BRA_COLOR_POOL)}") + ".")
         # V3.45.23: explicit nudity directive — without it the model leaves her
@@ -693,7 +737,12 @@ def build_private_photo_prompt(
         # engine paints smooth featureless chests unless the anatomy is said
         # plainly — so it is said for every uncensored render (nude categories
         # and his own theme/fantasy frames).
-        if request.category in ADULT_RENDER_CATEGORIES or request.theme:
+        if request.theme and theme_is_dense_clothing(request.theme):
+            parts.append(
+                'CLOTHING PRIORITY: she wears exactly what his THEME line says, nothing else — no random lingerie, '
+                'no sheer or transparent fabric, no visible nipples through clothes. '
+                'Avoid: ' + CLOTHED_FANTASY_NEGATIVE + '.')
+        elif request.category in ADULT_RENDER_CATEGORIES or request.theme:
             parts.append(
                 'ANATOMY: her chest is drawn with real adult anatomy — visible natural nipples and areolae, '
                 'never a smooth featureless chest.'

@@ -758,7 +758,8 @@ def _needs_rewrite(user_text: str, answer: str) -> bool:
         return True
     if not META.search(user_text) and BREAKS_CHARACTER.search(answer):
         return True
-    if not TECH.search(user_text) and len(answer) > 800:  # allow longer natural responses
+    from services.long_form import wants_detail
+    if not TECH.search(user_text) and len(answer) > 800 and not wants_detail(user_text):  # allow longer natural responses
         return True
     if META.search(user_text) and len(answer) > 350:
         return True
@@ -1403,6 +1404,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         token_budget = 420
     if draft_due:
         token_budget = max(token_budget, 560)
+    # V3.75.0: «расскажи подробно» lifts the short-reply limit for this turn.
+    from services import long_form
+    if long_form.wants_detail(user_text):
+        messages.append({'role': 'system', 'content': long_form.LONG_FORM_BLOCK})
+        token_budget = max(token_budget, long_form.LONG_FORM_TOKENS)
     # V3.143.0: owner ТЗ — the dialogue is sampled cooler than MiniMax's chat
     # default (1.0 was where the dead ends and invented facts peaked), and the
     # stop sequences cut her off the moment she starts typing his line.

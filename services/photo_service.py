@@ -1403,24 +1403,24 @@ ORDINARY_REFERENCE_PROTOCOL = (
 BODY_SPECS = {
     'alena_01': 'a curvy athletic hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     'maria_01': 'a voluptuous soft hourglass build with a wasp waist, round lifted wide hips and a full bust (silicone, Russian size 5, E cup)',
-    'erika_01': 'a feminine athletic hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
-    'sonya_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
+    'erika_01': 'a feminine athletic hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
+    'sonya_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
     'vika_01': 'a curvy athletic hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     'alisa_01': 'a voluptuous fit hourglass build with a wasp waist, round lifted wide hips and a full bust (silicone, Russian size 5, E cup)',
     'mila_01': 'a curvy soft hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     # V3.56.8: the newer heroines used to fall through to the E-cup default —
     # they get declared sizes too.
     'veronika_01': 'a curvy soft hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
-    'eva_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
-    'darina_01': 'a feminine soft hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
+    'eva_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
+    'darina_01': 'a feminine soft hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
     'kristina_01': 'a voluptuous soft hourglass build with a wasp waist, round lifted wide hips and a full bust (silicone, Russian size 5, E cup)',
     'romina_01': 'a voluptuous soft hourglass build with a wasp waist, round lifted wide hips and a full bust (silicone, Russian size 5, E cup)',
     'violetta_01': 'a curvy fit hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
-    'zlata_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
+    'zlata_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
     'lera_01': 'a curvy feminine hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     'diana_01': 'a curvy athletic hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     'nika_01': 'a curvy soft hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
-    'ksyusha_01': 'a petite curvy hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
+    'ksyusha_01': 'a curvy hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     'margo_01': 'a curvy soft hourglass build with a wasp waist, round lifted hips and a natural full bust (silicone, Russian size 4, D cup)',
     'alya_01': 'a curvy fit hourglass build with a wasp waist, wide round hips, a big round perky butt and a natural full bust (silicone, Russian size 4, D cup)',
     'yuki_01': 'a curvy fit hourglass build with a wasp waist, wide round hips, a big round perky butt and a natural full bust (silicone, Russian size 4, D cup)',
@@ -1429,11 +1429,11 @@ BODY_SPECS = {
     'hana_01': 'a very voluptuous soft hourglass build with a narrow waist, a soft belly, very wide round hips, thick soft thighs and an enormous heavy bust (silicone, Russian size 7, F cup)',
     'vlada_01': 'a curvy hourglass build with a narrow waist, round lifted hips and a full bust (silicone, Russian size 4, D cup)',
     'milana_01': 'a very voluptuous hourglass build with a narrow waist, wide round hips and a large full bust (silicone, Russian size 6, F cup)',
-    'polina_01': 'a toned tanned hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
+    'polina_01': 'a toned tanned hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
     'dasha_01': 'a soft curvy hourglass build with a narrow waist, wide round hips and a very full bust (silicone, Russian size 5, E cup)',
     'kamila_01': 'a curvy hourglass build with a narrow waist, wide round hips and a large full bust (silicone, Russian size 5, E cup)',
-    'rita_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural modest bust (silicone, Russian size 3, C cup)',
-    'yulya_01': 'a petite hourglass build with a tiny waist, round full hips and a very large full natural-looking bust (Russian size 6, F cup)',
+    'rita_01': 'a feminine fit hourglass build with a narrow waist, round lifted hips and a natural full bust (silicone, Russian size 3, C cup)',
+    'yulya_01': 'a curvy hourglass build with a tiny waist, round full hips and a very large full natural-looking bust (Russian size 6, F cup)',
     'liza_01': 'a curvy hourglass build with a narrow waist, a big round lifted bottom, wide hips, soft thighs and a full natural bust (Russian size 3, C cup)',
     'kira_01': 'a slender toned hourglass build with a tiny waist, a soft flat stomach with a navel piercing, narrow hips, long legs and a medium perky bust (Russian size 2, B cup); fine-line tattoos on the arms, hip and thigh, a butterfly tattoo on the collarbone',
     'agata_01': 'a very voluptuous hourglass build with a tiny cinched waist, wide round hips and a very large full natural-looking bust (Russian size 6, F cup)',
@@ -1442,7 +1442,7 @@ BODY_SPECS = {
     'amira_01': 'a curvy hourglass build with a slim waist, very wide hips, a large round butt and large, full, round and firm augmented silicone breasts',
     'ayla_01': 'a very curvy toned hourglass build with a slim fit waist, wide round hips, toned thighs, a round firm lifted athletic gym-toned butt and a full natural bust (D cup)',
     'priya_01': 'a very curvy toned hourglass build with a slim fit waist, wide round hips, toned thighs, a round firm lifted athletic gym-toned butt and a large full natural bust (E cup)',
-    'alina_01': 'a soft feminine hourglass build with a narrow waist, gentle round hips and a natural medium bust (Russian size 3, C cup)',
+    'alina_01': 'a soft feminine hourglass build with a narrow waist, gentle round hips and a natural full bust (Russian size 3, C cup)',
     'lilit_01': 'a curvy feminine hourglass build with a narrow waist, round hips and a full natural-looking bust (Russian size 4, D cup)',
     'regina_01': 'a very curvy hourglass build with a narrow waist, wide round hips and a full natural-looking bust (Russian size 5, E cup)',
     'sienna_01': 'a curvy hourglass build with a narrow waist and a very full bust (Russian size 5)',
@@ -1517,7 +1517,7 @@ def apply_art_style(prompt: str, character_id: str | None) -> str:
 # so the bust kept drifting between photos of the same girl. Each declared cup
 # now also gets a plain visual description the engines do follow.
 BUST_VISUALS = {
-    'C cup': 'medium-large round natural-looking breasts — clearly full under a fitted top but not big',
+    'C cup': 'large round natural-looking breasts — clearly full and obvious under a fitted top',
     'D cup': 'large round lifted breasts — clearly bigger than average and obvious in any outfit, but not huge',
     'E cup': 'very large round lifted breasts (big implants) — the most prominent feature of her figure in any outfit, never small or medium',
     'F cup': 'huge heavy round breasts (very big implants) — enormous, the first thing anyone sees, far bigger than her head, never medium or merely large',
@@ -1534,6 +1534,10 @@ def bust_visual_line(body_spec: str) -> str:
 # V3.60.7: «грудь то больше, то меньше» — the bust rule sat mid-prompt and lost
 # to push-up wardrobe words, self-touch poses and the body reference. The last
 # lines of a prompt get the most attention, so both pipelines now end with this.
+# V3.75.0: one anchor for every model — never a flat or small chest.
+BUST_ANCHOR = 'Curvy figure, large natural breasts, full bust, voluptuous cleavage.'
+
+
 def bust_lock_line(character_id: str) -> str:
     if character_id == 'anna_01':
         body_spec = 'a full bust (silicone, Russian size 5, E cup)'
@@ -1558,7 +1562,8 @@ def bust_lock_line(character_id: str) -> str:
         f'BUST LOCK: her bust is exactly {cup} — {BUST_VISUALS[cup]}. '
         'The same size and shape as in every other photo of her: not bigger, not smaller. '
         'Clothing, bra cut, pose, hands or camera angle never change it — no push-up or padding effect, '
-        'no squeezed or enlarged look; if a reference image shows another size, ignore it.'
+        'no squeezed or enlarged look; if a reference image shows another size, ignore it. '
+        + BUST_ANCHOR
     )
 
 
