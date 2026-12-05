@@ -19127,6 +19127,32 @@ async def _left_him_scene(telegram_id: int, character_id: str, uid: int) -> None
         logger.exception('left-him scene failed user=%s character=%s', telegram_id, character_id)
 
 
+async def _webapp_api_chat_reset(request: web.Request) -> web.Response:
+    """V3.77.6: «🗑 Удалить чат и начать заново» — wipes this one chat (history, memory, relationship, world, duo guest)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = webapp_service.init_data_user(pairs).get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    character_id = str((body or {}).get('character_id', ''))
+    if not character_id or str((body or {}).get('confirm', '')) != 'delete':
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import chat_reset
+    out = await asyncio.to_thread(chat_reset.reset_chat, int(telegram_id), character_id)
+    if not out.get('ok'):
+        return web.json_response(out, status=404)
+    try:
+        clear_stage(int(telegram_id))
+    except Exception:
+        pass
+    return web.json_response({'ok': True})
+
+
 async def _webapp_api_chat_persona(request: web.Request) -> web.Response:
     # V3.55.6: the user picks her manner for this premium character — tender or
     # passionate. Stored on the relationship row; colors chat tone (bot + app)
@@ -23356,6 +23382,7 @@ async def _start_web_server() -> None:
     # V3.166.10 (владелец): «она написала» — пуш внутри приложения.
     app.router.add_get('/webapp/api/chat/arrived', _webapp_api_chat_arrived)
     app.router.add_get('/webapp/api/chat/followup', _webapp_api_chat_followup)  # V3.167.3 §3
+    app.router.add_post('/webapp/api/chat/reset', _webapp_api_chat_reset)
     app.router.add_post('/webapp/api/chat/persona', _webapp_api_chat_persona)
     app.router.add_post('/webapp/api/chat/marital', _webapp_api_chat_marital)
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)

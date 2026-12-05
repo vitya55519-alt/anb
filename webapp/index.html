@@ -1925,8 +1925,16 @@
     <button id="featVideo" class="gone"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbFeatVideo"></span><span class="ds" id="dsFeatVideo"></span></span></button>
   </div>
   <button type="button" class="hot" id="featLevel" style="width:100%;margin-top:8px"><span class="tx"><span class="lb" id="lbFeatLevel"></span></span></button>
+  <button type="button" id="featReset" style="width:100%;margin-top:14px;padding:12px;border-radius:14px;border:1px solid rgba(255,90,110,.45);background:rgba(120,20,40,.25);color:#ff8a98;font-weight:600"></button>
   </div>
   <button class="cap-close" id="capClose" type="button"></button>
+</div></div>
+<!-- V3.77.6: «🗑 Удалить чат и начать заново» confirmation -->
+<div class="capsheet" id="resetSheet" style="display:none"><div class="box">
+  <div class="cap-h" id="resetTitle"></div>
+  <div class="cap-sub" id="resetSub"></div>
+  <button type="button" id="resetGo" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;border:0;background:#d6334d;color:#fff;font-weight:700"></button>
+  <button class="cap-close" id="resetCancel" type="button"></button>
 </div></div>
 <!-- V3.78.0: her storylines from inside the chat -->
 <div class="capsheet" id="plotSheet" style="display:none"><div class="box">
@@ -2484,6 +2492,9 @@ const L_EN = {
   fan_adult: 'Fantasy opens after you confirm you are 18+', fan_hot_ds: 'Describe a scene — photo or video', fan_from: 'from 250 🍑',
   fan_wait_photo: ['Setting up the shot... 📸', 'Want to look extra pretty for you... ✨', 'Wait just a little bit, almost ready 😉'],
   fan_wait_video: ['Turning on the camera and framing the shot... 🎬', 'Want to look prettier for you... 💋', 'Filming this just for you, wait a little... ✨', 'Just a couple more seconds — almost ready 😉'],
+  reset_btn: '🗑 Delete Chat & Start Over', reset_h: 'Delete this chat?',
+  reset_sub: 'The whole message history, memory, the current world and your relationship progress with this character will be deleted for good. Your balance and subscription stay.',
+  reset_go: 'Delete forever', reset_cancel: 'Cancel', reset_done: 'Chat deleted', reset_fail: 'Could not delete the chat, try again',
   cap_title: '✨ What shall we do?', cap_sub: 'Everything you can do with her besides texting', cap_close: 'Close',
   cap_photo: 'Pick a scene and she sends you her photo from there',
   cap_quest: '2–3 small tasks a day. Do them in the chat to grow closer and unlock stories',
@@ -2845,6 +2856,9 @@ const L_RU = {
   fan_adult: 'Фантазия откроется после подтверждения 18+', fan_hot_ds: 'Опиши сцену — фото или видео', fan_from: 'от 250 🍑',
   fan_wait_photo: ['Я настраиваю кадр... 📸', 'Хочу выглядеть для тебя особенно красивой... ✨', 'Подожди немножко, уже почти готово 😉'],
   fan_wait_video: ['Включаю камеру и настраиваю кадр... 🎬', 'Хочу выглядеть красивее для тебя... 💋', 'Снимаю это специально для тебя, подожди немножко... ✨', 'Ещё пара секунд — уже почти готово 😉'],
+  reset_btn: '🗑 Удалить чат и начать заново', reset_h: 'Удалить этот чат?',
+  reset_sub: 'Вся история сообщений, память, текущий мир и прогресс отношений с этим персонажем будут полностью удалены. Баланс и подписка сохранятся.',
+  reset_go: 'Удалить навсегда', reset_cancel: 'Отмена', reset_done: 'Чат удалён', reset_fail: 'Не получилось удалить чат, попробуй ещё раз',
   cap_title: '✨ Чем займёмся?', cap_sub: 'Всё, что можно делать с ней кроме переписки', cap_close: 'Закрыть',
   cap_photo: 'Выбери сцену, и она пришлёт своё фото оттуда',
   cap_quest: '2–3 маленьких задания на день. Выполняешь в чате — растёт близость и открываются истории',
@@ -3423,6 +3437,7 @@ document.getElementById('lbWishTitle').textContent = L.wish_title;
 document.getElementById('wishText').placeholder = L.wish_ph;
 document.getElementById('wishGo').textContent = L.wish_go;
 document.getElementById('capTitle').textContent = L.cap_title;
+{ const _rb = document.getElementById('featReset'); if (_rb) _rb.textContent = L.reset_btn; }
 document.getElementById('capSub').textContent = L.cap_sub;
 document.getElementById('capClose').textContent = L.cap_close;
 [['dsMediaPhoto', 'cap_photo'], ['dsFeatQuest', 'cap_quest'], ['dsFeatStory', 'cap_story'], ['dsFeatDate', 'cap_date'],
@@ -10624,6 +10639,32 @@ document.getElementById('hdMain').addEventListener('click', (e) => {
   openCapSheet('fantasy', 'header_duet');
 });
 document.getElementById('featLevel').addEventListener('click', (e) => { e.stopPropagation(); closeCapSheet(); openLevelSheet(); });
+// V3.77.6: delete this chat and start over (confirm first; balance and subscription are never touched)
+function openResetSheet() {
+  const g = id => document.getElementById(id);
+  g('resetTitle').textContent = L.reset_h; g('resetSub').textContent = L.reset_sub;
+  g('resetGo').textContent = L.reset_go; g('resetCancel').textContent = L.reset_cancel;
+  g('resetSheet').style.display = 'flex';
+}
+document.getElementById('featReset').textContent = L.reset_btn;
+document.getElementById('featReset').addEventListener('click', (e) => { e.stopPropagation(); closeCapSheet(); openResetSheet(); });
+document.getElementById('resetCancel').addEventListener('click', () => { document.getElementById('resetSheet').style.display = 'none'; });
+document.getElementById('resetGo').addEventListener('click', async () => {
+  const c = CHAT; if (!c || !c.id) return;
+  const btn = document.getElementById('resetGo'); btn.disabled = true;
+  try {
+    const r = await fetch('/webapp/api/chat/reset?init_data=' + encodeURIComponent(tg.initData || ''), {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({character_id: c.id, confirm: 'delete'})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { toast(L.reset_fail); return; }
+    document.getElementById('resetSheet').style.display = 'none';
+    try { document.getElementById('chatMsgs').innerHTML = ''; } catch (_) {}
+    document.getElementById('chatBack').click();
+    _chatsLoaded = false;
+    toast(L.reset_done);
+  } catch (_) { toast(L.reset_fail); } finally { btn.disabled = false; }
+});
 document.querySelectorAll('[data-wm]').forEach(b => b.addEventListener('click', () => { closeCapSheet(); requestMedia(b.dataset.wm); }));
 // Swipe down on the grip / top of the sheet closes it.
 (function () {
