@@ -20913,7 +20913,7 @@ async def _qwen_scene_photo(telegram_id: int, character_id: str, change_en: str,
     """V3.77: «Фантазия» and the chat photo by his words go through Qwen Image Edit Spicy first: one source photo of her
     plus one instruction. Returns (bytes, mime, ext) or None, so the caller falls back to the Seedream route."""
     from config import SPICYAPI_EDIT_MODEL
-    change_en = ' '.join(str(change_en or '').split())[:700]
+    change_en = ' '.join(str(change_en or '').split())[:1200]
     if not SPICYAPI_EDIT_MODEL or not change_en:
         return None
     try:
@@ -21036,8 +21036,25 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
             if kind == 'photo':
                 from services import spend_service as _ss
                 _ss.set_spend_user(telegram_id)
-                _q = await _qwen_scene_photo(telegram_id, character_id,
-                                             await fantasy_service.translate_prompt(text, character_id), frame_name)
+                _change = ''
+                try:
+                    from services import fantasy_prompt as _fp, my_world as _mw
+                    _w = await asyncio.to_thread(_mw.get_world, telegram_id, character_id)
+                    _wn = ''
+                    if _w and _w.get('world_id') and _w.get('world_id') != 'default':
+                        _wn = _mw.world_name(_w['world_id'], 'en')
+                    _rec = await asyncio.to_thread(__import__('services.memory_service', fromlist=['x']).get_recent_messages, uid, character_id, 3)
+                    _chat = [f"{'she' if m.role == 'assistant' else 'he'}: {str(m.content or '')[:160]}" for m in _rec if m.content]
+                    _d = await _fp.enhance_fantasy_prompt(
+                        text, anchor=fantasy_service.appearance_tag(character_id), world=_wn, chat=_chat,
+                        telegram_id=telegram_id)
+                    if _d:
+                        _change = _fp.with_negative(_d['prompt_en'], _d['negative_prompt_en'])
+                except Exception:
+                    logger.warning('fantasy director failed user=%s', telegram_id, exc_info=True)
+                if not _change:
+                    _change = await fantasy_service.translate_prompt(text, character_id)
+                _q = await _qwen_scene_photo(telegram_id, character_id, _change, frame_name)
                 if _q:
                     data, mime, ext = _q
                     _HOT_MEDIA_HINT[telegram_id] = ('spicyapi', SPICYAPI_QWEN_EDIT_COST_USD)

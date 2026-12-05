@@ -4,7 +4,7 @@ MAIN = (pathlib.Path(__file__).resolve().parent.parent / 'main.py').read_text()
 
 
 def test_fantasy_photo_tries_qwen_then_seedream():
-    i = MAIN.index('_q = await _qwen_scene_photo(telegram_id, character_id,\n                                             await fantasy_service.translate_prompt(text, character_id), frame_name)')
+    i = MAIN.index('_q = await _qwen_scene_photo(telegram_id, character_id, _change, frame_name)')
     j = MAIN.index("_webapp_media_hot(telegram_id, character_id, 'fetish:custom',\n                                                              theme_text=text, wish=True)", i)
     assert i < j and "_HOT_MEDIA_HINT[telegram_id] = ('spicyapi', SPICYAPI_QWEN_EDIT_COST_USD)" in MAIN[i:j]
 
