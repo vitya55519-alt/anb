@@ -6654,7 +6654,7 @@ async function requestMedia(kind, scene, opts) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: chatId, kind: kind, scene: scene || '', joint: !!opts.joint,
-                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '' }),
+                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '', look: opts.look || '' }),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 402) {
@@ -7250,6 +7250,11 @@ function renderPhotoScenes(j) {
         '<div class="fet"><div class="fen">' + esc(typeof L['sc_' + id] === 'string' ? L['sc_' + id] : id) + '</div>' +
         (sub ? '<div class="fes">' + esc(sub) + '</div>' : '') + '</div></div>';
     });
+    // V3.75.4: extra looks («Её образы» / «Приват 18+») ride on the group's base scene.
+    (j.looks || []).filter(x => x.group === g.key).forEach(x => {
+      html += '<div class="featitem" data-look="' + esc(x.id) + '" data-base="' + esc(x.base) + '" data-locked="0">' +
+        '<div class="fet"><div class="fen">' + esc(x.name) + '</div></div></div>';
+    });
   });
   html += '</div>';
   box.innerHTML = html;
@@ -7257,6 +7262,7 @@ function renderPhotoScenes(j) {
     el.addEventListener('click', () => {
       if (el.dataset.locked === '1') { toast(el.dataset.hint || L.locked); return; }
       closeFeature();
+      if (el.dataset.look) { requestMedia('photo', el.dataset.base, { joint: featJoint, look: el.dataset.look }); return; }
       requestMedia('photo', el.dataset.scene, { joint: featJoint });
     });
   });
@@ -7417,8 +7423,8 @@ function hotSelectLocation(locId) {
   const box = document.getElementById('featBody');
   document.getElementById('featTitle').textContent = 'Обстановка';
   const locs = _hotData?.locations || [];
-  box.innerHTML = '<div class="featlist">' + locs.map(l =>
-    '<div class="featitem" data-id="' + esc(l.id) + '" data-locked="0"><div class="fet"><div class="fen">' + esc(l.name) + '</div></div></div>'
+  box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + locs.map(l =>
+    '<div class="featitem" data-id="' + esc(l.id) + '" data-locked="0"' + (l.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(l.name) + '</div></div></div>'
   ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotSelectMood(el.dataset.id));
   document.getElementById('hotBack').onclick = () => {
@@ -7432,8 +7438,8 @@ function hotSelectMood(moodId) {
   const box = document.getElementById('featBody');
   document.getElementById('featTitle').textContent = 'Настроение';
   const moods = _hotData?.moods || [];
-  box.innerHTML = '<div class="featlist">' + moods.map(m =>
-    '<div class="featitem" data-id="' + esc(m.id) + '" data-locked="0"><div class="fet"><div class="fen">' + esc(m.name) + '</div></div></div>'
+  box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + moods.map(m =>
+    '<div class="featitem" data-id="' + esc(m.id) + '" data-locked="0"' + (m.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(m.name) + '</div></div></div>'
   ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotGenerate(el.dataset.id));
   document.getElementById('hotBack').onclick = () => {

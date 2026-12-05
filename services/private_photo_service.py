@@ -274,7 +274,17 @@ LOCATIONS = [
     {"id": "closet", "name_ru": "🪞 Гардеробная", "name_en": "🪞 Walk-in closet"},
     {"id": "candles", "name_ru": "🕯️ При свечах", "name_en": "🕯️ Candles (dark room)"},
     {"id": "hotel", "name_ru": "🏨 Отель", "name_en": "🏨 Hotel"},
-    {"id": "studio", "name_ru": "📸 Фотостудия", "name_en": "a styled photo studio set: warm textured backdrop in blush, beige or terracotta, a velvet armchair or draped fabric, plants and soft directional light — never a plain black void"},
+    {"id": "studio", "name_ru": "📸 Фотостудия", "name_en": "📸 Photo studio", "prompt": "a styled photo studio set: warm textured backdrop in blush, beige or terracotta, a velvet armchair or draped fabric, plants and soft directional light — never a plain black void"},
+    {"id": "shower", "name_ru": "🚿 В душе (в пару)", "name_en": "🚿 Steamy Shower", "prompt": "inside a glass walk-in shower, steamy foggy glass, water droplets on skin, warm moody lighting"},
+    {"id": "balcony", "name_ru": "🌃 Ночной балкон", "name_en": "🌃 Night Balcony", "prompt": "luxury apartment balcony at night, city lights bokeh in background, warm evening glow"},
+    {"id": "carback", "name_ru": "🚗 Заднее сиденье авто", "name_en": "🚗 Car Backseat", "prompt": "backseat of a luxury car at night, leather seats, dim neon streetlights through tinted window"},
+    {"id": "sauna", "name_ru": "🧖‍♀️ Сауна / Баня", "name_en": "🧖‍♀️ Sauna", "prompt": "wooden sauna interior, warm dim light, slight steam, glowing skin"},
+    {"id": "nightpool", "name_ru": "🏊‍♀️ Ночной бассейн", "name_en": "🏊‍♀️ Night Pool", "prompt": "luxury swimming pool at night, glowing underwater lights, reflections on water"},
+    {"id": "office", "name_ru": "💼 Кабинет / Офис", "name_en": "💼 Office", "prompt": "modern luxury office late at night, sitting on a desk, dim desk lamp, city view"},
+    {"id": "kitchen", "name_ru": "☕ Кухня утром", "name_en": "☕ Morning Kitchen", "prompt": "sunlit modern kitchen in the morning, leaning on kitchen counter, soft natural light"},
+    {"id": "sunset", "name_ru": "🏖 Пляж на закате", "name_en": "🏖 Sunset Beach", "prompt": "secluded tropical beach at sunset, golden hour warm light, ocean waves"},
+    {"id": "penthouse", "name_ru": "🏙 Пентхаус", "name_en": "🏙 Penthouse", "prompt": "luxury penthouse living room with floor-to-ceiling windows, night skyline view"},
+    {"id": "lockerroom", "name_ru": "🚪 В раздевалке", "name_en": "🚪 Locker Room", "prompt": "private gym locker room, warm lighting, mirror in background"},
     {"id": "random", "name_ru": "🎲 Наугад", "name_en": "🎲 Random"},
 ]
 
@@ -287,6 +297,14 @@ MOODS = [
     {"id": "passionate", "name_ru": "🔥 Страстное", "name_en": "🔥 Passionate"},
     {"id": "shy", "name_ru": "🦋 Застенчивое", "name_en": "🦋 Shy"},
     {"id": "confident", "name_ru": "👑 Уверенное", "name_en": "👑 Confident"},
+    {"id": "naughty", "name_ru": "🔥 Развратное", "name_en": "🔥 Naughty", "prompt": "naughty seductive expression, biting lower lip, bedroom eyes, provocative pose"},
+    {"id": "dominant", "name_ru": "😈 Доминирующее", "name_en": "😈 Dominant", "prompt": "dominant confident smirk, looking down at camera, commanding seductive gaze"},
+    {"id": "submissive", "name_ru": "🥺 Покорное", "name_en": "🥺 Submissive", "prompt": "submissive needy gaze looking up at camera, slightly parted lips, vulnerable seductive pose"},
+    {"id": "seductive", "name_ru": "💋 Соблазняющее", "name_en": "💋 Teasing", "prompt": "playful teasing expression, finger near lips, alluring eye contact"},
+    {"id": "aroused", "name_ru": "💦 Заведённое", "name_en": "💦 Aroused", "prompt": "heavily aroused expression, flushed cheeks, parted lips, intense desiring eyes"},
+    {"id": "bratty", "name_ru": "😏 Капризное", "name_en": "😏 Bratty", "prompt": "bratty pouty smirk, playful challenging look, teasing attitude"},
+    {"id": "fresh", "name_ru": "🛁 После душа", "name_en": "🛁 Fresh Out of Shower", "prompt": "fresh out of shower look, damp hair, glowing wet skin, relaxed sensual gaze"},
+    {"id": "inlove", "name_ru": "💘 Влюблённое", "name_en": "💘 In Love", "prompt": "soft loving gaze, warm genuine smile, intimate close-up vibe"},
     {"id": "random", "name_ru": "🎲 Наугад", "name_en": "🎲 Random"},
 ]
 
@@ -524,6 +542,14 @@ _MOOD_EXPRESSIONS = {
     "passionate": ("bedroom_eyes", "pleasure", "breathless", "biting_lip"),
     "shy": ("shy", "biting_lip"),
     "confident": ("confident", "bedroom_eyes", "pouty_seductive"),
+    "naughty": ('biting_lip', 'bedroom_eyes', 'teasing'),
+    "dominant": ('confident', 'pouty_seductive'),
+    "submissive": ('shy', 'bedroom_eyes'),
+    "seductive": ('teasing', 'blow_kiss', 'bedroom_eyes'),
+    "aroused": ('pleasure', 'breathless', 'bedroom_eyes'),
+    "bratty": ('pouty_seductive', 'teasing'),
+    "fresh": ('sleepy_soft', 'bedroom_eyes', 'smile'),
+    "inlove": ('smile', 'shy', 'blow_kiss'),
 }
 
 
@@ -667,7 +693,7 @@ def build_private_photo_prompt(
         if place_type:
             parts.append(f"Location: {_plain(place_type['name_en'])}, the whole scene takes place there")
     elif location and request.location_id != "random":
-        parts.append(f"Location: {_plain(location['name_en'])}")
+        parts.append(f"Location: {_plain(location.get('prompt') or location['name_en'])}")
     else:
         # V3.60.1: no location (the «Картинки» studio) or «random» used to leave
         # the model alone with a black backdrop — give her a real place.
@@ -676,7 +702,7 @@ def build_private_photo_prompt(
     # Настроение
     mood = next((m for m in MOODS if m["id"] == request.mood_id), None)
     if mood and request.mood_id != "random":
-        parts.append(f"Mood: {mood['name_en']}")
+        parts.append(f"Mood: {mood.get('prompt') or mood['name_en']}")
     
     # Косплей — отдельная обработка с правилом волос
     if request.category == "cosplay" and request.cosplay_id:

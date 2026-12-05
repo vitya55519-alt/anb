@@ -139,6 +139,14 @@ def finalize(prompt: str) -> str:
                     t = t.rstrip() + '\n' + _pos
         except Exception:
             extra_neg = ''
+        try:
+            from services import photo_looks
+            _look = photo_looks.LOOK_CTX.get()
+            if _look and 'LOOK (overrides' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
+                t = '\n'.join(l for l in t.split('\n') if not l.startswith(('WARDROBE:', 'UNDER-CLOTHING REALISM:')))
+                t = t.rstrip() + '\nLOOK (overrides earlier outfit and place): ' + _look + '.'
+        except Exception:
+            pass
         if 'contorted body' not in t:
             t = t.rstrip() + '\nAvoid: ' + UNIFIED_NEGATIVE + (', ' + extra_neg if extra_neg else '') + '.'
         elif extra_neg and extra_neg not in t:

@@ -19432,7 +19432,7 @@ async def _webapp_pipeline_photo(telegram_id: int, character_id: str, request: P
 
 @_world_ctx
 async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 'selfie',
-                              guest_id: str = '', world_scene: str = ''):
+                              guest_id: str = '', world_scene: str = '', look: str = ''):
     """V3.39.0: a personal in-character photo. V3.43.7: now through the real
     photo pipeline with the scene the app's picker chose — the figure follows
     the declared BODY IDENTITY instead of an improvised face-swap body."""
@@ -19455,6 +19455,16 @@ async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 
                 my_world.OVERRIDE.set({'location': _hit['prompt']})
         except Exception:
             logger.debug('world scene override failed', exc_info=True)
+    if look and not world_scene:
+        # V3.75.4: «Какое фото?» extra looks — the base scene keeps every gate, the look overrides outfit and place.
+        try:
+            from services import photo_looks, my_world
+            _lk = photo_looks.get_look(look)
+            _wd = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+            if _lk and not (_wd and _wd.get('world_id') not in (None, '', 'default')):
+                photo_looks.LOOK_CTX.set(_lk['prompt'])
+        except Exception:
+            logger.debug('photo look failed', exc_info=True)
     return await _webapp_pipeline_photo(
         telegram_id, character_id,
         PhotoRequest(scene=scene, angle=angle, with_guest=guest_id or ''),
@@ -19508,6 +19518,18 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     loc_id = parts[2] if len(parts) > 2 else 'bedroom'
     mood_id = parts[3] if len(parts) > 3 else 'sensual'
     color_id = parts[4] if len(parts) > 4 else ''  # V3.45.26: lingerie colour
+    if loc_id.startswith('wl') and loc_id[2:].isdigit():
+        # V3.75.4: inside a world the wizard offers the world's own places.
+        try:
+            from services import my_world
+            _w = my_world.get_world(telegram_id, character_id)
+            from services import my_world_wear
+            _locs = my_world_wear.scene_items(_w) if _w else []
+            if _w and int(loc_id[2:]) < len(_locs):
+                my_world.OVERRIDE.set({'location': _locs[int(loc_id[2:])]['prompt']})
+        except Exception:
+            logger.debug('world hot location failed', exc_info=True)
+        loc_id = 'random'
     peach_cost = get_category_cost(cat_id) if not cosplay else COSPLAY_PHOTO_PEACH_COST
     # Check balance: free daily or peaches
     # V3.165.0 (#104): «Наедине» opened to everyone who pays, so its free shot
@@ -20379,6 +20401,7 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         except Exception:
             pass
     scene = str(body.get('scene') or 'selfie')[:80]
+    look = str(body.get('look') or '')[:30]
     world_scene = str(body.get('world_scene') or '')[:30]   # V3.75.2: a «Мой мир» scene id (w_*); the scene above stays the gate id
     # V3.165.0 (#104): «фото по фетишу» со СВОЕЙ темой — his own words travel in
     # their own field, never inside the colon-separated scene id. The hard-limit
@@ -20538,7 +20561,7 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     uid = gated
     try:
         if kind == 'photo':
-            data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene)
+            data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene, look)
         elif kind == 'circle':
             data, mime, ext = await _webapp_media_circle(telegram_id, character_id)
         elif kind == 'hotcircle':
@@ -21537,7 +21560,9 @@ def _webapp_api_feature_impl(request: web.Request) -> web.Response:
             'min_level': SCENE_LEVELS.get(scene, 99),
         } for scene in PHOTO_MENU_ORDER]
         title = '📸 Photo' if lang == EN else '📸 Фото'
-        return web.json_response({'ok': True, 'kind': kind, 'title': title, 'items': items})
+        from services import photo_looks
+        return web.json_response({'ok': True, 'kind': kind, 'title': title, 'items': items,
+                                  'looks': photo_looks.catalog('en' if lang == EN else 'ru')})
     # V3.45.0: Фото наедине — категории
     if kind == 'hot':
         import re
@@ -21571,6 +21596,16 @@ def _webapp_api_feature_impl(request: web.Request) -> web.Response:
                 'has_location': cat_id not in PLACE_TYPED_CATEGORIES,
             })
         locations = [{'id': loc['id'], 'name': loc.get(f'name_{"en" if lang == EN else "ru"}', loc['name_ru'])} for loc in LOCATIONS]
+        try:
+            from services import my_world as _mw
+            _ww = _mw.get_world(telegram_id, character_id)
+            from services import my_world_wear as _mww
+            _items = _mww.scene_items(_ww, 'en' if lang == EN else 'ru') if _ww else []
+            if _items:
+                _wl = [{'id': f'wl{i}', 'name': f"{x.get('emoji', '')} {x['name']}".strip()} for i, x in enumerate(_items)]
+                locations = _wl + [x for x in locations if x['id'] == 'random']
+        except Exception:
+            logger.debug('world hot locations failed', exc_info=True)
         moods = [{'id': m['id'], 'name': m.get(f'name_{"en" if lang == EN else "ru"}', m['name_ru'])} for m in MOODS]
         colors = [{'id': c['id'], 'name': c.get(f'name_{"en" if lang == EN else "ru"}', c['name_ru'])} for c in LINGERIE_COLORS]
         title = 'Private' if lang == EN else 'Наедине'
