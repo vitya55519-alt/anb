@@ -17,7 +17,7 @@ and ``access_service.can_send_message``). Turning the mode on still costs
 nothing: what pays is the wall.
 
 The hard limits are NOT part of the mode: adults only, mutual consent, no
-violence, no minors,  no death or blood (``fetish_mode.HARD_LIMITS``
+violence, no minors, no animals, no death or blood (``fetish_mode.HARD_LIMITS``
 stays in the prompt whatever he picks here).
 """
 from __future__ import annotations
@@ -115,7 +115,7 @@ def mode_notice(telegram_id: int, db_user_id: int, character_id: str, lang: str 
 # stays in the prompt whichever card he tapped, open ceiling or spent one.
 MODE_LIMITS = (
     'ПРЕДЕЛЫ РЕЖИМ НЕ МЕНЯЕТ: только взрослые, только взаимное согласие, без насилия и принуждения, '
-    'без несовершеннолетних и всего, что их напоминает, без смерти и крови.'
+    'без несовершеннолетних и всего, что их напоминает, без животных, без смерти и крови.'
 )
 
 MODE_RULE = (

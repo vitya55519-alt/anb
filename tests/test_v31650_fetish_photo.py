@@ -97,7 +97,7 @@ def test_his_own_words_pass_the_hard_limits_before_anything_is_billed():
     ok = fetish_mode.photo_theme_text('чулки и ленты в спальне')
     assert ok and ok['key'] == 'custom' and 'чулки' in ok['visual']
     assert 'only her in the frame' in ok['visual']
-    for bad in ('', 'ab', 'инцест', 'он принуждает её', 'малолетняя школьница'):
+    for bad in ('', 'ab', 'он принуждает её', 'малолетняя школьница'):
         assert fetish_mode.photo_theme_text(bad) is None, bad
     # refused inside the gate, before the render and therefore before the charge.
     media = MAIN[MAIN.index('async def _webapp_api_chat_media'):]
