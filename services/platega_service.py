@@ -91,6 +91,7 @@ def get_order(order_id: int) -> dict | None:
             'amount': row.amount,
             'status': row.status,
             'transaction_id': row.transaction_id,
+            'created_at': getattr(row, 'created_at', None),
         }
 
 

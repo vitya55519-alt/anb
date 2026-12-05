@@ -237,8 +237,8 @@ def collect(days: int = 7) -> dict:
     except Exception:
         out['d1_return'] = None
     try:
-        from services.life_experiment import collect_report
-        out['life_experiment'] = collect_report(now=now)
+        from services import life_experiment as _le
+        out['life_experiment'] = None if _le.CLOSED else _le.collect_report(now=now)
     except Exception:
         out['life_experiment'] = None
     return out

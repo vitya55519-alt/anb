@@ -131,7 +131,9 @@ def test_job_sends_morning_then_evening_with_button(monkeypatch):
     asyncio.run(ss._d1_return(Bot()))
     assert len(sent['bot']) == 1
     kb = sent['bot'][0][2]
-    assert kb.inline_keyboard[0][0].callback_data.startswith('d1voice:')
+    # V3.74.8: the one-tap way into the chat goes first, the free voice note second
+    assert any((b.callback_data or '').startswith('d1voice:') for row in kb.inline_keyboard for b in row)
+    assert not (kb.inline_keyboard[0][0].callback_data or '').startswith('d1voice:')
     assert d1.bonus_state(uid) == 'active'
     asyncio.run(ss._d1_return(Bot()))            # evening only once
     assert len(sent['bot']) == 1
