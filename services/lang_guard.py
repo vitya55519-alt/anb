@@ -86,6 +86,11 @@ _ALLOWED = frozenset((
     'minecraft', 'spotify', 'whatsapp', 'vk', 'ozon', 'wildberries', 'yandex', 'google', 'chatgpt', 'ai',
 ))
 
+# V3.75.0: the system prompt stays English; this is the one output-language line per user language.
+OUTPUT_RULE_RU = 'OUTPUT STRICTLY IN RUSSIAN.'
+OUTPUT_RULE_EN = ('OUTPUT STRICTLY IN NATURAL, UNFILTERED SPOKEN ENGLISH (use natural English profanity and '
+                  'raw emotions when intensity spikes).')
+
 RU_DIRECTIVE = (
     'Пиши только по-русски: ни одного английского слова посреди фразы (не «especially», «anyway», «baby» — '
     'а «особенно», «короче», «малыш»). Латиницей можно только названия брендов и то, что он сам так написал.'

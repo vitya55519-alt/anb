@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
 MAIN = (ROOT / 'main.py').read_text(encoding='utf-8')
 
-VISIBLE = ('mediaPhoto', 'featUndress', 'featPlots', 'featWardrobe', 'featGifts', 'featMoodGift',
-           'featFetish', 'featHot', 'featHotCircle', 'featCosplay')
+# V3.75.0: «🌍 Мой мир» under the photo, Косплей moved up, «Горячее видео» retired.
+VISIBLE = ('mediaPhoto', 'featWorld', 'featUndress', 'featPlots', 'featCosplay', 'featWardrobe', 'featGifts', 'featMoodGift',
+           'featFetish', 'featHot')
 GUEST = ('featDuoPhoto', 'featDuoUndress', 'featDuoVideo')
-GONE = ('featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')
+GONE = ('featHotCircle', 'featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')
 
 
 def _sheet() -> str:

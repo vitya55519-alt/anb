@@ -2097,6 +2097,26 @@ def _hot_frame_is_free(telegram_id: int, category: str) -> bool:
     return bool(free_carrier and consume_free_private_photo(telegram_id, category))
 
 
+def _world_ctx(fn):
+    """V3.75.0: load the «Мой мир» world into the Seedream gate for the photo this call renders."""
+    import functools, inspect
+    sig = inspect.signature(fn)
+
+    @functools.wraps(fn)
+    async def wrapper(*a, **k):
+        try:
+            b = sig.bind_partial(*a, **k)
+            tg, ch = b.arguments.get('telegram_id'), b.arguments.get('character_id')
+            if tg and ch:
+                from services import my_world as _mw
+                _mw.activate(tg, ch)
+        except Exception:
+            pass
+        return await fn(*a, **k)
+    return wrapper
+
+
+@_world_ctx
 async def _run_photo_background(chat_id: int, telegram_id: int, request: PhotoRequest, delivery_type: str, *, charge: str | None = None, amount: int = 0, product: str = 'photo', spend_undress_credit: bool = False, spend_explicit_peaches: bool = False, character_id: str | None = None, app_only: bool = False):
     from contextlib import nullcontext
     uid = ensure_user(telegram_id)
@@ -18409,6 +18429,74 @@ async def _webapp_api_d1_event(request: web.Request) -> web.Response:
     return web.json_response({'ok': True})
 
 
+def _world_lang(telegram_id) -> str:
+    try:
+        with SessionLocal() as _s:
+            u = _s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
+            return 'en' if (getattr(u, 'ui_lang', '') or '') == 'en' else 'ru'
+    except Exception:
+        return 'ru'
+
+
+async def _webapp_api_world(request: web.Request) -> web.Response:
+    """V3.75.0: «🌍 Мой мир» — GET state + presets; POST start / exit (one world for a Duo's two girls)."""
+    from services import my_world
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = webapp_service.init_data_user(pairs).get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    lang = _world_lang(telegram_id)
+    if request.method == 'GET':
+        character_id = str(request.query.get('character_id', ''))[:64]
+        w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id) if character_id else None
+        if request.query.get('open'):
+            my_world.track(telegram_id, 'my_world_open')
+        return web.json_response({
+            'ok': True, 'lang': lang,
+            'world': ({'id': w['world_id'], 'name': my_world.world_name(w['world_id'], lang),
+                       'buttons': my_world.location_buttons(w, lang)} if w else
+                      {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
+            'presets': my_world.catalog(lang), 'chips': my_world.CUSTOM_CHIPS[lang]})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    character_id = str(body.get('character_id', ''))[:64]
+    guest_id = str(body.get('guest_id', ''))[:64]
+    world_id = str(body.get('world_id', '') or 'default')
+    if not character_id or (world_id != 'default' and world_id not in my_world.WORLDS):
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
+    if world_id == 'default':
+        await asyncio.to_thread(my_world.set_world, telegram_id, ids, 'default', lang=lang)
+        return web.json_response({'ok': True, 'world': {'id': 'default', 'name': my_world.world_name('default', lang),
+                                                       'buttons': []}})
+    roles = str(body.get('roles', ''))[:300].strip()
+    custom_text = str(body.get('custom_text', ''))[:200].strip()
+    if world_id == 'custom' and not custom_text:
+        return web.json_response({'ok': False, 'error': 'custom_text_required'}, status=400)
+    cfg = {}
+    if world_id == 'custom':
+        cfg = await my_world.generate_custom_config(custom_text, lang)
+    ok = await asyncio.to_thread(my_world.set_world, telegram_id, ids, world_id, roles=roles,
+                                 custom_prompt=custom_text, config=cfg, lang=lang)
+    if not ok:
+        return web.json_response({'ok': False, 'error': 'failed'}, status=500)
+    my_world.track(telegram_id, 'my_world_start', world_id=world_id)
+    intro = my_world.intro_text(world_id, lang)
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+    await asyncio.to_thread(save_message, uid, character_id, 'assistant', intro)
+    _app_ping(telegram_id, character_id, intro)
+    w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+    return web.json_response({'ok': True, 'intro': intro, 'world': {
+        'id': world_id, 'name': my_world.world_name(world_id, lang),
+        'buttons': my_world.location_buttons(w, lang) if w else []}})
+
+
+
 async def _webapp_api_chat_level(request: web.Request) -> web.Response:
     """V3.60.9: the chat header's level panel — level, bond, bars toward the
     next level and how many messages / days are still missing."""
@@ -19247,6 +19335,7 @@ async def _webapp_api_studio_video(request: web.Request) -> web.Response:
     })
 
 
+@_world_ctx
 async def _webapp_pipeline_photo(telegram_id: int, character_id: str, request: PhotoRequest):
     """V3.43.7: the shared renderer for the app's in-character photos — the
     REAL photo pipeline (BODY IDENTITY / REFERENCE PROTOCOL / BUST
@@ -19266,6 +19355,7 @@ async def _webapp_pipeline_photo(telegram_id: int, character_id: str, request: P
     return data, ('image/png' if ext == 'png' else 'image/jpeg'), ext
 
 
+@_world_ctx
 async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 'selfie',
                               guest_id: str = ''):
     """V3.39.0: a personal in-character photo. V3.43.7: now through the real
@@ -19303,6 +19393,7 @@ def _hot_scene_is_nude(scene) -> bool:
     return str(scene or '').split(':')[0] in NUDE_HOT_FRAME_CATEGORIES
 
 
+@_world_ctx
 async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, cosplay: bool = False,
                             theme_text: str = '', series: bool = False, wish: bool = False, theme_max: int = 0):
     """V3.45: generate a private/cosplay photo via SpicyAPI.
@@ -20088,6 +20179,11 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             # V3.74.5: two stages in the SAME place and the SAME clothes: 0 -> 1 (top lifted, bottoms down,
             # skirt up) -> 2 (nude). The reference photo carries the location; stage 2 repeats stage 1's variant.
             from services import undress_stages
+            try:
+                from services import my_world as _mw
+                _mw.activate(telegram_id, character_id)
+            except Exception:
+                pass
             new_stage = undress_stages.next_stage(stage_box[0], nude=False)
             _ctx = undress_stages.parse_ctx(stage_box[1])
             _variant = _ctx.get('variant') or (undress_stages.pick_variant(_ctx.get('outfit', '')) if new_stage == 1 else '')
@@ -22975,6 +23071,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)
     app.router.add_post('/webapp/api/chat/guest', _webapp_api_chat_guest)
     app.router.add_get('/webapp/api/chat/level', _webapp_api_chat_level)
+    app.router.add_get('/webapp/api/world', _webapp_api_world)
+    app.router.add_post('/webapp/api/world', _webapp_api_world)
     app.router.add_post('/webapp/api/d1/event', _webapp_api_d1_event)
     app.router.add_post('/webapp/api/chat/level/pick', _webapp_api_chat_level_pick)
     app.router.add_post('/webapp/api/chat/branch', _webapp_api_chat_branch)

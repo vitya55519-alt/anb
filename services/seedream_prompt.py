@@ -115,8 +115,20 @@ def finalize(prompt: str) -> str:
             t = t.rstrip() + '\n' + FULL_BODY_LINE
         if 'two arms only' not in t:
             t = t.rstrip() + '\nANATOMY: two arms only, two hands total, natural anatomy.'
+        extra_neg = ''
+        try:
+            from services import my_world
+            _w = my_world.WORLD_CTX.get()
+            if _w and 'SETTING:' not in t:
+                _pos, extra_neg = my_world.photo_tags(_w, edit=t.lstrip().startswith('EDIT THE REFERENCE'))
+                if _pos:
+                    t = t.rstrip() + '\n' + _pos
+        except Exception:
+            extra_neg = ''
         if 'contorted body' not in t:
-            t = t.rstrip() + '\nAvoid: ' + UNIFIED_NEGATIVE + '.'
+            t = t.rstrip() + '\nAvoid: ' + UNIFIED_NEGATIVE + (', ' + extra_neg if extra_neg else '') + '.'
+        elif extra_neg and extra_neg not in t:
+            t = t.rstrip() + '\nAvoid: ' + extra_neg + '.'
         return t
     except Exception:
         return prompt

@@ -1141,3 +1141,21 @@ class UserCharacterMood(Base):
     quiet_msgs: Mapped[int] = mapped_column(Integer, default=0)
     pending_change: Mapped[str] = mapped_column(String(40), default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class UserWorld(Base):
+    """V3.75.0: «🌍 Мой мир» — the story world one user lives in with one heroine (a Duo shares one world_id)."""
+    __tablename__ = "user_worlds"
+    __table_args__ = (UniqueConstraint("telegram_id", "character_id", name="uq_user_world"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[str] = mapped_column(String(32), index=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    world_id: Mapped[str] = mapped_column(String(24), default="default")
+    world_custom_prompt: Mapped[str] = mapped_column(Text, default="")
+    roles: Mapped[str] = mapped_column(Text, default="")
+    custom_config_json: Mapped[str] = mapped_column(Text, default="")
+    world_memory: Mapped[str] = mapped_column(Text, default="")
+    msg_count: Mapped[int] = mapped_column(Integer, default=0)
+    lang: Mapped[str] = mapped_column(String(4), default="ru")
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

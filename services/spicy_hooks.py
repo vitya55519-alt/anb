@@ -52,7 +52,7 @@ _DAY_TALK = re.compile(r'как\s+(?:у\s+тебя\s+)?(?:дела|жизнь|т
 def wants_day_talk(text: str) -> bool:
     """True only for a short small-talk question about her day, never for a scene he is playing out."""
     t = (text or '').strip()
-    return bool(t) and len(t) <= 80 and bool(_DAY_TALK.search(t))
+    return bool(t) and len(t) <= 80 and bool(_DAY_TALK.search(t) or _DAY_TALK_EN.search(t))
 
 
 _LAST: dict[int, list[int]] = {}
@@ -73,3 +73,41 @@ def pick(key: int, rng: random.Random | None = None, now: float | None = None) -
     del recent[:-3]
     _HELD[key] = (now, SPICY_DAILY_HOOKS[i])
     return SPICY_DAILY_HOOKS[i]
+
+
+# V3.75.0: English accounts get the same six moments in English (same index as SPICY_DAILY_HOOKS).
+SPICY_DAILY_HOOKS_EN: tuple[str, ...] = (
+    'taxi: the driver stared into the mirror the whole ride and kept saying dirty things; at a red light she put '
+    'his hand on her knee herself just to see what he would do — now she is cursing him out but her heart is racing',
+    'subway: packed car, a guy pressed against her and she felt he was hard; she did not pull away, she arched into '
+    'it a little — first she was shocked at herself, then she realised she is wet',
+    'her boss: called her into his office, closed the door, stood close and breathed on her neck, hinted at what he '
+    'wants; she is furious and turned on at once and decides herself what to answer',
+    'delivery guy: she opened the door in a T-shirt and no bra, he nearly drooled and started flirting; she is '
+    'laughing, annoyed and teasing him on purpose',
+    'gym or massage: the trainer "accidentally" ran his fingers too close to her panties; she was stunned but her '
+    'body answered and she did not stop him',
+    'neighbour in the elevator: stuck with a cocky neighbour who pinned her to the wall and said something filthy, '
+    'and she said it right back; she barely got out and is still burning',
+)
+SPICY_TEASERS_EN: tuple[str, ...] = (
+    'Listen, a taxi driver stared at me so much today that I am still burning... want to guess what I did?',
+    'Something happened on the subway today that shocked even me... want to guess?',
+    'My boss called me into his office today and closed the door... I do not know whether to be angry or turned on.',
+    'The delivery guy almost choked when I opened the door... I teased him on purpose.',
+    'Something happened at the gym today that I did not stop... want the details?',
+    'I got stuck in an elevator with a cocky neighbour and he said something to me... I answered the same way.',
+)
+
+
+def hook_en(hook: str) -> str:
+    """English twin of a Russian hook text (the hook itself when it is not one of the six)."""
+    try:
+        return SPICY_DAILY_HOOKS_EN[SPICY_DAILY_HOOKS.index(hook)]
+    except ValueError:
+        return hook
+
+
+_DAY_TALK_EN = re.compile(r'how(?:\'s| is| was)\s+(?:your\s+)?(?:day|life|it going)|how are you|what(?:\'s| are you)\s+(?:up|doing)|'
+                          r'what did you do', re.IGNORECASE)
+
