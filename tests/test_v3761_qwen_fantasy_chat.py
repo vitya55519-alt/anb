@@ -9,10 +9,10 @@ def test_fantasy_photo_tries_qwen_then_seedream():
     assert i < j and "_HOT_MEDIA_HINT[telegram_id] = ('spicyapi', SPICYAPI_QWEN_EDIT_COST_USD)" in MAIN[i:j]
 
 
-def test_chat_photo_by_words_tries_qwen_then_pipeline():
-    i = MAIN.index('_qwen_scene_photo(telegram_id, character_id, _change_from_request(req),')
-    j = MAIN.index('_webapp_pipeline_photo(telegram_id, character_id, req)', i)
-    assert 0 < j - i < 400
+def test_chat_photo_by_words_stays_on_seedream_pipeline():
+    i = MAIN.index('_webapp_pipeline_photo(telegram_id, character_id, req)')
+    assert '_qwen_scene_photo(telegram_id, character_id, _change_from_request' not in MAIN
+    assert i > 0
 
 
 def test_qwen_scene_helper_contract():

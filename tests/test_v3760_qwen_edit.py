@@ -38,10 +38,7 @@ def test_seedream_payload_unchanged(monkeypatch):
     assert body['input']['image_urls'] == ['https://x/y.jpg'] and 'aspect_ratio' in body['input']
 
 
-def test_undress_tries_qwen_then_falls_back_to_seedream():
+def test_undress_stays_on_seedream_qwen_is_fantasy_only():
     assert config.SPICYAPI_EDIT_MODEL == QWEN or config.SPICYAPI_EDIT_MODEL == ''
-    i = MAIN.index('_spicyapi_render(SPICYAPI_EDIT_MODEL, prompt, refs[:1]')
-    j = MAIN.index("_spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene='undress'")
-    assert i < j and 'if SPICYAPI_EDIT_MODEL:' in MAIN
-    assert pps._is_qwen_edit(QWEN) and not pps._is_qwen_edit('bytedance/seedream-5.5/edit')
-    assert config.SPICYAPI_QWEN_EDIT_COST_USD == 0.038
+    assert "_spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene='undress'" in MAIN
+    assert "_spicyapi_render(SPICYAPI_EDIT_MODEL, prompt, refs[:1]" not in MAIN
