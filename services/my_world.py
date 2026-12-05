@@ -304,7 +304,7 @@ def parse_custom_config(raw: str) -> dict:
     if not isinstance(d, dict):
         d = {}
     return {
-        'custom_outfits_en': [str(x)[:160] for x in (d.get('custom_outfits_en') or [])][:4],
+        'custom_outfits_en': [str(x)[:160] for x in (d.get('custom_outfits_en') or [])][:10],
         'custom_locations_en': [str(x)[:120] for x in (d.get('custom_locations_en') or [])][:8],
         'custom_scenes': _clean_scenes(d.get('custom_scenes')),
         'is_historical': bool(d.get('is_historical')),
@@ -329,7 +329,7 @@ async def generate_custom_config(text: str, lang: str = 'ru') -> dict:
     """ONE MiniMax JSON call: era-accurate outfits and locations for a custom world."""
     from services.llm_provider_service import generate_text
     sys = ('You design a story setting for an adult roleplay photo series (all characters are adults). Reply with ONLY '
-           'a JSON object with keys: custom_outfits_en (3-4 sexy, glamorous outfits strictly true to this era, '
+           'a JSON object with keys: custom_outfits_en (8-10 sexy, glamorous outfits strictly true to this era, ordered from modest to most revealing, '
            'English), custom_locations_en (6-8 locations of the era, English), custom_scenes (6-8 photo scenes of this world: '
            'an array of objects {label: short button label with one leading emoji, prompt: English place description, '
            'private: false for 3-4 ordinary places and true for 3-4 intimate private places like a bedchamber, bath or candlelit room}), is_historical (true if the setting '

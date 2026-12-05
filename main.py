@@ -16697,6 +16697,14 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         # V3.139.0: a joint request never takes from the pool — a single girl
         # is not what he asked for.
         guest_id = getattr(req, 'with_guest', '') if req is not None else ''
+        # V3.75.8: the frame follows his message and the last lines of the chat (services/scene_extractor.py)
+        try:
+            from services import scene_extractor
+            from services.memory_service import get_recent_messages as _grm
+            _recent = [m.content for m in (await asyncio.to_thread(_grm, uid, character_id, 5)) if (m.content or '').strip()]
+            req = await scene_extractor.enrich(req, text, _recent)
+        except Exception:
+            logger.debug('scene enrich failed', exc_info=True)
         try:
             from services.chat_photo_allowance import free_chat_photos_left as _fcl
             if telegram_id in ADMIN_TELEGRAM_IDS:
@@ -16714,7 +16722,7 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         try:
             if pooled:
                 data, mime, ext = pooled
-            elif req is not None and req.location and scene == 'selfie':
+            elif req is not None and (req.location or req.customized) and scene == 'selfie':
                 data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, req)
             else:
                 data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id)

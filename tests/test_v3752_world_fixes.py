@@ -75,7 +75,7 @@ def test_tapped_outfit_and_scene_override_the_random_pick():
 def test_wardrobe_is_a_text_list_per_world():
     items = my_world_wear.wardrobe_items(_world(), 'ru')
     assert [(i['name'], i['price']) for i in items][:2] == [('Бархатное платье с корсетом', 300), ('Тонкая льняная сорочка', 400)]
-    assert len(items) == 4
+    assert len(items) >= 8
     assert my_world_wear.wardrobe_items(_world('medieval'), 'en')[0]['name'] == 'Velvet corset dress'
     custom = my_world_wear.wardrobe_items({'world_id': 'custom', 'outfits': ['a Roman stola', 'a toga dress', 'a laurel gown']})
     assert [i['price'] for i in custom] == [300, 350, 400]

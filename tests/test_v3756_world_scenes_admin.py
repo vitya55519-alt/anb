@@ -28,7 +28,7 @@ def test_custom_world_scenes_come_from_minimax_config():
 
 def test_medieval_wardrobe_is_revealing_and_negative_blocks_modern():
     items = my_world_wear.wardrobe_items({'world_id': 'medieval'})
-    assert len(items) == 4
+    assert len(items) >= 8
     for it in items:
         txt = it['prompt'].lower()
         assert 'cleavage' in txt or 'neckline' in txt
@@ -85,6 +85,6 @@ def test_admin_personality_permissions_priority_and_reset(monkeypatch):
 
 def test_chat_service_applies_override_at_every_prompt_site():
     src = (ROOT / 'services/chat_service.py').read_text()
-    assert src.count('system += _personality_block(user_id, character_id)') == src.count('system = build_system_prompt(')
+    assert src.count('system += _personality_block(user_id, character_id)') == src.count('= _build_prompt_for(user_id, character_id)(')
     html = (ROOT / 'webapp/index.html').read_text()
     assert 'Админ: изменить характер' in html and '/webapp/api/admin/personality' in html
