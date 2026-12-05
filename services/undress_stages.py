@@ -13,7 +13,8 @@ TOP_WORDS = ('top', 'tank', 't-shirt', 'tee', 'shirt', 'blouse', 'hoodie', 'swea
 BOTTOM_WORDS = ('leggings', 'pants', 'jeans', 'shorts', 'trousers', 'joggers', 'sweatpants')
 SKIRT_WORDS = ('skirt', 'dress', 'sarafan', 'gown')
 
-NO_LIMBS = 'two arms only, two hands total, natural anatomy, five fingers on each hand'
+NO_LIMBS = ('two arms only, two hands total, natural anatomy, five fingers on each hand, both hands fully in the frame '
+            'with visible wrists, no hand cut by the frame edge')
 SAME_FRAME = ('same person, same face, same hair, same body, same camera angle, same framing, same '
               'location, same lighting as the reference photo')
 EXTRA_NEGATIVE = ('Avoid: completely different location, different room, different background, new outfit, '

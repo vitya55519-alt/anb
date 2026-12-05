@@ -15,8 +15,16 @@ CYR = re.compile(r'[а-яА-ЯёЁ]')
 UNIFIED_NEGATIVE = (
     'contorted body, twisted torso, legs behind head, impossible pose, extra limbs, extra arms, extra hands, '
     'three arms, three hands, extra legs, extra fingers, mutated hands, deformed anatomy, fused limbs, '
-    'awkward posture, bad proportions, flat chest, small breasts, uneven breasts'
+    'awkward posture, bad proportions, flat chest, small breasts, uneven breasts, '
+    'cropped hand, hand cut off by the frame edge, hand out of frame, missing hand, hand without wrist, '
+    'floating hand, hand growing out of the hip, distorted hands, malformed fingers, long fingers, '
+    'wrong number of fingers, bad wrist, stretched forearm, arm too long'
 )
+# V3.75.3: «что с руками» — a raised hand was cut by the image edge and the other grew out of the hip.
+HANDS_LINE = ('HANDS: both hands are fully inside the frame with five natural fingers each, a visible wrist and a normal '
+              'forearm; the free hand rests visibly on a named place (hip, thigh or the furniture) and is attached to '
+              'its own arm; when one arm is raised, leave clear space above so the raised hand and fingers are not '
+              'cut by the image edge.')
 
 # longest phrases first
 _RU_EN = [
@@ -115,6 +123,8 @@ def finalize(prompt: str) -> str:
             t = t.rstrip() + '\n' + FULL_BODY_LINE
         if 'two arms only' not in t:
             t = t.rstrip() + '\nANATOMY: two arms only, two hands total, natural anatomy.'
+        if 'HANDS: both hands' not in t:
+            t = t.rstrip() + '\n' + HANDS_LINE
         extra_neg = ''
         try:
             from services import my_world
