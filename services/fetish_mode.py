@@ -127,7 +127,7 @@ PHOTO_THEMES: dict[str, str] = {
                    "at the camera, hair messy",
 }
 
-# His own theme goes into the picture in his words — the text already passed the
+# His own theme goes into the picture in his words — the text already passed the 
 # hard-limit filter when he set it, and passes again here.
 CUSTOM_PHOTO_NOTE = ("his own fantasy, in his words: «{text}» — two adults, their own game, "
                      "photographed with only her in the frame")
