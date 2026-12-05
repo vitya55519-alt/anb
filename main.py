@@ -16724,12 +16724,8 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             if pooled:
                 data, mime, ext = pooled
             elif req is not None and (req.location or req.customized) and scene == 'selfie':
-                _q = await _qwen_scene_photo(telegram_id, character_id, _change_from_request(req),
-                                             keep_outfit=not getattr(req, 'clothing', ''))
-                if _q:
-                    data, mime, ext = _q
-                else:
-                    data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, req)
+                # V3.77.5: chat photos by his words stay on Seedream (the scene pipeline); Qwen is Fantasy-only
+                data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, req)
             else:
                 data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id)
         except Exception as exc:
@@ -20364,7 +20360,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             content = '🎬 ожила для тебя'
         else:
             from services.private_photo_service import _spicyapi_render, spicyapi_last_error
-            from config import SPICYAPI_IMAGE_MODEL, SPICYAPI_EDIT_MODEL
+            from config import SPICYAPI_IMAGE_MODEL
             src = (f'{PUBLIC_BASE_URL}/webapp/sstarter/{starter_id}/{_starter_sig(starter_id)}' if starter_id
                    else f'{PUBLIC_BASE_URL}/webapp/smedia/{int(telegram_id)}/{filename}/{_media_sig(telegram_id, filename)}')
             refs = [src, f'{PUBLIC_BASE_URL}/webapp/photo/{character_id}?i=0']
@@ -20388,12 +20384,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 prompt += _extra
             revealed = new_stage == 2
             data = None
-            if SPICYAPI_EDIT_MODEL:
-                # V3.76: Qwen Image Edit Spicy edits the chat photo itself (one source image, one instruction)
-                data = await _spicyapi_render(SPICYAPI_EDIT_MODEL, prompt, refs[:1], scene='undress', breaker=False)
-                if not data:
-                    logger.warning('undress qwen edit empty user=%s character=%s stage=%s error=%s',
-                                   telegram_id, character_id, new_stage, spicyapi_last_error())
+            # V3.77.5: Undress stays on Seedream (owner); Qwen Image Edit Spicy is only for «Фантазия» photos
             if not data:
                 data = await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene='undress', breaker=False)
             if not data:
