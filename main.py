@@ -19490,7 +19490,8 @@ def _hot_scene_is_nude(scene) -> bool:
 
 @_world_ctx
 async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, cosplay: bool = False,
-                            theme_text: str = '', series: bool = False, wish: bool = False, theme_max: int = 0):
+                            theme_text: str = '', series: bool = False, wish: bool = False, theme_max: int = 0,
+                            duo_guest: str = ''):
     """V3.45: generate a private/cosplay photo via SpicyAPI.
 
     V3.165.0 (#104): ``series`` is one frame of «Серия кадров» — the caller bills
@@ -19578,6 +19579,10 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     # V3.62.5: nude renders edit from her face reference too, so the prompt
     # carries the FACE LOCK for every category now.
     prompt = build_private_photo_prompt(req, dna_ctx, use_reference=True)
+    if duo_guest:
+        # V3.75.5: strip game in a duo chat — both girls in one frame (same head the regular duo photo uses).
+        from services.photo_service import duo_head_lock
+        prompt = duo_head_lock(character_id, duo_guest) + '\n' + prompt
     prompt = _with_marital_ring(prompt, telegram_id, character_id)
     # Check cache
     cached = None if series else cache_get(prompt, character_id)
@@ -21255,7 +21260,9 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
     async def _render(stage, st, pick=''):
         """-> (url, filename, from_cache). Stages 0-1 go through the 1:5 pool; the final is always fresh."""
         bundle = st['bundle']
-        if stage < 2:
+        from services import chat_guest_service as _cgs_s
+        duo_guest = await asyncio.to_thread(_cgs_s.get_guest, telegram_id, character_id) or ''
+        if stage < 2 and not duo_guest:
             hit = await asyncio.to_thread(sg.cache_get, uid, character_id, stage, bundle['time_bucket'],
                                           bundle['tier'], pick)
             if hit:
@@ -21273,14 +21280,14 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
         from services import mood_service as _mood_iso
         _mood_iso.PHOTO_MOOD.set(None)
         data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
-                                                  theme_text=sg.stage_prompt(stage, bundle, pick), wish=True,
-                                                  theme_max=sg.GAME_MAX)
+                                                  theme_text=sg.stage_prompt(stage, bundle, pick) + (sg.DUO_NOTE if duo_guest else ''),
+                                                  wish=True, theme_max=sg.GAME_MAX, duo_guest=duo_guest)
         _HOT_MEDIA_HINT.pop(telegram_id, None)
         if not data:
             raise RuntimeError('empty_photo')
         name = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, data, ext or 'jpg',
                                        mime or 'image/jpeg')
-        if stage < 2:
+        if stage < 2 and not duo_guest:
             await asyncio.to_thread(sg.cache_save, uid, character_id, stage, bundle, f'{telegram_id}/{name}', pick)
         return f'/webapp/media/{name}', name, False
 

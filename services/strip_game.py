@@ -117,6 +117,9 @@ _SAFE = ('The woman is a fictional adult aged 25. Candid third-person photograph
 # V3.73.1: ONE prompt layer for every strip round (rps, dice, truth_dare all end in
 # stage_prompt). Pose and scene are fixed, the strip is strictly one garment at a
 # time, and the negatives ride inside the text (the theme has no negative channel).
+# V3.75.5: appended to the round prompt when the chat is a duo — both girls play, same level of undress.
+DUO_NOTE = (' Both women play the strip game together in the same frame, both adults, both willing and playful; '
+            'each shows the same stage as described, never one fully covered and the other nude.')
 GAME_MAX = 1200  # the wish filter cuts at 300 chars; a game prompt is longer
 POSE = ('sitting on a bed or soft couch facing the camera, leaning slightly forward, playful gaze, '
         'cozy bedroom lighting')
