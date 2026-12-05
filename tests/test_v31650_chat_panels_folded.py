@@ -23,10 +23,10 @@ LINES = INDEX.splitlines()
 FOLDED = ('charRelBar', 'charCollectBar', 'charPathBar', 'charMarital', 'charPlots', 'charTrophies')
 # строки, которые остаются в «Возможностях» (плюс три гостевые — они видны
 # только когда в чате вторая девушка). V3.166.11 вернула «📸 Фото» первой.
-SHEET_KEPT = ('featDuo', 'mediaPhoto', 'featUndress', 'featPlots', 'featWardrobe', 'featGifts', 'featMoodGift', 'featFetish',
-              'featHot', 'featHotCircle', 'featCosplay')
+SHEET_KEPT = ('featDuo', 'mediaPhoto', 'featWorld', 'featUndress', 'featPlots', 'featCosplay', 'featWardrobe', 'featGifts',
+              'featMoodGift', 'featFetish', 'featHot')
 SHEET_GUEST = ('featDuoPhoto', 'featDuoUndress', 'featDuoVideo')
-SHEET_GONE = ('featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')
+SHEET_GONE = ('featHotCircle', 'featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')
 
 
 def _block(id_name: str) -> str:

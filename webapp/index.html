@@ -1783,6 +1783,9 @@
   </div>
   <!-- V3.78.0: the running storyline: act, level and «Без ролей» -->
   <div class="plotbar" id="plotBar" style="display:none"><span class="pbt" id="plotBarText"></span><button id="plotBarExit" type="button"></button></div>
+  <!-- V3.75.0: «🌍 Мой мир» — the active world and the way back -->
+  <div class="plotbar" id="worldBar" style="display:none"><span class="pbt" id="worldBarText"></span><button id="worldBarExit" type="button"></button></div>
+  <div class="chat-offer" id="worldQuick" style="display:none"></div>
   <!-- V3.166.10: «Анна написала» — пуш внутри приложения, тап уводит в её чат -->
   <div class="arrivedbar" id="arrivedBar" style="display:none"></div>
   <div class="chat-msgs" id="chatMsgs"></div>
@@ -1898,8 +1901,10 @@
          «📸 Фото» вернулась в список и стоит первой — тап открывает тот же
          выбор сцены, что и в обычном режиме. -->
     <button id="mediaPhoto" class="hot full"><span class="ic">📸</span><span class="tx"><span class="lb" id="lbMediaPhoto"></span><span class="ds" id="dsMediaPhoto"></span></span></button>
+    <button id="featWorld" class="hot full"><span class="ic">🌍</span><span class="tx"><span class="lb" id="lbFeatWorld"></span><span class="ds" id="dsFeatWorld"></span></span></button>
     <button id="featUndress" class="hot"><span class="ic">🔥</span><span class="tx"><span class="lb" id="lbFeatUndress"></span><span class="ds" id="dsFeatUndress"></span></span></button>
     <button id="featPlots" class="hot"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbFeatPlots"></span><span class="ds" id="dsFeatPlots"></span></span></button>
+    <button id="featCosplay" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatCosplay"></span><span class="ds" id="dsFeatCosplay"></span></span></button>
     <button id="featWardrobe" class="hot"><span class="ic">👗</span><span class="tx"><span class="lb" id="lbFeatWardrobe"></span><span class="ds" id="dsFeatWardrobe"></span></span></button>
     <!-- V3.153.0 (Фогель, Модуль 4): «🎁 Подарки» — the cheap tier next to the
          wardrobe: what he gives her stays on her in every later photo. -->
@@ -1908,8 +1913,7 @@
     <button id="featMoodGift" class="hot"><span class="ic">🎁</span><span class="tx"><span class="lb">🎁 Подарить подарок</span><span class="ds">кофе, цветы, вино — меняют её настроение</span></span></button>
     <button id="featFetish" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatFetish"></span><span class="ds" id="dsFeatFetish"></span></span></button>
     <button id="featHot" class="hot"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbFeatHot"></span><span class="ds" id="dsFeatHot"></span></span></button>
-    <button id="featHotCircle" class="hot"><span class="ic">🤫</span><span class="tx"><span class="lb" id="lbFeatHotCircle"></span><span class="ds" id="dsFeatHotCircle"></span></span></button>
-    <button id="featCosplay" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatCosplay"></span><span class="ds" id="dsFeatCosplay"></span></span></button>
+    <button id="featHotCircle" class="gone"><span class="ic">🤫</span><span class="tx"><span class="lb" id="lbFeatHotCircle"></span><span class="ds" id="dsFeatHotCircle"></span></span></button>
     <!-- V3.165.0 (#105): owner — the retired rows stay wired (a deep link or her
          18+ page still opens them), just not listed. V3.166.11 put «📸 Фото» back. -->
     <button id="featQuest" class="gone"><span class="ic">🎯</span><span class="tx"><span class="lb" id="lbFeatQuest"></span><span class="ds" id="dsFeatQuest"></span></span></button>
@@ -1961,6 +1965,19 @@
   </div>
   <button class="cap-close" id="fetishOff" type="button" style="display:none"></button>
   <button class="cap-close" id="fetishClose" type="button"></button>
+</div></div>
+<!-- V3.75.0: «🌍 Мой мир» — pick a world, optional roles, start the story -->
+<div class="capsheet" id="worldSheet" style="display:none"><div class="box">
+  <div class="cap-h" id="worldTitle"></div>
+  <div class="cap-sub" id="worldSub"></div>
+  <div class="plotlist" id="worldList"></div>
+  <div id="worldCustomBox" style="display:none;margin:8px 0">
+    <input id="worldCustom" maxlength="120" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid rgba(255,140,190,.25);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit">
+    <div id="worldChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+  </div>
+  <input id="worldRoles" maxlength="200" style="width:100%;box-sizing:border-box;margin:8px 0;background:var(--card);border:1px solid rgba(255,140,190,.25);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit">
+  <button id="worldGo" class="btn-back" type="button" style="width:100%"></button>
+  <button class="cap-close" id="worldClose" type="button"></button>
 </div></div>
 <!-- V3.78.0: he picks how hot the storyline goes -->
 <div class="capsheet" id="heatSheet" style="display:none"><div class="box">
@@ -2033,6 +2050,8 @@
     <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="marc" id="charArc"></div></div></div>
     <!-- V3.78.0: «🎬 Сюжеты» — Premium role-play storylines -->
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
+    <!-- V3.75.0: «🌍 Мой мир» row between storylines and fantasies -->
+    <button type="button" class="charblock" id="charWorld" style="display:none;width:100%;text-align:left;white-space:normal"><span id="charWorldLbl"></span> <span id="charWorldVal" style="opacity:.7"></span></button>
     <!-- V3.157.0: «🏆 Трофеи Страсти» — the six fantasies this pair lived through -->
     <div class="charblock foldable fold" id="charTrophies" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charTrophiesLbl"></span><span class="pv" id="charTrophiesVal"></span></div><div class="pbody"><div class="trow" id="charTrophyRow"></div><div class="tnote" id="charTrophyNote"></div></div></div>
     <div class="charblock" id="charPov" style="display:none"></div>
@@ -2181,7 +2200,7 @@ const APP_LANGS = ['ru', 'en', 'es', 'it', 'fr', 'zh', 'ja', 'bn'];
 const _savedLang = String(localStorage.getItem('app_lang') || '').toLowerCase();
 const _tgLang = String(user0.language_code || 'ru').toLowerCase();
 const LANG = APP_LANGS.includes(_savedLang) ? _savedLang
-  : (_tgLang.startsWith('ru') ? 'ru' : (APP_LANGS.find(x => _tgLang.startsWith(x)) || 'en'));
+  : (/^(ru|uk|be|kk)/.test(_tgLang) ? 'ru' : (APP_LANGS.find(x => _tgLang.startsWith(x)) || 'en'));
 
 const L_EN = {
   call_btn: 'Call', call_connecting: 'Calling…', call_listen: 'Listening…', call_think: 'Thinking…', call_talk: 'Speaking…', call_ready: 'Connected', call_end: 'Hang up', call_mute: 'Mic', call_skip: 'Interrupt', call_mode_prem: '👑 Premium call · 18+', call_mode_live: '⚡ Live call', call_fail: 'Could not get through — try again', call_limit_prem: 'Call minutes for today are used up, tomorrow 15 minutes again 💛', call_limit_trial: 'The trial call minutes are used up. Full Premium has much more 💛', trial_msgs_over: 'Trial messages are over — continue with full Premium 💛', call_limit_plan: 'The call minutes of your Premium are used up, they come back when you renew 💛', plan_voice_out: 'The voice notes of your Premium are used up, they come back when you renew 💛', call_up_h: 'Want to talk more? 📞', call_up_tx: 'Free: {m} min of live call a day, nothing explicit. With Premium: {p} minutes a day, and the call can go anywhere the chat can, 18+.', call_up_go: '👑 Open Premium', call_up_no: 'Later', call_bye: 'Call ended', call_nospeech: 'Didn\'t catch that — say it again', call_left: 'left',
@@ -2301,7 +2320,8 @@ const L_EN = {
   gs_wine: n => `Takes her shyness off for ${n} of her replies and moves the closeness gate one step`,
   gs_passion: n => `For ${n} of her replies she leads instead of holding back`,
   gs_photo: 'a try-on photo comes with it 📸', gs_progress: ' · and moves you a step closer',
-  fet_cap: 'Fetishes', fet_cap_ds: 'Your theme — she leads it', fet_h: '🎭 Fetishes', fet_sub: 'Adults only, mutual play. Pick a theme, or write your own', fet_locked: '🎭 Fetish mode unlocks with Premium ⭐', fet_ph: 'Your own theme (up to 80 characters)', fet_go: 'Start', fet_off: '✖ Turn off the theme', fet_refused: 'This theme is not possible', fet_on: 'on', fet_set: 'Theme is on', fet_photo: 'Photo of this theme',  // V3.104.0: the locked sheet still shows her face (the task asked for «замазать фетиши» only where it is locked)...
+  fet_cap: 'Secret Desires', fet_cap_ds: 'Your kink — she leads the scene', fet_h: '🎭 Secret Desires',
+  world_cap: '🌍 My World', world_cap_ds: 'Medieval, sci-fi, zombie apocalypse or your own world — she lives and sends photos from there', world_h: '🌍 My World', world_sub: 'Pick a world — she plays the story there and sends photos from it', world_roles: 'Who are you and where are you? You can skip', world_start: 'Start the story', world_custom_ph: 'Describe your world or era', world_back: 'Back to Real World', world_row: '🌍 My World', world_in: 'World', world_fail: 'Could not start the story, try again', fet_sub: 'Adults only, mutual play. Pick a theme, or write your own', fet_locked: '🎭 Fetish mode unlocks with Premium ⭐', fet_ph: 'Your own theme (up to 80 characters)', fet_go: 'Start', fet_off: '✖ Turn off the theme', fet_refused: 'This theme is not possible', fet_on: 'on', fet_set: 'Theme is on', fet_photo: 'Photo of this theme',  // V3.104.0: the locked sheet still shows her face (the task asked for «замазать фетиши» only where it is locked)...
   // V3.157.0: owner ТЗ (Фогель, Модуль 6) — «Трофеи Страсти»: her album of six
   // lived-through fantasies on the character page.
   tr_head: '🏆 Open fantasies', tr_open: 'tap to hear what she admits', tr_replay: '▶ hear it again',
@@ -2661,7 +2681,8 @@ const L_RU = {
   gs_wine: n => `Снимает стеснение на ${n} её сообщений и приоткрывает уровень ближе`,
   gs_passion: n => `${n} её сообщений она ведёт сама, а не сдерживается`,
   gs_photo: 'с фото примерки 📸', gs_progress: ' · и шаг ближе к новому уровню',
-  fet_cap: 'Фетиши', fet_cap_ds: 'Твоя тема — она ведёт её сама', fet_h: '🎭 Фетиши', fet_sub: 'Только для взрослых и по взаимной игре. Выбери тему или напиши свою', fet_locked: '🎭 Режим фетишей открывается с Premium ⭐', fet_ph: 'Своя тема (до 80 символов)', fet_go: 'Начать', fet_off: '✖ Выключить тему', fet_refused: 'Такая тема невозможна', fet_on: 'идёт', fet_set: 'Тема включена', fet_photo: 'Фото по этой теме',
+  fet_cap: 'Тайные желания', fet_cap_ds: 'Твоя тема — она ведёт её сама', fet_h: '🎭 Тайные желания',
+  world_cap: '🌍 Мой мир', world_cap_ds: 'Средневековье, космос, зомби или твой сюжет — она живёт и шлёт фото оттуда', world_h: '🌍 Мой мир', world_sub: 'Выбери мир — она играет историю там и присылает фото оттуда', world_roles: 'Кто вы и где находитесь? Можно пропустить', world_start: 'Начать историю', world_custom_ph: 'Опиши свой мир или эпоху', world_back: 'Выйти в наш мир', world_row: '🌍 Мой мир', world_in: 'Мир', world_fail: 'Не получилось начать историю, попробуй ещё раз', fet_sub: 'Только для взрослых и по взаимной игре. Выбери тему или напиши свою', fet_locked: '🎭 Режим фетишей открывается с Premium ⭐', fet_ph: 'Своя тема (до 80 символов)', fet_go: 'Начать', fet_off: '✖ Выключить тему', fet_refused: 'Такая тема невозможна', fet_on: 'идёт', fet_set: 'Тема включена', fet_photo: 'Фото по этой теме',
   tr_head: '🏆 Открытые фантазии', tr_open: 'нажми — и она признается', tr_replay: '▶ переслушать',
   tr_locked: '🔒 ещё закрыто', tr_busy: 'она вспоминает…', tr_failed: 'её голос не собрался — нажми ещё раз',
   tr_album: '🏆 Фото альбома', tr_album_hint: 'открой все шесть — и она снимет кадр только для этого',
@@ -3375,6 +3396,8 @@ document.getElementById('dsFeatWardrobe').textContent = L.wd_cap_ds;
 if (document.getElementById('lbFeatGifts')) document.getElementById('lbFeatGifts').textContent = L.gs_cap;
 if (document.getElementById('dsFeatGifts')) document.getElementById('dsFeatGifts').textContent = L.gs_cap_ds;
 document.getElementById('lbFeatFetish').textContent = L.fet_cap;
+document.getElementById('lbFeatWorld').textContent = L.world_cap_t || L.world_cap;
+document.getElementById('dsFeatWorld').textContent = L.world_cap_ds;
 document.getElementById('dsFeatFetish').textContent = L.fet_cap_ds;
 // V3.165.0 (#105): «🔥 Раздеть её фото» — the row that took «📸 Фото» in the list.
 document.getElementById('lbFeatUndress').textContent = L.hot_undress;
@@ -4836,6 +4859,7 @@ function openChat(c) {
   loadChatLevel(c.id);
   document.getElementById('plotBar').style.display = 'none';
   if (!c.custom) refreshPlotBar(c.id, false);
+  if (!c.custom) refreshWorldBar(c.id);
   // V3.52.0: opening a chat marks it read on the server; drop the cached «Чаты»
   // list so the badge is cleared the next time the tab is visited.
   _chatsLoaded = false;
@@ -7169,6 +7193,8 @@ function renderPhotoScenes(j) {
   (j.items || []).forEach(it => { byId[it.id] = it; });
   let html = '<div class="featlist">';
   SCENE_GROUPS.forEach(g => {
+    // V3.75.0: outside the real world the modern places (cafe, gym, office, yoga…) are hidden.
+    if (WORLD && WORLD.id && WORLD.id !== 'default' && ['everyday', 'evening', 'places'].includes(g.key)) return;
     html += '<div class="featgroup">' + esc(L['scg_' + g.key]) + '</div>';
     g.scenes.forEach(id => {
       const it = byId[id];
@@ -8234,6 +8260,7 @@ function openCharPage(el) {
   // V3.157.0: «Трофеи Страсти» — her album of lived-through fantasies, under the
   // storylines. Silent when the module is off, so the card never shows an empty row.
   loadTrophies(c.id);
+  loadWorldRow(c);
   const plot = document.getElementById('charPlot');
   if (c.hook) {
     plot.style.display = '';
@@ -10290,6 +10317,100 @@ document.getElementById('plotBarExit').addEventListener('click', async () => {
 });
 document.getElementById('heatClose').addEventListener('click', () => { document.getElementById('heatSheet').style.display = 'none'; });
 document.getElementById('heatSheet').addEventListener('click', (e) => { if (e.target.id === 'heatSheet') e.target.style.display = 'none'; });
+
+// V3.75.0: «🌍 Мой мир» — world sheet, chat bar with the way back, card row.
+let WORLD = { id: 'default' };
+function worldUrl(q) { return '/webapp/api/world?init_data=' + encodeURIComponent(tg.initData || '') + (q || ''); }
+async function loadWorld(cid, open) {
+  try {
+    const r = await fetch(worldUrl('&character_id=' + encodeURIComponent(cid) + (open ? '&open=1' : '')));
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch (e) { return null; }
+}
+function applyWorldBar(w) {
+  WORLD = w || { id: 'default' };
+  const bar = document.getElementById('worldBar'), q = document.getElementById('worldQuick');
+  if (!bar) return;
+  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; return; }
+  document.getElementById('worldBarText').textContent = L.world_in + ': ' + w.name;
+  document.getElementById('worldBarExit').textContent = L.world_back;
+  bar.style.display = '';
+  const btns = w.buttons || [];
+  q.innerHTML = btns.map((b, i) => '<button type="button" class="mchip on" data-wq="' + i + '">' + esc(b.label) + '</button>').join('');
+  q.style.display = btns.length ? '' : 'none';
+  q.querySelectorAll('[data-wq]').forEach(el => el.onclick = () => {
+    const b = btns[+el.dataset.wq];
+    sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : 'Let us go: ') + b.label);
+  });
+  document.getElementById('worldBarExit').onclick = async () => {
+    if (!CHAT) return;
+    const guest = (CHAT.guest && CHAT.guest.id) ? CHAT.guest.id : '';
+    try {
+      await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ character_id: CHAT.id, guest_id: guest, world_id: 'default' }) });
+    } catch (e) {}
+    applyWorldBar(null);
+    toast(L.world_back);
+  };
+}
+async function refreshWorldBar(cid) {
+  const j = await loadWorld(cid, false);
+  if (!CHAT || CHAT.id !== cid) return;
+  applyWorldBar(j ? j.world : null);
+}
+async function loadWorldRow(c) {
+  const row = document.getElementById('charWorld');
+  if (!row || c.custom) return;
+  const j = await loadWorld(c.id, false);
+  if (!j || !CHARPAGE || CHARPAGE.id !== c.id) return;
+  document.getElementById('charWorldLbl').textContent = L.world_row;
+  document.getElementById('charWorldVal').textContent = '· ' + j.world.name;
+  row.style.display = '';
+  row.onclick = () => openWorldSheet(c);
+}
+async function openWorldSheet(chat) {
+  const c = chat || CHAT;
+  if (!c || !c.id) return;
+  const sheet = document.getElementById('worldSheet');
+  const g = id => document.getElementById(id);
+  g('worldTitle').textContent = L.world_h; g('worldSub').textContent = L.world_sub;
+  g('worldRoles').placeholder = L.world_roles; g('worldGo').textContent = L.world_start;
+  g('worldCustom').placeholder = L.world_custom_ph; g('worldClose').textContent = L.cap_close || '✕';
+  const list = g('worldList');
+  list.innerHTML = '<div class="loading">' + esc(L.loading) + '</div>';
+  sheet.style.display = 'flex';
+  const j = await loadWorld(c.id, true);
+  if (!j) { list.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
+  let pick = j.world.id === 'default' ? 'medieval' : j.world.id;
+  const draw = () => {
+    list.innerHTML = j.presets.map(w => '<button class="plotitem' + (pick === w.id ? ' on' : '') + '" data-w="' + esc(w.id) + '">'
+      + '<span class="pe">' + esc(w.emoji) + '</span><span class="pt"><div class="pn">' + esc(w.name) + '</div></span></button>').join('');
+    g('worldCustomBox').style.display = pick === 'custom' ? '' : 'none';
+    list.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { pick = b.dataset.w; draw(); });
+  };
+  draw();
+  g('worldChips').innerHTML = (j.chips || []).map(t => '<button type="button" class="mchip" data-chip="' + esc(t) + '">' + esc(t) + '</button>').join('');
+  g('worldChips').querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { g('worldCustom').value = b.dataset.chip; });
+  g('worldClose').onclick = () => { sheet.style.display = 'none'; };
+  g('worldGo').onclick = async () => {
+    const custom = g('worldCustom').value.trim();
+    if (pick === 'custom' && !custom) { g('worldCustom').focus(); return; }
+    g('worldGo').disabled = true;
+    try {
+      const guest = (CHAT && CHAT.id === c.id && CHAT.guest && CHAT.guest.id) ? CHAT.guest.id : '';
+      const r = await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ character_id: c.id, guest_id: guest, world_id: pick, roles: g('worldRoles').value.trim(), custom_text: custom }) });
+      const k = await r.json();
+      if (!k.ok) { toast(L.world_fail); return; }
+      sheet.style.display = 'none';
+      const cc = CHARS.find(x => x.id === c.id) || c;
+      await openChat({ id: cc.id, name: cc.name, photo: cc.photo, emoji: cc.emoji, status: cc.status, custom: !!cc.custom, selected: !!cc.selected });
+    } catch (e) { toast(L.world_fail); }
+    finally { g('worldGo').disabled = false; }
+  };
+}
+if (document.getElementById('featWorld')) document.getElementById('featWorld').addEventListener('click', () => openWorldSheet());
 // V3.78.0: «🎬 Сюжеты» row and its sheet.
 if (document.getElementById('featPlots')) document.getElementById('featPlots').addEventListener('click', openPlotSheet);
 document.getElementById('plotSheetClose').addEventListener('click', () => { document.getElementById('plotSheet').style.display = 'none'; });

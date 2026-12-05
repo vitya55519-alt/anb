@@ -638,7 +638,13 @@ def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo
             from services.uncensored_unlock import prompt_block
             try:
                 from services.spicy_hooks import pick as _hook_pick, wants_day_talk
-                _hook = _hook_pick(int(user_id)) if wants_day_talk(user_text) else ''
+                from services import my_world as _mw
+                _hook = _hook_pick(int(user_id)) if wants_day_talk(user_text) and not _mw.in_world(user_id) else ''
+                if _hook:
+                    from services.ui_lang import user_lang as _ul
+                    if _ul(int(user_id)) == 'en':
+                        from services.spicy_hooks import hook_en as _hen
+                        _hook = _hen(_hook)
             except Exception:
                 _hook = ''
             return prompt_block(character_name, duo=duo, admin=_adm, sub_scenario=sub_scenario,
@@ -1354,9 +1360,12 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     foreign = lang != 'ru'
     if foreign:
         messages.append({"role": "system", "content": lang_guard.directive(lang)})
+        if lang == 'en':
+            messages.append({"role": "system", "content": lang_guard.OUTPUT_RULE_EN})
     elif lang_guard.RU_PURITY_ENABLED and not (language_code or '').lower().startswith('en'):
         # V3.105.0: no «especially» in the middle of a Russian line
         messages.append({"role": "system", "content": lang_guard.RU_DIRECTIVE})
+        messages.append({"role": "system", "content": lang_guard.OUTPUT_RULE_RU})
     # V3.72.6: lively-speech rule rides before his message; the format block stays last.
     messages.append({'role': 'system', 'content': LIVELY_RULE_RAW if _unc_on else LIVELY_RULE})
     # V3.72.8: live emotions — her mood, archetype and the hidden [MOOD:..] tag request.
@@ -1409,6 +1418,18 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if long_form.wants_detail(user_text):
         messages.append({'role': 'system', 'content': long_form.LONG_FORM_BLOCK})
         token_budget = max(token_budget, long_form.LONG_FORM_TOKENS)
+    # V3.75.0: «🌍 Мой мир» — the story world rule rides every turn; its memory is refreshed in the background.
+    try:
+        from services import my_world
+        _world = my_world.get_world(user_id, character_id)
+        if _world:
+            messages.append({'role': 'system', 'content': my_world.prompt_block(_world)})
+            if my_world.bump_and_due(user_id, character_id):
+                _hist_w = [{'role': m.role, 'content': m.content}
+                           for m in get_recent_messages(db_user_id, character_id, 18) if (m.content or '').strip()]
+                asyncio.create_task(my_world.refresh_memory(user_id, character_id, _hist_w))
+    except Exception:
+        _logger.warning('my world block failed user=%s', user_id, exc_info=True)
     # V3.143.0: owner ТЗ — the dialogue is sampled cooler than MiniMax's chat
     # default (1.0 was where the dead ends and invented facts peaked), and the
     # stop sequences cut her off the moment she starts typing his line.

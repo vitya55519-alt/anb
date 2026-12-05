@@ -1,0 +1,382 @@
+"""V3.75.0: «🌍 Мой мир» — presets, state in the DB, MiniMax prompt rule, Seedream tags, analytics.
+
+One row per (telegram_id, character_id) in ``user_worlds``. ``default`` (our real world) is the absence of a row.
+A Duo start writes the same world for both girls. The Seedream gate reads the active world from ``WORLD_CTX``
+(set per request by ``activate``) so every photo path — chat, Fantasy, Undress — stays in the setting."""
+from __future__ import annotations
+
+import contextvars
+import json
+import random
+import logging
+import re
+from datetime import datetime
+
+from sqlalchemy import select
+
+from models.app_models import UserWorld
+from services.db import SessionLocal
+
+_log = logging.getLogger(__name__)
+
+DEFAULT = 'default'
+MEMORY_EVERY = 18          # messages between world_memory refreshes (15-20)
+WORLD_CTX: contextvars.ContextVar = contextvars.ContextVar('my_world_ctx', default=None)
+
+WORLD_RULE_EN = ('Stay 100% in this world. Never mention smartphones, taxis, offices, or modern tech '
+                 'unless it fits the world.')
+ANTI_MODERN_NEGATIVE = 'modern clothes, jeans, sneakers, smartphone, electricity, modern room, car'
+GLAMOUR_POSITIVE = ('flawless glowing skin, gorgeous seductive face, well-groomed hair, stylish fitted outfit, '
+                    'cinematic glamour lighting, Hollywood action heroine aesthetic')
+ZOMBIE_OUTFIT = ('tight slightly ripped crop top showing cleavage, tight distressed denim shorts, leather thigh '
+                 'holster, tactical boots, clean skin with tiny aesthetic dust smudge at most')
+DARK_NEGATIVE = ('dirty face, muddy skin, blood on face, wounds, scars, ugly rags, baggy torn clothes, '
+                 'messy unwashed hair, exhausted ugly face, zombie skin')
+
+# id -> data. buttons: (ru, en, location prompt). historical -> anti-modern negative; dark -> dark-world negative.
+WORLDS: dict[str, dict] = {
+    'medieval': {
+        'emoji': '🏰', 'ru': 'Средневековье', 'en': 'Medieval', 'historical': True, 'dark': False,
+        'setting': 'a medieval kingdom: castles, taverns, candlelight, horses, no modern technology',
+        'outfits': ['a tight laced velvet corset dress with a deep neckline', 'a sheer linen chemise under an open leather bodice'],
+        'locations': ['a candlelit castle bedchamber with a canopy bed', 'a warm tavern room with a stone fireplace'],
+        'buttons': [('🏰 В замке', 'In the castle', 'a candlelit castle bedchamber'),
+                    ('🍺 В таверне', 'At the tavern', 'a warm tavern with a stone fireplace')],
+        'intro_ru': 'Скрипят ставни, в камине трещат дрова. Я поправляю корсет и шепчу: «Милорд, ночь только началась…»',
+        'intro_en': 'The shutters creak, the fire cracks. I tighten my corset and whisper: "My lord, the night has only begun..."',
+    },
+    'dark_fantasy': {
+        'emoji': '🧙‍♀️', 'ru': 'Тёмное фэнтези', 'en': 'Dark Fantasy', 'historical': True, 'dark': True,
+        'setting': 'dark fantasy: magic, elves, dungeons, ancient ruins, no modern technology',
+        'outfits': ['a revealing black-and-silver sorceress dress with a plunging neckline', 'a fitted elven leather bodice with a short skirt'],
+        'locations': ['an ancient candlelit wizard tower', 'a glowing enchanted forest clearing'],
+        'buttons': [('🗼 Башня мага', 'Wizard tower', 'an ancient candlelit wizard tower'),
+                    ('🌲 Волшебный лес', 'Enchanted forest', 'a glowing enchanted forest clearing')],
+        'intro_ru': 'Руны на стенах вспыхивают синим. Я улыбаюсь краем губ: «Ты вошёл в мою башню. Назад пути нет.»',
+        'intro_en': 'The runes on the walls flare blue. I smile: "You walked into my tower. There is no way back."',
+    },
+    'space': {
+        'emoji': '🚀', 'ru': 'Космос', 'en': 'Sci-Fi Space', 'historical': False, 'dark': False,
+        'setting': 'a sci-fi space voyage: starship, cabin, alien planets, advanced future technology',
+        'outfits': ['a tight glossy white-and-silver sci-fi flight suit unzipped at the chest', 'a sleek futuristic crop top and shorts with glowing seams'],
+        'locations': ['a starship captain cabin with a view of the stars', 'a glass observation deck above an alien planet'],
+        'buttons': [('🚀 Каюта', 'Cabin', 'a starship cabin with a view of the stars'),
+                    ('🪐 Обзорная палуба', 'Observation deck', 'a glass observation deck above an alien planet')],
+        'intro_ru': 'Двигатели гудят ровно, за стеклом плывут звёзды. Я расстёгиваю молнию комбинезона: «Автопилот включён. Мы одни.»',
+        'intro_en': 'The engines hum, stars drift past the glass. I unzip my flight suit: "Autopilot is on. We are alone."',
+    },
+    'cyberpunk': {
+        'emoji': '🌃', 'ru': 'Киберпанк', 'en': 'Cyberpunk', 'historical': False, 'dark': False,
+        'setting': 'cyberpunk 2077: neon megacity, rainy streets, penthouses, holograms, implants',
+        'outfits': ['a glossy black neon-trimmed bodysuit with a deep neckline', 'a short holographic jacket over a tight crop top'],
+        'locations': ['a neon-lit penthouse above a rainy megacity', 'a glowing neon alley bar'],
+        'buttons': [('🌃 Пентхаус', 'Penthouse', 'a neon-lit penthouse above a rainy megacity'),
+                    ('🍸 Неоновый бар', 'Neon bar', 'a glowing neon bar')],
+        'intro_ru': 'Неон отражается в мокром стекле. Я прижимаюсь к тебе: «Город спит, а мы нет. 2077-й только для нас.»',
+        'intro_en': 'Neon bleeds across the wet glass. I lean into you: "The city sleeps, we do not. 2077 is ours tonight."',
+    },
+    'pirates': {
+        'emoji': '🏴‍☠️', 'ru': 'Пираты', 'en': 'Pirates', 'historical': True, 'dark': False,
+        'setting': 'the age of pirates: sailing ship, tropical island, captain cabin, no modern technology',
+        'outfits': ['an open white pirate shirt with a tight leather corset and a sash', 'a fitted captain coat over a low-cut bodice'],
+        'locations': ['a captain cabin with maps and lanterns', 'a moonlit tropical island beach'],
+        'buttons': [('⚓ Каюта капитана', 'Captain cabin', 'a captain cabin with maps and lanterns'),
+                    ('🏝 Остров', 'The island', 'a moonlit tropical island beach')],
+        'intro_ru': 'Волны бьют о борт, фонарь качается над картой. Я ухмыляюсь: «Капитан сегодня берёт трофей. Это ты.»',
+        'intro_en': 'Waves slap the hull, the lantern sways over the map. I smirk: "The captain claims a prize tonight. It is you."',
+    },
+    'zombie': {
+        'emoji': '🧟', 'ru': 'Зомби-апокалипсис', 'en': 'Zombie Apocalypse', 'historical': False, 'dark': True,
+        'setting': 'a zombie apocalypse: barricades, an abandoned mall or apartment, survival, no normal city life',
+        'outfits': [ZOMBIE_OUTFIT],
+        'locations': ['a barricaded abandoned apartment lit by a lantern', 'a quiet abandoned mall rooftop at dusk'],
+        'buttons': [('🏚 Баррикада', 'Barricade', 'a barricaded abandoned apartment lit by a lantern'),
+                    ('🏬 Заброшенный ТЦ', 'Abandoned mall', 'a quiet abandoned mall rooftop at dusk')],
+        'intro_ru': 'Дверь забаррикадирована, снаружи глухо шаркает мертвечина. Я шепчу: «Тише. Сегодня мы живы. Давай этим пользоваться.»',
+        'intro_en': 'The door is barricaded, the dead shuffle outside. I whisper: "Quiet. We are alive tonight. Let us make it count."',
+    },
+    'japan': {
+        'emoji': '♨️', 'ru': 'Япония', 'en': 'Feudal Japan', 'historical': True, 'dark': False,
+        'setting': 'feudal Japan: kimono, tatami rooms, paper lanterns, a night hot spring, no modern technology',
+        'outfits': ['a silk kimono slipping off the shoulders, tied loosely with an obi', 'a short sheer yukata loosely tied'],
+        'locations': ['a lantern-lit onsen hot spring at night', 'a tatami room with paper screens'],
+        'buttons': [('♨️ Онсэн', 'Hot spring', 'a lantern-lit onsen hot spring at night'),
+                    ('🏮 Комната с татами', 'Tatami room', 'a tatami room with paper screens')],
+        'intro_ru': 'Над горячим источником поднимается пар, бумажные фонари дрожат. Я роняю кимоно с плеча: «Ночь длинная, господин.»',
+        'intro_en': 'Steam rises from the hot spring, paper lanterns tremble. I let my kimono slip: "The night is long, my lord."',
+    },
+    'custom': {
+        'emoji': '✍️', 'ru': 'Свой мир', 'en': 'Custom World', 'historical': False, 'dark': False,
+        'setting': '', 'outfits': [], 'locations': [], 'buttons': [],
+        'intro_ru': 'Я оглядываюсь вокруг — всё именно так, как ты придумал. С чего начнём нашу историю?',
+        'intro_en': 'I look around — everything is exactly as you imagined. Where does our story begin?',
+    },
+}
+PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'custom']
+DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
+CUSTOM_CHIPS = {
+    'ru': ['Викторианская эпоха', 'Османская империя', 'Открытие Америки', 'Древний Рим', 'Викинги'],
+    'en': ['Victorian Era', 'Ottoman Empire', 'Age of Discovery', 'Ancient Rome', 'Vikings'],
+}
+# modern quick activities hidden outside the real world; the strip dice and location buttons stay.
+MODERN_ACTIVITIES = ('yoga', 'cafe_date', 'rps')
+
+
+def world_name(world_id: str, lang: str = 'ru') -> str:
+    lang = 'en' if lang == 'en' else 'ru'
+    if world_id in (None, '', DEFAULT):
+        return DEFAULT_NAMES[lang]
+    w = WORLDS.get(world_id)
+    return f"{w['emoji']} {w[lang]}" if w else DEFAULT_NAMES[lang]
+
+
+def catalog(lang: str = 'ru') -> list[dict]:
+    out = []
+    for wid in PRESET_ORDER:
+        if wid == DEFAULT:
+            out.append({'id': wid, 'emoji': '🏙', 'name': DEFAULT_NAMES['en' if lang == 'en' else 'ru']})
+        else:
+            w = WORLDS[wid]
+            out.append({'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru']})
+    return out
+
+
+# ───────────────────────── state ─────────────────────────
+
+def _cfg(row) -> dict:
+    try:
+        d = json.loads(row.custom_config_json or '{}')
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _view(row) -> dict | None:
+    if row is None or row.world_id in (None, '', DEFAULT):
+        return None
+    base = WORLDS.get(row.world_id)
+    if not base:
+        return None
+    cfg = _cfg(row)
+    custom = row.world_id == 'custom'
+    return {
+        'world_id': row.world_id,
+        'lang': row.lang or 'ru',
+        'custom_prompt': row.world_custom_prompt or '',
+        'roles': row.roles or '',
+        'memory': row.world_memory or '',
+        'historical': bool(cfg.get('is_historical')) if custom else base['historical'],
+        'dark': base['dark'] or (custom and bool(cfg.get('is_dark'))),
+        'setting': (row.world_custom_prompt or '') if custom else base['setting'],
+        'outfits': list(cfg.get('custom_outfits_en') or []) if custom else list(base['outfits']),
+        'locations': list(cfg.get('custom_locations_en') or []) if custom else list(base['locations']),
+        'quick_buttons': list(cfg.get('quick_buttons') or []),
+        'msg_count': int(row.msg_count or 0),
+    }
+
+
+def get_world(telegram_id, character_id: str) -> dict | None:
+    """Active non-default world for this pair, or None (real world)."""
+    try:
+        with SessionLocal() as s:
+            row = s.execute(select(UserWorld).where(
+                UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one_or_none()
+            return _view(row)
+    except Exception:
+        _log.warning('my_world get failed', exc_info=True)
+        return None
+
+
+def in_world(telegram_id) -> bool:
+    """True when the user has a non-default world with any heroine (modern daily hooks go quiet)."""
+    try:
+        with SessionLocal() as s:
+            row = s.execute(select(UserWorld.id).where(
+                UserWorld.telegram_id == str(int(telegram_id)), UserWorld.world_id != DEFAULT).limit(1)).first()
+            return row is not None
+    except Exception:
+        return False
+
+
+def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', custom_prompt: str = '',
+              config: dict | None = None, lang: str = 'ru') -> bool:
+    """Persist the world for every given heroine (Duo = both share it). ``default`` clears the story."""
+    if world_id != DEFAULT and world_id not in WORLDS:
+        return False
+    tg = str(int(telegram_id))
+    ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
+    now = datetime.utcnow()
+    try:
+        with SessionLocal() as s:
+            for cid in ids:
+                row = s.execute(select(UserWorld).where(
+                    UserWorld.telegram_id == tg, UserWorld.character_id == cid)).scalar_one_or_none()
+                if row is None:
+                    row = UserWorld(telegram_id=tg, character_id=cid)
+                    s.add(row)
+                row.world_id = world_id
+                row.roles = (roles or '')[:400]
+                row.world_custom_prompt = (custom_prompt or '')[:300]
+                row.custom_config_json = json.dumps(config or {}, ensure_ascii=False)
+                row.world_memory = ''
+                row.msg_count = 0
+                row.lang = 'en' if lang == 'en' else 'ru'
+                row.started_at = now
+                row.updated_at = now
+            s.commit()
+        return True
+    except Exception:
+        _log.warning('my_world set failed', exc_info=True)
+        return False
+
+
+def intro_text(world_id: str, lang: str = 'ru') -> str:
+    w = WORLDS.get(world_id)
+    return w['intro_en' if lang == 'en' else 'intro_ru'] if w else ''
+
+
+def location_buttons(world: dict, lang: str = 'ru') -> list[dict]:
+    """2-3 quick location buttons: the preset's own, or the custom config's quick_buttons."""
+    if world['world_id'] == 'custom':
+        locs = world.get('locations') or []
+        out = []
+        for i, label in enumerate((world.get('quick_buttons') or [])[:3]):
+            out.append({'label': str(label)[:40], 'prompt': locs[i % len(locs)] if locs else str(label)})
+        return out
+    w = WORLDS[world['world_id']]
+    return [{'label': ru if lang != 'en' else en, 'prompt': p} for ru, en, p in w['buttons'][:3]]
+
+
+# ───────────────────────── MiniMax ─────────────────────────
+
+def prompt_block(world: dict) -> str:
+    """English system block for MiniMax; the user's language rule is added elsewhere."""
+    parts = [f"MY WORLD — the story takes place in: {world['setting'] or 'a world the user invented'}."]
+    if world['world_id'] == 'custom' and world.get('custom_prompt'):
+        parts.append(f"The user described it as: {world['custom_prompt']}.")
+    if world.get('roles'):
+        parts.append(f"Roles: {world['roles']}.")
+    if world.get('memory'):
+        parts.append(f"World memory (what already happened): {world['memory']}")
+    parts.append(WORLD_RULE_EN)
+    return '\n'.join(parts)
+
+
+_JSON = re.compile(r'\{.*\}', re.S)
+
+
+def parse_custom_config(raw: str) -> dict:
+    try:
+        m = _JSON.search(raw or '')
+        d = json.loads(m.group(0)) if m else {}
+    except Exception:
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+    return {
+        'custom_outfits_en': [str(x)[:160] for x in (d.get('custom_outfits_en') or [])][:4],
+        'custom_locations_en': [str(x)[:120] for x in (d.get('custom_locations_en') or [])][:3],
+        'is_historical': bool(d.get('is_historical')),
+        'quick_buttons': [str(x)[:40] for x in (d.get('quick_buttons') or [])][:2],
+    }
+
+
+async def generate_custom_config(text: str, lang: str = 'ru') -> dict:
+    """ONE MiniMax JSON call: era-accurate outfits and locations for a custom world."""
+    from services.llm_provider_service import generate_text
+    sys = ('You design a story setting for an adult roleplay photo series (all characters are adults). Reply with ONLY '
+           'a JSON object with keys: custom_outfits_en (3-4 sexy, glamorous outfits strictly true to this era, '
+           'English), custom_locations_en (2-3 locations of the era, English), is_historical (true if the setting '
+           'predates modern technology), quick_buttons (2 short location button labels in '
+           + ('English' if lang == 'en' else 'Russian') + ', each with one leading emoji).')
+    try:
+        r = await generate_text([{'role': 'system', 'content': sys}, {'role': 'user', 'content': (text or '')[:200]}],
+                                max_tokens=500, temperature=0.7, purpose='my_world_config')
+        cfg = parse_custom_config(getattr(r, 'text', '') or str(r))
+    except Exception:
+        _log.warning('my_world custom config failed', exc_info=True)
+        cfg = parse_custom_config('')
+    return cfg
+
+
+def bump_and_due(telegram_id, character_id: str) -> bool:
+    """Count one message in the world; True when world_memory is due (every MEMORY_EVERY messages)."""
+    try:
+        with SessionLocal() as s:
+            row = s.execute(select(UserWorld).where(
+                UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one_or_none()
+            if row is None or row.world_id in (None, '', DEFAULT):
+                return False
+            row.msg_count = int(row.msg_count or 0) + 1
+            s.commit()
+            due = row.msg_count % MEMORY_EVERY == 0
+        track(telegram_id, 'my_world_messages', world_id=row.world_id)
+        return due
+    except Exception:
+        return False
+
+
+async def refresh_memory(telegram_id, character_id: str, history: list[dict]) -> None:
+    from services.llm_provider_service import generate_text
+    world = get_world(telegram_id, character_id)
+    if not world or not history:
+        return
+    sys = ('Summarize the roleplay so far into 4-5 short factual bullet points (places, events, promises, '
+           'what each person wears). English, max 90 words, no commentary.')
+    convo = '\n'.join(f"{m.get('role')}: {str(m.get('content'))[:300]}" for m in history[-16:])
+    try:
+        r = await generate_text([{'role': 'system', 'content': sys}, {'role': 'user', 'content': convo}],
+                                max_tokens=220, temperature=0.4, purpose='my_world_memory')
+        mem = (getattr(r, 'text', '') or '').strip()[:700]
+        if mem:
+            with SessionLocal() as s:
+                row = s.execute(select(UserWorld).where(
+                    UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one_or_none()
+                if row:
+                    row.world_memory = mem
+                    row.updated_at = datetime.utcnow()
+                    s.commit()
+    except Exception:
+        _log.warning('my_world memory refresh failed', exc_info=True)
+
+
+# ───────────────────────── photos (Seedream gate) ─────────────────────────
+
+def activate(telegram_id, character_id: str) -> dict | None:
+    """Load the active world into WORLD_CTX for this request; ``finalize`` then tags every photo prompt."""
+    w = get_world(telegram_id, character_id) if telegram_id else None
+    WORLD_CTX.set(w)
+    return w
+
+
+def photo_tags(world: dict | None, edit: bool = False) -> tuple[str, str]:
+    """(positive line, negative line) for a Seedream prompt in this world; ('', '') in the real world."""
+    if not world:
+        return '', ''
+    pos = [f"SETTING: {world['setting']}." if world.get('setting') else '', GLAMOUR_POSITIVE + '.']
+    if not edit:   # an Undress edit keeps the reference photo's own place and clothes — the same setting
+        if world['world_id'] == 'zombie':
+            pos.append('OUTFIT: ' + ZOMBIE_OUTFIT + '.')
+        elif world.get('outfits'):
+            pos.append('OUTFIT (fits this world): ' + random.choice(world['outfits']) + '.')
+        if world.get('locations'):
+            pos.append('LOCATION: ' + random.choice(world['locations']) + '.')
+    neg = []
+    if world.get('historical'):
+        neg.append(ANTI_MODERN_NEGATIVE)
+    if world.get('dark'):
+        neg.append(DARK_NEGATIVE)
+    return ' '.join(p for p in pos if p), ', '.join(neg)
+
+
+# ───────────────────────── analytics ─────────────────────────
+
+def track(telegram_id, event: str, **meta) -> None:
+    try:
+        from models.app_models import User
+        from services.analytics_service import track_event
+        with SessionLocal() as s:
+            uid = s.execute(select(User.id).where(User.telegram_id == str(int(telegram_id)))).scalar_one_or_none()
+        track_event(uid, event, metadata=meta)
+    except Exception:
+        _log.debug('my_world track failed', exc_info=True)

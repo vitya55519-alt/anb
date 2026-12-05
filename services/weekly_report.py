@@ -58,6 +58,42 @@ def strip_stats(s, since) -> dict:
     return {k: ((v[0], len(v[1])) if isinstance(v, list) else v) for k, v in out.items()}
 
 
+def world_stats(s, since) -> dict:
+    """V3.75.0: «Мой мир» — opens, starts per world, messages (admin rows skipped)."""
+    import json as _json
+    rows = s.execute(select(ProductEvent.event_name, ProductEvent.user_id, ProductEvent.metadata_json).where(
+        ProductEvent.created_at >= since,
+        ProductEvent.event_name.in_(('my_world_open', 'my_world_start', 'my_world_messages')))).all()
+    out = {'open': 0, 'open_users': set(), 'start': 0, 'by_world': {}, 'messages': 0}
+    for name, uid, meta in rows:
+        try:
+            m = _json.loads(meta or '{}')
+        except Exception:
+            m = {}
+        if m.get('is_admin'):
+            continue
+        if name == 'my_world_open':
+            out['open'] += 1
+            out['open_users'].add(uid)
+        elif name == 'my_world_start':
+            out['start'] += 1
+            out['by_world'][m.get('world_id', '?')] = out['by_world'].get(m.get('world_id', '?'), 0) + 1
+        else:
+            out['messages'] += 1
+    out['open_users'] = len(out['open_users'])
+    return out
+
+
+def _world_line(st: dict) -> list[str]:
+    if not st:
+        return []
+    from services.my_world import world_name
+    top = sorted((st.get('by_world') or {}).items(), key=lambda kv: -kv[1])[:3]
+    top_s = ', '.join(f"{world_name(w).split(' ', 1)[-1]} {n}" for w, n in top) or '—'
+    return [f'· Мой мир: открыли {st.get("open", 0)} ({st.get("open_users", 0)} чел.) · запусков {st.get("start", 0)} '
+            f'(топ: {top_s}) · сообщений {st.get("messages", 0)}']
+
+
 def _strip_lines(st: dict) -> list[str]:
     if not st:
         return []
@@ -190,6 +226,7 @@ def collect(days: int = 7) -> dict:
                     'abandoned_checkout_nudge_sent', 'abandoned_checkout_nudge_clicked', 'abandoned_checkout_converted'):
             out[key] = _events(s, since, key)
         out['strip'] = strip_stats(s, since)
+        out['world'] = world_stats(s, since)
         out['emo'] = emo_stats(s, since)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
@@ -288,6 +325,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· дожим брошенного счёта (15 мин): отправлено {ev("abandoned_checkout_nudge_sent")} · '
         f'кликнули {ev("abandoned_checkout_nudge_clicked")} · оплатили {ev("abandoned_checkout_converted")}',
         *_strip_lines(d.get('strip') or {}),
+        *_world_line(d.get('world') or {}),
         *_emo_lines(d.get('emo') or {}),
         f'· блюр-фото в чате: показ {ev("blur_tease_shown")} · счетов {cnt("blur_tease_invoice")} · '
         f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑',

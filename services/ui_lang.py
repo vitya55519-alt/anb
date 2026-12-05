@@ -138,7 +138,8 @@ def kb_label(key: str, lang: str) -> str:
 def detect_lang(language_code: str | None) -> str:
     """Telegram account language -> interface language."""
     code = (language_code or '').strip().lower()
-    return EN if code and not code.startswith('ru') else RU
+    # V3.75.0: ru / uk / be / kk accounts get Russian, every other known language gets English.
+    return RU if (not code or code.startswith(('ru', 'uk', 'be', 'kk'))) else EN
 
 
 def user_lang(telegram_id: int) -> str:
