@@ -20891,7 +20891,9 @@ def _change_from_request(req) -> str:
         bits.append('pose, action and camera: ' + req.angle)
     if getattr(req, 'hairstyle', ''):
         bits.append('hair: ' + req.hairstyle)
-    return '; '.join(bits)
+    bits = [b for b in bits if len(b.split(': ', 1)[-1].strip(' ,.;').split()) >= 2]
+    # one short word («Bori», «she,») is an extractor slip, not a scene
+    return '; '.join(bits) if sum(len(b) for b in bits) >= 25 else ''
 
 
 async def _qwen_source_url(telegram_id: int, character_id: str, frame_name: str = '') -> str:
@@ -21042,9 +21044,9 @@ async def _webapp_api_chat_fantasy(request: web.Request) -> web.Response:
                     _w = await asyncio.to_thread(_mw.get_world, telegram_id, character_id)
                     _wn = ''
                     if _w and _w.get('world_id') and _w.get('world_id') != 'default':
-                        _wn = str(_w['world_id'])
+                        _wn = ''  # the edit keeps the source photo's setting: a world name only drags the scene into it
                     _d = await _fp.enhance_fantasy_prompt(
-                        text, anchor=fantasy_service.appearance_tag(character_id), world=_wn, telegram_id=telegram_id)
+                        text, anchor='', world=_wn, telegram_id=telegram_id)
                     if _d:
                         _change = _fp.with_negative(_d['final_prompt'], _d['negative_prompt_en'])
                 except Exception:

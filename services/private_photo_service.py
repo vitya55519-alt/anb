@@ -1085,7 +1085,11 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
     without the flag keep the old bytes-or-None contract untouched.
     """
     from services.seedream_prompt import finalize as _finalize_prompt
-    prompt = _finalize_prompt(prompt)  # V3.73.9
+    # V3.77.4: a Fantasy / chat-words edit prompt is sent as the converter wrote it: the generic hands, selfie-camera
+    # and anatomy lines forbid exactly what such a scene shows (a hand reaching, a second person)
+    _raw_edit = scene == 'qwen_scene'
+    if not _raw_edit:
+        prompt = _finalize_prompt(prompt)  # V3.73.9
     if not SPICYAPI_KEY:
         logger.error("SPICYAPI_KEY not configured")
         return (None, None) if return_url else None
@@ -1099,6 +1103,8 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
     _spicy_note_error('')
     try:
         from services.photo_service import no_phone_frame
+        if _raw_edit:
+            no_phone_frame = lambda p: p  # noqa: E731 - the converter's edit prompt goes out as written
         input_block: Dict[str, Any] = {
             # V3.166.12 (владелец: «убери телефон, всё селфи-рамки»): every frame
             # SpicyAPI draws — photo, «Наедине», «Раздеть», живая ситуация — goes
