@@ -2110,6 +2110,15 @@ def _world_ctx(fn):
             if tg and ch:
                 from services import my_world as _mw
                 _mw.activate(tg, ch)
+                # lingerie may appear only in private scenes, the lingerie menu, Undress and a user's own request
+                _sc = b.arguments.get('scene')
+                _rq = b.arguments.get('request')
+                _sc = _sc if isinstance(_sc, str) else getattr(_rq, 'scene', '')
+                _priv = (_sc in ('personal', 'lingerie', 'private_fashion', 'nude', 'tease', 'topless', 'shower', 'bath',
+                                 'bedroom_intimate', 'morning_nude', 'changing_room')
+                         or bool(getattr(_rq, 'customized', None)) or b.arguments.get('category') is not None)
+                if _priv:
+                    _mw.PRIVATE_SCENE.set(True)
         except Exception:
             pass
         return await fn(*a, **k)
@@ -19508,6 +19517,8 @@ async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 
             _hit = next((x for x in my_world_wear.scene_items(_w) if x['id'] == world_scene), None)
             if _hit:
                 my_world.OVERRIDE.set({'location': _hit['prompt']})
+                if _hit.get('private'):
+                    my_world.PRIVATE_SCENE.set(True)
         except Exception:
             logger.debug('world scene override failed', exc_info=True)
     if look and not world_scene:
@@ -20349,6 +20360,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             try:
                 from services import my_world as _mw
                 _mw.activate(telegram_id, character_id)
+                _mw.PRIVATE_SCENE.set(True)   # Undress may show underwear
             except Exception:
                 pass
             new_stage = undress_stages.next_stage(stage_box[0], nude=False)

@@ -55,6 +55,115 @@ WARDROBE: dict[str, list[tuple]] = {
 }
 CUSTOM_PRICES = (300, 350, 400, 450)
 
+# Dressed-scene outfits by relationship level, 3 tiers x 3 looks per world (levels 1-3 / 4-6 / 7-10).
+# Every look stays in the clothes of the world and never names underwear: bra and lingerie belong to the
+# private scenes, the lingerie menu, Undress and the user's own request.
+OUTFIT_TIERS: dict[str, list[list[str]]] = {
+    'medieval': [
+        ['fitted dark green velvet bodice dress with long sleeves and a modest laced neckline, leather belt, soft leather boots',
+         'fitted burgundy riding jacket over a cream linen blouse with open collar, tight brown breeches, tall leather boots',
+         'long fitted blue wool gown with a laced front and a leather belt with a small dagger, fur-trimmed cloak'],
+        ['tight laced corset bodice over a low-cut white linen blouse showing cleavage, layered skirt, leather boots',
+         'off-shoulder burgundy velvet dress with a fitted waist and a deep neckline, gold belt, leather boots',
+         'tavern-style tight leather vest over an unlaced linen blouse tied under the chest, short layered skirt, boots'],
+        ['revealing tight corset with deep cleavage and off-shoulder sleeves, high-slit velvet skirt, thigh-high leather boots',
+         'sheer-sleeved low-cut gown with a plunging neckline and an open back, gold chain belt, high slit',
+         'unlaced bodice slipping off the shoulders over a loose linen shirt, short skirt with a high slit, bare legs and boots'],
+    ],
+    'dark_fantasy': [
+        ['fitted black leather ranger jacket over a dark tunic, tight dark trousers, tall boots, silver clasps',
+         'fitted dark hooded cloak over a long-sleeve embroidered tunic, belted at the waist, leather leggings and boots',
+         'long fitted deep-purple velvet dress with high collar and long sleeves, silver brooch, leather gloves'],
+        ['tight black corset top with silver filigree showing cleavage, fitted leather skirt, boots',
+         'off-shoulder dark green elven dress with a plunging neckline and a leg slit, thin braided belt',
+         'fitted leather armor top with a deep neckline and bare shoulders, tight leggings, bracers, boots'],
+        ['revealing sorceress dress with plunging neckline to the waist, high thigh slit, silver chains, bare shoulders',
+         'sheer enchanted robe open at the front over a fitted dark leather bodice and short skirt, thigh-high boots',
+         'tight low-cut ethereal gown with an open back and deep cleavage, glowing rune jewelry, high slit'],
+    ],
+    'space': [
+        ['fitted white-and-blue flight jacket over a black bodysuit top, tight dark flight trousers, magnetic boots',
+         'fitted grey utility jumpsuit zipped to the collarbone with a crew badge, belt with tools, boots',
+         'fitted long-sleeve navy ship-officer uniform with top buttons open, tight trousers, polished boots'],
+        ['tight silver sleeveless flight top showing cleavage, fitted shorts-skirt, knee-high boots',
+         'glossy white jumpsuit unzipped to the sternum, fitted waist, boots',
+         'tight crop jacket over a low-cut futuristic top, high-waist fitted pants with glowing seams'],
+        ['skin-tight white flight suit unzipped deep at the chest with bare midriff cut-outs, thigh-high boots',
+         'revealing silver metallic jumpsuit with a plunging neckline and side cut-outs, high-cut hips',
+         'open captain jacket worn over a tight low-cut bodysuit top, micro shorts, thigh-high boots'],
+    ],
+    'cyberpunk': [
+        ['fitted black bomber jacket with neon piping over a dark tank top, tight dark trousers, platform boots',
+         'fitted holographic windbreaker zipped up over a black top, cargo pants, sneakers',
+         'fitted long dark coat with glowing collar over a turtleneck top, tight pants, boots'],
+        ['tight neon-trimmed crop top showing cleavage, high-waist fitted pants, leather jacket off one shoulder',
+         'short cropped jacket over a low-cut mesh-panel top, mini skirt with a chain belt, platform boots',
+         'tight sleeveless zip top with neon lines, fitted shorts, thigh-high boots'],
+        ['glossy bodysuit unzipped deep at the chest with neon lines, micro shorts, thigh-high platform boots',
+         'revealing mesh-panel top with a plunging neckline and cut-outs, tiny leather skirt, harness straps',
+         'open leather jacket over a tight low-cut crop top with deep cleavage, micro skirt with chains, boots'],
+    ],
+    'pirates': [
+        ['fitted white pirate shirt with a laced collar and a leather vest, tight breeches, tall boots, sash',
+         'fitted navy captain coat buttoned over a cream shirt, belt with a cutlass, breeches and boots',
+         'long-sleeve striped sailor shirt with top laces open, tight dark trousers, bandana, boots'],
+        ['tight leather corset over a loose white shirt with an open neckline showing cleavage, short skirt, boots',
+         'knotted white shirt tied under the chest with a deep neckline, fitted breeches, wide leather belt, boots',
+         'off-shoulder red pirate blouse with a laced low neckline, tight breeches and tall boots'],
+        ['torn open pirate shirt slipping off the shoulders over a tight leather corset with deep cleavage, thigh-high boots',
+         "captain's coat worn open with a deep plunging neckline and a gold sash, very short skirt, thigh-high boots",
+         'tight laced leather bodice with a plunging neckline and an open back, micro skirt, boots and bandana'],
+    ],
+    'zombie': [
+        ['fitted dark tactical jacket worn over a black tank top, tight cargo pants, combat boots',
+         'fitted olive zip-up hoodie partially unzipped, dark denim jeans, tactical belt',
+         'fitted long-sleeve survival henley shirt with the top buttons open, tight dark pants'],
+        ['tight distressed tank top showing cleavage, short denim shorts, leather thigh holster, boots',
+         'unbuttoned plaid flannel shirt tied at the waist over a tight crop top, fitted jeans',
+         'tight sleeveless ribbed top, leather utility belt, mini cargo skirt, tactical boots'],
+        ['tight slightly ripped crop top with deep cleavage, very short distressed denim shorts, leather harness',
+         "oversized men's unbuttoned shirt slipping off one shoulder, bare legs, survival boots",
+         'tight low-cut survival tank with an open zipper at the chest, micro denim shorts, boots'],
+    ],
+    'japan': [
+        ['fitted dark kimono jacket haori over a plain yukata, tied obi, geta sandals',
+         'long fitted silk kimono with a tidy obi and floral pattern, hair ornaments, tabi socks and sandals',
+         'fitted hakama-style skirt with a white kimono top and a red sash, tabi socks and sandals'],
+        ['silk kimono worn with a loosened collar showing the collarbone and a bit of cleavage, tied obi',
+         'short floral yukata tied loosely with a deeper neckline, bare legs, geta sandals',
+         'fitted kimono-style dress with a low neckline and a thigh slit, obi belt'],
+        ['silk kimono slipping off both shoulders with a deep open neckline and a high slit, loosely tied obi',
+         'sheer silk haori open over a tight low-cut kimono top and a very short wrapped skirt, bare legs',
+         'short loosely tied yukata falling open at the chest, bare shoulders and thighs, loose obi'],
+    ],
+}
+TIER_BOUNDS = (3, 6)   # relationship level <=3 -> tier 0, <=6 -> tier 1, else tier 2
+
+
+def tier_for_level(level: int) -> int:
+    lv = int(level or 1)
+    return 0 if lv <= TIER_BOUNDS[0] else (1 if lv <= TIER_BOUNDS[1] else 2)
+
+
+_LAST_OUTFIT: dict = {}
+
+
+def pick_tier_outfit(world_id: str, level: int, key=None) -> str:
+    """One dressed look for this level's tier; never the same as the last one handed out for ``key``."""
+    pool = (OUTFIT_TIERS.get(world_id) or [])
+    if not pool:
+        return ''
+    opts = pool[tier_for_level(level)]
+    last = _LAST_OUTFIT.get(key)
+    fresh = [o for o in opts if o != last] or opts
+    choice = random.choice(fresh)
+    if key is not None:
+        _LAST_OUTFIT[key] = choice
+        if len(_LAST_OUTFIT) > 5000:
+            _LAST_OUTFIT.clear()
+    return choice
+
+
 # (id, emoji, ru, en, private18, place prompt)
 SCENES: dict[str, list[tuple]] = {
     'medieval': [

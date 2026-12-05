@@ -23,6 +23,10 @@ DEFAULT = 'default'
 MEMORY_EVERY = 18          # messages between world_memory refreshes (15-20)
 WORLD_CTX: contextvars.ContextVar = contextvars.ContextVar('my_world_ctx', default=None)
 # a tapped wardrobe outfit / world scene for the NEXT render in this task: {'outfit': str, 'location': str}
+# True while the frame being rendered may show underwear: «Приват 18+» scenes, the lingerie menu, Undress,
+# a user's own request / fantasy. Everything else is a dressed scene and gets the no-underwear guard.
+PRIVATE_SCENE: contextvars.ContextVar = contextvars.ContextVar('my_world_private_scene', default=False)
+DRESSED_NEGATIVE = 'bra, underwear, lingerie, naked, topless'
 OVERRIDE: contextvars.ContextVar = contextvars.ContextVar('my_world_override', default=None)
 
 WORLD_RULE_EN = ('Stay 100% in this world. Never mention smartphones, taxis, offices, or modern tech '
@@ -378,6 +382,13 @@ async def refresh_memory(telegram_id, character_id: str, history: list[dict]) ->
 def activate(telegram_id, character_id: str) -> dict | None:
     """Load the active world into WORLD_CTX for this request; ``finalize`` then tags every photo prompt."""
     w = get_world(telegram_id, character_id) if telegram_id else None
+    if w is not None:
+        try:
+            from services.photo_service import get_relationship_level
+            w['level'] = int(get_relationship_level(int(telegram_id), character_id) or 1)
+        except Exception:
+            w['level'] = 1
+        w['_user_key'] = (str(telegram_id), character_id)
     WORLD_CTX.set(w)
     return w
 
@@ -392,6 +403,9 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         ov = OVERRIDE.get() or {}
         if ov.get('outfit'):
             outfit = ov['outfit']
+        elif not PRIVATE_SCENE.get() and _w.OUTFIT_TIERS.get(world['world_id']):
+            # dressed scene: the look follows the relationship level (3 tiers) and never repeats the last one
+            outfit = _w.pick_tier_outfit(world['world_id'], world.get('level') or 1, world.get('_user_key'))
         elif world['world_id'] == 'zombie':
             outfit = ZOMBIE_OUTFIT
         elif world.get('outfits'):
@@ -413,6 +427,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         elif world.get('locations'):
             pos.append('LOCATION: ' + random.choice(world['locations']) + '.')
     neg = []
+    if not edit and not PRIVATE_SCENE.get():
+        neg.append(DRESSED_NEGATIVE)
     if world.get('historical'):
         neg.append(ANTI_MODERN_NEGATIVE)
     if world.get('dark'):
