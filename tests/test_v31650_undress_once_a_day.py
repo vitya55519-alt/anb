@@ -103,7 +103,7 @@ def test_the_repeat_tap_renders_nothing_and_spends_nothing():
 def test_the_first_reveal_opens_the_window():
     deliver = ACTION[ACTION.index('def _deliver():'):]
     assert 'undress_nudity.mark(telegram_id, character_id)' in deliver
-    assert deliver.index("if action == 'undress':") < deliver.index('undress_nudity.mark')
+    assert deliver.index("if action in ('undress', 'butt', 'chest'):") < deliver.index('undress_nudity.mark')
 
 
 def test_every_already_line_says_nudity_and_offers_a_new_frame():

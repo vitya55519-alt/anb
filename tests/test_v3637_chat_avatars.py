@@ -103,7 +103,7 @@ let CHAT_LEVEL = null;
 let ME = { premium: true };
 const tg = { initData: 'auth&test' };
 const L = { rec_voice: 'recording', typing_now: 'typing', pa_undress: 'undress',
-  pa_anim: 'animate', photo_save: 'save', duo_together: 'together', duo_blur_btn: 'premium',
+  pa_anim: 'animate', pa_butt: 'butt', pa_chest: 'chest', photo_save: 'save', duo_together: 'together', duo_blur_btn: 'premium',
   draft_plate: n => n + ' erased a draft', draft_btn: p => 'read ' + p,
   draft_open: (n, t) => n + ': ' + t, live_btn: p => 'open ' + p };
 const painted = [], timers = [];
@@ -271,7 +271,8 @@ for (const kind of ['photo', 'hot', 'cosplay', 'room']) {
   assert(html.includes('data-lb="1"'));
   assert(html.indexOf('<img class="m"') < html.indexOf('class="phact"'));
   assert(html.indexOf('class="phact"') < html.indexOf('class="thcard"'));
-  assert(html.includes('data-pact="animate"') && !html.includes('private'));
+  assert(!html.includes('data-pact="animate"') && !html.includes('private'));
+  assert.equal(html.includes('data-pact="butt"') && html.includes('data-pact="chest"'), kind !== 'room');
   assert.equal(html.includes('data-pact="undress"'), kind !== 'room');
   assert(!html.includes('class="vp"'));
 }

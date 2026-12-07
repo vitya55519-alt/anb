@@ -67,6 +67,23 @@ def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: s
         f'{body}\n{EXTRA_NEGATIVE}')
 
 
+CLOSEUP_FOCUS = {
+    'butt': ('a close seductive back view, turned away with her head glancing over her shoulder at the camera, '
+             'the arch of her lower back, hips and bottom as the focus of the frame, a confident sexy pose'),
+    'chest': ('a close seductive front shot from the chest up, leaning slightly toward the camera, '
+              'her cleavage and bust as the focus of the frame with her face still visible, a confident sexy pose'),
+}
+
+
+def closeup_prompt(kind: str, *, location: str = '') -> str:
+    """«Попа» / «Грудь»: the same woman, clothes and place, re-framed closer. Nothing is removed."""
+    focus = CLOSEUP_FOCUS.get(kind, CLOSEUP_FOCUS['chest'])
+    return seedream_prompt.finalize(
+        'EDIT THE REFERENCE PHOTO: keep the same woman, the same outfit (or lack of it), the same place and lighting. '
+        'Adult woman, 25+.\n'
+        f'Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}\n{EXTRA_NEGATIVE}')
+
+
 def parse_ctx(raw) -> dict:
     try:
         d = json.loads(raw) if isinstance(raw, str) and raw else {}

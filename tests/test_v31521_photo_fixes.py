@@ -34,7 +34,7 @@ def _body(source: str, marker: str) -> str:
 
 def test_no_download_button_under_her_photo():
     bubble = _bubble(INDEX)
-    assert 'data-pact="undress"' in bubble and 'data-pact="animate"' in bubble
+    assert 'data-pact="undress"' in bubble and 'data-pact="butt"' in bubble and 'data-pact="chest"' in bubble
     assert 'pa_save' not in bubble and 'data-dl' not in bubble
 
 
@@ -45,10 +45,9 @@ def test_the_row_is_two_strict_rows():
     assert "grid-template-columns: 1fr 1fr" in INDEX
     assert "grid-column: 1 / -1" in INDEX
     assert 'async function openGuestPicker' in INDEX
-    # no second girl in the chat — «Оживить» closes the row instead of leaving
-    # half of it empty
+    # V3.84.2: «Оживить» is gone; «Попа» and «Грудь» share the second row
     assert ".msg .phact .pa.wide { grid-column: 1 / -1; }" in INDEX
-    assert '''<button class="pa' + (CHAT && CHAT.guest ? '' : ' wide') + '" data-pact="animate"''' in INDEX
+    assert 'data-pact="animate"' not in _bubble(INDEX)
 
 
 def test_the_paid_stars_download_is_not_the_chat_row():

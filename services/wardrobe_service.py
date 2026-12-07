@@ -205,6 +205,11 @@ def set_pet_name(telegram_id: int, character_id: str, name: str) -> str:
 
 # ── what the Mini App shows ───────────────────────────────────────────────
 
+# V3.84.2: the old everyday / going-out / silk-robe items are no longer sold, but whoever
+# owns one still sees it (and can wear it) at the end of its section.
+LEGACY_SECTIONS = {'wear': ('daily', 'out'), 'adult': ('legacy',)}
+
+
 def catalog(telegram_id: int, character_id: str, lang: str = 'ru', *, adult_open: bool = False) -> dict:
     owned = set(owned_ids(telegram_id, character_id))
     worn = worn_today(telegram_id, character_id)
@@ -215,15 +220,15 @@ def catalog(telegram_id: int, character_id: str, lang: str = 'ru', *, adult_open
             'id': i.id, 'emoji': i.emoji, 'title': i.en if lang == 'en' else i.ru, 'price': i.price,
             'kind': i.kind, 'owned': i.id in owned, 'worn': bool(worn and worn.id == i.id),
             'locked': i.kind == 'adult' and not adult_open,
-            'wearable': i.kind in ('wear', 'adult'), 'art': f'/webapp/art/{card_art(i.id)}',
-        } for i in ITEMS if i.section == sec]
+            'wearable': i.kind in ('wear', 'adult'), 'art': '',   # V3.84.2: the list is compact, no pictures yet
+        } for i in ITEMS if i.section == sec or (i.id in owned and i.section in LEGACY_SECTIONS.get(sec, ()))]
         t = SECTION_TITLES[sec]
         sections.append({'key': sec, 'title': t[1] if lang == 'en' else t[0], 'items': items})
     room_total = sum(1 for i in ITEMS if i.kind == 'room')
     return {
         'mood': m, 'mood_label': mood_label(m, lang),
         'owned_wear': sum(1 for i in owned if _BY_ID[i].kind != 'room'),
-        'total_wear': len(ITEMS) - room_total,
+        'total_wear': sum(len(x['items']) for x in sections if x['key'] != 'room'),
         'owned_room': sum(1 for i in owned if _BY_ID[i].kind == 'room'), 'total_room': room_total,
         'worn': worn.id if worn else '', 'pet_name': pet_name(telegram_id, character_id),
         'sections': [x for x in sections if x['key'] != 'room'],
@@ -251,7 +256,7 @@ def photo_overrides(telegram_id: int, character_id: str, scene: str, group: str)
             if scene in ADULT_SCENES:
                 out['clothing'] = worn.prompt
             out['underwear'] = worn.prompt  # used when the home-lingerie rule kicks in
-        jewels = [_BY_ID[i].prompt for i in owned if _BY_ID[i].kind == 'jewel']
+        jewels = [_BY_ID[i].prompt for i in owned if _BY_ID[i].kind == 'jewel'][-3:]   # prompt budget: 3 newest
         if jewels:
             out['accessory'] = ' and '.join(jewels)
         if scene in ROOM_SCENES:

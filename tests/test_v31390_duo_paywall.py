@@ -206,7 +206,7 @@ def test_the_two_girl_rows_lead_the_menu_only_with_a_guest():
 
 def test_the_photo_row_gains_a_together_button_in_a_duo_chat():
     bubble = _body(HTML, 'function chatBubble(')
-    assert "CHAT && CHAT.guest ? '<button class=\"pa\" data-duojoint=\"1\">'" in bubble
+    assert "CHAT && CHAT.guest ? '<button class=\"pa wide\" data-duojoint=\"1\">'" in bubble
     assert 'data-duojoint' in HTML
     # the delegated handler re-asks the joint frame from the picture he sees
     assert "e.target.closest('[data-duojoint]')" in HTML

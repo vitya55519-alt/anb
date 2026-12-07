@@ -48,4 +48,4 @@ def test_buttons_layout_and_quickbuy():
     assert 'grid-template-columns: 1fr 1fr' in HTML and 'grid-column: 1 / -1' in HTML
     # V3.138.0: the undress sheet sells peaches now, not the 50 ₽ one-off
     assert "kind === 'undress' ? ['peach_pack_30', 'peach_pack_100']" in HTML
-    assert "quickBuy(action === 'undress' ? 'undress' : 'spicy'" in HTML
+    assert "quickBuy(action !== 'animate' ? 'undress' : 'spicy'" in HTML

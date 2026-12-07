@@ -49,7 +49,7 @@ def test_the_spa_already_lays_the_chips_under_a_paid_frame():
     # «🏠 Дом» и голого кадра, «Раздеть» и «Оживить» рисуются и так.
     row = _block("      const room = m.media_kind === ", "else body = `<img", SPA)
     assert 'data-pact="undress"' in row
-    assert 'data-pact="animate"' in row
+    assert 'data-pact="butt"' in row and 'data-pact="chest"' in row
     assert 'bare ? ' in row
 
 
