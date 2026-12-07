@@ -173,8 +173,9 @@ def _undress_prompt():
 # ── Задача 5: откровенность живёт только за закрытой дверью ─────────────────
 
 def test_lingerie_is_moved_out_of_a_public_venue():
+    # V3.81.0: levels 1-5 are clothed in the base mode (photo_tiers); the at-home lingerie look starts at tier 6
     req = ps.PhotoRequest(scene='selfie', location='her office desk at the end of the workday')
-    prompt = ps._build_prompt(req, 0, seedream=True, relationship_level=5, character_id='anna_01')
+    prompt = ps._build_prompt(req, 0, seedream=True, relationship_level=6, character_id='anna_01')
     assert prompt.startswith('PRIVATE PLACE OVERRIDE:')
     assert 'PRIVATE PLACE OVERRIDE' in prompt
 

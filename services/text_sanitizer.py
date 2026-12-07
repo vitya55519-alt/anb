@@ -1,0 +1,101 @@
+"""V3.81.0: live Russian speech after the model, before the chat and the TTS.
+
+1. ``feminize``: a few first-person verbs the model sometimes writes in the masculine
+   («Понял», «я сам разберусь») become feminine. Only unambiguous shapes are touched: a
+   sentence-opening «Понял», «я <verb>», «не понял» at the start of a reply: never «ты понял?»,
+   «он сказал» (a masculine verb about somebody else).
+2. ``trim_name``: his name in a template slot («Поняла, Витя.», «…, Витя!») is cut when the name
+   was already in her previous reply (two in a row is the spam the owners saw).
+3. ``name_directive`` / ``linked_name``: the request-side halves (never stored in the DB).
+"""
+from __future__ import annotations
+
+import re
+
+_PAIRS = {'понял': 'поняла', 'сам': 'сама', 'сказал': 'сказала', 'хотел': 'хотела', 'подумал': 'подумала',
+          'забыл': 'забыла', 'рад': 'рада', 'готов': 'готова'}
+_VERBS = '|'.join(sorted(_PAIRS, key=len, reverse=True))
+_END = r'(?![а-яёА-ЯЁ])'
+
+
+def _keep_case(src: str, dst: str) -> str:
+    return dst[:1].upper() + dst[1:] if src[:1].isupper() else dst
+
+
+def _swap(m: re.Match, group: int = 2) -> str:
+    word = m.group(group)
+    new = _keep_case(word, _PAIRS[word.lower()])
+    return m.group(0)[:m.start(group) - m.start(0)] + new + m.group(0)[m.end(group) - m.start(0):]
+
+
+# «я понял», «Я сам», «я так рад»: only right after «я» (one filler word at most)
+_I_VERB = re.compile(rf'(?<![а-яёА-ЯЁ])([яЯ]\s+(?:(?:так|уже|тоже|очень|прямо|всё|все)\s+)?)({_VERBS}){_END}')
+# a reply or a sentence that opens with «Понял, …»
+_OPEN_UP = re.compile(rf'(^|[.!…]\s+|\n\s*)(Понял)(?=[,.!…\s]|$)')
+# «понял» in the middle of a sentence, not about somebody else
+_MID = re.compile(r'(?:(?<=[,.!…;:] )|(?<=\n)|(?<=^)|(?<=\b[Нн]у )|(?<=\b[Дд]а )|(?<=\b[Аа]га )|(?<=\b[Оо]к )|'
+                  r'(?<=\b[Тт]ак )|(?<=\b[Вв]от )|(?<=\b[Лл]адно )|(?<=\b[Хх]орошо )|(?<=\b[Оо]кей ))'
+                  r'(понял)(?=[\s,.!…]|$)')
+_NE_UP = re.compile(r'(^|[.!…]\s+|\n\s*)(Не\s+)(понял)' + _END)
+
+
+def feminize(text: str) -> str:
+    if not text:
+        return text
+    out = _OPEN_UP.sub(lambda m: m.group(1) + 'Поняла', text)
+    out = _NE_UP.sub(lambda m: m.group(1) + m.group(2) + 'поняла', out)
+    out = _I_VERB.sub(lambda m: m.group(1) + _keep_case(m.group(2), _PAIRS[m.group(2).lower()]), out)
+    out = _MID.sub('поняла', out)
+    return out
+
+
+def _name_re(name: str) -> str:
+    return re.escape((name or '').strip())
+
+
+def name_in(text: str, name: str) -> bool:
+    n = (name or '').strip()
+    return bool(n and len(n) >= 2 and re.search(rf'(?<![а-яёА-ЯЁa-zA-Z]){_name_re(n)}(?![а-яёА-ЯЁa-zA-Z])',
+                                                 text or '', re.I))
+
+
+def recent_name_use(assistant_texts: list[str], name: str, last: int = 4) -> bool:
+    return any(name_in(t, name) for t in (assistant_texts or [])[-last:])
+
+
+def name_directive(name: str, assistant_texts: list[str]) -> str:
+    """'' unless her last 4 replies already used his name."""
+    n = (name or '').strip()
+    if n and recent_name_use(assistant_texts, n):
+        return f'[НЕ используй имя "{n}" в этом ответе вообще.]'
+    return ''
+
+
+def trim_name(text: str, name: str, assistant_texts: list[str]) -> str:
+    """Cut a template «…, Витя» / «Поняла, Витя.» address when one of her last 4 replies had his name."""
+    n = (name or '').strip()
+    if not text or not n or len(n) < 2 or not recent_name_use(assistant_texts, n):
+        return text
+    ne = _name_re(n)
+    # «Поняла, Витя. Ну…» → «Поняла. Ну…»
+    out = re.sub(rf'^([А-ЯЁA-Z][а-яёa-z]+),\s+{ne}(?=[,.!?…])', r'\1', text, flags=re.I)
+    # «…, Витя.» / «…, Витя!» / «, Витя,»
+    out = re.sub(rf',\s+{ne}(?=[.!?…]|$)', '', out, flags=re.I)
+    out = re.sub(rf',\s+{ne},\s*', ', ', out, flags=re.I)
+    return re.sub(r'\s{2,}', ' ', out).strip() or text
+
+
+def linked_name(user_name: str, memory_names: list[str]) -> str:
+    """The real name from memory when it differs from the Telegram nickname, else ''."""
+    nick = (user_name or '').strip()
+    for raw in memory_names or []:
+        m = re.search(r'(?:зовут|имя|name)[^А-ЯЁA-Z]{0,12}([А-ЯЁ][а-яё]{1,20}|[A-Z][a-z]{1,20})', raw or '')
+        cand = m.group(1) if m else (raw or '').strip() if len((raw or '').split()) == 1 else ''
+        if cand and re.fullmatch(r'[А-ЯЁA-Z][а-яёa-z]{1,20}', cand) and cand.lower() != nick.lower():
+            return cand
+    return ''
+
+
+def identity_line(user_name: str, real_name: str) -> str:
+    return (f'Имя пользователя: {real_name} (Telegram nickname: {user_name} — это один и тот же человек, '
+            f'обращайся к нему «{real_name}»).')

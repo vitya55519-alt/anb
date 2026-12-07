@@ -7110,12 +7110,19 @@ async def _uncensored_hint(telegram_id: int, text: str):
     """Prices for the soft hint when a Romance user asks for something explicit."""
     try:
         from services import intimacy_gate as _ig, explicit_mode as _xm2, uncensored_unlock as _uu
-        if (_ig.wants_sext(text) and _uncensored_hint_due(telegram_id)
+        from services import romance_bounds as _rb
+        # V3.81.0: the card follows a blunt 18+ request, not oftener than once per 5 turns
+        _ask = _rb.is_explicit_user_request(text) or _ig.wants_sext(text)
+        if (_rb.upsell_due(telegram_id, _ask)
                 and not await asyncio.to_thread(_xm2.is_on_for, telegram_id)
                 and not await asyncio.to_thread(_uu.entitled_for, telegram_id)
                 and await asyncio.to_thread(is_adult_confirmed, telegram_id)):
             _uncensored_hint_seen[telegram_id] = _time.time()
             await asyncio.to_thread(_uu.offer_payload, telegram_id, 'chat_hint')
+            try:
+                track_event(await asyncio.to_thread(ensure_user, telegram_id), 'uncensored_hint_shown', metadata={'source': 'romance_stop'})
+            except Exception:
+                pass
             return _uu.prices()
     except Exception:
         logger.warning('uncensored hint failed user=%s', telegram_id, exc_info=True)
@@ -13629,6 +13636,9 @@ async def text_message(message: types.Message):
         direct_undress = _direct_undress_request(text)
         if not request:
             request = _show_me_request(text) or direct_undress
+        if request and direct_undress is None and await asyncio.to_thread(
+                _romance_restricted_photo, message.from_user.id, get_user_character(message.from_user.id), text):
+            request = None   # V3.81.0: «Романтика» border, she answers in the dialogue
         if request:
             await handle_photo_request(message.chat.id, message.from_user.id, request,
                                        undress_credit=direct_undress is not None, text=text)
@@ -16606,6 +16616,22 @@ def _d1_turn_notices(telegram_id: int, character_id: str) -> list[dict]:
 
 
 @_pings_app_reply
+def _romance_restricted_photo(telegram_id: int, character_id: str, text: str) -> bool:
+    """V3.81.0: «Романтика» (base mode): a photo request worded as a blunt 18+ ask is not generated;
+    the turn goes to the dialogue, where she keeps her border in character and the «Без цензуры»
+    card follows (once per 5 turns). Not for the owner, the uncensored mode or the girls open to all."""
+    try:
+        from services import romance_bounds, explicit_mode as _xm, uncensored_unlock as _uu, girl_of_day as _god
+        from services.chat_service import DIRTY_FROM_START
+        if not romance_bounds.is_restricted_in_romance(text):
+            return False
+        if telegram_id in ADMIN_TELEGRAM_IDS or character_id in DIRTY_FROM_START or _god.is_open(character_id):
+            return False
+        return not (_xm.is_on_for(telegram_id) or _uu.entitled_for(telegram_id))
+    except Exception:
+        return False
+
+
 async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str,
                             text: str, extra: dict | None = None) -> web.Response:
     from services import spend_service
@@ -16671,6 +16697,8 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         # V3.60.9: «скинь конечно» right after she offered a photo is a request too.
         if not photo_request and _accepts_her_photo_offer(uid, character_id, text):
             photo_request = parse_photo_request('пришли селфи')
+        if photo_request and not direct_undress and _romance_restricted_photo(telegram_id, character_id, text):
+            photo_request = None   # V3.81.0: she answers in character instead (borders of «Романтика»)
         if not photo_request:
             return uid, None, None, None, False, False, RU
         nonlocal photo_req
@@ -21474,9 +21502,18 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
         from services import my_world as _mw_sg
         _in_world = bool(await asyncio.to_thread(_mw_sg.get_world, telegram_id, character_id))
         use_pool = stage < 2 and not duo_guest and not _in_world
+        # V3.81.0: the pool key carries the relationship tier and the mode (base / uncensored)
+        from services import photo_tiers as _pt_sg
+        try:
+            from services.photo_service import get_relationship_level as _grl
+            _rel_tier = _pt_sg.tier_for_level(await asyncio.to_thread(_grl, telegram_id, character_id))
+            from services import explicit_mode as _xm_sg
+            _pool_mode = _pt_sg.mode_flag(bool(is_admin or await asyncio.to_thread(_xm_sg.is_on_for, telegram_id)))
+        except Exception:
+            _rel_tier, _pool_mode, use_pool = 'tier_1_2', 'base', False
         if use_pool:
             hit = await asyncio.to_thread(sg.cache_get, uid, character_id, stage, bundle['time_bucket'],
-                                          bundle['tier'], pick)
+                                          bundle['tier'], pick, _rel_tier, _pool_mode)
             if hit:
                 owner, _, fname = hit['image_url'].partition('/')
                 path = await asyncio.to_thread(webapp_service.chat_media_file_path, int(owner), fname)
@@ -21500,7 +21537,8 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
         name = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, data, ext or 'jpg',
                                        mime or 'image/jpeg')
         if use_pool:
-            await asyncio.to_thread(sg.cache_save, uid, character_id, stage, bundle, f'{telegram_id}/{name}', pick)
+            await asyncio.to_thread(sg.cache_save, uid, character_id, stage, bundle, f'{telegram_id}/{name}', pick,
+                                    _rel_tier, _pool_mode)
         return f'/webapp/media/{name}', name, False
 
     def _round_payload(st, lead=''):

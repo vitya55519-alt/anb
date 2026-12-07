@@ -510,6 +510,18 @@ def _clean_thought(raw: str) -> str:
     return re.sub(r"\s{2,}", ' ', t).strip()
 
 
+# V3.81.0: the last block of the Russian system prompt (≤180 tokens).
+RU_SPEECH_BLOCK = (
+    'ПРАВИЛА ЖИВОЙ РУССКОЙ РЕЧИ:\n'
+    '- Без калек с английского («я потерплю», «это имеет смысл»): «я рядом», «мне правда жаль».\n'
+    '- О себе только женский род («поняла», «сама», «рада»).\n'
+    '- Фото и подарки: «пришлю», не «пришлёшь».\n'
+    '- Его имя: раз в 5–6 сообщений.\n'
+    '- На 1–2 уровне без «малыш», «зай», «котик», особенно в грустном.\n'
+    '- Ник Telegram и его имя — один человек.'
+)
+
+
 # The format directive sits AFTER his message (last thing the model reads) —
 # owner ТЗ: a rule buried in the system block loses to the last user line.
 NOVEL_FORMAT_SUFFIX = (
@@ -1236,6 +1248,21 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
                                    persuasion_turns=_pturns, user_name=user_name, user_text=user_text)
     _unc_on = bool(_unc_block)
+    # V3.81.0: «Романтика» keeps its borders by level; full 18+ stays in «Без цензуры».
+    # Not for the owner's open mode and not for the girls who are open to everyone.
+    from services import romance_bounds as _rb
+    _romance = False
+    _explicit_req = False
+    try:
+        from services import girl_of_day as _god
+        _romance = bool(not _unc_on and not mode_on and not _is_admin(user_id)
+                        and character_id not in DIRTY_FROM_START and not _god.is_open(character_id))
+        _explicit_req = bool(_romance and _rb.is_explicit_user_request(user_text))
+        if _explicit_req and adaptation_level <= 2:
+            from services import mood_service as _mood0
+            await asyncio.to_thread(_mood0.shift, db_user_id, character_id, -2, source='romance_stop')
+    except Exception:
+        _logger.warning('romance bounds setup failed user=%s', user_id, exc_info=True)
     system = _build_prompt_for(user_id, character_id)(
         character, rel_context, [m.content for m in memories], (persona + '\n' if persona else '') + (spicy_line + '\n' if spicy_line else '') + (style_line + '\n' if style_line else '') + behavior + ('\n' + dna if dna else '') + ('\n' + competency if competency else '') + ('\n' + diversity if diversity else ''), state_context(user_id, character_id), adaptation,
         time_context=_time_context(user_id, character_id, level=adaptation_level,
@@ -1408,6 +1435,24 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if _own and _own != _pref:
         lang_guard.remember(db_user_id, _own)
     foreign = lang != 'ru'
+    # V3.81.0: border of the level (Романтика only), then — at the very end of the system
+    # prompt — the short Russian-speech block; his real name is tied to his nickname.
+    try:
+        if messages and messages[0].get('role') == 'system':
+            _sys0 = str(messages[0].get('content') or '')
+            if _romance:
+                _sys0 += '\n\n' + _rb.level_block(adaptation_level)
+            if not foreign:
+                from services import text_sanitizer as _ts
+                _real = _ts.linked_name(user_name, [m.content for m in memories
+                                                    if getattr(m, 'memory_key', '') == 'name'])
+                if _real and (user_name or '').strip():
+                    _sys0 = _sys0.replace(f'Имя пользователя: {str(user_name).strip()}.',
+                                          _ts.identity_line(str(user_name).strip(), _real), 1)
+                _sys0 += '\n\n' + RU_SPEECH_BLOCK
+            messages[0] = {**messages[0], 'content': _sys0}
+    except Exception:
+        _logger.warning('ru speech block failed user=%s', user_id, exc_info=True)
     if foreign:
         messages.append({"role": "system", "content": lang_guard.directive(lang)})
         if lang == 'en':
@@ -1434,6 +1479,18 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if _sd:
         messages.append({'role': 'system', 'content': _sd})
     messages.append({"role": "user", "content": user_text})
+    # V3.81.0: one-turn lines for the request only (never saved): the Romance stop-border
+    # on a blunt 18+ request, and «don't use his name» when her last replies had it.
+    if _explicit_req:
+        messages.append({'role': 'system', 'content': _rb.stop_directive(adaptation_level)})
+    if not foreign and not duo_chat:
+        try:
+            from services import text_sanitizer as _ts2
+            _nd = _ts2.name_directive(user_name, [m.content for m in history if m.role == 'assistant'])
+            if _nd:
+                messages.append({'role': 'system', 'content': _nd})
+        except Exception:
+            pass
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
     if not chosen.intent.startswith('task'):
@@ -1516,6 +1573,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                         user_message_id, 'memory', confirmed=False)
             except Exception:
                 _logger.warning('life quality signal unavailable user=%s', user_id)
+    _as_girl = False
     # V3.74.1: owner-only «От лица девушки»: the model plays the man, the heroine's own prompt is dropped
     try:
         from services import pov_mode as _pov
@@ -1530,6 +1588,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             messages += [{'role': m.role, 'content': m.content} for m in _hist if (m.content or '').strip()]
             messages.append({'role': 'user', 'content': user_text})
             _mood_on = False
+            _as_girl = True
             token_budget = 320
     except Exception:
         _logger.warning('pov mode failed user=%s', user_id, exc_info=True)
@@ -1587,6 +1646,20 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             answer = await _stay_in_chat(answer, character, duo=duo_chat)
             draft = ''
         answer = await _rewrite_if_needed(messages, user_text, answer, character, duo=duo_chat)
+        # V3.81.0: level 1-2 in «Романтика», a blunt 18+ request, and she still agreed: one
+        # cooler retry, then her own short brush-off.
+        if _explicit_req and adaptation_level <= 2 and _rb.consent_leak(answer):
+            _logger.warning('romance consent leak user=%s level=%s', user_id, adaptation_level)
+            fixed = ''
+            try:
+                retry = await generate_text(messages, max_tokens=token_budget, temperature=_rb.RETRY_TEMPERATURE,
+                                            purpose='dialogue', stop=stops)
+                _t3, fixed = novel_pair(retry.text or '', duo=duo_chat) if (retry.text or '').strip() else ('', '')
+            except Exception:
+                _logger.warning('romance retry failed user=%s', user_id, exc_info=True)
+            answer = fixed if (fixed and not _rb.consent_leak(fixed) and not live_talk.looks_leaked(fixed)) \
+                else _rb.refusal_line(adaptation_level)
+            draft = ''
         if foreign and not lang_guard.reply_ok(answer, lang, user_text):
             # still Russian (or plain Latin to a Bengali line): one firm
             # regeneration, keep the old line if it fails too
@@ -1615,6 +1688,14 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     if not behavior_kind.startswith('task'):
         answer = casual_punctuation(answer)
+    # V3.81.0: feminine endings and no template address by his name — before the chat and the TTS.
+    if not foreign and not _as_girl and not duo_chat:
+        try:
+            from services import text_sanitizer as _ts3
+            answer = _ts3.feminize(answer)
+            answer = _ts3.trim_name(answer, user_name, [m.content for m in history if m.role == 'assistant'])
+        except Exception:
+            _logger.warning('text sanitizer failed user=%s', user_id, exc_info=True)
     # V3.140.0: the [INVITE_FRIEND] tag never reaches history or the user — it
     # is stripped here, and when he agreed the chat flips to duo right now.
     from services import invite_funnel
