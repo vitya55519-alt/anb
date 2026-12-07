@@ -282,3 +282,22 @@ def snapshot(telegram_id: int, character_id: str = CHARACTER_ID) -> dict | None:
         _logger.warning('spicy_confidence.snapshot failed user=%s character=%s',
                         telegram_id, character_id, exc_info=True)
         return None
+
+
+OWNER_SET_LEVEL_ID = 6237849550   # V3.84.3: only the owner may set a level by hand (/set_spicy)
+
+
+def admin_set_level(telegram_id: int, character_id: str, level: int) -> int:
+    """Owner test tool: set spicy_confidence_level for one heroine, keep progress in step with it
+    so the next message does not drop the level. Returns the stored level."""
+    from services.user_service import ensure_user
+    level = max(1, min(int(level), _MAX_LEVEL))
+    db_user_id = ensure_user(telegram_id)
+    with SessionLocal() as session:
+        rel = _find_row(session, db_user_id, character_id)
+        rel.spicy_confidence_level = level
+        need = int(SPICY_THRESHOLDS.get(level, 0) or 0)
+        if int(rel.spicy_confidence_progress or 0) < need:
+            rel.spicy_confidence_progress = need
+        session.commit()
+    return level

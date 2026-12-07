@@ -3318,6 +3318,36 @@ async def admin_testmood(message: types.Message, command: CommandObject):
     await message.answer(f'настроение {cid}: {st}')
 
 
+@dp.message(Command('set_spicy'))
+async def admin_set_spicy(message: types.Message, command: CommandObject):
+    """V3.84.3 (owner only, not in the menu): /set_spicy [character_id] <level 1-10>.
+    Without a character id it uses the heroine he is talking to now."""
+    from services import spicy_confidence as _sc
+    if message.from_user.id != _sc.OWNER_SET_LEVEL_ID:
+        return
+    args = (command.args or '').split()
+    tid = message.from_user.id
+    try:
+        if len(args) == 1:
+            cid, level = get_user_character(tid), int(args[0])
+        elif len(args) == 2:
+            cid, level = args[0], int(args[1])
+        else:
+            raise ValueError
+    except ValueError:
+        await message.answer('формат: /set_spicy <character_id> <уровень 1-10>, или /set_spicy <уровень> для текущей героини')
+        return
+    if cid != get_user_character(tid):
+        from services.character_registry import get_character as _reg_get
+        try:
+            _reg_get(cid)
+        except Exception:
+            await message.answer(f'нет героини {cid}')
+            return
+    stored = await asyncio.to_thread(_sc.admin_set_level, tid, cid, level)
+    await message.answer(f'{cid}: уровень раскрепощённости {stored}')
+
+
 @dp.message(Command('grant'))
 async def admin_grant(message: types.Message, command: CommandObject):
     """V3.31.0: off-bot payment flow — the owner received money outside the
