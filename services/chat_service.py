@@ -313,8 +313,8 @@ LIVELY_RULE = (
 )
 LIVELY_RULE_RAW = (
     'ЖИВАЯ РЕЧЬ. Пиши как в мессенджере: 1-3 коротких пузыря, между пузырями пустая строка, никаких знаков | и ||. '
-    'Разговорный язык, без канцелярита и без пересказа его слов. Без условий, без «сначала заслужи», без торга и без пауз. '
-    'Каждое сообщение заканчивается крючком: горячим вопросом или прямым приказом. Без эмодзи. '
+    'Разговорный язык, без канцелярита и без пересказа его слов. Без торга и без «сначала заслужи»: ты хочешь сама. '
+    'Заканчивай телесной деталью, эмоцией или коротким живым вопросом, без команд и без делового тона. Без эмодзи. '
     'Не пиши слово «пузырь» и не объясняй формат.'
 )
 _BUBBLE_MARK = re.compile(r'\s*\|+\s*')   # V3.73.8: |, || and ||| all split; none is ever shown
@@ -1473,6 +1473,12 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 if _real and (user_name or '').strip():
                     _sys0 = _sys0.replace(f'Имя пользователя: {str(user_name).strip()}.',
                                           _ts.identity_line(str(user_name).strip(), _real), 1)
+                # V3.84.3: one live psychology per mode (core for midnight / uncensored, flirt for romance)
+                try:
+                    from services import live_psyche as _lp
+                    _sys0 += '\n\n' + _lp.block(unc_on=bool(_unc_on), midnight=bool(mode_on), romance=bool(_romance))
+                except Exception:
+                    _logger.warning('live psyche block failed user=%s', user_id, exc_info=True)
                 _sys0 += '\n\n' + RU_SPEECH_BLOCK
             messages[0] = {**messages[0], 'content': _sys0}
     except Exception:
@@ -1706,8 +1712,15 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 answer, [user_text] + [m.content for m in history if m.role == 'user'], user_id, db_user_id)
     if not behavior_kind.startswith('task') and not scene and not care_kind:
         answer = live_talk.fit_rhythm(answer, user_text)
-        if not _unc_on and not duo_chat and not foreign and not _as_girl:
-            answer = live_talk.one_message(answer)   # V3.84.0: one message, one voice note per turn
+        if not duo_chat and not foreign and not _as_girl:
+            # V3.84.0: one message, one voice note per turn; V3.84.3: in every mode (a longer cap for the open mode)
+            answer = live_talk.one_message(answer, live_talk.ONE_MESSAGE_MAX_OPEN if _unc_on else 0)
+    if not duo_chat and not foreign:
+        try:
+            from services import live_psyche as _lp2
+            answer = _lp2.voice_clean(answer) or answer   # V3.84.3: no asterisks reach the voice
+        except Exception:
+            pass
     if _unc_on:
         from services.output_sanitizer import strip_emoji
         answer = strip_emoji(answer)

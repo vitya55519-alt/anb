@@ -23,7 +23,7 @@ def test_prompt_is_parametrised_by_character_name():
 
 def test_prompt_pace_male_and_tags_rules():
     p = uu.prompt_block('Анна')
-    assert 'masculine' in p and 'open hook or direct command' in p
+    assert 'masculine' in p and 'never a businesslike command' in p
     assert 'Strictly 1–3 short' in p
     assert 'КАДР:' in p and 'СЦЕНА:' in p
     assert 'adult characters only' in p.lower()         # platform hard limits stay

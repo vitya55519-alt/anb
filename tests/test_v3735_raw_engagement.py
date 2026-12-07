@@ -17,7 +17,7 @@ def test_block_is_parametrised_and_has_every_section():
         p = uu.prompt_block(name)
         assert f'You are {name}.' in p and '{character_name}' not in p
     p = uu.prompt_block('Анна')
-    for key in ('masculine Russian grammar', 'open hook or direct command', 'Strictly 1–3 short',
+    for key in ('masculine Russian grammar', 'never a businesslike command', 'Strictly 1–3 short',
                 'ZERO emojis', 'КАДР:', 'СЦЕНА:', 'PLATFORM LIMITS'):
         assert key in p, key
     assert 'Кэнди' not in p
