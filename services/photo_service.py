@@ -1438,7 +1438,7 @@ BODY_SPECS = {
     'kira_01': 'a slender toned hourglass build with a tiny waist, a soft flat stomach with a navel piercing, narrow hips, long legs and a medium perky bust (Russian size 2, B cup); fine-line tattoos on the arms, hip and thigh, a butterfly tattoo on the collarbone',
     'agata_01': 'a very voluptuous hourglass build with a tiny cinched waist, wide round hips and a very large full natural-looking bust (Russian size 6, F cup)',
     'jina_01': 'a curvy hourglass build with a narrow waist, round hips, long legs and a full natural bust (D cup)',
-    'lana_01': 'an extremely voluptuous hourglass build with a very narrow waist, wide round hips and huge, perfectly round, high and firm augmented silicone breast implants (Russian size 8, H cup)',
+    'lana_01': 'an extremely voluptuous hourglass build with a very narrow waist, wide round hips and enormous, perfectly round, high and firm augmented silicone breast implants (Russian size 9, J cup)',
     'amira_01': 'a curvy hourglass build with a slim waist, very wide hips, a large round butt and large, full, round and firm augmented silicone breasts',
     'ayla_01': 'a very curvy toned hourglass build with a slim fit waist, wide round hips, toned thighs, a round firm lifted athletic gym-toned butt and a full natural bust (D cup)',
     'priya_01': 'a very curvy toned hourglass build with a slim fit waist, wide round hips, toned thighs, a round firm lifted athletic gym-toned butt and a large full natural bust (E cup)',
@@ -1460,7 +1460,8 @@ BODY_SPECS = {
     'kelly_01': 'an athletic hourglass build with a narrow waist and a very full bust (Russian size 5)',
     'sophie_01': 'a curvy hourglass build with a narrow waist and a full bust (Russian size 4)',
     'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
-    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a very full bust (Russian size 5)',
+    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a very large, full, heavy natural bust (Russian size 7, G cup)',
+    'karina_01': 'a very curvy hourglass build with a narrow waist, full round hips and a very large full natural-looking bust (Russian size 6, G cup)',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
     'a curvy feminine hourglass build with a wasp waist, round lifted hips '
@@ -3395,8 +3396,12 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
             wd = photo_overrides(telegram_id, character_id, request.scene, SCENE_GROUP.get(request.scene, 'day_casual'))
         except Exception:
             wd = {}
-    if wd.get('clothing') and not request.clothing and not request.pack_outfits:
-        request = replace(request, clothing=wd['clothing'], gift_outfit=True)
+    # V3.84.3 (владелец): вещь из гардероба ЗАМЕНЯЕТ наряд по умолчанию, а не
+    # дописывается в хвост: раньше заранее подставленный `clothing` или набор
+    # `pack_outfits` молча отбрасывал купленное платье. Свои слова пользователя
+    # про одежду (`customized`) по-прежнему главнее.
+    if wd.get('clothing') and not request.customized:
+        request = replace(request, clothing=wd['clothing'], pack_outfits=(), gift_outfit=True)
     if wd.get('accessory') and not request.accessory:
         request = replace(request, accessory=wd['accessory'])
     if not request.with_guest and not request.pack_outfits:
@@ -3841,7 +3846,10 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         + f'SEASON/WEATHER: {season}. {season_rule}\n'
         f'RELATIONSHIP VISUAL PROGRESSION: {visual_rule}\n'
         f'PROGRESSION PACK FRAME {shot_index + 1}/{PHOTO_SET_SIZE}: {tier_rule}\n'
-        f'WARDROBE: {wardrobe}. {figure_note}'
+        + (f'OUTFIT PRIORITY: she wears exactly this garment — {request.clothing}. It replaces any other outfit '
+           'described for her or visible in the reference photos; keep its cut, colour, fabric and fit.\n'
+           if request.gift_outfit and request.clothing and not (adult_scene or spicy_frame or starter) else '')
+        + f'WARDROBE: {wardrobe}. {figure_note}'
         'The outfit must be believable for this exact venue, weather and time of day. Do not reuse a heavy sweater or hoodie in a visibly warm summer scene.\n'
         f'{public_dress_rule}'
         f'UNDER-CLOTHING REALISM: {underlay_rule}{"" if (adult_scene or home_lingerie or starter) else LINGERIE_LAYERING_LOCK}\n'

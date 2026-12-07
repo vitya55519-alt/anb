@@ -95,17 +95,19 @@ def fit_rhythm(answer: str, user_text: str) -> str:
 
 
 ONE_MESSAGE_MAX = 420
+ONE_MESSAGE_MAX_OPEN = 700   # «Без цензуры»: a graphic retelling needs room, still one message
 
 
-def one_message(answer: str) -> str:
+def one_message(answer: str, limit: int = 0) -> str:
     """V3.84.0: a plain «Романтика» turn is ONE message (one voice note, no plate between two bubbles):
     the paragraphs are joined; a longer answer keeps whole paragraphs up to ONE_MESSAGE_MAX characters."""
+    cap = limit or ONE_MESSAGE_MAX
     parts = [b.strip() for b in (answer or '').split('\n\n') if b.strip()]
     if len(parts) < 2:
         return answer
     out = parts[0]
     for b in parts[1:]:
-        if len(out) + 1 + len(b) > ONE_MESSAGE_MAX:
+        if len(out) + 1 + len(b) > cap:
             break
         out += ' ' + b
     return out

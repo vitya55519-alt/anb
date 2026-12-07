@@ -289,7 +289,7 @@ def test_actual_prompt_places_guidance_after_hook_rhythm_memory_before_language_
     assert contents.index(env.story.return_value) < at
     assert next(i for i, c in enumerate(contents) if 'он написал совсем коротко' in c) < at
     assert next(i for i, c in enumerate(contents) if c.startswith('SYNTHETIC_MEMORY')) < at
-    assert at < contents.index(env.lang.RU_DIRECTIVE) < next(i for i, c in enumerate(contents) if c.endswith('Москва'))   # V3.71.9: anchor first
+    assert at < contents.index(env.lang.OUTPUT_RULE_RU) < next(i for i, c in enumerate(contents) if c.endswith('Москва'))   # V3.71.9: anchor first
     assert env.memories[0].content in contents[0]
 
 
@@ -382,13 +382,15 @@ def test_actual_two_question_prompt_gets_a_no_question_turn(prompt_env):
     assert 'без очередного вопроса' in guidance_in(messages)[0]
 
 
-def test_actual_prompt_continues_a_delivered_life_event_without_extra_producers(prompt_env):
+def test_actual_prompt_continues_a_delivered_life_event_without_extra_producers(prompt_env, monkeypatch):
     env = prompt_env
     from sqlalchemy import select
     from models.app_models import LifeEvent, LifeParticipant, Message
     from services import db, life_experiment as E, memory_service as M
     from services.user_service import ensure_user
     uid = ensure_user(915990, 'Synthetic')
+    monkeypatch.setattr(E, 'ENABLED', True)   # the experiment is closed in prod (CLOSED=True); the test opens it
+    monkeypatch.setattr(E, 'SessionLocal', db.SessionLocal)   # the fixture swaps db.SessionLocal for its own engine
     ctx = E.assignment(uid)
     with db.SessionLocal() as s:
         participant = s.scalar(select(LifeParticipant).where(LifeParticipant.user_id == uid))
