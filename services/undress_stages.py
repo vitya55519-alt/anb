@@ -67,21 +67,41 @@ def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: s
         f'{body}\n{EXTRA_NEGATIVE}')
 
 
+KEEP_SCENE = ('EDIT THE REFERENCE PHOTO: this is the same moment, not a new shoot. Keep the same woman, the same '
+              'hairstyle exactly as it is (braids stay braids, a ponytail stays a ponytail, loose hair stays loose), '
+              'the same place and lighting; nothing from any other portrait, no bedroom, no new outfit. Adult woman, 25+.')
+
+# Focus per button. `mild` keeps her clothes (neckline pulled down / lowered strap), `open` is the explicit
+# mode (topless); a frame that is already nude stays nude.
 CLOSEUP_FOCUS = {
-    'butt': ('a close seductive back view, turned away with her head glancing over her shoulder at the camera, '
-             'the arch of her lower back, hips and bottom as the focus of the frame, a confident sexy pose'),
-    'chest': ('a close seductive front shot from the chest up, leaning slightly toward the camera, '
-              'her cleavage and bust as the focus of the frame with her face still visible, a confident sexy pose'),
+    'butt': {
+        'mild': ('from behind, turned away and glancing back over her shoulder at the camera, close shot of her hips and '
+                 'buttocks as the focus of the frame, the arch of her lower back, a confident sexy pose, the same clothes '
+                 'hugging her, skirt or dress hem rising a little'),
+        'open': ('from behind, turned away and glancing back over her shoulder at the camera, close shot of her bare '
+                 'hips and buttocks as the focus of the frame, clothes pulled aside or down, the arch of her lower back, '
+                 'a confident sexy pose'),
+    },
+    'chest': {
+        'mild': ('a tight close-up of her chest and cleavage as the focus of the frame, framed from the collarbones to '
+                 'the waist at most, her top or straps pulled down to show a deep plunging neckline and the swell of her '
+                 'breasts, leaning toward the camera, face partly visible, no hands on hips, not a waist-up portrait'),
+        'open': ('a tight close-up of her bare breasts as the focus of the frame, topless, framed from the collarbones to '
+                 'the waist at most, leaning toward the camera, face partly visible, no hands on hips, not a '
+                 'waist-up portrait'),
+    },
 }
 
 
-def closeup_prompt(kind: str, *, location: str = '') -> str:
-    """«Попа» / «Грудь»: the same woman, clothes and place, re-framed closer. Nothing is removed."""
-    focus = CLOSEUP_FOCUS.get(kind, CLOSEUP_FOCUS['chest'])
+def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit: bool = False,
+                   nude: bool = False) -> str:
+    """«Попа» / «Грудь»: the same woman, hair, place and light, re-framed close. The mode decides how much is shown."""
+    spec = CLOSEUP_FOCUS.get(kind, CLOSEUP_FOCUS['chest'])
+    focus = spec['open'] if (explicit or nude) else spec['mild']
+    wear = ('she is already undressed in the reference, keep it that way. ' if nude
+            else (f'her outfit is {outfit.strip().rstrip(".")}. ' if (outfit or '').strip() else ''))
     return seedream_prompt.finalize(
-        'EDIT THE REFERENCE PHOTO: keep the same woman, the same outfit (or lack of it), the same place and lighting. '
-        'Adult woman, 25+.\n'
-        f'Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}\n{EXTRA_NEGATIVE}')
+        f'{KEEP_SCENE}\n{wear}Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}\n{EXTRA_NEGATIVE}')
 
 
 def parse_ctx(raw) -> dict:

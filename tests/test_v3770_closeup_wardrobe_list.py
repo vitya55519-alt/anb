@@ -30,10 +30,10 @@ def test_closeups_share_the_undress_gate_and_price():
 def test_closeup_prompt_reframes_without_undressing():
     for k in ('butt', 'chest'):
         p = undress_stages.closeup_prompt(k)
-        assert 'same outfit' in p and 'Adult woman' in p
+        assert 'same hairstyle' in p and 'Adult woman' in p
         assert 'nude' not in p.lower().split('avoid:')[0]
-    assert 'bottom' in undress_stages.closeup_prompt('butt')
-    assert 'bust' in undress_stages.closeup_prompt('chest')
+    assert 'buttocks' in undress_stages.closeup_prompt('butt')
+    assert 'cleavage' in undress_stages.closeup_prompt('chest')
 
 
 def test_wardrobe_is_three_sections_of_ten_on_a_500_to_1000_ladder():

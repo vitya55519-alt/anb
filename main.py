@@ -20506,7 +20506,16 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 # V3.84.2: a close-up of the frame he tapped: same woman, clothes and place.
                 new_stage = stage_box[0]
                 _variant = _ctx.get('variant') or ''
-                prompt = undress_stages.closeup_prompt(action, location=_ctx.get('location', ''))
+                try:
+                    _explicit_scene = bool(scenes_open_in_explicit_mode(telegram_id))
+                except Exception:
+                    _explicit_scene = False
+                prompt = undress_stages.closeup_prompt(action, location=_ctx.get('location', ''),
+                                                       outfit=_ctx.get('outfit', ''), explicit=_explicit_scene,
+                                                       nude=bool(frame_box[0]))
+                # V3.84.7: the close-up is the SAME frame: only his photo is the reference. The canonical
+                # portrait as a second image dragged her into a bedroom, loose hair and a latex top.
+                refs = refs[:1]
             else:
                 new_stage = undress_stages.next_stage(stage_box[0], nude=False)
                 _variant = _ctx.get('variant') or (undress_stages.pick_variant(_ctx.get('outfit', '')) if new_stage == 1 else '')
