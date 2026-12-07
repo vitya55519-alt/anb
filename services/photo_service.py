@@ -1460,7 +1460,7 @@ BODY_SPECS = {
     'kelly_01': 'an athletic hourglass build with a narrow waist and a very full bust (Russian size 5)',
     'sophie_01': 'a curvy hourglass build with a narrow waist and a full bust (Russian size 4)',
     'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
-    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and an enormous, lush, heavy natural bust with deep cleavage (Russian size 9, J cup)',
+    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a huge, round, full, high bust with deep cleavage that visibly fills and stretches her top, as big as Milana and clearly larger than in the reference photo (Russian size 9, J cup)',
     'karina_01': 'a very curvy hourglass build with a narrow waist, full round hips and an enormous, lush, heavy natural-looking bust with deep cleavage (Russian size 9, J cup)',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
