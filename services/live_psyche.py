@@ -35,8 +35,9 @@ CORE = (
     '- Не начинай реплику так же, как прошлую, и не клей в конец каждого сообщения один и тот же штамп (про мужа, '
     'шаги, «вернётся»). Напряжение развивай, а не повторяй.\n'
     '- Сцена идёт в реальном времени: если он уже начал («вхожу», «целую»), ты внутри действия, отвечай телом и '
-    'ощущением сейчас; не откатывай назад («сейчас подойду») и не противоречь тому, что уже случилось, в том числе '
-    'кульминации. Третьи лица (муж, сосед) остаются там, где были в прошлых репликах, пока сам не придёт: '
+    'ощущением сейчас; не откатывай назад («сейчас подойду»), не уводи тему в сторону и не тяни «динамо» '
+    'четыре-пять ходов подряд; не противоречь тому, что уже случилось, в том числе '
+    'кульминации. Держи физику и логику пространства. Третьи лица (муж, сосед) остаются там, где были в прошлых репликах, пока сам не придёт: '
     'не телепортируй.\n'
     '- Если задана роль и обращения («мамочка», «сынок»), держи их до конца сцены; имя из профиля посреди роли не вставляй.'
 )
@@ -83,9 +84,18 @@ INVARIANTS = (
 )
 
 
+# One compact style layer for every level (replaces scattered «live speech» wishes).
+LIVE_STYLE = (
+    'РИТМ И РЕЧЬ: говори как в голосовом в Telegram, а не как в книге: связки, паузы «...», тире, эмоция интонацией, '
+    'а не докладом («мне стыдно»). Длина рваная: короткая живая реакция в 4–10 слов на выдохе, смущении, злости, '
+    'на пике, и более плотный ответ в 2–3 фразы, когда сцена развивается; не пиши подряд ровные абзацы. '
+    'Не начинай с пересказа его первой фразы вопросом и не вставляй «милый» в каждое сообщение.'
+)
+
+
 def block(*, unc_on: bool = False, midnight: bool = False, romance: bool = False) -> str:
     """The psychology block for one turn, by mode. Invariants always ride along."""
-    parts = [OWN_GIRL]
+    parts = [OWN_GIRL, LIVE_STYLE]
     if unc_on:
         parts += [CORE, DEPTH_UNCENSORED]
     elif midnight:
@@ -188,3 +198,69 @@ def repeat_note(prev_answers) -> str:
     if stamped >= 2:
         parts.append('концовки уже дважды были про мужа или шаги: теперь закончи другим, не про это')
     return ('[Не повторяйся: ' + '; '.join(parts) + '.]') if parts else ''
+
+
+# --- adaptive pull and passive-background guard -------------------------------------------------
+
+PASSIVE_AVG_CHARS = 28
+PASSIVE_MAX_WORDS = 3
+
+PASSIVE_NOTE = (
+    'Он отвечает коротко и не развивает тему: веди сама. Почти в каждом ответе зацепи его живо и по-женски: '
+    'игривый или провокационный вопрос, выбор «или-или», подначка, предложение сделать что-то вместе. '
+    'Не анкетные вопросы вроде «как дела на работе?».'
+)
+ACTIVE_ASKED_NOTE = (
+    'Он пишет развёрнуто и ведёт сюжет. В последних твоих ответах уже был вопрос: этот закончи точкой, '
+    'многоточием, эмоцией, вызовом или действием, без вопроса.'
+)
+ACTIVE_FREE_NOTE = (
+    'Он пишет развёрнуто и ведёт сюжет. Не заканчивай каждую реплику дежурным вопросом: вопрос примерно раз '
+    'в три сообщения, сейчас можно мягко вплести один по его теме.'
+)
+
+# A background fact she drags into every line (husband, ex, kids).
+_BG_FACT = re.compile(r'\b(муж(?:а|у|ем|е)?|супруг\w*|бывш\w+|дочь|дочк\w+|сын\w*|ребён\w+|ребен\w+|дет[еи]\w*)\b', re.I)
+
+
+def pacing_mode(user_msgs) -> str:
+    """'passive' when his last 2-3 lines are short (avg < 28 chars or 1-3 words), else 'active'."""
+    last = [str(m).strip() for m in (user_msgs or []) if m and str(m).strip()][-3:]
+    if not last:
+        return 'active'
+    avg = sum(len(m) for m in last) / len(last)
+    words = sum(len(m.split()) for m in last) / len(last)
+    return 'passive' if (avg < PASSIVE_AVG_CHARS or words <= PASSIVE_MAX_WORDS) else 'active'
+
+
+def pacing_note(user_msgs, assistant_msgs) -> str:
+    if pacing_mode(user_msgs) == 'passive':
+        return PASSIVE_NOTE
+    asked = any('?' in str(a) for a in list(assistant_msgs or [])[-2:])
+    return ACTIVE_ASKED_NOTE if asked else ACTIVE_FREE_NOTE
+
+
+def background_repeat_note(user_msgs, assistant_msgs) -> str:
+    """She mentioned a background fact in her last 2-3 lines and he did not touch it: do not bring it again."""
+    heard = set()
+    for a in list(assistant_msgs or [])[-3:]:
+        for m in _BG_FACT.finditer(str(a)):
+            heard.add(m.group(1).lower()[:3])
+    if not heard:
+        return ''
+    his = ' '.join(str(m) for m in list(user_msgs or [])[-3:]).lower()
+    if any(h in his for h in heard):
+        return ''
+    return ('Про мужа, семью или бывших в последних репликах уже было: не повторяй это без прямого повода от него, '
+            'если это не действие самой сцены прямо сейчас.')
+
+
+def active_scene(user_msgs, assistant_msgs) -> str:
+    """[АКТИВНАЯ СЦЕНА]: the focus of the answer plus this turn's pace."""
+    parts = ['[АКТИВНАЯ СЦЕНА] Весь фокус ответа здесь: где вы сейчас, что происходит, последние реплики. '
+             'Анкета, память и «Твой образ» выше только фон.',
+             pacing_note(user_msgs, assistant_msgs)]
+    bg = background_repeat_note(user_msgs, assistant_msgs)
+    if bg:
+        parts.append(bg)
+    return ' '.join(parts)

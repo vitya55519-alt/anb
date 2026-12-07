@@ -64,7 +64,7 @@ def test_the_dialogue_tail_is_capped_before_the_call(monkeypatch):
 
 def test_a_chat_inside_the_budget_is_not_touched(monkeypatch):
     monkeypatch.setattr(cs, 'LLM_HISTORY_TAIL_CHARS', 4000)
-    src = _msgs(40, 6)
+    src = _msgs(30, 6)
     assert cs._cap_history_tail(src) is src, 'короткий диалог не перечитывается'
 
 
@@ -76,7 +76,7 @@ def test_the_last_lines_cannot_bypass_the_cap(monkeypatch):
 
 
 def test_the_char_cap_is_an_env_lever():
-    assert "os.getenv('LLM_HISTORY_TAIL_CHARS', '4000')" in CHAT_SRC
+    assert "os.getenv('LLM_HISTORY_TAIL_CHARS', '9000')" in CHAT_SRC
     assert 'messages = _cap_history_tail(messages)' in CHAT_SRC.split('r = await _gen(messages')[0], \
         'потолок стоит до обращения к движку'
 
@@ -109,7 +109,7 @@ def test_the_reason_carries_both_signs_and_tokens(monkeypatch):
 
 
 def test_the_history_window_is_still_measured_in_lines():
-    assert 'get_recent_messages(db_user_id, character_id, min(HISTORY_TURNS_IN_PROMPT, 30 if premium else 16))' in CHAT_SRC
+    assert 'get_recent_messages(db_user_id, character_id, min(HISTORY_TURNS_IN_PROMPT, scene_memory.WINDOW))' in CHAT_SRC
 
 
 def test_his_stub_line_is_the_one_on_both_platforms():

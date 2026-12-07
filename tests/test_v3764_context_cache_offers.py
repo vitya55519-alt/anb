@@ -17,10 +17,10 @@ def _user(tg):
     return ensure_user(tg)
 
 
-def test_prompt_diet_shrinks_and_history_window_is_12():
+def test_prompt_diet_shrinks_and_history_window_is_40():
     from services import chat_service as cs, prompt_budget as pb
     from services import character_service as chs
-    assert cs.LLM_HISTORY_TAIL_MESSAGES == 12
+    assert cs.LLM_HISTORY_TAIL_MESSAGES == 40
     big = '[ROLEPLAY INSTRUCTIONS]\n' + '\n\n'.join(
         p + ' ' + 'x' * 900 for p in (
             'ГЛАВНОЕ ПРАВИЛО', 'CRITICAL RULE - NEVER STALL', '[DIRECTIVE: ПРОАКТИВНОСТЬ', 'ФОРМАТ СООБЩЕНИЯ',

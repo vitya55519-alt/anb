@@ -705,7 +705,7 @@ ADAPTATION_ANALYZE_EVERY = max(3, min(30, int(os.getenv("ADAPTATION_ANALYZE_EVER
 MEMORY_EVERY_N_MESSAGES = max(1, min(10, int(os.getenv("MEMORY_EVERY_N_MESSAGES", "3"))))
 MEMORY_SESSION_GAP_MINUTES = max(5, int(os.getenv("MEMORY_SESSION_GAP_MINUTES", "30")))
 # Turns of raw history in the dialogue prompt (the old cap was 30 for Premium).
-HISTORY_TURNS_IN_PROMPT = max(6, min(60, int(os.getenv("HISTORY_TURNS_IN_PROMPT", "20"))))
+HISTORY_TURNS_IN_PROMPT = max(6, min(60, int(os.getenv("HISTORY_TURNS_IN_PROMPT", "40"))))
 ADAPTATION_MAX_EXPRESSIONS = max(3, min(20, int(os.getenv("ADAPTATION_MAX_EXPRESSIONS", "12"))))
 
 # V3.166.2: the published ceiling of the free tier — the legal card, the shop

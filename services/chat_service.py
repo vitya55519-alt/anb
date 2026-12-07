@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from config import CHARACTER_ID, HISTORY_TURNS_IN_PROMPT
 from services.llm_provider_service import generate_text, LLMResult
 from services.character_service import get_character, build_system_prompt, stop_sequences
+from services import scene_memory
 from services.memory_service import get_recent_messages, get_memories, save_message, extract_memory
 from services.relationship_service import record_user_message
 from services.relationship_signals import infer_delta
@@ -87,9 +88,9 @@ def _spawn_background(coro, label: str) -> None:
 # V3.167.14: уровень раскрепощённости берём из services/spicy_confidence.py.
 
 
-LLM_HISTORY_TAIL_CHARS = min(5000, max(1000, int(os.getenv('LLM_HISTORY_TAIL_CHARS', '4000'))))
-# V3.80.0: 10–12 last lines (it was 20); the older talk lives in the memory block
-LLM_HISTORY_TAIL_MESSAGES = max(6, min(30, int(os.getenv('LLM_HISTORY_TAIL_MESSAGES', '12'))))
+LLM_HISTORY_TAIL_CHARS = min(14000, max(1000, int(os.getenv('LLM_HISTORY_TAIL_CHARS', '9000'))))
+# V3.77.5: working window is 40 last lines (it was 12); older talk lives in services/scene_memory.py
+LLM_HISTORY_TAIL_MESSAGES = max(6, min(60, int(os.getenv('LLM_HISTORY_TAIL_MESSAGES', '40'))))
 
 
 PERSONA_ANCHOR_ENABLED = os.getenv('PERSONA_ANCHOR_ENABLED', '1').strip().lower() in {'1', 'true', 'yes', 'on'}
@@ -961,7 +962,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         character = get_character(character_id)
     premium = is_premium(user_id)
     memories = get_memories(db_user_id, character_id, 40 if premium else 14)
-    history = get_recent_messages(db_user_id, character_id, min(HISTORY_TURNS_IN_PROMPT, 30 if premium else 16))
+    history = get_recent_messages(db_user_id, character_id, min(HISTORY_TURNS_IN_PROMPT, scene_memory.WINDOW))
     # V3.141.0: owner ТЗ (Фаза 2, Задача 1) — the 5th/7th message of a new
     # non-Premium user's first dialog is scripted: a prepared line + one
     # pre-saved selfie, no LLM call at all (zero credits). Once per user.
@@ -1473,10 +1474,20 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 if _real and (user_name or '').strip():
                     _sys0 = _sys0.replace(f'Имя пользователя: {str(user_name).strip()}.',
                                           _ts.identity_line(str(user_name).strip(), _real), 1)
+                # V3.77.5: long-term digest first, then the psychology, then the active scene with this turn's pace
+                try:
+                    _sm = scene_memory.block(scene_memory.get(db_user_id, character_id))
+                    if _sm:
+                        _sys0 += '\n\n' + _sm
+                except Exception:
+                    _logger.warning('scene memory inject failed user=%s', user_id, exc_info=True)
                 # V3.84.3: one live psychology per mode (core for midnight / uncensored, flirt for romance)
                 try:
                     from services import live_psyche as _lp
                     _sys0 += '\n\n' + _lp.block(unc_on=bool(_unc_on), midnight=bool(mode_on), romance=bool(_romance))
+                    _his = [m.content for m in history if m.role == 'user'][-2:] + [user_text]
+                    _hers = [message_block(m.content) for m in history if m.role == 'assistant'][-3:]
+                    _sys0 += '\n\n' + _lp.active_scene(_his, _hers)
                 except Exception:
                     _logger.warning('live psyche block failed user=%s', user_id, exc_info=True)
                 _sys0 += '\n\n' + RU_SPEECH_BLOCK
@@ -1856,6 +1867,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                   if m.role == 'assistant'), '')
         _spawn_background(extract_memory(db_user_id, character_id, user_text,
                                          previous_question=previous_question), 'extract_memory')
+        _spawn_background(scene_memory.maybe_update(db_user_id, character_id), 'scene_memory')
     # V3.155.0 (Фогель, Модуль 3): every ANCHOR_EVERY_MESSAGES of his lines the
     # background pulls ONE bright moment the two of them lived through out of the
     # dialog. He never reads this round trip, so it runs after the answer, the

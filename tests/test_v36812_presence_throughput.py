@@ -94,7 +94,7 @@ def test_config_flags():
     assert config.TAGIO_SHARE_CAP == 0.35
     assert config.RAIL_MUTE_HOURS == 48
     assert config.MEMORY_EVERY_N_MESSAGES == 3
-    assert config.HISTORY_TURNS_IN_PROMPT == 20
+    assert config.HISTORY_TURNS_IN_PROMPT == 40
     assert config.NEW_USER_PRIORITY_HOURS == 24 and config.NEW_USER_FIRST_EVENT_HOURS == 6
 
 

@@ -440,6 +440,22 @@ class MessageVoice(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
+class SceneMemory(Base):
+    """V3.77.5: long-term story digest (<=300 words) per (user, character).
+
+    Holds what scrolled out of the 40-line working window: who is in the scene, key
+    events, promises, where they are, where the relationship stands. `upto_message_id`
+    is the last message already folded into the digest."""
+    __tablename__ = "scene_memories"
+    __table_args__ = (UniqueConstraint("user_id", "character_id", name="uq_scene_memory_pair"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    character_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    upto_message_id: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
 class Memory(Base):
     __tablename__ = "memories"
     __table_args__ = (UniqueConstraint("user_id", "character_id", "memory_key", name="uq_memory_key"),)

@@ -51,8 +51,8 @@ def test_invariants_in_every_mode():
 
 
 def test_block_stays_compact():
-    assert len(lp.block(unc_on=True)) < 4800
-    assert len(lp.block(romance=True)) < 2300
+    assert len(lp.block(unc_on=True)) < 5200
+    assert len(lp.block(romance=True)) < 2700
 
 
 def test_voice_clean_strips_asterisks():

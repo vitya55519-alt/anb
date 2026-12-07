@@ -88,6 +88,8 @@ def reset_conversation(user_id:int, character_id:str):
     with SessionLocal() as s:
         s.execute(delete(Message).where(Message.user_id==user_id,Message.character_id==character_id))
         s.execute(delete(Memory).where(Memory.user_id==user_id,Memory.character_id==character_id))
+        from models.app_models import SceneMemory
+        s.execute(delete(SceneMemory).where(SceneMemory.user_id==user_id,SceneMemory.character_id==character_id))
         s.execute(delete(CommunicationProfile).where(CommunicationProfile.user_id==user_id,CommunicationProfile.character_id==character_id))
         # A wiped dialog must not offer to continue a scene whose lines are gone.
         # Measurement rows stay (they are counts, not chat text).
