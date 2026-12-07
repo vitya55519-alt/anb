@@ -1521,6 +1521,14 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 messages.append({'role': 'system', 'content': _nd})
         except Exception:
             pass
+    if not foreign and not duo_chat:
+        try:
+            from services import live_psyche as _lpr
+            _rn = _lpr.repeat_note([m.content for m in history if m.role == 'assistant'])   # V3.84.5
+            if _rn:
+                messages.append({'role': 'system', 'content': _rn})
+        except Exception:
+            pass
     _director = False
     if not foreign and not duo_chat:
         try:
