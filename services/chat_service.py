@@ -88,7 +88,8 @@ def _spawn_background(coro, label: str) -> None:
 
 
 LLM_HISTORY_TAIL_CHARS = min(5000, max(1000, int(os.getenv('LLM_HISTORY_TAIL_CHARS', '4000'))))
-LLM_HISTORY_TAIL_MESSAGES = 20
+# V3.80.0: 10–12 last lines (it was 20); the older talk lives in the memory block
+LLM_HISTORY_TAIL_MESSAGES = max(6, min(30, int(os.getenv('LLM_HISTORY_TAIL_MESSAGES', '12'))))
 
 
 PERSONA_ANCHOR_ENABLED = os.getenv('PERSONA_ANCHOR_ENABLED', '1').strip().lower() in {'1', 'true', 'yes', 'on'}
@@ -1498,6 +1499,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 _c = GROUP_REMINDER + '\n' + _c
             messages[_i] = {**messages[_i], 'content': _c}
             break
+    # V3.80.0: the repeated rule paragraphs of the system prompt fold into one short block
+    from services import prompt_budget
+    messages = prompt_budget.compact_messages(messages)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -1529,6 +1533,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             token_budget = 320
     except Exception:
         _logger.warning('pov mode failed user=%s', user_id, exc_info=True)
+    prompt_budget.log_breakdown(messages, 'dialogue')
     r = await _gen(messages, max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE, purpose='dialogue', stop=stops)
     thought = ''
     draft = ''

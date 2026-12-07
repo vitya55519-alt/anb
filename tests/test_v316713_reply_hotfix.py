@@ -99,7 +99,7 @@ def test_many_short_messages_still_have_a_count_limit():
     history = [{'role': 'assistant' if i % 2 else 'user', 'content': str(i)}
                for i in range(100)]
     result = chat._cap_history_tail(history)
-    assert result == history[-20:]
+    assert result == history[-chat.LLM_HISTORY_TAIL_MESSAGES:]
 
 
 def test_oversized_current_message_does_not_keep_old_history(monkeypatch):

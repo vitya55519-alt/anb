@@ -34,7 +34,7 @@ def test_server_gates_and_events():
 
 def test_client_starter_first_and_hidden_from_grid():
     assert "x.id !== 'starter_pack'" in SPA
-    assert "const want = starterFirst.concat(want0)" in SPA
+    assert "vipFirst.concat(starterFirst, want0)" in SPA
     assert "ME.starter_pack_eligible && !ME.premium" in SPA
 
 

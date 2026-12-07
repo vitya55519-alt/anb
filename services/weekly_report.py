@@ -218,7 +218,7 @@ def collect(days: int = 7) -> dict:
                     'paid_welcome_sent', 'paid_day1_sent', 'renewal_care_sent', 'memory_gift_used',
                     'adult_nudge_sent', 'starter_pack_bought', 'starter_pack_checkout', 'onboarding_catalog_opened', 'onboarding_character_selected',
                     'uncensored_offer_shown', 'uncensored_checkout',
-                    'blur_tease_shown', 'blur_tease_invoice', 'uncensored_oto_shown',
+                    'blur_tease_shown', 'blur_photo_click', 'blur_tease_invoice', 'uncensored_oto_shown',
                     'uncensored_oto_invoice', 'uncensored_oto_paid',
                     'onboarding_auto_chat_opened', 'onboarding_quick_reply_used',
                     'sleep_hook_shown', 'sleep_hook_claimed', 'daily_streak_reward',
@@ -327,7 +327,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         *_strip_lines(d.get('strip') or {}),
         *_world_line(d.get('world') or {}),
         *_emo_lines(d.get('emo') or {}),
-        f'· блюр-фото в чате: показ {ev("blur_tease_shown")} · счетов {cnt("blur_tease_invoice")} · '
+        f'· блюр-фото в чате (200 🍑): показ {ev("blur_tease_shown")} · нажали {ev("blur_photo_click")} · счетов {cnt("blur_tease_invoice")} · '
         f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑',
         f'· апселл 149 ₽ после «Без цензуры»: показ {cnt("uncensored_oto_shown")} · '
         f'счетов {cnt("uncensored_oto_invoice")} · куплено {cnt("uncensored_oto_paid")}',

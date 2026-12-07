@@ -50,7 +50,10 @@ def candidates(now: datetime | None = None) -> list[tuple[int, int, str, str]]:
                 ProductEvent.event_name.in_(tuple(EVENTS.values())))).all():
             sent.setdefault(uid, set()).add(name)
         ends = dict(s.execute(select(Subscription.user_id, func.max(Subscription.expires_at)).where(
-            Subscription.user_id.in_(trial_uids), Subscription.status == 'active').group_by(
+            Subscription.user_id.in_(trial_uids),
+            # V3.80.0: expire_stale_subscriptions() stamps 'expired' once a day, so the «ended»
+            # stage (after the end) never found its subscription; cancelled/revoked ones stay out.
+            Subscription.status.in_(('active', 'expired'))).group_by(
             Subscription.user_id)).all())
         users = {u.id: u for u in s.scalars(select(User).where(User.id.in_(trial_uids))).all()}
         for uid in trial_uids:
