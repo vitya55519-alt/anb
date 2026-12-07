@@ -391,6 +391,8 @@ def test_actual_prompt_continues_a_delivered_life_event_without_extra_producers(
     uid = ensure_user(915990, 'Synthetic')
     monkeypatch.setattr(E, 'ENABLED', True)   # the experiment is closed in prod (CLOSED=True); the test opens it
     monkeypatch.setattr(E, 'SessionLocal', db.SessionLocal)   # the fixture swaps db.SessionLocal for its own engine
+    from services import life_scene
+    monkeypatch.setattr(life_scene, 'SessionLocal', db.SessionLocal)   # imported at module load: stale engine when run after other tests
     ctx = E.assignment(uid)
     with db.SessionLocal() as s:
         participant = s.scalar(select(LifeParticipant).where(LifeParticipant.user_id == uid))

@@ -82,3 +82,48 @@ def voice_clean(text: str) -> str:
 def dispatcher_free(text: str) -> bool:
     low = (text or '').lower()
     return not any(p in low for p in DISPATCHER_PHRASES)
+
+
+# ── director input: he writes about HER in the third person ──────────────────────
+DIRECTOR_RULE = (
+    'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД: он описал от третьего лица, что с тобой случилось или что ты сделала. '
+    'Это канон сцены, а не спор: прими как свершившийся факт, не называй «выдумкой», «бредом» или «версией» '
+    'и не «отпускай» тему. Сразу проживи последствия и эмоцию (стыд, страх, растерянность, вина) от СВОЕГО лица: '
+    'это ты сделала, ты и краснеешь. Говори только «я»; никогда не бери роль его, мужа или другого человека и '
+    'не извиняйся за его слова. 1–3 живые фразы, один пузырь, без длинной речи.'
+)
+
+_NAME_PAST = re.compile(r'\b[а-яё]{2,}(?:ла|лась|ли|лись|ло|лось)\b', re.I)
+
+
+def is_director_input(text: str, names=()) -> bool:
+    """He talks about her by name / «она» in the past tense («Карина сделала Х, и теперь ей стыдно»)."""
+    t = (text or '').strip()
+    if len(t) < 12:
+        return False
+    low = t.lower()
+    if re.match(r'^(я|мы|ты)\b', low):
+        return False
+    stems = [n.strip().lower()[:-1] if len(n.strip()) > 3 else n.strip().lower() for n in names if n and n.strip()]
+    named = any(st and st in low for st in stems)
+    if not (named or re.match(r'^\[.*\]$', t, re.S) or re.search(r'\b(она|ей)\b', low)):
+        return False
+    if not (_NAME_PAST.search(t) or 'теперь ей' in low or 'ей стыдно' in low or 'ей страшно' in low):
+        return False
+    # a question to her, not a story about her
+    return not t.rstrip().endswith('?')
+
+
+def cap_sentences(text: str, limit: int = 3, hard: int = 330) -> str:
+    """Keep the first `limit` sentences (and at most `hard` characters) of one bubble."""
+    t = re.sub(r'\s*\n+\s*', ' ', (text or '').strip())
+    parts = re.findall(r'[^.!?…]+[.!?…]+|[^.!?…]+$', t)
+    if len(parts) <= limit and len(t) <= hard:
+        return t
+    out = ''
+    for part in parts[:limit]:
+        part = part.strip()
+        if out and len(out) + 1 + len(part) > hard:
+            break
+        out = (out + ' ' + part).strip()
+    return out[:hard] if out else t[:hard]

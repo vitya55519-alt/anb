@@ -1438,7 +1438,7 @@ BODY_SPECS = {
     'kira_01': 'a slender toned hourglass build with a tiny waist, a soft flat stomach with a navel piercing, narrow hips, long legs and a medium perky bust (Russian size 2, B cup); fine-line tattoos on the arms, hip and thigh, a butterfly tattoo on the collarbone',
     'agata_01': 'a very voluptuous hourglass build with a tiny cinched waist, wide round hips and a very large full natural-looking bust (Russian size 6, F cup)',
     'jina_01': 'a curvy hourglass build with a narrow waist, round hips, long legs and a full natural bust (D cup)',
-    'lana_01': 'an extremely voluptuous hourglass build with a very narrow waist, wide round hips and enormous, perfectly round, high and firm augmented silicone breast implants (Russian size 9, J cup)',
+    'lana_01': 'an extremely voluptuous hourglass build with a very narrow waist, wide round hips and gigantic, perfectly round, high, firm and lush augmented silicone breast implants, a huge cleavage (Russian size 10, K cup)',
     'amira_01': 'a curvy hourglass build with a slim waist, very wide hips, a large round butt and large, full, round and firm augmented silicone breasts',
     'ayla_01': 'a very curvy toned hourglass build with a slim fit waist, wide round hips, toned thighs, a round firm lifted athletic gym-toned butt and a full natural bust (D cup)',
     'priya_01': 'a very curvy toned hourglass build with a slim fit waist, wide round hips, toned thighs, a round firm lifted athletic gym-toned butt and a large full natural bust (E cup)',
@@ -1460,8 +1460,8 @@ BODY_SPECS = {
     'kelly_01': 'an athletic hourglass build with a narrow waist and a very full bust (Russian size 5)',
     'sophie_01': 'a curvy hourglass build with a narrow waist and a full bust (Russian size 4)',
     'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
-    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a very large, full, heavy natural bust (Russian size 7, G cup)',
-    'karina_01': 'a very curvy hourglass build with a narrow waist, full round hips and a very large full natural-looking bust (Russian size 6, G cup)',
+    'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and an enormous, lush, heavy natural bust with deep cleavage (Russian size 9, J cup)',
+    'karina_01': 'a very curvy hourglass build with a narrow waist, full round hips and an enormous, lush, heavy natural-looking bust with deep cleavage (Russian size 9, J cup)',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
     'a curvy feminine hourglass build with a wasp waist, round lifted hips '
