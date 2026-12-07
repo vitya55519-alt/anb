@@ -3664,6 +3664,13 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     home_lingerie = seedream and level_key >= 5 and request.scene in HOME_LINGERIE_SCENES and not force_safe
     if request.gift_outfit:  # V3.116.0: today's gift garment wins over the level-5+ lingerie rule
         home_lingerie = False
+    # V3.81.0: «Романтика» photo tiers by level (services/photo_tiers.py): levels 1-5 never at home in lingerie.
+    from services import photo_tiers as _pt
+    _tiered = bool(not (adult_scene or spicy_frame or starter or request.gift_outfit)
+                   and request.scene not in (SEEDREAM_ADULT_SCENES | ADULT_SCENES | set(PRIVATE_SCENE_TIERS)))
+    if _tiered and _pt.tier_for_level(relationship_level) != 'tier_6_10':
+        home_lingerie = False
+    _tier_text = _pt.tier_block(relationship_level, request.scene) if _tiered else ''
     if adult_scene:
         # V3.167.27 (owner 20.11: «на груди нет сосков»): bare frames need the
         # anatomy said plainly, the engine does not infer it.
@@ -3814,6 +3821,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{public_dress_rule}'
         f'UNDER-CLOTHING REALISM: {underlay_rule}{"" if (adult_scene or home_lingerie or starter) else LINGERIE_LAYERING_LOCK}\n'
         f'{tier_framing}'
+        f'{_tier_text}'
         f'{BUST_CONSISTENCY_RULE}\n'
         f'HAIRSTYLE: {request.hairstyle}. This is her one and only hairstyle in the frame — '
         'never combine it with a second hairdo, extra braid, bun, wig or hairpiece.\n'

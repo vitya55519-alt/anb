@@ -168,7 +168,8 @@ def pool_decision(pool_ids: list[int], seen_ids: set[int], rng=None) -> int | No
     return None
 
 
-def cache_get(user_db_id: int, character_id: str, stage: int, bucket: str, tier: str, pick: str = ''):
+def cache_get(user_db_id: int, character_id: str, stage: int, bucket: str, tier: str, pick: str = '',
+              rel_tier: str = 'tier_1_2', mode: str = 'base'):
     """Row of a cached frame this user has not seen, or None.
 
     V3.80.0: the pool key is (character, stage, pick) only. The round prompt never reads the time
@@ -183,7 +184,7 @@ def cache_get(user_db_id: int, character_id: str, stage: int, bucket: str, tier:
     with SessionLocal() as s:
         rows = s.scalars(select(GameSceneCache).where(
             GameSceneCache.character_id == character_id, GameSceneCache.stage == stage,
-            GameSceneCache.room_idx == _pick_idx(pick))).all()
+            GameSceneCache.room_idx == _pick_idx(pick, rel_tier, mode))).all()
         seen = set(s.scalars(select(UserSeenGameScene.scene_cache_id).where(
             UserSeenGameScene.user_id == user_db_id)).all())
         chosen = pool_decision([r.id for r in rows], seen)
@@ -195,13 +196,17 @@ def cache_get(user_db_id: int, character_id: str, stage: int, bucket: str, tier:
         return {'id': row.id, 'image_url': row.image_url}
 
 
-def _pick_idx(pick: str) -> int:
-    # stage-1 frames are pooled per choice: 0 top (default), 1 bottom; the column
-    # room_idx is reused as this discriminator so one pool never mixes the two.
-    return 1 if pick == 'bottom' else 0
+def _pick_idx(pick: str, rel_tier: str = 'tier_1_2', mode: str = 'base') -> int:
+    """The pool discriminator kept in the room_idx column: choice (top 0 / bottom 1), the relationship
+    tier (tier_1_2 / tier_3_5 / tier_6_10) and the mode (base / unc). V3.81.0: offset 1000 so the
+    frames cached before the tiers existed (room_idx 0/1) are never served to anybody."""
+    from services.photo_tiers import TIERS
+    t = TIERS.index(rel_tier) if rel_tier in TIERS else 0
+    return 1000 + (1 if pick == 'bottom' else 0) + 10 * t + (100 if mode == 'unc' else 0)
 
 
-def cache_save(user_db_id: int, character_id: str, stage: int, bundle: dict, image_url: str, pick: str = ''):
+def cache_save(user_db_id: int, character_id: str, stage: int, bundle: dict, image_url: str, pick: str = '',
+               rel_tier: str = 'tier_1_2', mode: str = 'base'):
     from sqlalchemy import select, func
     from models.app_models import GameSceneCache, UserSeenGameScene
     from services.db import SessionLocal
@@ -210,11 +215,11 @@ def cache_save(user_db_id: int, character_id: str, stage: int, bundle: dict, ima
     with SessionLocal() as s:
         count = s.scalar(select(func.count()).select_from(GameSceneCache).where(
             GameSceneCache.character_id == character_id, GameSceneCache.stage == stage,
-            GameSceneCache.room_idx == _pick_idx(pick))) or 0
+            GameSceneCache.room_idx == _pick_idx(pick, rel_tier, mode))) or 0
         if count >= POOL_SIZE:
             return None
         row = GameSceneCache(character_id=character_id, stage=stage, time_bucket=bundle['time_bucket'],
-                             outfit_tier=bundle['tier'], room_idx=_pick_idx(pick),
+                             outfit_tier=bundle['tier'], room_idx=_pick_idx(pick, rel_tier, mode),
                              outfit_idx=bundle['outfit_idx'], lingerie_idx=bundle['lingerie_idx'],
                              image_url=image_url)
         s.add(row)

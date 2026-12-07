@@ -53,7 +53,7 @@ def test_lock_never_pushes_down_the_duo_and_place_head_lines():
     assert 'NO HANDHELD CAMERA:' in prompt
     office = ps._build_prompt(ps.PhotoRequest(scene='selfie',
                                               location='her office desk at the end of the workday'),
-                              0, seedream=True, relationship_level=5, character_id='anna_01')
+                              0, seedream=True, relationship_level=6, character_id='anna_01')
     assert office.startswith('PRIVATE PLACE OVERRIDE:')
     assert 'NO HANDHELD CAMERA:' in office
 
