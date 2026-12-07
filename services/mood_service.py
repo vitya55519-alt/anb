@@ -282,7 +282,7 @@ def shift(uid: int, cid: str, delta: int, *, floor: int | None = None, source: s
 
 
 def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, roleplay_ok: bool = False,
-                   uncensored: bool = False) -> None:
+                   uncensored: bool = False, block_positive: bool = False) -> None:
     """Called once per answered turn with the RAW model text. Fail-silent."""
     try:
         got = parse_tag(raw_text)
@@ -296,6 +296,10 @@ def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, 
         if d < 0 and (uncensored or get(uid, cid)['state'] == 'aroused'):
             d = 0
             if st in ('offended', 'angry'):
+                st = None
+        if block_positive and d > 0:
+            d = 0      # V3.82.0: a blunt 18+ ask at level 1-2 in «Романтика» never warms her
+            if st in ('happy', 'aroused'):
                 st = None
         shift(uid, cid, d, passion=passion, state_hint=st)
     except Exception:

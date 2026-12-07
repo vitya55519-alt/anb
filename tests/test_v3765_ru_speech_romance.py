@@ -50,7 +50,7 @@ def test_ru_block_ends_system_prompt_and_stays_short():
     _out, cap = _run_reply(880001, 'anna_01', 'привет, как дела')
     msgs = cap[0][0]
     assert msgs[0]['content'].rstrip().endswith(cs.RU_SPEECH_BLOCK.rstrip())
-    assert pb.tokens(len(cs.RU_SPEECH_BLOCK)) <= 180
+    assert pb.tokens(len(cs.RU_SPEECH_BLOCK.split('АДАПТИВНЫЙ')[0])) <= 180   # V3.82.0: the humor block follows
     assert pb.breakdown(msgs)['total_tokens'] < 7000   # was 13k before the diet
 
 

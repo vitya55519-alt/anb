@@ -28,6 +28,7 @@ from services import partner_service
 from services import retention_features_service
 from services import dialog_store
 from services import push_governor
+from services import push_dedupe
 from services import silence_ladder
 from services import life_backlog
 from services.ui_lang import app_lang, flow_text
@@ -151,7 +152,13 @@ def _to_app_chat(uid, tg_id, char_id, text, shot=None, origin=PUSH_ORIGIN, actio
 
 
 def _app_delivery(bot, uid, tg_id, char_id, text, shot=None, origin=PUSH_ORIGIN, actions=None, *, life_context=None) -> int | None:
-    mid = _to_app_chat(uid, tg_id, char_id, text, shot, origin, actions, life_context=life_context)
+    # V3.82.0: the same text twice in a row while the first one is unanswered is a duplicate
+    # (a restart or a parallel scheduler tick): nothing is saved, no ping goes out.
+    from services import push_dedupe
+    mid = push_dedupe.claim(uid, char_id, text,
+                            lambda: _to_app_chat(uid, tg_id, char_id, text, shot, origin, actions, life_context=life_context))
+    if mid is None:
+        logger.info('duplicate push skipped user=%s char=%s', uid, char_id)
     if mid:
         try:
             from services import app_ping
@@ -203,6 +210,12 @@ async def _proactive(bot):
                 # before any state is spent, so a skipped night keeps the
                 # nudge ladder for the morning instead of burning a slot.
                 if not await asyncio.to_thread(_push_ok, uid, getattr(u, 'timezone', None), 'silence'):
+                    continue
+                # V3.82.0: her last line is already an unanswered push of hers: no second
+                # one — checked before the LLM call, any TTS and the slot stamp.
+                _dchar=(getattr(u,'selected_character','') or '').strip() or CHARACTER_ID
+                if await asyncio.to_thread(push_dedupe.is_duplicate, uid, _dchar):
+                    logger.info('proactive skipped: unanswered push user=%s char=%s', uid, _dchar)
                     continue
                 # V3.59.0: the push comes from the girl this user actually talks
                 # to — it used to always be the default heroine, so someone

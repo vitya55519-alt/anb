@@ -510,7 +510,22 @@ def _clean_thought(raw: str) -> str:
     return re.sub(r"\s{2,}", ' ', t).strip()
 
 
-# V3.81.0: the last block of the Russian system prompt (≤180 tokens).
+# V3.82.0: adaptive humor and the live mirror (appended to the Russian speech block).
+RU_HUMOR_BLOCK = (
+    'АДАПТИВНЫЙ ЮМОР И ЖИВОЕ ЗЕРКАЛО:\n'
+    '- Зеркаль тон: спокойному — тепло; шутит, стебётся, пишет сленгом или матом — иди на его волну '
+    '(лёгкий мат к месту, только если он сам так пишет).\n'
+    '- Ты своя в доску и на его стороне: без морали, без «понимаю, расскажи подробнее», без «ахах, смешной», '
+    'шутки не объясняй.\n'
+    '- Подмечай нелепое, развивай его шутку на шаг, по-доброму подкалывай. 1–3 коротких хлёстких фразы.\n'
+    '- Личное и грустное: стёб выключи, поддержи тепло. В Романтике на 1–2 уровне резкий заход гаси подколом, без лекций.\n'
+    'Ритм (не слова): «Начальник заебал» — «Да он долбоёб какой-то, не парься. Ты его мысленно уже послал?»; '
+    '«Знакомый делает конкурента, там три заглушки» — «Сворачивай лавочку, против трёх заглушек шансов нет»; '
+    '«Устал, сил ноль» — «Официально разрешаю ничего не делать. Ляг и забей, я рядом.»'
+)
+
+
+# V3.81.0: the last block of the Russian system prompt.
 RU_SPEECH_BLOCK = (
     'ПРАВИЛА ЖИВОЙ РУССКОЙ РЕЧИ:\n'
     '- Без калек с английского («я потерплю», «это имеет смысл»): «я рядом», «мне правда жаль».\n'
@@ -518,7 +533,8 @@ RU_SPEECH_BLOCK = (
     '- Фото и подарки: «пришлю», не «пришлёшь».\n'
     '- Его имя: раз в 5–6 сообщений.\n'
     '- На 1–2 уровне без «малыш», «зай», «котик», особенно в грустном.\n'
-    '- Ник Telegram и его имя — один человек.'
+    '- Ник Telegram и его имя — один человек.\n'
+    + RU_HUMOR_BLOCK
 )
 
 
@@ -683,8 +699,9 @@ def _uncensored_block(user_id: int, mode_on: bool, character_name: str = '', duo
     switched the mode on (Premium or the one-time unlock; nobody else keeps it)."""
     try:
         _adm = _is_admin(user_id)
-        # V3.73.6: the owner always gets the open layer (the 18+ gate stays for him too)
-        if (mode_on or _adm) and _adult_ok(user_id):
+        # V3.82.0: the owner gets the open layer only with the explicit toggle, like everybody
+        # (before, `or _adm` skipped «Романтика» borders for him); the 18+ gate stays for him too
+        if mode_on and _adult_ok(user_id):
             from services.uncensored_unlock import prompt_block
             try:
                 from services.spicy_hooks import pick as _hook_pick, wants_day_talk
@@ -1253,11 +1270,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     from services import romance_bounds as _rb
     _romance = False
     _explicit_req = False
+    _block_mood_up = False
     try:
         from services import girl_of_day as _god
-        _romance = bool(not _unc_on and not mode_on and not _is_admin(user_id)
+        _romance = bool(not _unc_on and not mode_on
                         and character_id not in DIRTY_FROM_START and not _god.is_open(character_id))
         _explicit_req = bool(_romance and _rb.is_explicit_user_request(user_text))
+        _block_mood_up = bool(_explicit_req and adaptation_level <= 2)
+        _logger.info('[ROMANCE_GUARD] user_id=%s is_admin=%s mode=%s level=%s restricted_hit=%s upsell=%s',
+                     user_id, _is_admin(user_id), 'uncensored' if (mode_on or _unc_on) else
+                     ('romance' if _romance else 'open_girl'), adaptation_level,
+                     _rb.is_explicit_user_request(user_text), bool(_explicit_req and _rb.upsell_peek(user_id)))
         if _explicit_req and adaptation_level <= 2:
             from services import mood_service as _mood0
             await asyncio.to_thread(_mood0.shift, db_user_id, character_id, -2, source='romance_stop')
@@ -1270,7 +1293,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         character_id=character_id,
         user_name=user_name, duo=duo_chat,
         anchors=anchors,
-        explicit_mode=bool((mode_on or _is_admin(user_id)) and _adult_ok(user_id)),
+        explicit_mode=bool(mode_on and _adult_ok(user_id)),
         spicy_level=spicy_confidence.current_level(user_id, character_id),
         uncensored_block=_unc_block,
     )
@@ -1611,7 +1634,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         if _mood_on:
             _mood_svc.apply_from_raw(db_user_id, character_id, r.text or '',
                                      passion=bool(locals().get('persona_style') == 'passionate'), roleplay_ok=_rp_ok,
-                                     uncensored=bool(mode_on and _adult_ok(user_id)))
+                                     uncensored=bool(mode_on and _adult_ok(user_id)),
+                                     block_positive=_block_mood_up)
         thought, answer = novel_pair(r.text, duo=duo_chat)
         # V3.152.0 (Фогель, Модуль 1): the erased draft is born in this same
         # generation and leaves it right here — it never joins `answer`, never

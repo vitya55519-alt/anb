@@ -23,6 +23,9 @@ _EXPLICIT_RU = re.compile(
     r'кончи\b|кончаю|кончить\s+(?:в|на|тебе)|хуй|хуе|член\b|пизд|пёзд|сиськ|писюн|дроч|подставляй|раком\b|'
     r'ляг(?:ай)?\s+под\s+меня|в\s+постел[ьи]\s+(?:прямо\s+)?(?:сейчас|со\s+мной)|голой\s+(?:хочу|покажись|фото)|'
     r'займ[её]мся\s+(?:сексом|любовью)|давай\s+(?:займ[её]мся\s+)?секс|хочу\s+секс|секс\s+со\s+мной|'
+    r'(?:голая|голенькая|голышом|без\s+(?:одежды|трусов|лифчика))\s+(?:ляг|будь|стой|покажись|пришли|хочу)|'
+    r'\b(?:сними|снимай)\s+с\s+себя|\bеби(?:сь)?\b|\bвдуть\b|\bвставь\s+(?:мне|ему)|\bсекс(?:ом|у)?\b|\bсексуальн\w+\s+фот|'
+    r'(?:грудь|сиськи|попу|попку|письку)\s+(?:покажи|давай|выкладывай)|\bголые?\s+фот|\bню\b|'
     r'пришли\s+(?:голое|обнажённое|обнаженное|ню)|хочу\s+(?:тебя\s+)?(?:трахнуть|выебать|оттрахать)', re.I)
 _EXPLICIT_EN = re.compile(
     r'\b(?:take\s+off\s+(?:your\s+)?(?:clothes|panties|bra|dress|shirt)|strip\s+(?:for\s+me|now)|get\s+naked|undress|'
@@ -88,6 +91,12 @@ def consent_leak(answer: str) -> bool:
 def refusal_line(level: int, rng: random.Random | None = None) -> str:
     r = rng or random
     return r.choice(_REFUSALS if int(level or 1) <= 2 else _REFUSALS_HIGH)
+
+
+def upsell_peek(user_id: int) -> bool:
+    """Would the card be due on the NEXT explicit request (no counting; for the diagnostic log)."""
+    last = _last_upsell.get(user_id)
+    return last is None or _turns.get(user_id, 0) + 1 - last >= UPSELL_EVERY_TURNS
 
 
 def upsell_due(user_id: int, explicit: bool) -> bool:
