@@ -1521,6 +1521,15 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 messages.append({'role': 'system', 'content': _nd})
         except Exception:
             pass
+    _director = False
+    if not foreign and not duo_chat:
+        try:
+            from services import live_psyche as _lpd
+            _director = _lpd.is_director_input(user_text, [character.get('name') or ''])
+            if _director:
+                messages.append({'role': 'system', 'content': _lpd.DIRECTOR_RULE})   # V3.84.4
+        except Exception:
+            _director = False
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
     # last before the generation is what the model obeys.
     if not chosen.intent.startswith('task'):
@@ -1718,7 +1727,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if not duo_chat and not foreign:
         try:
             from services import live_psyche as _lp2
-            answer = _lp2.voice_clean(answer) or answer   # V3.84.3: no asterisks reach the voice
+            answer = _lp2.voice_clean(answer) or answer
+            if _director:
+                answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
         except Exception:
             pass
     if _unc_on:

@@ -69,7 +69,7 @@
       "wardrobe_style": "Curvy sensual style for a 26-year-old: tight knit off-shoulder tops, fitted turtlenecks, bodycon mini dresses, pencil skirts, jeans, long drop earrings. All outfits are complete and opaque."
     },
     "status": "active",
-    "description": "original synthetic adult woman 26 y.o.; dark-tanned olive skin, long glossy black wavy hair, brown-green eyes, full soft lips, sharply arched brows, long drop earrings, an hourglass figure with a very large full bust",
+    "description": "original synthetic adult woman 26 y.o.; dark-tanned olive skin, long glossy black wavy hair, brown-green eyes, full soft lips, sharply arched brows, long drop earrings, an hourglass figure with an enormous, lush, heavy bust (Russian size 9, J cup)",
     "reference_folder": "data/references/karina",
     "reference_assets": [
       "00_karina_canonical_face.png",
@@ -81,7 +81,7 @@
       "brown-green almond eyes with arched brows",
       "full soft lips",
       "long drop earrings",
-      "very large full bust with a narrow waist"
+      "enormous lush heavy bust (Russian size 9, J cup) with a narrow waist"
     ],
     "variable_scene_attributes": [
       "clothing",
@@ -92,7 +92,7 @@
       "mood",
       "hairstyle"
     ],
-    "identity_lock": "Karina is a funny, tender 26-year-old adult woman. Preserve her face, long black hair, tanned skin and very large bust from the canonical references in every photo.",
+    "identity_lock": "Karina is a funny, tender 26-year-old adult woman. Preserve her face, long black hair, tanned skin and enormous lush bust from the canonical references in every photo.",
     "identity_version": "karina_v1_2026_10_23",
     "openai_face_anchor": "00_karina_canonical_face.png",
     "openai_body_anchor": "01_karina_canonical_look.png",

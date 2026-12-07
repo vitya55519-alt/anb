@@ -91,13 +91,32 @@ def test_karina_is_registered_adult_with_big_bust():
     assert d.get('id', 'karina_01') == 'karina_01'
     assert (ROOT / 'data/references/karina/00_karina_canonical_face.png').exists()
     ps = _src('services/photo_service.py')
-    assert re.search(r"'karina_01': '[^']*bust[^']*G cup", ps)
+    assert re.search(r"'karina_01': '[^']*bust[^']*J cup", ps)
     assert 'karina_01' in _src('services/character_card_service.py')
 
 
 def test_lexi_and_lana_have_bigger_bust():
     ps = _src('services/photo_service.py')
-    assert re.search(r"'lexi_01': '[^']*G cup", ps)
-    assert re.search(r"'lana_01': '[^']*J cup", ps)
-    assert 'G cup' in _src('data/characters/lexi_01.json')
-    assert 'J cup' in _src('data/characters/lana_01.json')
+    assert re.search(r"'lexi_01': '[^']*J cup", ps)
+    assert re.search(r"'lana_01': '[^']*K cup", ps)
+    assert 'J cup' in _src('data/characters/lexi_01.json')
+    assert 'K cup' in _src('data/characters/lana_01.json')
+    assert re.search(r"'karina_01': '[^']*enormous[^']*J cup", ps)
+
+
+def test_director_input_is_detected_and_ruled():
+    names = ['Карина']
+    assert lp.is_director_input('Карина сделала это пьяной, перепутала мужа с соседом, и теперь ей стыдно', names)
+    assert lp.is_director_input('[Карина проспала и теперь ей страшно]', names)
+    assert not lp.is_director_input('Карина, ты где?', names)
+    assert not lp.is_director_input('Я сделал это и мне стыдно', names)
+    r = lp.DIRECTOR_RULE
+    assert 'канон сцены' in r and 'только «я»' in r and '1–3' in r and 'бредом' in r
+    assert '_director' in _src('services/chat_service.py') and 'cap_sentences' in _src('services/chat_service.py')
+
+
+def test_cap_sentences_keeps_one_short_bubble():
+    long = ' '.join(f'Это длинная фраза номер {i}.' for i in range(12))
+    out = lp.cap_sentences(long)
+    assert out.count('.') <= 3 and len(out) <= 330 and '\n' not in out
+    assert lp.cap_sentences('Мне стыдно. Прости.') == 'Мне стыдно. Прости.'
