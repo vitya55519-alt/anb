@@ -113,6 +113,6 @@ def test_app_shows_free_and_never_confirms_a_free_change():
     assert "if (b.dataset.ms === cur) { toggleSubs(c); return; }" in render and 'chooseMarital(c, b.dataset.ms)' in render
     choose = INDEX[INDEX.index('async function chooseMarital('):INDEX.index('async function choosePersona(')]
     assert "if (typeof j.marital_price === 'number') { c.marital_price = j.marital_price; renderMarital(c); }" in choose
-    assert "if (r.status === 402) { c.marital = prev; renderMarital(c); toast(L.marital_no_peaches); showTab('shop'); return; }" in choose
+    assert "if (r.status === 402) { c.marital = prev; renderMarital(c); toast(L.marital_no_peaches); shopGate('peaches'); return; }" in choose
     # money is taken without asking first, so the receipt says how much (0 = free)
     assert "toast(wasPrice ? L.marital_saved + ' · −' + peachNum(wasPrice) + ' 🍑' : L.marital_saved);" in choose

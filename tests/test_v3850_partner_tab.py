@@ -8,14 +8,14 @@ WEB = (ROOT / 'services' / 'webapp_service.py').read_text(encoding='utf-8')
 
 
 def test_partner_is_a_bottom_tab():
-    assert '<button data-tab="partner"><span class="ico">💸</span>' in INDEX
+    assert 'id="pfPartner"' in INDEX
     assert '<section class="tab" id="tab-partner">' in INDEX
     assert "if(id==='partner'){loadPartner();}" in INDEX
     assert "if (sp.get('open') === 'partner') { showTab('partner'); return; }" in INDEX
     # every NAV_LABELS row has seven slots
     import re
     rows = re.findall(r"  (ru|en|es|it|fr|zh|ja): \[([^\]]*)\],", INDEX[INDEX.index('const NAV_LABELS'):])
-    assert len(rows) == 7 and all(len(r[1].split(',')) == 7 for r in rows)
+    assert len(rows) == 7 and all(len(r[1].split(',')) == 4 for r in rows)
 
 
 def test_partner_art_served_and_present():

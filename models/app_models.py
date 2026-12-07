@@ -103,6 +103,10 @@ class User(Base):
     # Stays True when Premium lapses — the chat gate re-checks is_premium per
     # message, so the flag simply waits for the next subscription.
     spicy_mode: Mapped[bool] = mapped_column(Boolean, default=False)
+    # V3.77.6: «Твой образ» — looks he bought for peaches (JSON list of ids) and the one he wears.
+    # Auto-migrated by services/db.py; the active look rides in the passive-background block of the prompt.
+    owned_looks: Mapped[str | None] = mapped_column(Text, nullable=True)
+    active_look: Mapped[str | None] = mapped_column(String(32), nullable=True)
     # V3.166.2: the daily ceiling of ANY message (both modes, both platforms)
     # sits on the ACCOUNT, not on the dialog (the owner ruled the per-girl
     # counter out on 13 ноя). The day key is Moscow, so it rolls at midnight

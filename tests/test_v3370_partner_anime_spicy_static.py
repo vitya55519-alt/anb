@@ -132,7 +132,7 @@ def test_partner_miniapp_tab():
     # profile «Партнёрка» row; the render/load/withdraw functions are intact.
     assert 'id="partnerview"' in INDEX
     # V3.85.0: the partner program is a bottom-nav tab now
-    assert '<button data-tab="partner">' in INDEX
+    assert 'id="pfPartner"' in INDEX and 'id="tab-partner"' in INDEX   # V3.77.6: the tab became a Profile card
     assert 'id="tab-partner"' in INDEX
     assert 'async function loadPartner()' in INDEX
     assert 'function renderPartner()' in INDEX

@@ -420,6 +420,14 @@ def _trial_eligible(telegram_id: int) -> bool:
         return False
 
 
+def _premium_lapsed(telegram_id: int) -> bool:
+    try:
+        from services import user_looks
+        return user_looks.lapsed_premium(telegram_id)
+    except Exception:
+        return False
+
+
 def api_me(telegram_id: int) -> dict:
     """Profile tab payload — mirrors what the bot already knows about the user."""
     lang = user_lang(telegram_id)
@@ -458,6 +466,8 @@ def api_me(telegram_id: int) -> dict:
         # V3.88.0: the 99 ₽ / 3-day first-purchase trial is on offer
         'trial_eligible': _trial_eligible(telegram_id),
         'starter_pack_eligible': _starter_pack_eligible(telegram_id),
+        # V3.77.6: the subscription has run out (the shop popup) and the look he wears
+        'premium_lapsed': _premium_lapsed(telegram_id),
         # V3.80.0: his personal −50% month is open (the limit wall opened it); the wall shows the row.
         'vip_offer': _vip_offer_active(telegram_id),
         # V3.169: «Без цензуры» — Premium has it, the rest unlock once (RUB / Stars)
