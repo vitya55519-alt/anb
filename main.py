@@ -7109,7 +7109,7 @@ def _uncensored_hint_due(telegram_id: int) -> bool:
 async def _entitled_mode_off_hint(telegram_id: int, text: str) -> bool:
     try:
         from services import romance_bounds as _rb, explicit_mode as _xm3, uncensored_unlock as _uu3
-        return bool(_rb.is_explicit_user_request(text)
+        return bool(_rb.is_explicit_user_request(text) and telegram_id not in ADMIN_TELEGRAM_IDS   # V3.84.0: the admin gets the card
                     and not await asyncio.to_thread(_xm3.is_on_for, telegram_id)
                     and await asyncio.to_thread(_uu3.entitled_for, telegram_id)
                     and await asyncio.to_thread(is_adult_confirmed, telegram_id))
@@ -7126,7 +7126,7 @@ async def _uncensored_hint(telegram_id: int, text: str):
         _ask = _rb.is_explicit_user_request(text) or _ig.wants_sext(text)
         if (_rb.upsell_due(telegram_id, _ask)
                 and not await asyncio.to_thread(_xm2.is_on_for, telegram_id)
-                and not await asyncio.to_thread(_uu.entitled_for, telegram_id)
+                and (telegram_id in ADMIN_TELEGRAM_IDS or not await asyncio.to_thread(_uu.entitled_for, telegram_id))
                 and await asyncio.to_thread(is_adult_confirmed, telegram_id)):
             _uncensored_hint_seen[telegram_id] = _time.time()
             await asyncio.to_thread(_uu.offer_payload, telegram_id, 'chat_hint')
