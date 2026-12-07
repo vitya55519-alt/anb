@@ -3588,11 +3588,13 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     if spicy_level > 0 and not pinned_outfit:
         poses = list(SPICY_POSE_POOL)
     random.shuffle(poses)
+    poses = list(drop_bedding_poses(poses, location, request.scene))
     pose_rotation = tuple(request.pose_rotation) or (
         _ordinary_pose_rotation(telegram_id, character_id)
         if ordinary_style and not passion and not tender and not request.angle and not (spicy_level > 0 and not pinned_outfit)
         else tuple(poses)
     )
+    pose_rotation = drop_bedding_poses(pose_rotation, location, request.scene)
     # V3.167.14: логирование выбранных тегов для отладки разнообразия генерации.
     logging.info(
         f"[photo_service] character={character_id} scene={request.scene} "
@@ -3607,6 +3609,29 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
                    underwear_color=underwear_color, underwear_style=underwear_style,
                    expression_rotation=expression_rotation, pose_rotation=pose_rotation,
                    story_detail='; '.join(x for x in (request.story_detail or marital_photo_detail(telegram_id, character_id), wd.get('room', '')) if x))
+
+
+_BEDDING = re.compile(r'\b(pillows?|cushions?|blankets?|throw|duvet|sheets?|bed|bedding|mattress)\b', re.I)
+_HOMEY = re.compile(r'\b(bed|bedroom|sofa|couch|home|apartment|flat|room|kitchen|hotel|house|window seat)\b|дом|спальн|кроват|диван|квартир|комнат', re.I)
+NO_BEDDING_CLAUSE = ('no pillow, no cushion, no blanket and no bedding anywhere in the picture; her hands are busy with '
+                     'a cup, her phone, her bag or rest on the table')
+
+
+def _public_place(location: str, scene: str = '') -> bool:
+    """A café, street, office… — or any place that is not clearly a home."""
+    loc = location or ''
+    if PUBLIC_VENUE.search(loc):
+        return True
+    return bool(loc) and not _HOMEY.search(loc) and scene not in {'personal', 'lingerie', 'private_fashion', 'tease', 'home'}
+
+
+def drop_bedding_poses(poses, location: str, scene: str = '') -> tuple:
+    """No pillow/blanket/bed pose outside a bedroom or home (café + pillow bug)."""
+    poses = tuple(poses)
+    if not _public_place(location, scene):
+        return poses
+    kept = tuple(x for x in poses if not _BEDDING.search(x))
+    return kept or tuple(x for x in POSE_POOL if not _BEDDING.search(x))
 
 
 def _shot_variant(scene: str, index: int, requested_angle: str = '') -> str:
@@ -3835,6 +3860,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         + (f'POSE NOTE: {_pose_note(request, shot_index, wardrobe)}. '
            'Use exactly this posture for this frame and keep it clearly different from the other frames of the set.\n'
            if request.pose_rotation else '')
+        + (f'NO BEDDING: {NO_BEDDING_CLAUSE}.\n' if _public_place(request.location, request.scene) else '')
         + (f'HAIR COLOR: {request.hair_color}. This is the character\'s current hair color; it overrides the hair color in the reference photos and in the identity description above; her face, features and everything else stay exactly the same.\n' if request.hair_color else '')
         + f'{body_reinforcement}\n'
         f'MOOD: {request.mood}.\n'
