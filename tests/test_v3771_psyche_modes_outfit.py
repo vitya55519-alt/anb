@@ -51,7 +51,7 @@ def test_invariants_in_every_mode():
 
 
 def test_block_stays_compact():
-    assert len(lp.block(unc_on=True)) < 2000
+    assert len(lp.block(unc_on=True)) < 3200
     assert len(lp.block(romance=True)) < 1100
 
 

@@ -116,6 +116,10 @@ RETRY_EMPTY_PURPOSES = frozenset({'dialogue'})
 # M3.1-Flash не поддерживает отключение thinking, только глубину reasoning_effort.
 MINIMAX_RETRY_EFFORT = os.getenv('MINIMAX_RETRY_EFFORT', 'low').strip()
 MINIMAX_DIALOGUE_EFFORT = os.getenv('MINIMAX_DIALOGUE_EFFORT', 'low').strip()
+try:
+    DIALOGUE_FREQUENCY_PENALTY = max(0.0, min(1.0, float(os.getenv('DIALOGUE_FREQUENCY_PENALTY', '0.4'))))   # V3.84.5; 0 turns it off
+except ValueError:
+    DIALOGUE_FREQUENCY_PENALTY = 0.4
 # V3.143.0: owner ТЗ — she sometimes kept writing after his turn («User: …») and
 # sent a dialogue where she answered for both. Every call that produces a chat
 # message is cut at these markers; the caller adds the client's own name.
@@ -275,7 +279,11 @@ async def generate_text(
         # The thinking gets its own room on top of max_tokens.
         headroom = 0 if thinking_disabled else max(
             MINIMAX_REASONING_HEADROOM, _MINIMAX_HEADROOM_BY_PURPOSE.get(purpose, 0))
+        # V3.84.5: a mild frequency penalty on the FIRST dialogue attempt only (no copy-pasted openings and
+        # stamps); the retry goes without it, so a provider that rejects the field never kills the turn.
         retry_kwargs = dict(mm_kwargs)
+        if purpose == 'dialogue' and DIALOGUE_FREQUENCY_PENALTY > 0:
+            mm_kwargs['frequency_penalty'] = DIALOGUE_FREQUENCY_PENALTY
         retry_headroom = headroom
         # V3.97.0: пустой ответ в диалоге — это thinking, съевший весь лимит
         # (out == reasoning == cap в журнале). Повтор просит короткое
