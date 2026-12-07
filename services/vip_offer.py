@@ -31,7 +31,11 @@ PRODUCT = 'premium_month_vip'
 OPENED_EVENT = 'vip_offer_opened'
 VIP_PERCENT = max(10, min(80, int(os.getenv('VIP_OFFER_PERCENT', '50'))))
 VIP_HOURS = max(1, int(os.getenv('VIP_OFFER_HOURS', '48')))
-MIN_SLEEP_BLOCKS = max(1, int(os.getenv('VIP_OFFER_MIN_LIMIT_HITS', '3')))
+# V3.80.0: the first limit wall already opens the window (it was 3 hits of an event nobody wrote).
+MIN_SLEEP_BLOCKS = max(1, int(os.getenv('VIP_OFFER_MIN_LIMIT_HITS', '1')))
+# V3.80.0: «once ever» became «once per VIP_COOLDOWN_DAYS»: a man who ignored the window gets another week later.
+VIP_COOLDOWN_DAYS = max(1, int(os.getenv('VIP_OFFER_COOLDOWN_DAYS', '7')))
+WALL_EVENTS = ('chat_limit_wall', 'chat_sleep_block')
 ENABLED = os.getenv('VIP_OFFER_ENABLED', 'true').strip().lower() not in ('0', 'false', 'no', 'off')
 
 LOYAL_EVENT = 'loyal_offer_opened'
@@ -61,8 +65,12 @@ def _count(session, uid: int, event: str) -> int:
 
 def maybe_open(telegram_id: int) -> bool:
     """Called on a daily-limit wall (after its own event was recorded). Opens
-    the window once he has hit the limit MIN_SLEEP_BLOCKS times. True when it
-    was opened right now."""
+    the window once he has hit the limit MIN_SLEEP_BLOCKS times and the last
+    window is older than VIP_COOLDOWN_DAYS. True when it was opened right now.
+
+    V3.80.0: nothing called this since V3.166.2 took the offer off the wall, and
+    it counted ``chat_sleep_block``, an event no wall writes (they write
+    ``chat_limit_wall``): 22 walls in a week, 0 offers shown."""
     if not ENABLED:
         return False
     try:
@@ -71,15 +79,39 @@ def maybe_open(telegram_id: int) -> bool:
             return False
         with SessionLocal() as s:
             uid = _uid(s, telegram_id)
-            if not uid or _count(s, uid, OPENED_EVENT):
+            if not uid:
                 return False
-            if _count(s, uid, 'chat_sleep_block') < MIN_SLEEP_BLOCKS:
+            last = s.scalar(select(func.max(ProductEvent.created_at)).where(
+                ProductEvent.user_id == uid, ProductEvent.event_name == OPENED_EVENT))
+            if last and last > _now() - timedelta(days=VIP_COOLDOWN_DAYS):
+                return False
+            hits = int(s.scalar(select(func.count(ProductEvent.id)).where(
+                ProductEvent.user_id == uid, ProductEvent.event_name.in_(WALL_EVENTS))) or 0)
+            if hits < MIN_SLEEP_BLOCKS:
                 return False
             s.add(ProductEvent(user_id=uid, event_name=OPENED_EVENT, created_at=_now()))
             s.commit()
             return True
     except Exception:
         return False
+
+
+def at_wall(telegram_id: int, uid: int | None = None) -> dict:
+    """V3.80.0: one call for both limit walls (bot and Mini App): opens the window when due,
+    records ``vip_offer_shown`` while it is open and returns ``info()`` ({'active': False} when not)."""
+    if not ENABLED:
+        return {'active': False}
+    try:
+        maybe_open(telegram_id)
+        inf = info(telegram_id)
+        if inf.get('active') and not inf.get('loyal'):
+            from services.analytics_service import track_event
+            from services.user_service import ensure_user
+            track_event(uid or ensure_user(telegram_id), 'vip_offer_shown',
+                        metadata={'stars': inf.get('stars'), 'source': 'limit_wall'})
+        return inf
+    except Exception:
+        return {'active': False}
 
 
 def open_loyalty(telegram_id: int, product: str) -> bool:

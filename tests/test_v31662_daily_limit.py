@@ -290,7 +290,8 @@ def test_the_bot_sends_the_same_scene():
     # один экран — одна кнопка: демо, VIP-месяц и разовая скидка здесь больше
     # не продаются (в тексте-объяснении они ещё называются, поэтому проверяем
     # именно формы вызова, а не слова)
-    for gone in ('retention:demo', 'buy:premium_vip', 'offer_discount', 'discount_info'):
+    # V3.80.0: the VIP month is back on the wall once a week (vip_offer.at_wall)
+    for gone in ('retention:demo', 'offer_discount', 'discount_info'):
         assert gone not in wall
 
 

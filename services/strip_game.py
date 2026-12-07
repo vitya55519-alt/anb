@@ -169,7 +169,12 @@ def pool_decision(pool_ids: list[int], seen_ids: set[int], rng=None) -> int | No
 
 
 def cache_get(user_db_id: int, character_id: str, stage: int, bucket: str, tier: str, pick: str = ''):
-    """Row of a cached frame this user has not seen, or None."""
+    """Row of a cached frame this user has not seen, or None.
+
+    V3.80.0: the pool key is (character, stage, pick) only. The round prompt never reads the time
+    slot or the passion tier (stage_prompt is constant per stage and pick), so keying on them split
+    one pool into 8 and with a handful of players no cell ever held a frame another player could
+    be served: 13 fresh renders, 0 hits in a week. ``bucket`` and ``tier`` stay for the row columns."""
     from sqlalchemy import select
     from models.app_models import GameSceneCache, UserSeenGameScene
     from services.db import SessionLocal
@@ -178,7 +183,6 @@ def cache_get(user_db_id: int, character_id: str, stage: int, bucket: str, tier:
     with SessionLocal() as s:
         rows = s.scalars(select(GameSceneCache).where(
             GameSceneCache.character_id == character_id, GameSceneCache.stage == stage,
-            GameSceneCache.time_bucket == bucket, GameSceneCache.outfit_tier == tier,
             GameSceneCache.room_idx == _pick_idx(pick))).all()
         seen = set(s.scalars(select(UserSeenGameScene.scene_cache_id).where(
             UserSeenGameScene.user_id == user_db_id)).all())
@@ -206,7 +210,6 @@ def cache_save(user_db_id: int, character_id: str, stage: int, bundle: dict, ima
     with SessionLocal() as s:
         count = s.scalar(select(func.count()).select_from(GameSceneCache).where(
             GameSceneCache.character_id == character_id, GameSceneCache.stage == stage,
-            GameSceneCache.time_bucket == bundle['time_bucket'], GameSceneCache.outfit_tier == bundle['tier'],
             GameSceneCache.room_idx == _pick_idx(pick))) or 0
         if count >= POOL_SIZE:
             return None

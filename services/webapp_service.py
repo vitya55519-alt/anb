@@ -457,6 +457,8 @@ def api_me(telegram_id: int) -> dict:
         # V3.88.0: the 99 ₽ / 3-day first-purchase trial is on offer
         'trial_eligible': _trial_eligible(telegram_id),
         'starter_pack_eligible': _starter_pack_eligible(telegram_id),
+        # V3.80.0: his personal −50% month is open (the limit wall opened it); the wall shows the row.
+        'vip_offer': _vip_offer_active(telegram_id),
         # V3.169: «Без цензуры» — Premium has it, the rest unlock once (RUB / Stars)
         'uncensored_entitled': _uncensored_entitled(telegram_id, premium),
         'uncensored_rub': UNCENSORED_UNLOCK_RUB, 'uncensored_stars': UNCENSORED_UNLOCK_STARS,
@@ -2786,3 +2788,13 @@ def chat_media_file_path(telegram_id: int, filename: str) -> Path | None:
     except Exception:
         logger.exception('chat media db restore failed user=%s file=%s', telegram_id, filename)
         return None
+
+
+def _vip_offer_active(telegram_id: int) -> bool:
+    """V3.80.0: the limit-wall window of the −50% month is open (not the loyalty one)."""
+    try:
+        from services import vip_offer
+        inf = vip_offer.info(telegram_id)
+        return bool(inf.get('active') and not inf.get('loyal'))
+    except Exception:
+        return False

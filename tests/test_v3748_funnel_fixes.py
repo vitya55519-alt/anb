@@ -46,7 +46,7 @@ def test_d1_evening_push_uses_a_spicy_teaser_and_opens_the_chat_first():
 
 def test_blur_tease_card_button_is_one_tap_and_caption_varies():
     kb = MAIN.split('def _blur_keyboard')[1].split('async def _maybe_blur_tease')[0]
-    assert 'url=pay_url' in kb and kb.index('[rub]') < kb.index('blur_unlock_peach')
+    assert 'url=pay_url' in kb and kb.index('blur_unlock_peach') < kb.index('[rub]')
     assert len(blur_tease.CAPTIONS) >= 3 and blur_tease.caption() in blur_tease.CAPTIONS
     assert 'pay_url = await platega_service.create_payment' in MAIN
 

@@ -5,11 +5,12 @@ silent outage of one of them used to be visible only in Railway logs. Every
 engine attempt now bumps a row here, and the admin «🩺 Отказы провайдеров»
 screen renders the table, so a flaky provider is diagnosable in one tap.
 """
-from datetime import datetime, timezone
+import json
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
-from models.app_models import ProviderStat
+from models.app_models import ProductEvent, ProviderStat
 from services.db import SessionLocal
 
 
@@ -33,6 +34,10 @@ def record_provider(provider: str, ok: bool, error: str | None = None) -> None:
                 if error:
                     row.last_error = str(error)[:256]
             row.updated_at = _now()
+            # V3.80.0: the counters above are all-time (they kept the old failures forever); a dated
+            # row per attempt lets the admin screen show the last 24 h and 7 days.
+            s.add(ProductEvent(user_id=None, event_name='provider_attempt', value=1.0 if ok else 0.0,
+                               metadata_json=json.dumps({'provider': provider}, ensure_ascii=False)))
             s.commit()
     except Exception:
         pass
@@ -50,3 +55,19 @@ def provider_snapshot() -> list[dict]:
             ]
     except Exception:
         return []
+
+
+def window_counts(prefix: str = 'photo/', hours: int = 24) -> tuple[int, int]:
+    """(ok, fail) engine attempts whose provider starts with ``prefix`` in the last ``hours``
+    (V3.80.0: only rows written since that release, older history lives in the all-time counters)."""
+    try:
+        from sqlalchemy import func
+        since = _now() - timedelta(hours=hours)
+        with SessionLocal() as s:
+            base = (ProductEvent.event_name == 'provider_attempt', ProductEvent.created_at >= since,
+                    ProductEvent.metadata_json.like('%"provider": "' + prefix + '%'))
+            ok = int(s.scalar(select(func.count(ProductEvent.id)).where(*base, ProductEvent.value > 0.5)) or 0)
+            fail = int(s.scalar(select(func.count(ProductEvent.id)).where(*base, ProductEvent.value < 0.5)) or 0)
+        return ok, fail
+    except Exception:
+        return 0, 0

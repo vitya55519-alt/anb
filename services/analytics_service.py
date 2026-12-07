@@ -321,7 +321,7 @@ def onboarding_funnel(days: int = 30) -> dict:
     with SessionLocal() as s:
         ids = [u for u in s.scalars(select(User.id).where(User.created_at >= since)).all()]
         if not ids:
-            return {'started': 0, 'consent': 0, 'first_message': 0}
+            return {'started': 0, 'consent': 0, 'catalog': 0, 'opened_chat': 0, 'first_message': 0}
 
         def _reached(names) -> int:
             return s.scalar(select(func.count(func.distinct(ProductEvent.user_id))).where(
@@ -329,6 +329,9 @@ def onboarding_funnel(days: int = 30) -> dict:
         return {
             'started': len(ids),
             'consent': int(_reached(('consent_accepted',))),
+            # V3.80.0: the two screens between the 18+ tap and the first message
+            'catalog': int(_reached(('onboarding_catalog_opened',))),
+            'opened_chat': int(_reached(('onboarding_character_selected',))),
             'first_message': int(_reached(('chat_user_message', 'webapp_chat_message'))),
         }
 
@@ -419,6 +422,7 @@ def admin_snapshot() -> dict:
         'sources_24h': [[(tag or 'organic'), int(cnt)] for tag, cnt in src_rows_window['sources_24h']],
         'sources_7d': [[(tag or 'organic'), int(cnt)] for tag, cnt in src_rows_window['sources_7d']],
         'funnel': onboarding_funnel(),
+        'funnel_7d': onboarding_funnel(7),
         'pay_funnel': pay_funnel(),
         'source_quality': source_quality(),
     }

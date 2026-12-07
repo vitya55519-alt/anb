@@ -135,6 +135,7 @@ from services.test_mode import STAGES, STAGE_LABELS, set_stage, clear_stage
 from services.voice_service import transcribe, synthesize_bytes, VALID_VOICES
 from services.adaptation_service import get_profile, observe_photo_preference, observe_photo_feedback
 from services.analytics_service import track_event, admin_snapshot, budget_allows_photo
+from services import vip_offer  # V3.80.0: the wall opens the personal −50% month
 from services.photo_library_service import import_buffered_photos, library_stats, choose_unseen_pack, regroup_collection_packs, get_linked_video
 from services.state_service import ensure_life_state, apply_life_choice
 from services.character_card_service import (
@@ -1542,7 +1543,7 @@ def premium_pitch_text(telegram_id: int) -> str:
     return '\n'.join(lines)
 
 
-def _limit_wall_markup(telegram_id: int) -> InlineKeyboardMarkup:
+def _limit_wall_markup(telegram_id: int, vinfo: dict | None = None) -> InlineKeyboardMarkup:
     """V3.166.2: the wall has ONE button — it opens the Mini App right on the
     payment sheet. The free demo, the personal −% VIP month and the one-time
     discount used to sit here; the owner took them out («размывают фокус»),
@@ -1551,9 +1552,19 @@ def _limit_wall_markup(telegram_id: int) -> InlineKeyboardMarkup:
     if not PUBLIC_BASE_URL:
         return premium_keyboard(telegram_id=telegram_id)
     en = user_lang(telegram_id) == EN
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+    rows = [[InlineKeyboardButton(
         text='Keep going, no limits 🔓' if en else 'Продолжить безлимитно 🔓',
-        web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?pay=1'))]])
+        web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?pay=1'))]]
+    # V3.80.0: the personal −50% month rides under the one button while his window is open.
+    if vinfo and vinfo.get('active') and not vinfo.get('loyal'):
+        if vinfo.get('rub') and not en and is_button_enabled('platega_rub'):
+            rows.append([_platega_pay_button(vip_offer.PRODUCT, vinfo['rub'],
+                                             f'💝 месяц −{vinfo["percent"]}% · {vinfo["rub"]} ₽ · карта / СБП')])
+        rows.append([InlineKeyboardButton(
+            text=(f'💝 a month −{vinfo["percent"]}% — {vinfo["stars"]} Stars' if en
+                  else f'💝 месяц −{vinfo["percent"]}% — {vinfo["stars"]} Stars'),
+            callback_data='buy:premium_vip')])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 async def _limit_wall_reply(message: types.Message) -> None:
@@ -1562,13 +1573,14 @@ async def _limit_wall_reply(message: types.Message) -> None:
     words, no dry «лимит исчерпан, купите подписку»."""
     uid = ensure_user(message.from_user.id, message.from_user.first_name)
     track_event(uid, 'chat_limit_wall', metadata={'source': 'bot'})
+    vinfo = await asyncio.to_thread(vip_offer.at_wall, message.from_user.id, uid)
     if user_lang(message.from_user.id) == EN:
         text = ("mm… looks like today's limit is used up 🙈 "
                 "But I don't want to stop. Come here to lift every limit:")
     else:
         text = ("Ой... кажется, наш лимит на сегодня исчерпан 🙈 "
                 "Но я не хочу останавливаться. Заходи сюда, чтобы снять ограничения:")
-    await message.answer(text, reply_markup=_limit_wall_markup(message.from_user.id))
+    await message.answer(text, reply_markup=_limit_wall_markup(message.from_user.id, vinfo))
 
 
 # V3.27.0: ruble-shop balances (tokens + constructor credit) live on the users
@@ -4679,13 +4691,13 @@ async def admin_stats_button(cq: types.CallbackQuery):
     # V3.40.0: the owner asked for a real user-statistics screen — signups,
     # paying users, message volume, media mix, studio health and the character
     # leaderboard. Studio success rate comes from the per-provider counters.
-    photo_ok = photo_fail = 0
-    for row in provider_snapshot():
-        if row['provider'].startswith('photo/'):
-            photo_ok += row['ok']
-            photo_fail += row['fail']
-    studio_total = photo_ok + photo_fail
-    studio_rate = (photo_ok / studio_total * 100.0) if studio_total else 0.0
+    # V3.80.0: windows instead of the all-time counter (it carried every old failure: 73 / 60 = 55%).
+    from services.provider_stats_service import window_counts
+    ok24, fail24 = window_counts('photo/', 24)
+    ok7, fail7 = window_counts('photo/', 24 * 7)
+
+    def _rate(ok, fail):
+        return (ok / (ok + fail) * 100.0) if (ok + fail) else 0.0
     top_lines = '\n'.join(
         f'· {_character_display_name(cid)} — {cnt} сооб.' for cid, cnt in snap['top_characters']
     ) or '· пока пусто'
@@ -4706,14 +4718,15 @@ async def admin_stats_button(cq: types.CallbackQuery):
         f'⭐ Premium активен: {snap["premium_active"]}\n'
         f'💬 сообщения пользователей: за 24ч {snap["messages_24h"]} · за 7д {snap["messages_7d"]}\n'
         f'📸 медиа за 24ч: фото {snap["photos_24h"]} · кружки {snap["circles_24h"]} · видео {snap["videos_24h"]}\n'
-        f'🎨 студия: ✅{photo_ok} ❌{photo_fail} (успешность {studio_rate:.0f}%)\n'
+        f'🎨 студия (24ч): ✅{ok24} ❌{fail24} ({_rate(ok24, fail24):.0f}%) · 7д: ✅{ok7} ❌{fail7} ({_rate(ok7, fail7):.0f}%)\n'
         f'🔁 удержание: D1 (7д) {snap["d1_retention_7d"]:.0f}% · D1 (30д) {snap["d1_retention"]:.0f}% · D7 {snap["d7_retention"]:.0f}%\n'
         f'   D1 (7д) от написавших: {snap["d1_retention_7d_wrote"]:.0f}% · когорта {snap["d1_7d_cohort"]}\n'
         f'🎯 дошли до 12+ сообщений: D1 {snap["d1_retention_activated"]:.0f}% '
         f'({snap["activated_cohort_d1"]} чел.) · D7 {snap["d7_retention_activated"]:.0f}% '
         f'({snap["activated_cohort_d7"]} чел.)\n'
         f'{rail_lines}\n'
-        f'🚪 воронка 30д: /start {snap["funnel"]["started"]} → 18+ {snap["funnel"]["consent"]} → написали {snap["funnel"]["first_message"]}\n'
+        f'🚪 воронка 7д: /start {snap["funnel_7d"]["started"]} → 18+ {snap["funnel_7d"]["consent"]} → каталог {snap["funnel_7d"]["catalog"]} → открыли чат {snap["funnel_7d"]["opened_chat"]} → написали 1-е {snap["funnel_7d"]["first_message"]}\n'
+        f'🚪 воронка 30д: /start {snap["funnel"]["started"]} → 18+ {snap["funnel"]["consent"]} → каталог {snap["funnel"]["catalog"]} → открыли чат {snap["funnel"]["opened_chat"]} → написали 1-е {snap["funnel"]["first_message"]}\n'
         f'💳 оплата 30д: видели предложение {snap["pay_funnel"]["offer"]} → открыли счёт {snap["pay_funnel"]["invoice"]} → оплатили {snap["pay_funnel"]["paid"]}\n'
         f'💰 Stars за 30д: {snap["stars_30d"]} · себестоимость фото за 24ч: ${snap["photo_cost_24h"]:.2f}\n\n'
         f'{spend_lines}\n\n'
@@ -7224,17 +7237,18 @@ async def _blur_source(character_id: str):
 
 
 def _blur_keyboard(tease_id: str, has_peach: bool, pay_url: str | None = None) -> InlineKeyboardMarkup:
-    """V3.74.8: with a ready card/SBP link the ruble button is a URL button (one tap to the
-    payment page instead of tap, wait, tap). Without one it stays the old callback button."""
+    """V3.80.0: the first button is always the peach unlock, «🔓 Открыть фото · 200 🍑» (it was a
+    ruble link on top and, for a man without 300 🍑, a «Пополнить персики» row nobody saw as the
+    price): with enough peaches the tap spends them and opens the frame, without them it opens the
+    peach shop. Both taps are counted (``blur_photo_click``). The ruble button stays one tap
+    (a card/SBP link when we have one) under it."""
     from config import BLUR_TEASE_RUB, BLUR_TEASE_PEACHES
-    label = f'🔓 Открыть фото · {BLUR_TEASE_RUB} ₽'
+    peach = InlineKeyboardButton(text=f'🔓 Открыть фото · {BLUR_TEASE_PEACHES} 🍑',
+                                 callback_data=f'blur_unlock_peach:{tease_id}')
+    label = f'💳 Картой / СБП · {BLUR_TEASE_RUB} ₽'
     rub = (InlineKeyboardButton(text=label, url=pay_url) if pay_url
            else InlineKeyboardButton(text=label, callback_data=f'blur_unlock_rub:{tease_id}'))
-    if has_peach:
-        return InlineKeyboardMarkup(inline_keyboard=[
-            [rub], [InlineKeyboardButton(text=f'🍑 Открыть за {BLUR_TEASE_PEACHES} 🍑', callback_data=f'blur_unlock_peach:{tease_id}')]])
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [rub], [InlineKeyboardButton(text='🍑 Пополнить персики', callback_data='credits:open')]])
+    return InlineKeyboardMarkup(inline_keyboard=[[peach], [rub]])
 
 
 async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 4.0) -> None:
@@ -7361,12 +7375,14 @@ async def blur_unlock_peach(cq: types.CallbackQuery):
     from config import BLUR_TEASE_PEACHES
     tid = cq.from_user.id
     tease_id = cq.data.split(':', 1)[1]
+    await asyncio.to_thread(track_event, await asyncio.to_thread(ensure_user, tid), 'blur_photo_click',
+                            metadata={'method': 'peach', 'tease_id': tease_id})
     state = await asyncio.to_thread(blur_tease.claim, tid, tease_id)
     if not state:
         await cq.answer('это фото уже открыто или устарело', show_alert=True); return
     if not await asyncio.to_thread(spend_peaches, tid, BLUR_TEASE_PEACHES, paid_only=True):
         await asyncio.to_thread(blur_tease.release, tid, tease_id)
-        await cq.answer('персиков не хватает', show_alert=True)
+        await cq.answer(f'Для этого фото нужно {BLUR_TEASE_PEACHES} 🍑 — пополни персики', show_alert=False)
         await _send_peach_shop(cq.message, cq.from_user)
         return
     await cq.answer('открываю…')
@@ -7381,6 +7397,8 @@ async def blur_unlock_rub(cq: types.CallbackQuery):
     from config import BLUR_TEASE_RUB
     tid = cq.from_user.id
     tease_id = cq.data.split(':', 1)[1]
+    await asyncio.to_thread(track_event, await asyncio.to_thread(ensure_user, tid), 'blur_photo_click',
+                            metadata={'method': 'rub', 'tease_id': tease_id})
     if not await asyncio.to_thread(blur_tease.get, tid, tease_id):
         await cq.answer('это фото уже открыто или устарело', show_alert=True); return
     if not PLATEGA_ENABLED:
@@ -15976,12 +15994,14 @@ def _webapp_chat_gate(character_id: str, telegram_id: int):
         # 30-го жёсткий блок до полуночи МСК». One answer for both modes: the
         # sheet shows her paywall card (the demo, the VIP offer and the one-time
         # discount are gone — Premium is the only way through).
-        from services import daily_limit
+        from services import daily_limit, vip_offer
         _wall_uid = ensure_user(telegram_id)
         track_event(_wall_uid, 'chat_limit_wall', metadata={'source': 'webapp'})
         hook = _sleep_hook_at_wall(telegram_id, _wall_uid, character_id)
+        _vinfo = vip_offer.at_wall(telegram_id, _wall_uid)   # V3.80.0: opens / reports the −50% month
         return web.json_response({'ok': False, 'error': 'limit',
                                   'cap': int(daily_limit.DAILY_CAP or 0),
+                                  **({'vip': True} if (_vinfo.get('active') and not _vinfo.get('loyal')) else {}),
                                   **({'sleep_hook': hook} if hook else {})}, status=429)
     return None
 
@@ -21450,7 +21470,11 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
         bundle = st['bundle']
         from services import chat_guest_service as _cgs_s
         duo_guest = await asyncio.to_thread(_cgs_s.get_guest, telegram_id, character_id) or ''
-        if stage < 2 and not duo_guest:
+        # V3.80.0: a custom world changes the setting of every photo, so such games never share the pool
+        from services import my_world as _mw_sg
+        _in_world = bool(await asyncio.to_thread(_mw_sg.get_world, telegram_id, character_id))
+        use_pool = stage < 2 and not duo_guest and not _in_world
+        if use_pool:
             hit = await asyncio.to_thread(sg.cache_get, uid, character_id, stage, bundle['time_bucket'],
                                           bundle['tier'], pick)
             if hit:
@@ -21475,7 +21499,7 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
             raise RuntimeError('empty_photo')
         name = await asyncio.to_thread(webapp_service.save_chat_media, telegram_id, data, ext or 'jpg',
                                        mime or 'image/jpeg')
-        if stage < 2 and not duo_guest:
+        if use_pool:
             await asyncio.to_thread(sg.cache_save, uid, character_id, stage, bundle, f'{telegram_id}/{name}', pick)
         return f'/webapp/media/{name}', name, False
 

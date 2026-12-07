@@ -1269,8 +1269,8 @@ if not MINIMAX_API_KEY:
 # right after «Без цензуры».
 BLUR_TEASE_ENABLED = os.getenv("BLUR_TEASE_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
 BLUR_TEASE_RUB = int(os.getenv("BLUR_TEASE_RUB", "29"))
-# displayed peaches (photo_credits units): 300 🍑 ≈ 29 ₽ at the 1000 🍑 = 99 ₽ pack
-BLUR_TEASE_PEACHES = int(os.getenv("BLUR_TEASE_PEACHES", "300"))
+# displayed peaches (photo_credits units). V3.80.0: owner — «цена строго 200 🍑».
+BLUR_TEASE_PEACHES = int(os.getenv("BLUR_TEASE_PEACHES", "200"))
 BLUR_TEASE_MIN_MESSAGES = int(os.getenv("BLUR_TEASE_MIN_MESSAGES", "6"))
 BLUR_TEASE_COOLDOWN_HOURS = int(os.getenv("BLUR_TEASE_COOLDOWN_HOURS", "24"))
 BLUR_TEASE_RADIUS = int(os.getenv("BLUR_TEASE_RADIUS", "28"))

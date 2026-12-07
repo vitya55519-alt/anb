@@ -85,7 +85,7 @@ def test_limit_wall_replaces_the_dry_notice():
     wall = MAIN[MAIN.index('def _limit_wall_markup('):MAIN.index('# V3.27.0: ruble-shop balances')]
     assert 'лимит на сегодня исчерпан' in wall and 'не хочу останавливаться' in wall
     assert '/webapp?pay=1' in wall
-    assert 'grant_demo_premium' not in wall and 'premium_vip' not in wall
+    assert 'grant_demo_premium' not in wall  # V3.80.0: the weekly -50% row (premium_vip) is allowed
 
 
 def test_the_free_demo_callback_is_gone():

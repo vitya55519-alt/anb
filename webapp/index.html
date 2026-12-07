@@ -9475,13 +9475,15 @@ async function quickBuy(kind, retry) {
   // V3.166.2: the personal −50% month row is gone with the VIP offer — the wall
   // sells one thing: Premium.
   // V3.168.1: the one-time 15 ⭐ / 30 ₽ starter pack goes first at the moment of desire.
+  // V3.80.0: the limit wall brings his personal −50% month back while the window is open.
+  const vipFirst = (kind === 'limit' && ME && ME.vip_offer && !ME.premium) ? ['premium_vip'] : [];
   const starterFirst = (ME && ME.starter_pack_eligible && !ME.premium && kind !== 'month' && kind !== 'limit') ? ['starter_pack'] : [];
   const want0 = kind === 'month' ? ['premium', 'premium_quarter']
     : kind === 'wish' ? ['peach_pack_10'].concat(trialFirst, ['premium_week', 'premium'])
     : kind === 'undress' ? ['peach_pack_30', 'peach_pack_100'].concat(trialFirst, ['premium_week'])
     : ((kind === 'limit' || kind === 'voice' || kind === 'spicy') ? trialFirst.concat(['premium_week', 'premium'])
       : (kind === 'photo' ? ['peach_pack_30', 'peach_pack_100', 'peach_pack_10'] : ['peach_pack_10', 'peach_pack_30', 'premium']));
-  const want = starterFirst.concat(want0);
+  const want = vipFirst.concat(starterFirst, want0);
   const items = want.map(id => (s.purchases || []).find(p => p.id === id)).filter(Boolean);
   if (!items.length) { showTab('shop'); return; }
   document.getElementById('payEmo').textContent = kind === 'month' ? '🎬' : kind === 'limit' ? '💜' : (kind === 'voice' ? '🎙' : ((kind === 'spicy' || kind === 'undress' || kind === 'wish') ? '🔥' : '🍑'));
@@ -9510,7 +9512,9 @@ async function quickBuy(kind, retry) {
 // but a scene. The chat behind blurs, her card stays on the screen and the one
 // button goes into the standard payment flow; ✕ leaves him in the dialog (the
 // wall still stands until midnight Moscow).
-function showLimitWall(retry) {
+async function showLimitWall(retry) {
+  // V3.80.0: the server opens the −50% window on this very wall — re-read /me before the sheet.
+  try { await loadMe(); } catch (e) {}
   const m = document.getElementById('wallmodal');
   if (!m) { quickBuy('limit', retry); return; }
   const av = document.getElementById('wallAvatar');
