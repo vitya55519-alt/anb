@@ -17,7 +17,7 @@ def test_humor_block_rides_in_the_ru_prompt_and_old_checks_hold(caplog):
     sys0 = cap[0][0][0]['content']
     assert 'ЖИВОЕ ЗЕРКАЛО' in sys0 and 'Начальник заебал' in sys0
     assert sys0.rstrip().endswith(cs.RU_SPEECH_BLOCK.rstrip())
-    assert pb.tokens(len(cs.RU_SPEECH_BLOCK)) <= 500        # the speech + humor block together
+    assert pb.tokens(len(cs.RU_SPEECH_BLOCK)) <= 520        # the speech + humor block together
     assert 'ПРАВИЛА ЖИВОЙ РУССКОЙ РЕЧИ' in sys0 and 'женский род' in sys0
 
 

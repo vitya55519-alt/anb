@@ -94,6 +94,23 @@ def fit_rhythm(answer: str, user_text: str) -> str:
     return first
 
 
+ONE_MESSAGE_MAX = 420
+
+
+def one_message(answer: str) -> str:
+    """V3.84.0: a plain «Романтика» turn is ONE message (one voice note, no plate between two bubbles):
+    the paragraphs are joined; a longer answer keeps whole paragraphs up to ONE_MESSAGE_MAX characters."""
+    parts = [b.strip() for b in (answer or '').split('\n\n') if b.strip()]
+    if len(parts) < 2:
+        return answer
+    out = parts[0]
+    for b in parts[1:]:
+        if len(out) + 1 + len(b) > ONE_MESSAGE_MAX:
+            break
+        out += ' ' + b
+    return out
+
+
 # ── bargaining («угадаешь — скину», «сначала ответь — потом покажу») ─────────
 BARGAIN = re.compile(
     r'угада\w*|правд\w* или действи\w*|truth or dare|заслуж\w*|услови\w*|'
