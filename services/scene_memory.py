@@ -1,0 +1,127 @@
+"""V3.77.5: two-level dialogue memory.
+
+Working window: the last WINDOW (40) lines go to the model as is. Everything older is
+folded, in the background and never before the reply, into one short digest per
+(user, character): participants, key events, promises and conditions, where they are,
+where the relationship stands. The digest rides in the system prompt before the lines.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+
+from sqlalchemy import select, func
+
+from services.db import SessionLocal
+from models.app_models import Message, SceneMemory
+
+logger = logging.getLogger(__name__)
+
+WINDOW = 40            # lines of working memory (20 pairs)
+UPDATE_EVERY = 16      # fold the digest when this many lines have left the window
+MAX_WORDS = 300
+_INPUT_CHARS = 7000
+
+SUMMARY_PROMPT = (
+    'Ты ведёшь краткую память сюжета переписки двух людей. Обнови выжимку: сохрани только опорные факты — '
+    'кто участвует, ключевые события, обещания и условия, где они сейчас, на каком этапе отношения. '
+    'Без цитат, оценок, пересказа каждой реплики и повторов. Пиши по-русски, нейтрально, в третьем лице, '
+    'коротким списком строк через дефис, не больше 250 слов. Выводи только выжимку.'
+)
+
+
+def get(user_id: int, character_id: str) -> str:
+    try:
+        with SessionLocal() as s:
+            row = s.scalar(select(SceneMemory).where(SceneMemory.user_id == user_id,
+                                                     SceneMemory.character_id == character_id))
+            return (row.summary or '').strip() if row else ''
+    except Exception:
+        logger.warning('scene memory read failed user=%s', user_id, exc_info=True)
+        return ''
+
+
+def block(summary: str) -> str:
+    summary = (summary or '').strip()
+    if not summary:
+        return ''
+    return ('[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА] Что было раньше, до последних реплик ниже. Это уже случилось: '
+            'помни и не противоречь, но не пересказывай без повода.\n' + summary)
+
+
+def clip_words(text: str, limit: int = MAX_WORDS) -> str:
+    words = (text or '').split()
+    if len(words) <= limit:
+        return (text or '').strip()
+    return ' '.join(words[:limit]).rstrip(',;:—-') + '…'
+
+
+def _pending(user_id: int, character_id: str):
+    """Lines outside the window that the digest has not seen yet."""
+    with SessionLocal() as s:
+        row = s.scalar(select(SceneMemory).where(SceneMemory.user_id == user_id,
+                                                 SceneMemory.character_id == character_id))
+        done, old = (row.upto_message_id if row else 0), (row.summary if row else '')
+        ids = s.scalars(select(Message.id).where(Message.user_id == user_id,
+                                                 Message.character_id == character_id)
+                        .order_by(Message.id.desc()).limit(WINDOW + 1)).all()
+        if len(ids) <= WINDOW:
+            return old, done, []
+        edge = ids[WINDOW - 1]          # first id inside the window
+        rows = s.execute(select(Message.id, Message.role, Message.content)
+                         .where(Message.user_id == user_id, Message.character_id == character_id,
+                                Message.id > done, Message.id < edge)
+                         .order_by(Message.id)).all()
+        return old, done, [(r[0], r[1], (r[2] or '').strip()) for r in rows if (r[2] or '').strip()]
+
+
+def _save(user_id: int, character_id: str, summary: str, upto: int) -> None:
+    with SessionLocal() as s:
+        row = s.scalar(select(SceneMemory).where(SceneMemory.user_id == user_id,
+                                                 SceneMemory.character_id == character_id))
+        if row:
+            row.summary, row.upto_message_id = summary, upto
+        else:
+            s.add(SceneMemory(user_id=user_id, character_id=character_id, summary=summary, upto_message_id=upto))
+        s.commit()
+
+
+async def maybe_update(user_id: int, character_id: str) -> bool:
+    """Background worker. True when the digest was rewritten."""
+    try:
+        old, _done, fresh = await asyncio.to_thread(_pending, user_id, character_id)
+    except Exception:
+        logger.warning('scene memory pending failed user=%s', user_id, exc_info=True)
+        return False
+    if len(fresh) < UPDATE_EVERY:
+        return False
+    lines, used = [], 0
+    for _id, role, text in fresh:
+        line = ('Он: ' if role == 'user' else 'Она: ') + text[:400]
+        if used + len(line) > _INPUT_CHARS:
+            break
+        lines.append(line)
+        used += len(line)
+    upto = fresh[len(lines) - 1][0]
+    from services.llm_provider_service import generate_text
+    try:
+        r = await generate_text(
+            [{'role': 'system', 'content': SUMMARY_PROMPT},
+             {'role': 'user', 'content': 'Текущая выжимка:\n' + (old or '(пока пусто)')
+              + '\n\nНовые реплики:\n' + '\n'.join(lines)}],
+            max_tokens=700, temperature=0.3, purpose='scene_summary')
+    except Exception:
+        logger.warning('scene memory summary failed user=%s', user_id, exc_info=True)
+        return False
+    text = clip_words(getattr(r, 'text', '') or '')
+    if len(text) < 20:
+        return False
+    await asyncio.to_thread(_save, user_id, character_id, text, upto)
+    return True
+
+
+def forget(user_id: int, character_id: str) -> None:
+    with SessionLocal() as s:
+        s.execute(SceneMemory.__table__.delete().where(SceneMemory.user_id == user_id,
+                                                       SceneMemory.character_id == character_id))
+        s.commit()
