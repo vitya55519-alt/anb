@@ -50,3 +50,11 @@ def test_lexi_bust_matches_milana_and_beats_the_reference():
     m = re.search(r"'lexi_01': '([^']*)'", ps).group(1)
     assert "as big as Milana" in m and 'larger than in the reference photo' in m and 'J cup' in m
     assert "as big as Milana" in (ROOT / 'data/characters/lexi_01.json').read_text(encoding='utf-8')
+
+
+def test_lexi_reference_is_the_new_big_bust_look():
+    from PIL import Image
+    look = ROOT / 'data/references/lexi/01_lexi_canonical_look.png'
+    assert look.exists() and (ROOT / 'data/references/lexi/00_lexi_canonical_face.png').exists()
+    w, h = Image.open(look).size
+    assert (w, h) == (1536, 1974)      # the owner's new reference photo (V3.84.8)
