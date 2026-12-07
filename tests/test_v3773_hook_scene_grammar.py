@@ -37,3 +37,15 @@ def test_wiring_and_penalty_only_on_first_dialogue_attempt():
     assert i < j                                   # the retry copy is taken BEFORE the penalty is added
     from services import llm_provider_service as m
     assert 0.3 <= m.DIALOGUE_FREQUENCY_PENALTY <= 0.5
+
+
+def test_own_girl_role_and_fewshot_in_every_mode_including_level_one():
+    for blk in (lp.block(), lp.block(romance=True), lp.block(midnight=True), lp.block(unc_on=True)):
+        assert 'ЕГО ДЕВУШКА, с первого уровня' in blk and 'на его стороне' in blk
+        assert 'ЗАПРЕЩЕНО: роль коуча, психолога, юриста, мамы' in blk
+        for banned in ('обсудим по делу', 'не отвечай на эмоциях', 'копы', 'претензий больше нет',
+                       'без декораций', 'на, значит'):
+            assert banned in blk                      # named only inside the prohibition
+        assert 'Да пошёл он нахуй, этот твой начальник' in blk
+        assert 'Ой, ну всё, растопил' in blk
+        assert 'Ты специально так на меня смотришь' in blk
