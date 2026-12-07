@@ -19095,6 +19095,53 @@ def _sync_marital_ctx(telegram_id: int, character_id: str):
     return status, level, premium, bool(is_adult_confirmed(telegram_id))
 
 
+def _looks_auth(request):
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return None
+    return webapp_service.init_data_user(pairs).get('id')
+
+
+async def _webapp_api_looks(request: web.Request) -> web.Response:
+    """V3.77.6: «Твой образ» — the catalog with owned / active flags."""
+    telegram_id = _looks_auth(request)
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    from services import user_looks
+    return web.json_response({'ok': True, **await asyncio.to_thread(user_looks.state, telegram_id)})
+
+
+async def _webapp_api_looks_buy(request: web.Request) -> web.Response:
+    telegram_id = _looks_auth(request)
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    from services import user_looks
+    res = await asyncio.to_thread(user_looks.buy, telegram_id, str((body or {}).get('id', ''))[:32])
+    status = {'ok': 200, 'owned': 200, 'insufficient': 402, 'unknown': 400, 'no_user': 404}.get(res, 400)
+    state = await asyncio.to_thread(user_looks.state, telegram_id)
+    return web.json_response({'ok': res in ('ok', 'owned'), 'error': None if res in ('ok', 'owned') else (
+        'insufficient_peaches' if res == 'insufficient' else res), **state}, status=status)
+
+
+async def _webapp_api_looks_activate(request: web.Request) -> web.Response:
+    telegram_id = _looks_auth(request)
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    from services import user_looks
+    res = await asyncio.to_thread(user_looks.activate, telegram_id, str((body or {}).get('id', ''))[:32])
+    state = await asyncio.to_thread(user_looks.state, telegram_id)
+    return web.json_response({'ok': res == 'ok', 'error': None if res == 'ok' else res, **state},
+                             status=200 if res == 'ok' else 400)
+
+
 async def _webapp_api_marital_arc_step(request: web.Request) -> web.Response:
     """V3.134.0: he opens the next step of her story. Her line lands in the
     chat at once, a key step's photo follows when it renders; a finale step
@@ -23537,6 +23584,9 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/admin/personality', _webapp_api_admin_personality)
     app.router.add_post('/webapp/api/admin/personality', _webapp_api_admin_personality)
     app.router.add_get('/webapp/api/marital/arc', _webapp_api_marital_arc)
+    app.router.add_get('/webapp/api/looks', _webapp_api_looks)
+    app.router.add_post('/webapp/api/looks/buy', _webapp_api_looks_buy)
+    app.router.add_post('/webapp/api/looks/activate', _webapp_api_looks_activate)
     app.router.add_post('/webapp/api/marital/arc/step', _webapp_api_marital_arc_step)
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)
     app.router.add_post('/webapp/api/chat/guest', _webapp_api_chat_guest)

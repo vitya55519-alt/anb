@@ -69,6 +69,16 @@ def _personality_block(user_id, character_id: str) -> str:
         return ''
 
 
+def _look_background(user_id) -> list[str]:
+    """V3.77.6: «Твой образ» goes into the passive-background (ПАМЯТЬ) block, nowhere else."""
+    try:
+        from services import user_looks
+        line = user_looks.background_line(user_id)
+    except Exception:
+        return []
+    return [line] if line else []
+
+
 def _spawn_background(coro, label: str) -> None:
     """Run an auxiliary coroutine after the reply without making the user wait."""
     async def _guarded():
@@ -1289,7 +1299,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     except Exception:
         _logger.warning('romance bounds setup failed user=%s', user_id, exc_info=True)
     system = _build_prompt_for(user_id, character_id)(
-        character, rel_context, [m.content for m in memories], (persona + '\n' if persona else '') + (spicy_line + '\n' if spicy_line else '') + (style_line + '\n' if style_line else '') + behavior + ('\n' + dna if dna else '') + ('\n' + competency if competency else '') + ('\n' + diversity if diversity else ''), state_context(user_id, character_id), adaptation,
+        character, rel_context, [m.content for m in memories] + _look_background(user_id), (persona + '\n' if persona else '') + (spicy_line + '\n' if spicy_line else '') + (style_line + '\n' if style_line else '') + behavior + ('\n' + dna if dna else '') + ('\n' + competency if competency else '') + ('\n' + diversity if diversity else ''), state_context(user_id, character_id), adaptation,
         time_context=_time_context(user_id, character_id, level=adaptation_level,
                                    marital_status=novel_marital, spicy_open=bool(spicy_line)),
         character_id=character_id,
