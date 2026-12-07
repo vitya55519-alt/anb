@@ -62,8 +62,8 @@ def test_ctx_round_trip_and_endpoint_wiring():
     kw = re.findall(r'(\w+)=', call)
     import inspect
     assert set(kw) <= set(inspect.signature(us.next_stage).parameters), kw
-    assert 'if new_stage == 2:\n                undress_nudity.mark' in src     # only the nude frame opens the window
-    assert "'stage': (new_stage if action == 'undress' else 0)" in src
+    assert "if new_stage == 2 and action == 'undress':\n                undress_nudity.mark" in src     # only the nude frame opens the window
+    assert "'stage': (new_stage if action in ('undress', 'butt', 'chest') else 0)" in src
     assert "stage_box[0] == 1" in src
 
 
