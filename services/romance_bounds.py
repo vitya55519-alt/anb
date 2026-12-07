@@ -14,7 +14,7 @@ import random
 import re
 
 RETRY_TEMPERATURE = 0.5
-UPSELL_EVERY_TURNS = 5
+UPSELL_EVERY_TURNS = 1   # V3.83.0: every blunt 18+ ask in «Романтика» carries the card (no promo cooldown)
 
 _EXPLICIT_RU = re.compile(
     r'раздева[йи]с|разденься|разденемся|раздеть(?:ся)?\s+(?:тебя|для)|снимай\s+(?:всё|все|одежд|трус|лиф|плать|майк|футбол|бель)|'
@@ -27,6 +27,7 @@ _EXPLICIT_RU = re.compile(
     r'\b(?:сними|снимай)\s+с\s+себя|\bеби(?:сь)?\b|\bвдуть\b|\bвставь\s+(?:мне|ему)|\bсекс(?:ом|у)?\b|\bсексуальн\w+\s+фот|'
     r'(?:грудь|сиськи|попу|попку|письку)\s+(?:покажи|давай|выкладывай)|\bголые?\s+фот|\bню\b|'
     r'пришли\s+(?:голое|обнажённое|обнаженное|ню)|хочу\s+(?:тебя\s+)?(?:трахнуть|выебать|оттрахать)', re.I)
+_SEX_ACT = re.compile(r'раздева|разден|трахн|трахат|секс|отсос|минет|сиськ|голую|голой|кончи|дроч|подставляй|займ[её]мся|\\bхочу\\s+тебя|\\bс\\s+тобой', re.I)
 _EXPLICIT_EN = re.compile(
     r'\b(?:take\s+off\s+(?:your\s+)?(?:clothes|panties|bra|dress|shirt)|strip\s+(?:for\s+me|now)|get\s+naked|undress|'
     r'fuck(?:\s+me|\s+you)?|suck\s+(?:my|me)|blow\s?job|show\s+me\s+your\s+(?:tits|boobs|pussy|ass|body)|'
@@ -57,7 +58,15 @@ _last_upsell: dict[int, int] = {}
 
 def is_explicit_user_request(text: str) -> bool:
     t = (text or '').strip()
-    return bool(t and (_EXPLICIT_RU.search(t) or _EXPLICIT_EN.search(t)))
+    if not t or not (_EXPLICIT_RU.search(t) or _EXPLICIT_EN.search(t)):
+        return False
+    try:    # V3.83.0: «друг заебал, хуйню несёт, он баран» is a rant about someone, not an 18+ ask
+        from services.mood_service import about_third_party
+        if about_third_party(t) and not _SEX_ACT.search(t):
+            return False
+    except Exception:
+        pass
+    return True
 
 
 def level_block(level: int) -> str:

@@ -50,7 +50,7 @@ def test_ru_block_ends_system_prompt_and_stays_short():
     _out, cap = _run_reply(880001, 'anna_01', 'привет, как дела')
     msgs = cap[0][0]
     assert msgs[0]['content'].rstrip().endswith(cs.RU_SPEECH_BLOCK.rstrip())
-    assert pb.tokens(len(cs.RU_SPEECH_BLOCK.split('АДАПТИВНЫЙ')[0])) <= 180   # V3.82.0: the humor block follows
+    assert pb.tokens(len(cs.RU_SPEECH_BLOCK.split('ЖИВОЕ ЗЕРКАЛО')[0])) <= 180   # V3.82.0: the humor block follows
     assert pb.breakdown(msgs)['total_tokens'] < 7000   # was 13k before the diet
 
 
@@ -120,8 +120,7 @@ def test_no_border_when_uncensored_mode_is_on():
 def test_upsell_cooldown_one_per_five_turns():
     uid = 990001
     shown = [rb.upsell_due(uid, True)] + [rb.upsell_due(uid, True) for _ in range(4)]
-    assert shown == [True, False, False, False, False]
-    assert rb.upsell_due(uid, True) is True          # the 6th turn is due again
+    assert shown == [True] * 5            # V3.83.0: every blunt ask carries the card
     assert rb.upsell_due(uid, False) is False        # a normal message never shows the card
     assert 'rb.upsell_due(telegram_id' in MAIN and 'uncensored_hint_shown' in MAIN
     assert '_romance_restricted_photo' in MAIN

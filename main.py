@@ -7106,6 +7106,17 @@ def _uncensored_hint_due(telegram_id: int) -> bool:
     return _time.time() - _uncensored_hint_seen.get(telegram_id, 0) > 6 * 3600
 
 
+async def _entitled_mode_off_hint(telegram_id: int, text: str) -> bool:
+    try:
+        from services import romance_bounds as _rb, explicit_mode as _xm3, uncensored_unlock as _uu3
+        return bool(_rb.is_explicit_user_request(text)
+                    and not await asyncio.to_thread(_xm3.is_on_for, telegram_id)
+                    and await asyncio.to_thread(_uu3.entitled_for, telegram_id)
+                    and await asyncio.to_thread(is_adult_confirmed, telegram_id))
+    except Exception:
+        return False
+
+
 async def _uncensored_hint(telegram_id: int, text: str):
     """Prices for the soft hint when a Romance user asks for something explicit."""
     try:
@@ -17064,6 +17075,9 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
     _hint = await _uncensored_hint(telegram_id, text)
     if _hint:
         payload['uncensored_hint'] = _hint
+    elif await _entitled_mode_off_hint(telegram_id, text):
+        # V3.83.0: Premium / unlocked but the mode is off: the way in is the switch, not a purchase
+        payload.setdefault('chat_hint', {'text': 'Это открытый режим. Включи «После полуночи» в настройках чата, и она не будет стесняться.'})
     # V3.166.2: the thin line under her answer — today's account ceiling (both
     # modes, both platforms). reply() already burned the turn; the app reads the
     # event once ('осталось N' / the wall she hit).
@@ -21375,6 +21389,9 @@ async def _webapp_api_send_gift(request: web.Request) -> web.Response:
             await asyncio.to_thread(save_message, uid, character_id, 'assistant', text)
         except Exception:
             pass
+    if res.get('reconcile'):
+        # V3.83.0: her live answer may carry its own [MOOD] tag; the paid gift wins over it
+        await asyncio.to_thread(mood.clear_offense, uid, character_id, source='gift_after')
     m = await asyncio.to_thread(mood.get, uid, character_id)
     from services.payments import get_photo_credits
     left = await asyncio.to_thread(get_photo_credits, telegram_id)
@@ -22841,6 +22858,11 @@ async def _webapp_api_gifts_buy_impl(request: web.Request) -> web.Response:
     lang = 'en' if user_lang(telegram_id) == EN else 'ru'
     action = gift_shop_service.gift_action(gift, lang)
     try:
+        from services import mood_service as _mood_g   # V3.83.0: a bought gift ends the offence
+        await asyncio.to_thread(_mood_g.clear_offense, uid, character_id, source='shop_gift')
+    except Exception:
+        logger.warning('gift offense reset failed user=%s', telegram_id, exc_info=True)
+    try:
         from services.character_registry import get_character as _gc
         name = (_gc(character_id) or {}).get('name') or ''
     except Exception:
@@ -22851,6 +22873,11 @@ async def _webapp_api_gifts_buy_impl(request: web.Request) -> web.Response:
         answer = ('You got this for me? 😍 Okay… give me a second' if lang == 'en'
                   else 'Это мне?! 😍 Спасибо… дай мне минутку')
         await asyncio.to_thread(save_message, uid, character_id, 'assistant', answer)
+    try:
+        from services import mood_service as _mood_g2
+        await asyncio.to_thread(_mood_g2.clear_offense, uid, character_id, source='shop_gift_after')
+    except Exception:
+        pass
     photo = gift_shop_service.auto_photo(gift)
     if photo:
         _spawn_background(_deliver_gift_photo(telegram_id, character_id, uid, gift.id))

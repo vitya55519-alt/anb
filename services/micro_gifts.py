@@ -68,10 +68,10 @@ def event_text(gift_id: str, res: dict) -> str:
     if res.get('reconcile'):
         return (f'[Пользователь искренне извинился и подарил букет на примирение. Твоё настроение вышло из минуса: '
                 f'было «{old}», стало «{new}» ({score:+d}). Отреагируй естественно: покажи, что ты оттаиваешь, '
-                f'в контексте вашей ссоры.]')
+                f'в контексте вашей ссоры. Подарок принят, обида снята: не пиши, что цветы выбросили или растоптали.]')
     return (f'[Пользователь подарил тебе: {GIFTS[gift_id]["title"]}. Твоё настроение улучшилось: '
             f'было «{old}», стало «{new}» ({score:+d}). Отреагируй естественно в своём характере и в контексте '
-            f'текущего разговора.]')
+            f'текущего разговора. Подарок принят, обиды на него нет.]')
 
 
 def catalog(world: dict | None = None, lang: str = 'ru') -> list[dict]:
@@ -105,9 +105,12 @@ def apply(uid: int, character_id: str, gift_id: str) -> dict:
         old, new, score = mood.shift(uid, character_id, g['delta'], floor=floor, source=f'gift:{gift_id}', raw=True)
         if g.get('push_aroused') and score < 5:
             old2, new, score = mood.set_score(uid, character_id, 5, source=f'gift:{gift_id}')
+    was_upset = before['state'] in ('angry', 'offended')
+    if was_upset and mood.clear_offense(uid, character_id, source=f'gift:{gift_id}'):
+        new, score = mood.get(uid, character_id)['state'], mood.get(uid, character_id)['score']   # V3.83.0: any paid gift ends the offence
     if g.get('level_bonus'):
         _level_bonus(uid, character_id, g['level_bonus'])
-    return {'from': old, 'to': new, 'score': score, 'reconcile': bool(g.get('reconcile')) and before['state'] in ('angry', 'offended')}
+    return {'from': old, 'to': new, 'score': score, 'reconcile': was_upset}
 
 
 def _level_bonus(uid: int, character_id: str, amount: float) -> None:

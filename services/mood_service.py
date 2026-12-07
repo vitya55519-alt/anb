@@ -158,7 +158,8 @@ def prompt_block(character_id: str, state: str, *, roleplay_ok: bool, uncensored
         + rp +
         'В самом начале ответа, до всего остального, поставь скрытый тег [MOOD:состояние|дельта], '
         'состояние одно из angry, offended, calm, happy, aroused; дельта целое число: комплимент или тепло +1..+2, '
-        'сухость 0, мелкая грубость -2, прямое оскорбление -4..-5. Тег не объясняй и не упоминай.'
+        'сухость 0, мелкая грубость -2, прямое оскорбление её самой -4..-5. Мат и злость про третьих лиц (друг, начальник, работа) — не обида: 0 или +1, '
+        'встань на его сторону. Сбитые слова диктовки читай по смыслу. Тег не объясняй и не упоминай.'
     )
 
 
@@ -281,8 +282,34 @@ def shift(uid: int, cid: str, delta: int, *, floor: int | None = None, source: s
     return old, new, score
 
 
+_THIRD = re.compile(r'\b(?:он|она|они|оно|друг|подруг\w*|начальник\w*|босс\w*|коллег\w*|сосед\w*|препод\w*|клиент\w*|'
+                    r'работ\w*|ситуаци\w*|муж|парень|бывш\w*|мам\w*|брат\w*|сестр\w*|тип|мужик\w*|баба|тёлк\w*)\b', re.I)
+_RUDE = r'(?:\w*(?:хуй|хуё|хуя|еб[аеёуи]|ёб|пизд|бля|сука|сучк|мудак|мудил|долбо|дебил|идиот|туп[аоы]\w*|дур[аеы]\w*|шлюх|шалав|тварь|козёл|козел|урод\w*|убог\w*|овц[аы]|корова))'
+# an insult aimed at HER: «ты/тебя/тебе … <rude>» or «<rude> … ты», a bare name-calling or a shut-up order
+_AT_HER = re.compile(r'\b(?:ты|тебя|тебе|тобой|твоя|твой|твою|твои|вы|вас)\b\W+(?:\w+\W+){0,3}' + _RUDE + r'|' + _RUDE +
+                     r'\W+(?:\w+\W+){0,2}\b(?:ты|тебя|тебе)\b|\b(?:заткнись|отвали|отъебись|съебись|пошла\s+(?:ты\s+)?на|иди\s+на\s+(?:хуй|хер))|'
+                     r'\b(?:шлюх\w*|шалав\w*|сучк\w*|дура\b|дурочка|тупая|тупица)\b', re.I)
+
+
+def about_third_party(user_text: str) -> bool:
+    """V3.83.0: his rant is about someone else («друг заебал, он баран»), not at her."""
+    t = (user_text or '').strip()
+    return bool(t and _THIRD.search(t) and not _AT_HER.search(t))
+
+
+def clear_offense(uid: int, cid: str, *, source: str = 'gift') -> bool:
+    """V3.83.0: a bought gift / «Помириться» ends the offence: offended or angry → calm-warm (+1)."""
+    try:
+        if get(uid, cid)['state'] in ('offended', 'angry'):
+            set_score(uid, cid, 1, source=f'{source}:clear')
+            return True
+    except Exception:
+        _log.exception('clear offense failed')
+    return False
+
+
 def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, roleplay_ok: bool = False,
-                   uncensored: bool = False, block_positive: bool = False) -> None:
+                   uncensored: bool = False, block_positive: bool = False, user_text: str = '') -> None:
     """Called once per answered turn with the RAW model text. Fail-silent."""
     try:
         got = parse_tag(raw_text)
@@ -300,6 +327,10 @@ def apply_from_raw(uid: int, cid: str, raw_text: str, *, passion: bool = False, 
         if block_positive and d > 0:
             d = 0      # V3.82.0: a blunt 18+ ask at level 1-2 in «Романтика» never warms her
             if st in ('happy', 'aroused'):
+                st = None
+        if d < 0 and user_text and about_third_party(user_text):
+            d = 0      # V3.83.0: swearing about a friend / the boss is not an offence to her
+            if st in ('offended', 'angry'):
                 st = None
         shift(uid, cid, d, passion=passion, state_hint=st)
     except Exception:

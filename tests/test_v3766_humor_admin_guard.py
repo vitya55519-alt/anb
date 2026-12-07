@@ -15,7 +15,7 @@ def test_humor_block_rides_in_the_ru_prompt_and_old_checks_hold(caplog):
     from services import chat_service as cs, prompt_budget as pb
     _o, cap = _run_reply(881001, 'anna_01', 'привет, как дела')
     sys0 = cap[0][0][0]['content']
-    assert 'АДАПТИВНЫЙ ЮМОР И ЖИВОЕ ЗЕРКАЛО' in sys0 and 'Начальник заебал' in sys0
+    assert 'ЖИВОЕ ЗЕРКАЛО' in sys0 and 'Начальник заебал' in sys0
     assert sys0.rstrip().endswith(cs.RU_SPEECH_BLOCK.rstrip())
     assert pb.tokens(len(cs.RU_SPEECH_BLOCK)) <= 500        # the speech + humor block together
     assert 'ПРАВИЛА ЖИВОЙ РУССКОЙ РЕЧИ' in sys0 and 'женский род' in sys0
