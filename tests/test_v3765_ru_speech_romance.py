@@ -114,7 +114,7 @@ def test_no_border_when_uncensored_mode_is_on():
         explicit_mode.is_on = orig
     sysmsgs = ' '.join(str(m['content']) for m in cap[0][0] if m['role'] == 'system')
     assert 'СТОП-ГРАНИЦА' not in sysmsgs and 'ГРАНИЦЫ РОМАНТИКИ' not in sysmsgs
-    assert cs.RU_SPEECH_BLOCK in sysmsgs   # the speech block still rides
+    assert cs.RU_SPEECH_BLOCK.split('ЖИВОЕ ЗЕРКАЛО')[0] in sysmsgs   # the speech block still rides (V3.77.7: level line scrubbed)
 
 
 def test_upsell_cooldown_one_per_five_turns():

@@ -29,7 +29,7 @@ def test_old_conflicting_pieces_are_cut_when_uncensored():
 def test_new_english_layer_is_the_only_hot_layer():
     p = uu.prompt_block('Регина', sub_scenario='she is his friend wife')
     assert p.startswith('[SYSTEM PROMPT — MINIMAX-M2-HER')
-    for key in ('ZERO STALLING, ZERO VIDEO BEGGING, ZERO CONSENT LECTURES', 'PLAYFUL RESISTANCE ONLY',
+    for key in ('ZERO STALLING, ZERO VIDEO BEGGING, ZERO CONSENT LECTURES', 'NO RESISTANCE, NO BRICK WALL',
                 'Active scenario: she is his friend wife', 'ZERO emojis', 'Persuasion state:', 'PLATFORM LIMITS'):
         assert key in p, key
     assert '{' not in p and 'Кэнди' not in p
