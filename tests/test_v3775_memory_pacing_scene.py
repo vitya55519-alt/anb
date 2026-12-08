@@ -71,7 +71,8 @@ def test_digest_does_not_run_for_short_chats():
 def test_pacing_passive_vs_active():
     assert lp.pacing_mode(['да', 'ок', 'привет']) == 'passive'
     assert lp.pacing_mode(['я вышел из бара и пошёл к тебе по набережной, ветер сильный', 'и вот я стою у твоей двери и жду']) == 'active'
-    assert 'веди сама' in lp.pacing_note(['да', 'ок'], ['как ты?'])
+    assert 'веди сама' in lp.pacing_note(['хм', 'ок'], ['ну привет.'])
+    assert 'без новых вопросов' in lp.pacing_note(['да', 'ок'], ['как ты?'])
     asked = lp.pacing_note(['пишу длинно и подробно про наш вечер у моря, как мы гуляли'], ['ну и что дальше?', 'ага'])
     assert 'без вопроса' in asked
     free = lp.pacing_note(['пишу длинно и подробно про наш вечер у моря, как мы гуляли'], ['ага.', 'ну да…'])

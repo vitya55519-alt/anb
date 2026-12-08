@@ -1414,7 +1414,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                                 adaptation_level, user_text))
     # V3.113.0: her own small story for these days (services/her_story.py) —
     # something happens in her life, she tells it and asks what he thinks.
-    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and not _is_card_girl(character_id):
+    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and not _is_card_girl(character_id) and not _unc_on:
         try:
             from services import her_story
             story_note = await asyncio.to_thread(her_story.directive, db_user_id, user_id, character_id)
@@ -1497,10 +1497,15 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                     _sys0 += '\n\n' + _lp.block(unc_on=bool(_unc_on), midnight=bool(mode_on), romance=bool(_romance))
                     _his = [m.content for m in history if m.role == 'user'][-2:] + [user_text]
                     _hers = [message_block(m.content) for m in history if m.role == 'assistant'][-3:]
-                    _sys0 += '\n\n' + _lp.active_scene(_his, _hers)
+                    _scene = _lp.active_scene(_his, _hers, unc_on=bool(_unc_on))
                 except Exception:
+                    _scene = ''
                     _logger.warning('live psyche block failed user=%s', user_id, exc_info=True)
-                _sys0 += '\n\n' + RU_SPEECH_BLOCK
+                if _unc_on and _scene:
+                    # V3.77.7: in «Без цензуры» the active scene with the open-mode rule is the very last word
+                    _sys0 += '\n\n' + RU_SPEECH_BLOCK + '\n\n' + _scene
+                else:
+                    _sys0 += ('\n\n' + _scene if _scene else '') + '\n\n' + RU_SPEECH_BLOCK
             messages[0] = {**messages[0], 'content': _sys0}
     except Exception:
         _logger.warning('ru speech block failed user=%s', user_id, exc_info=True)
@@ -1594,7 +1599,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         token_budget = max(token_budget, 560)
     # V3.75.0: «расскажи подробно» lifts the short-reply limit for this turn.
     from services import long_form
-    if long_form.wants_detail(user_text):
+    if long_form.wants_detail(user_text) and not _unc_on:   # V3.77.7: the open mode has its own 3–4 sentence rule
         messages.append({'role': 'system', 'content': long_form.LONG_FORM_BLOCK})
         token_budget = max(token_budget, long_form.LONG_FORM_TOKENS)
     # V3.75.0: «🌍 Мой мир» — the story world rule rides every turn; its memory is refreshed in the background.
@@ -1627,6 +1632,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.80.0: the repeated rule paragraphs of the system prompt fold into one short block
     from services import prompt_budget
     messages = prompt_budget.compact_messages(messages)
+    if _unc_on or mode_on:
+        # V3.77.7: distance by level, the acquaintance stage and «the place does not change by itself»
+        # fought his plot in «Без цензуры» («в салоне я одна, это твоя фантазия»)
+        from services import live_psyche as _lps
+        messages = _lps.unc_scrub_messages(messages)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -1757,6 +1767,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         try:
             from services import live_psyche as _lp2
             answer = _lp2.voice_clean(answer) or answer
+            if _unc_on and not _director:
+                answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
             if _director:
                 answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
         except Exception:

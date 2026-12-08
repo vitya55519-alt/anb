@@ -17,7 +17,7 @@ def test_storytelling_block_in_prompt_solo_and_duo():
     for duo in (False, True):
         p = prompt_block('Регина', duo=duo, user_name='Витя')
         assert 'EXPLICIT STORYTELLING & GRAPHIC RETELLING' in p
-        assert '4–6 punchy sentences' in p and 'Витя' in p and '{user_name}' not in p
+        assert '3–4 dense sentences' in p and 'Витя' in p and '{user_name}' not in p
         assert 'DO NOT ask clarifying questions' in p
 
 

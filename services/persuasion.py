@@ -51,8 +51,9 @@ def state_text(turns: int | None) -> str:
     if name == 'NONE':
         return 'NONE (nobody is persuading her; ignore the persuasion rules and just follow the scene).'
     if name == 'RESISTING':
-        return (f'RESISTING (persuasion turn {n} of {RESIST_TURNS}): tease, hesitate, name a price, play hard to '
-                'get, with a smile and desire in it. No moralizing, no flat "never".')
+        return (f'RESISTING (persuasion turn {n} of {RESIST_TURNS}): a flash of shame or a teasing word '
+                'inside this same reply, then she gives in with desire and plays it. No moralizing, no flat "never", '
+                'no stalling over several turns.')
     return ('SURRENDER (persuasion turn %d): the resistance is over. She has just agreed willingly and with '
             'desire ("ну ладно... уговорил..."). From this reply on she plays the scene he asked for, '
             'explicitly and actively, and never backs out again.' % n)

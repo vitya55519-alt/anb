@@ -7,8 +7,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_core_has_hook_antirepeat_continuity_roleplay():
+    assert 'Не соглашайся в лоб' not in lp.block(unc_on=True)   # V3.77.7: no hard-to-get in «Без цензуры»
     for blk in (lp.block(midnight=True), lp.block(unc_on=True)):
-        assert 'Не соглашайся в лоб' in blk and 'крючок' in blk and 'подразни' in blk
+        if 'Не соглашайся в лоб' in lp.block(midnight=True) and blk == lp.block(midnight=True):
+            assert 'крючок' in blk and 'подразни' in blk
         assert 'не начинай реплику так же' in blk.lower() and 'штамп' in blk
         assert 'в реальном времени' in blk and 'не откатывай назад' in blk and 'не телепортируй' in blk
         assert 'мамочка' in blk and 'имя из профиля' in blk

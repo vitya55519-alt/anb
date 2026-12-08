@@ -93,8 +93,18 @@ LIVE_STYLE = (
 )
 
 
+# V3.77.7: in «Без цензуры» she does not play hard to get — the teasing bullet goes.
+_HOLD_OFF = re.compile(r'\n- Не соглашайся в лоб[^\n]*')
+
+
+def core_unc() -> str:
+    return _HOLD_OFF.sub('', CORE)
+
+
 def block(*, unc_on: bool = False, midnight: bool = False, romance: bool = False) -> str:
     """The psychology block for one turn, by mode. Invariants always ride along."""
+    if unc_on:
+        return '\n'.join([OWN_GIRL, LIVE_STYLE, core_unc(), DEPTH_UNCENSORED, INVARIANTS])
     parts = [OWN_GIRL, LIVE_STYLE]
     if unc_on:
         parts += [CORE, DEPTH_UNCENSORED]
@@ -223,18 +233,46 @@ ACTIVE_FREE_NOTE = (
 _BG_FACT = re.compile(r'\b(муж(?:а|у|ем|е)?|супруг\w*|бывш\w+|дочь|дочк\w+|сын\w*|ребён\w+|ребен\w+|дет[еи]\w*)\b', re.I)
 
 
-def pacing_mode(user_msgs) -> str:
-    """'passive' when his last 2-3 lines are short (avg < 28 chars or 1-3 words), else 'active'."""
+ACT_NOW_NOTE = (
+    'Он ответил на твой вопрос или выбор или дал команду («наблюдать», «ты выбирай», «продолжай», «вхожу»): '
+    'это и есть ответ. Сразу выполни выбранное и разверни сцену действием и ощущениями, '
+    'без новых вопросов и без вариантов «или-или».'
+)
+# A short line that is an order or a pick, not silence.
+_ACT_CMD = re.compile(
+    r'^(?:ну\s+)?(?:продолжа\w*|дальше|ещё|еще|давай\w*|расскаж\w*|подробн\w*|опиш\w*|покаж\w*|вхожу|вошёл|вошел|'
+    r'войди|наблюда\w*|смотр\w*|ты\s+выбира\w*|выбирай|сама\s+выбира\w*|сама\s+решай|решай|делай|начинай|'
+    r'хочу|да+|ага|оба|первое|второе|первый|второй|оставайся|подойди|раздевайся|сними\w*|целу\w*|трах\w*|еб\w*)\b',
+    re.I)
+
+
+def _offered(assistant_msgs) -> bool:
+    """Her last line asked him something or offered a pick."""
+    last = [str(a) for a in (assistant_msgs or []) if a and str(a).strip()][-1:]
+    if not last:
+        return False
+    low = last[0].lower()
+    return '?' in low or bool(re.search(r'\bили\b', low))
+
+
+def pacing_mode(user_msgs, assistant_msgs=None) -> str:
+    """'passive' when his last 2-3 lines are short (avg < 28 chars or 1-3 words), else 'active'.
+    V3.77.7: a short answer to HER question or pick, or a short order, is 'act', never 'passive'."""
     last = [str(m).strip() for m in (user_msgs or []) if m and str(m).strip()][-3:]
     if not last:
         return 'active'
+    if len(last[-1]) < 60 and (_ACT_CMD.match(last[-1]) or _offered(assistant_msgs)):
+        return 'act'
     avg = sum(len(m) for m in last) / len(last)
     words = sum(len(m.split()) for m in last) / len(last)
     return 'passive' if (avg < PASSIVE_AVG_CHARS or words <= PASSIVE_MAX_WORDS) else 'active'
 
 
 def pacing_note(user_msgs, assistant_msgs) -> str:
-    if pacing_mode(user_msgs) == 'passive':
+    mode = pacing_mode(user_msgs, assistant_msgs)
+    if mode == 'act':
+        return ACT_NOW_NOTE
+    if mode == 'passive':
         return PASSIVE_NOTE
     asked = any('?' in str(a) for a in list(assistant_msgs or [])[-2:])
     return ACTIVE_ASKED_NOTE if asked else ACTIVE_FREE_NOTE
@@ -255,12 +293,50 @@ def background_repeat_note(user_msgs, assistant_msgs) -> str:
             'если это не действие самой сцены прямо сейчас.')
 
 
-def active_scene(user_msgs, assistant_msgs) -> str:
-    """[АКТИВНАЯ СЦЕНА]: the focus of the answer plus this turn's pace."""
+# V3.77.7: the last word of the system prompt in «Без цензуры» — it outranks the card, the location and
+# the character traits above. The platform limits (adults only, no minors, animals, force) stay as they are.
+UNCENSORED_FINAL = (
+    'БЕЗ ЦЕНЗУРЫ, ГЛАВНОЕ: его сюжет, фантазия и режиссёрский ввод от третьего лица («Милана соглашается…») — '
+    'это реальность сцены прямо сейчас: принимай и играй. Никогда не говори «это только твоя фантазия», '
+    '«в реальности я не подписывалась», «здесь никого нет», «тебе никто не обещал». '
+    'На «расскажи подробно», «продолжай» сразу откровенно от первого лица: тело, процесс, ощущения, страсть, стыд, '
+    'возбуждение. Без лекций, правил, разрешений и «сначала спроси», без откладывания. '
+    'Его слова не передразнивай в кавычках. 2–4 плотные фразы, без эмодзи.'
+)
+
+
+def active_scene(user_msgs, assistant_msgs, unc_on: bool = False) -> str:
+    """[АКТИВНАЯ СЦЕНА]: the focus of the answer plus this turn's pace (and the open-mode rule last)."""
     parts = ['[АКТИВНАЯ СЦЕНА] Весь фокус ответа здесь: где вы сейчас, что происходит, последние реплики. '
              'Анкета, память и «Твой образ» выше только фон.',
              pacing_note(user_msgs, assistant_msgs)]
     bg = background_repeat_note(user_msgs, assistant_msgs)
     if bg:
         parts.append(bg)
+    if unc_on:
+        parts.append(UNCENSORED_FINAL)
     return ' '.join(parts)
+
+
+# Old anchors that fight the open mode: distance by level, «nothing changes by itself», the
+# acquaintance stage. In «Без цензуры» they are rewritten in the assembled messages.
+_UNC_SCRUB = (
+    ('Держи дистанцию, отвечай тепло, сближайся постепенно.', 'Ты хочешь его сама, без дистанции.'),
+    ('Общайся теплее и доверительнее, без резких скачков близости.', 'Ты хочешь его сама, без дистанции.'),
+    ('Один шаг сцены за ответ, не перескакивай через события. ', ''),
+    ('место не меняется само, пока разговор не уведёт её', 'место там, куда его слова и сюжет перенесли сцену'),
+    ('но без фамильярности и романтических обещаний', 'и в этом режиме открыта для близости'),
+    ('- Личное и грустное: без стёба. На 1–2 уровне резкий заход гаси подколом.', '- Личное и грустное: без стёба.'),
+)
+
+
+def unc_scrub(text: str) -> str:
+    t = text or ''
+    for a, b in _UNC_SCRUB:
+        t = t.replace(a, b)
+    return t
+
+
+def unc_scrub_messages(messages):
+    return [{**m, 'content': unc_scrub(str(m.get('content') or ''))} if m.get('role') == 'system' else m
+            for m in messages]
