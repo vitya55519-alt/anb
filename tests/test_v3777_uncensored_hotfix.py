@@ -36,7 +36,7 @@ def test_milana_uncensored_prompt_has_no_anchors_and_ends_with_the_open_rule(mon
     assert sys0.endswith(lp.UNCENSORED_FINAL)
     tail = sys0[sys0.rindex('[АКТИВНАЯ СЦЕНА]'):]
     assert 'в реальности я не подписывалась' in tail and 'передразнивай' in tail
-    assert lp.ACT_NOW_NOTE in tail and lp.PASSIVE_NOTE not in tail
+    assert lp.HOT_LEAD_NOTE in tail and lp.PASSIVE_NOTE not in tail   # V3.77.8: hot scene takes the lead
     assert '😈' not in out and out.count('.') <= 4
 
 

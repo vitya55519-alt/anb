@@ -230,7 +230,7 @@ def test_the_draft_suffix_demands_the_contrast():
 # ── 3. триггер: уровень, проценты, лимит, резкий переход ────────────────────
 
 def test_the_knobs_are_the_tz_numbers():
-    assert DRAFT_PEACH_COST == 50 and ds.price() == 50
+    assert DRAFT_PEACH_COST == 10 and ds.price() == 10   # V3.77.8: 10 🍑 impulse price
     assert 15 <= DRAFT_TRIGGER_PCT <= 20
     assert DRAFT_MIN_LEVEL == 2 and DRAFT_MAX_PER_DAY == 4
     for knob in ('DRAFT_PRICE_PEACHES', 'DRAFT_TRIGGER_PCT',
@@ -488,7 +488,7 @@ def test_every_language_has_the_plate_and_the_button():
                             ('draft_gone', {})):
             text = flow_text(code, key, **values)
             assert text and '{' not in text, (code, key)
-        assert '50' in flow_text(code, 'draft_button', price=DRAFT_PEACH_COST)
+        assert '10' in flow_text(code, 'draft_button', price=DRAFT_PEACH_COST)
         assert 'Анна' in flow_text(code, 'draft_plate', name='Анна')
 
 

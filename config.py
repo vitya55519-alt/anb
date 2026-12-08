@@ -162,7 +162,7 @@ OPENING_NUDGE_MAX = max(0, min(3, int(os.getenv("OPENING_NUDGE_MAX", "2"))))
 # writes something bolder than she dares to send, deletes it and answers
 # shortly; reading what she erased costs peaches. Pure text, no render, so the
 # price is a curiosity price: 50 🍑 ≈ 5 ₽ (env keeps the old unit: 0.5).
-DRAFT_PEACH_COST = max(1, int(float(os.getenv("DRAFT_PRICE_PEACHES", "0.5")) * PEACH_SCALE))
+DRAFT_PEACH_COST = max(1, int(float(os.getenv("DRAFT_PRICE_PEACHES", "0.1")) * PEACH_SCALE))
 # How often the erased draft appears, from which level of closeness, and how
 # many times a day per pair — the plate must stay an event, not wallpaper.
 DRAFT_TRIGGER_PCT = max(0, min(60, int(os.getenv("DRAFT_TRIGGER_PCT", "18"))))

@@ -1497,7 +1497,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                     _sys0 += '\n\n' + _lp.block(unc_on=bool(_unc_on), midnight=bool(mode_on), romance=bool(_romance))
                     _his = [m.content for m in history if m.role == 'user'][-2:] + [user_text]
                     _hers = [message_block(m.content) for m in history if m.role == 'assistant'][-3:]
-                    _scene = _lp.active_scene(_his, _hers, unc_on=bool(_unc_on))
+                    _scene = _lp.active_scene(_his, _hers, unc_on=bool(_unc_on), hot=bool(mode_on))
                 except Exception:
                     _scene = ''
                     _logger.warning('live psyche block failed user=%s', user_id, exc_info=True)
@@ -1570,7 +1570,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # The hidden switch first, the format rule last: what sits closest to
         # the generation is what the model obeys.
         if draft_due:
-            messages.append({"role": "system", "content": draft_service.trigger_directive()})
+            messages.append({"role": "system", "content": draft_service.trigger_directive(in_scene=bool(mode_on or _unc_on))})
         # V3.166.7 (владелец, «чтобы была логика»): одна и та же голова решает и
         # что она печатает, и что на фото. Живая сцена идёт перед правилом
         # формата, а анкета кадра приклеена к его хвосту — последним остаётся
