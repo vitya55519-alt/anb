@@ -206,7 +206,7 @@ def test_the_wish_frame_never_touches_the_other_meters():
     assert '    free_used = (True if wish else' in hot
     assert "consume_free_private_photo(telegram_id, 'cosplay') if cosplay" in hot
     # его слова не подменяются чужим кадром из копилки
-    assert 'None if (series or wish or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get' in hot
+    assert 'None if (series or wish or pose_id or angle_id or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get' in hot
     # 300 букв доходят до генератора целиком, а не режутся до 80
     assert 'max_len=fetish_mode.WISH_MAX' in hot
 
