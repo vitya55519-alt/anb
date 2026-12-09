@@ -33,6 +33,15 @@ _CACHE_TTL = 30.0
 _lock = asyncio.Semaphore(1)
 _cache: dict[str, tuple[float, str | None]] = {}
 _clients: dict[str, object] = {}
+# The last Arli call of this process, for /testmode status (no log access needed).
+LAST: dict = {}
+
+
+def note(ok: bool, detail: str = '', purpose: str = '') -> None:
+    import datetime as _dt
+    LAST.clear()
+    LAST.update(ok=ok, detail=(detail or '')[:300], purpose=purpose,
+                at=_dt.datetime.now(_dt.timezone.utc).strftime('%H:%M:%S UTC'))
 
 _THINK = re.compile(r'<think(?:ing)?>[\s\S]*?(?:</think(?:ing)?>|$)', re.I)
 _LONE_CLOSE = re.compile(r'\A[\s\S]*?</think(?:ing)?>', re.I)
@@ -114,6 +123,32 @@ def status_text() -> str:
         return f'Тестовый режим: Arli AI ({ARLIAI_MODEL}) включён для админа.'
     tail = '' if api_key() else ' Ключа нет: /testmode <API_KEY>.'
     return 'Тестовый режим выключен: твои чаты на основном провайдере (MiniMax).' + tail
+
+
+def last_text() -> str:
+    if not LAST:
+        return 'Запросов в Arli с последнего деплоя ещё не было.'
+    if LAST.get('ok'):
+        return f"Последний запрос в Arli: ОК, {LAST.get('at')}, {LAST.get('detail')}."
+    return (f"Последний запрос в Arli: ОШИБКА, {LAST.get('at')}: {LAST.get('detail')}. "
+            'Этот ход ушёл в MiniMax.')
+
+
+async def ping() -> str:
+    """One tiny live request, so the owner sees the real answer or the real error."""
+    if not api_key():
+        return 'Ключа нет: /testmode <API_KEY>.'
+    import time as _t
+    t0 = _t.monotonic()
+    try:
+        text, _done, _r = await complete([{'role': 'user', 'content': 'Ответь одним словом: привет.'}], max_tokens=60)
+    except Exception as exc:
+        msg = f'{type(exc).__name__}: {str(exc)[:300]}'
+        note(False, msg, 'ping')
+        return f'Arli AI ({ARLIAI_MODEL}) не ответил: {msg}'
+    note(True, f'{_t.monotonic() - t0:.1f} с, ping', 'ping')
+    return f'Arli AI ({ARLIAI_MODEL}) отвечает за {_t.monotonic() - t0:.1f} с: «{(text or "(пусто)")[:200]}»'
+
 
 
 # ── the call ─────────────────────────────────────────────────────────
