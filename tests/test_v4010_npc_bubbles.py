@@ -70,3 +70,19 @@ def test_frontend_npc_bubble():
     assert "if (m.sender_type === 'npc') return npcBubble(" in WEB
     assert "npcLand(j.npc_parts, 'before')" in WEB and "npcLand(j.npc_parts, 'after')" in WEB
     assert '.msg.npc' in WEB
+
+
+def test_direct_address_forces_npc_block():
+    assert npc_lines.addressed('Дед Коля, ответь', 'Снежана') == 'дед Коля'
+    assert npc_lines.addressed('Коля, что скажешь?', 'Снежана') == 'Коля'
+    assert npc_lines.addressed('Снежана, ответь', 'Снежана') == ''
+    assert npc_lines.addressed('Где то рядом дед Коля', 'Снежана') == ''
+    note = npc_lines.direct_note('дед Коля')
+    assert '[NPC: дед Коля]' in note and 'Не отвечай за него' in note
+    assert '_npl.direct_note(_who)' in CHAT
+    assert 'не цитируй' in npc_lines.RULE
+    from services import deepseek_prompt
+    out = deepseek_prompt.rebuild([{'role': 'system', 'content': 'Ты — Снежана.'},
+                                   {'role': 'system', 'content': note}, {'role': 'user', 'content': 'Дед Коля, ответь'}],
+                                  unc_on=True)
+    assert any(m['content'].startswith('[ОН ОБРАЩАЕТСЯ НЕ К ТЕБЕ') for m in out)
