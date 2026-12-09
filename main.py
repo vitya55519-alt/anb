@@ -3372,6 +3372,12 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         saved = await asyncio.to_thread(_ar.set_model, name)
         await message.answer(f'Модель Arli переключена: {saved}. Проверь: /testmode ping')
         return
+    if arg.lower() in ('prod', 'прод', 'all', 'все'):
+        # V3.93.0: every user's dialogue on Arli (GLM) or back on MiniMax, in one command
+        on = await asyncio.to_thread(_ar.toggle_prod)
+        await message.answer(('Прод на Arli: все пользователи на ' + _ar.model() + ' (перелив в MiniMax при очереди).')
+                             if on else 'Прод на MiniMax: пользователи вернулись на основной провайдер.')
+        return
     if arg.lower() in ('tts', 'voice', 'голос', 'озвучка'):
         # V3.78.2: run 20–30 text turns without waiting for voice notes
         on = await asyncio.to_thread(_ar.toggle_tts)
@@ -16125,18 +16131,25 @@ def _deferred_voice_done(message_id: int) -> bool:
 
 
 def _voice_after_text(telegram_id: int) -> bool:
-    """V3.78.2: on the owner's Arli test route the text never waits for TTS."""
+    """V3.78.2: on the Arli route the text never waits for TTS.
+    V3.93.0: every Arli user whose voice notes are on (admin / Premium with the voice toggle); the free
+    «voice taste» turns keep the old path, so its «слышать всегда» card still shows."""
     try:
         from services import arliai_route as _ar
-        return bool(_ar.enabled_for(telegram_id))
+        if not _ar.enabled_for(telegram_id):
+            return False
+        if telegram_id not in ADMIN_TELEGRAM_IDS and not is_premium(telegram_id):
+            return False
+        user = get_user(telegram_id)
+        return bool(user and getattr(user, 'voice_enabled', False))
     except Exception:
         return False
 
 
-def _voice_after_text_tts() -> bool:
+def _voice_after_text_tts(telegram_id: int = 0) -> bool:
     try:
         from services import arliai_route as _ar
-        return bool(_ar.tts_on())
+        return bool(_ar.tts_allowed_for(telegram_id))
     except Exception:
         return True
 
@@ -17325,12 +17338,12 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                 f'{who}: {line}', entry.get('voice_url'))
             bubbles.append(entry)
         payload['reply_parts'] = bubbles
-    elif _voice_after_text(telegram_id):
+    elif await asyncio.to_thread(_voice_after_text, telegram_id):
         # V3.78.2: the owner's test route — the text goes out now, the voice note follows when ready
         voice_url = None
         payload['message_id'] = await asyncio.to_thread(
             webapp_service.chat_reply_message_id, uid, character_id, said, None)
-        if payload['message_id'] and _voice_after_text_tts():
+        if payload['message_id'] and _voice_after_text_tts(telegram_id):
             payload['voice_pending'] = True
             _bg_voice = asyncio.create_task(_deferred_reply_voice(
                 telegram_id, uid, character_id, said, payload['message_id']))

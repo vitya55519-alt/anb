@@ -8,6 +8,7 @@ to the production provider, so the owner never gets a dead turn.
 from __future__ import annotations
 
 import asyncio
+import os
 import logging
 import re
 import time
@@ -18,6 +19,8 @@ logger = logging.getLogger(__name__)
 
 KEY_SETTING = 'arliai_api_key'
 FLAG_SETTING = 'arliai_enabled'
+# V3.93.0: every user's live dialogue goes to Arli (GLM); /testmode prod off sends them back to MiniMax
+PROD_SETTING = 'arliai_prod'
 MODEL_SETTING = 'arliai_model'   # V3.78.4: /testmode model <name>
 KNOWN_MODELS = ('GLM-4.6-Derestricted-v5', 'DeepSeek-V4.1-Flash-1017')
 # Text calls of a chat turn; aux helpers (memory, scene digest) stay on prod so they never queue behind the reply.
@@ -33,15 +36,22 @@ TTS_SETTING = 'arliai_tts'
 TEMPERATURE = 0.8
 TOP_P = 0.9
 FREQUENCY_PENALTY = 0.05
-ATTEMPTS = 3
+ATTEMPTS = 1              # V3.93.0: 429 / 503 overflow straight to the fallback, nobody waits for a retry
 RETRY_PAUSE = 1.5
 RETRY_STATUSES = (429, 503)
 # V3.78.3: a live chat turn must not hang for a minute; past this the turn goes to MiniMax
-TIMEOUT_SECONDS = 25.0
+TIMEOUT_SECONDS = max(5.0, min(30.0, float(os.getenv('ARLIAI_TIMEOUT', '15') or 15)))
+# V3.93.0: Arli Core runs one request at a time (Pro: 2). A turn that waits for a slot longer than this
+# goes to the fallback provider at once, so nobody sits in the queue at the evening peak.
+CONCURRENCY = max(1, int(os.getenv('ARLIAI_CONCURRENCY', '1') or 1))
+QUEUE_TIMEOUT = max(0.5, float(os.getenv('ARLIAI_QUEUE_TIMEOUT', '3.5') or 3.5))
 _CACHE_TTL = 30.0
 
-# Arli Free/Core: one request at a time.
-_lock = asyncio.Semaphore(1)
+_lock = asyncio.Semaphore(CONCURRENCY)
+
+
+class ArliBusy(RuntimeError):
+    """No free Arli slot within QUEUE_TIMEOUT, or Arli said 429 / 503: the turn goes to the fallback."""
 _cache: dict[str, tuple[float, str | None]] = {}
 _clients: dict[str, object] = {}
 # The last Arli call of this process, for /testmode status (no log access needed).
@@ -161,12 +171,30 @@ def enabled() -> bool:
     return True if flag is None else flag == '1'
 
 
+def prod_on() -> bool:
+    """V3.93.0: Arli for every user (on by default once a key exists); /testmode prod flips it."""
+    return bool(api_key()) and _get(PROD_SETTING) != '0'
+
+
+def toggle_prod() -> bool:
+    new = not prod_on()
+    if new and not api_key():
+        return False
+    _set(PROD_SETTING, '1' if new else '0')
+    return new
+
+
 def enabled_for(telegram_id: int | None) -> bool:
+    """Is this user's live dialogue routed to Arli? The owner keeps his own /testmode switch."""
     try:
         tid = int(telegram_id or 0)
     except (TypeError, ValueError):
         return False
-    return bool(tid) and tid in ADMIN_TELEGRAM_IDS and enabled()
+    if not tid:
+        return False
+    if tid in ADMIN_TELEGRAM_IDS:
+        return enabled()
+    return prod_on()
 
 
 def model() -> str:
@@ -213,16 +241,19 @@ def toggle_tts() -> bool:
 def tts_allowed_for(telegram_id) -> bool:
     """False only for the owner on the test route with /testmode tts switched off."""
     try:
-        return not (enabled_for(telegram_id) and not tts_on())
+        tid = int(telegram_id or 0)
+        return not (tid in ADMIN_TELEGRAM_IDS and enabled_for(tid) and not tts_on())
     except Exception:
         return True
 
 
 def status_text() -> str:
+    prod = (f'\nПрод: все пользователи на Arli ({model()}), перелив в MiniMax при очереди > {QUEUE_TIMEOUT:.1f} с, '
+            f'слотов {CONCURRENCY}.' if prod_on() else '\nПрод: пользователи на MiniMax (/testmode prod — включить Arli).')
     if enabled():
-        return f'Тестовый режим: Arli AI ({model()}) включён для админа.'
+        return f'Тестовый режим: Arli AI ({model()}) включён для админа.' + prod
     tail = '' if api_key() else ' Ключа нет: /testmode <API_KEY>.'
-    return ('Тестовый режим выключен: твои чаты на основном провайдере (MiniMax).' + tail
+    return ('Тестовый режим выключен: твои чаты на основном провайдере (MiniMax).' + tail + prod
             + f'\nМодель Arli: {model()}')
 
 
@@ -304,7 +335,11 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
     if stop:
         kwargs['stop'] = list(stop)[:4]
     last: Exception | None = None
-    async with _lock:
+    try:
+        await asyncio.wait_for(_lock.acquire(), QUEUE_TIMEOUT)
+    except asyncio.TimeoutError:
+        raise ArliBusy(f'Arli AI queue > {QUEUE_TIMEOUT:.1f}s') from None
+    try:
         for attempt in range(ATTEMPTS):
             if attempt:
                 await asyncio.sleep(RETRY_PAUSE)
@@ -319,4 +354,6 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
             text = strip_think((r.choices[0].message.content or '').strip())
             finished = (getattr(r.choices[0], 'finish_reason', None) or 'stop') != 'length'
             return text, finished, r
-    raise RuntimeError(f'Arli AI busy after {ATTEMPTS} attempts: {type(last).__name__}')
+    finally:
+        _lock.release()
+    raise ArliBusy(f'Arli AI busy after {ATTEMPTS} attempts: {type(last).__name__}')

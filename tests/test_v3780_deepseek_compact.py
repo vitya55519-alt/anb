@@ -32,13 +32,12 @@ def test_frame_line_glued_inline_is_cut_in_any_case():
     assert osz.strip_emoji('ну иди сюда 😈') .strip() == 'ну иди сюда'
 
 
-def test_testmode_forces_uncensored_for_the_owner_only(monkeypatch):
-    monkeypatch.setattr(ar, 'enabled_for', lambda t: int(t or 0) == ADMIN)
+def test_arli_route_respects_the_chat_mode_switch(monkeypatch):
+    # V3.93.0: GLM has no censorship of its own — «Романтика» stays Romance on Arli too
+    monkeypatch.setattr(ar, 'enabled_for', lambda t: True)
     owner = SimpleNamespace(telegram_id=str(ADMIN), spicy_mode=False, uncensored_unlocked_at=None, id=1)
     user = SimpleNamespace(telegram_id='111', spicy_mode=False, uncensored_unlocked_at=None, id=2)
-    assert explicit_mode.is_on(owner) and not explicit_mode.is_on(user)
-    from services import uncensored_unlock
-    assert uncensored_unlock.entitled_for(ADMIN)
+    assert not explicit_mode.is_on(owner) and not explicit_mode.is_on(user)
 
 
 def test_compact_prompt_is_short_and_drops_the_frame_rule(monkeypatch):
