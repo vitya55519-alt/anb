@@ -10,7 +10,9 @@ HAIRSTYLES: dict[str, list[str]] = {
     'space': ['sleek high ponytail', 'futuristic styled hair'],
     'cyberpunk': ['edgy cyberpunk styled hair with subtle neon highlights'],
     'pirates': ['wild windswept wavy hair with messy braids and bandana'],
-    'zombie': ['messy sexy high ponytail with loose strands'],
+    'zombie': ['messy sexy high ponytail with loose strands', 'two loose low braids with face-framing strands',
+               'tousled wavy hair under a backwards cap', 'half-up messy bun with a bandana headband',
+               'long loose windswept hair tucked behind one ear', 'sleek low ponytail with a few loose strands'],
     'japan': ['traditional Japanese updo pinned with ornate kanzashi hairpins and loose strands'],
 }
 
@@ -86,6 +88,21 @@ WARDROBE: dict[str, list[tuple]] = {
         ('🍵', 'Наряд чайной церемонии', 'Tea ceremony outfit', 300, 'fitted silk kimono with a loosened collar showing the collarbone and cleavage, slit at the thigh, no coat, no bag'),
         ('🎋', 'Мико: белый верх и красные хакама', 'Miko outfit', 350, 'miko shrine maiden outfit: white kimono top open at the chest and short red hakama skirt, bare legs, tabi socks, no coat, no bag'),
         ('🌙', 'Лунная накидка', 'Moonlit haori', 450, 'sheer silk haori worn open over bare skin, loose obi, deep neckline, bare legs, moonlit terrace, no coat, no bag'),
+    ],
+}
+# V3.96.0: outfits that open with a story chapter (my_world.CHAPTERS): (chapter 1-based, emoji, ru, en, price, prompt)
+CHAPTER_WARDROBE: dict[str, list[tuple]] = {
+    'zombie': [
+        (2, '👗', 'Платье из мёртвого ТЦ', 'Dress from the dead mall', 400, 'a tight little black cocktail dress found in an abandoned mall store, deep neckline, bare shoulders, survival boots, leather thigh holster, no coat, no bag'),
+        (2, '💊', 'Белый халат из аптеки', 'Pharmacy white coat', 350, "a short fitted pharmacist's white coat worn open over a tight low-cut tank top, tiny shorts, bare legs, boots, no bag"),
+        (3, '📻', 'Военная куртка радистки', "Radio operator's jacket", 400, 'an oversized military field jacket open over a tight olive crop top with deep cleavage, cargo micro shorts, dog tags, combat boots, no bag'),
+        (3, '🧥', 'Огромный свитер на голое тело', 'Huge sweater over bare skin', 350, 'a huge soft knitted sweater worn alone, slipping off one shoulder, bare legs, thick wool socks, no coat, no bag'),
+        (4, '🏨', 'Рубашка из мотеля', 'Motel shirt', 400, "his white men's shirt from the motel, unbuttoned low, sleeves rolled, bare legs, neon light from the window, no coat, no bag"),
+        (4, '🛻', 'Комбинезон механика', "Mechanic's overalls", 400, 'denim mechanic overalls with one strap down over a tight white tank top, bare shoulders, work boots, no coat, no bag'),
+        (5, '🎖', 'Камуфляж с блокпоста', 'Checkpoint camo', 450, 'a tight camouflage crop top tied under the chest, camo cargo micro skirt, tactical belt, combat boots, dog tags, no coat, no bag'),
+        (5, '🪖', 'Майка и жетоны', 'Tank top and dog tags', 450, 'a tight khaki army tank top with deep cleavage, dog tags on the chest, fitted cargo pants low on the hips, boots, no coat, no bag'),
+        (6, '🌾', 'Сарафан с фермы', 'Farm sundress', 500, 'a light floral country sundress with thin straps and a low neckline, bare legs, cowboy boots, warm sunset light, no coat, no bag'),
+        (6, '🤠', 'Клетчатая рубашка и шорты', 'Plaid shirt and shorts', 500, 'a red plaid shirt knotted under the chest and open, tiny denim cut-off shorts, cowboy boots and hat, no coat, no bag'),
     ],
 }
 CUSTOM_PRICES = (300, 350, 400, 450, 300, 350, 400, 450, 500, 500)
@@ -298,6 +315,10 @@ SCENES: dict[str, list[tuple]] = {
         ('w_showerz', '🚿', 'Импровизированный душ (18+)', 'Improvised shower (18+)', True, 'an improvised bucket shower in a ruined bathroom with soft light'),
         ('w_barrel', '🔥', 'У бочки с огнём, рваный топ (18+)', 'By the fire barrel, torn top (18+)', True, 'beside a burning oil barrel in a dark ruin, wearing a torn tight top'),
         ('w_bunker', '🛏', 'В скрытой комнате бункера (18+)', 'In the hidden bunker room (18+)', True, 'a hidden bunker room with a bed and a dim lamp'),
+        ('w_gas', '⛽', 'На заправке у пикапа', 'At the gas station by the pickup', False, 'an empty roadside gas station at golden hour, leaning on an old pickup truck'),
+        ('w_metro', '🚇', 'В метро-убежище', 'In the metro shelter', False, 'an abandoned metro platform turned into a shelter with string lights'),
+        ('w_motel', '🏨', 'В номере мотеля (18+)', 'In the motel room (18+)', True, 'a quiet motel room with one bed and a neon sign flickering outside'),
+        ('w_farm', '🌾', 'На сеновале фермы (18+)', 'In the farm hayloft (18+)', True, 'a warm farmhouse hayloft in sunset light'),
     ],
     'japan': [
         ('w_garden', '🌸', 'В саду сакуры', 'In the sakura garden', False, 'a lantern-lit sakura garden'),
@@ -372,6 +393,18 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
         return rows
     for i, (em, ru, en, price, pr) in enumerate(WARDROBE.get(wid, [])):
         rows.append({'id': f'w{i}', 'emoji': em, 'name': en if lang == 'en' else ru, 'price': price, 'prompt': pr})
+    extra = CHAPTER_WARDROBE.get(wid) or []
+    if extra:
+        from services import my_world as _mw
+        cur = _mw.chapter_of(world) + 1
+        titles = _mw.CHAPTERS.get(wid) or []
+        for i, (ch, em, ru, en, price, pr) in enumerate(extra):
+            row = {'id': f'c{i}', 'emoji': em, 'name': en if lang == 'en' else ru, 'price': price, 'prompt': pr,
+                   'chapter': ch, 'locked': ch > cur}
+            if row['locked'] and ch <= len(titles):
+                t = titles[ch - 1][2 if lang == 'en' else 1]
+                row['unlock'] = f'Opens in chapter {ch} «{t}»' if lang == 'en' else f'Откроется в главе {ch} «{t}»'
+            rows.append(row)
     return rows
 
 

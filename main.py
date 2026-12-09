@@ -18767,6 +18767,8 @@ async def _webapp_api_world_outfit(request: web.Request) -> web.Response:
     item = next((x for x in my_world_wear.wardrobe_items(w) if x['id'] == outfit_id), None)
     if not item:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    if item.get('locked'):
+        return web.json_response({'ok': False, 'error': 'chapter_locked', 'chapter': item.get('chapter')}, status=403)
     price = int(item['price'])
     admin = telegram_id in ADMIN_TELEGRAM_IDS
     if not admin and not await asyncio.to_thread(spend_peaches, telegram_id, price):
@@ -18800,7 +18802,8 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
         return web.json_response({
             'ok': True, 'lang': lang,
             'world': ({'id': w['world_id'], 'name': my_world.world_name(w['world_id'], lang),
-                       'buttons': my_world.location_buttons(w, lang)} if w else
+                       'buttons': my_world.location_buttons(w, lang), 'chapter': my_world.chapter_info(w, lang),
+                       'new_chapter': await asyncio.to_thread(my_world.take_new_chapter, telegram_id, character_id)} if w else
                       {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
             'wardrobe': my_world_wear.wardrobe_items(w, lang), 'scenes': my_world_wear.scene_items(w, lang),
             'gifts': my_world_wear.gift_items(w, lang),
