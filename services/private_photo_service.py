@@ -907,7 +907,7 @@ _SPICY_DROP_ORDER = (
     'This should feel like', 'LIGHTING:',
     'SEASON/WEATHER:', 'PROGRESSION PACK', 'BUST CONSISTENCY:', 'OUTFIT FIT:',
     'STYLING DETAILS:', 'MOOD:', 'UNDER-CLOTHING REALISM:',
-    'RELATIONSHIP VISUAL PROGRESSION:', 'TIME OF DAY:', 'MAKEUP:', 'TIME SETTING:', 'CAMERA: candid', 'SINGLE BODY POSITION:', 'AVOID: anatomically',
+    'RELATIONSHIP VISUAL PROGRESSION:', 'MAKEUP:', 'TIME SETTING:', 'CAMERA: candid', 'SINGLE BODY POSITION:', 'AVOID: anatomically',
 )
 # Trim tiers: 0 = everything else, 1 = what the shot is, 2 = who she is,
 # 3 = V3.152.1 — the three ТЗ locks (two women in the frame, the amateur hot
@@ -919,7 +919,8 @@ _SPICY_DROP_ORDER = (
 _SPICY_TIERS = (
     ('SCENE:', 'WARDROBE:', 'CAMERA/POSE:', 'Create exactly ONE', 'Mainstream general-audience',
      'OUTFIT:', 'FACE LOCK:', 'BUST LOCK:', 'REFERENCE IMAGE 1', 'POSE NOTE:',
-     'Photorealistic smartphone', 'Avoid identity drift', 'REFERENCE IMAGE 3'),
+     'Photorealistic smartphone', 'Avoid identity drift', 'REFERENCE IMAGE 3',
+     'TIME OF DAY:'),   # V3.94.0: a night request never loses its night to the length cap
     ('PHOTO IDENTITY:', 'HARD SUBJECT LOCK:'),
     ('TWO WOMEN IN FRAME:', 'AMATEUR HOT FRAME:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'HANDS:', 'STARTER FRAME:',
      'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
