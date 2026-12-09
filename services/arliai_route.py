@@ -26,7 +26,7 @@ KNOWN_MODELS = ('GLM-4.6-Derestricted-v5', 'DeepSeek-V4.1-Flash-1017')
 # Text calls of a chat turn; aux helpers (memory, scene digest) stay on prod so they never queue behind the reply.
 # V3.78.0: only his live dialogue — background jobs never take the single Arli slot
 PURPOSES = frozenset({'dialogue'})
-MAX_TOKENS = 400          # thinking off: 2–4 live phrases fit with room
+MAX_TOKENS = 550          # thinking off: 2–4 live phrases fit with room
 MAX_TOKENS_CAP = 650      # a draft turn (erased draft + message) may ask a bit more
 # DeepSeek thinks before every answer by default (5–10 s); vLLM reads the flag from chat_template_kwargs
 # V3.78.2: Arli reads the switch only inside chat_template_kwargs (a root-level key is ignored);

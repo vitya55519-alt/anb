@@ -403,6 +403,11 @@
   }
   .msg.user { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border-bottom-right-radius: 4px; }
   .msg.bot { align-self: flex-start; background: var(--card); border-bottom-left-radius: 4px; }
+  .msg.npc { align-self: flex-start; max-width: 78%; background: #1b1d22; color: #c9ccd3; border: 1px solid #2c2f36;
+    border-bottom-left-radius: 4px; font-size: 14px; }
+  .msg.npc .npc-head { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9aa0ab; margin-bottom: 3px; }
+  .msg.npc .npc-ico { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: #2c2f36;
+    align-items: center; justify-content: center; color: #8b919c; }
   .msg .t { display: block; font-size: 10px; opacity: .6; margin-top: 4px; }
   .thcard, .msg.bot.thcard {
     padding: 8px 12px; border-radius: 14px; border-left: 3px solid #FF4D8D;
@@ -4807,6 +4812,19 @@ async function pickInterrupt(id, n, btn) {
   }
 }
 
+const NPC_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>';
+function npcBubble(name, text, ts) {
+  const t = fmtTime(ts) ? `<span class="t">${esc(fmtTime(ts))}</span>` : '';
+  return '<div class="msg npc"><div class="npc-head"><span class="npc-ico">' + NPC_ICON + '</span><b>' +
+    esc(name || 'Персонаж') + '</b></div><div class="npc-text">' + esc(text || '') + '</div>' + t + '</div>';
+}
+function npcLand(parts, pos) {
+  const box = document.getElementById('chatMsgs');
+  (parts || []).filter(p => p && p.pos === pos && p.text).forEach(p => {
+    box.insertAdjacentHTML('beforeend', npcBubble(p.name, p.text, null));
+  });
+  if (box) box.scrollTop = box.scrollHeight;
+}
 function chatBubble(roleOrM, content, ts) {
   // V3.39.0: media messages (photo / circle / voice) render like in the bot
   // dialog — round video for circles, a player for voice, a photo otherwise.
@@ -4815,6 +4833,9 @@ function chatBubble(roleOrM, content, ts) {
   if (m.role !== 'user' && typeof m.content === 'string' && m.content.indexOf('|') >= 0) {
     m = Object.assign({}, m, { content: m.content.replace(/\s*\|+\s*/g, ' ').trim() });
   }
+  // V3.101.0: a side character of the scene (дед Коля, таксист) — his own muted bubble with a silhouette,
+  // no avatar photo, no voice player, no photo buttons.
+  if (m.sender_type === 'npc') return npcBubble(m.sender_name, m.content, m.ts);
   // V3.71.8: a system note («Алиса ушла») is a neutral plate, never her voice.
   if (m.role !== 'user' && (m.origin === 'system' || m.system)) {
     return '<div class="modenote">' + esc(m.content) + '</div>';
@@ -6098,6 +6119,7 @@ function insertChatReply(j, chatId) {
   // V3.57.0: a text reply may carry her voice note (voice_url).
   const box = document.getElementById('chatMsgs');
   let duoPlayed = Promise.resolve();
+  if (j.npc_parts && j.npc_parts.length) npcLand(j.npc_parts, 'before');
   if (j.photo_url) {
     if (j.starter) {
       // V3.166.5 (owner ТЗ «немота»): his tap on the chip brings her words as
@@ -6133,6 +6155,7 @@ function insertChatReply(j, chatId) {
   // Её слова пришли сразу, кадр ещё рисуется — под ними её короткая реплика,
   // и мы ждём картинку, не дёргая его ответ.
   // V3.78.2: the owner's test route — her text is already here, the voice note follows when ready
+  if (j.npc_parts && j.npc_parts.length) duoPlayed.then(() => npcLand(j.npc_parts, 'after'));
   if (j.voice_pending && j.message_id) duoPlayed.then(() => followReplyVoice(j.message_id, chatId));
   if (j.photo_pending) {
     if (j.photo_wait) box.insertAdjacentHTML('beforeend', chatBubble('bot', j.photo_wait, null));
