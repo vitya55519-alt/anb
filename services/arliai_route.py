@@ -19,8 +19,12 @@ logger = logging.getLogger(__name__)
 KEY_SETTING = 'arliai_api_key'
 FLAG_SETTING = 'arliai_enabled'
 # Text calls of a chat turn; aux helpers (memory, scene digest) stay on prod so they never queue behind the reply.
-PURPOSES = frozenset({'dialogue', 'rewrite', 'proactive', 'life_event'})
-MAX_TOKENS = 1000
+# V3.78.0: only his live dialogue — background jobs never take the single Arli slot
+PURPOSES = frozenset({'dialogue'})
+MAX_TOKENS = 350          # thinking off: 2–4 live phrases fit with room
+MAX_TOKENS_CAP = 600      # a draft turn (erased draft + message) may ask a bit more
+# DeepSeek thinks before every answer by default (5–10 s); vLLM reads the flag from chat_template_kwargs
+EXTRA_BODY = {'chat_template_kwargs': {'enable_thinking': False}, 'enable_thinking': False}
 TEMPERATURE = 0.75
 FREQUENCY_PENALTY = 0.05
 ATTEMPTS = 3
@@ -177,8 +181,9 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
     key = api_key()
     if not key:
         raise RuntimeError('Arli AI: no key')
-    kwargs = {'model': ARLIAI_MODEL, 'messages': messages, 'max_tokens': max(MAX_TOKENS, int(max_tokens or 0)),
-              'temperature': TEMPERATURE, 'frequency_penalty': FREQUENCY_PENALTY}
+    kwargs = {'model': ARLIAI_MODEL, 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
+              'temperature': TEMPERATURE, 'frequency_penalty': FREQUENCY_PENALTY,
+              'extra_body': dict(EXTRA_BODY)}
     if stop:
         kwargs['stop'] = list(stop)[:4]
     last: Exception | None = None

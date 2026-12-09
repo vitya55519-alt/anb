@@ -126,8 +126,10 @@ def test_one_request_at_a_time_and_retry_on_429(monkeypatch):
     out = asyncio.run(both())
     assert [o[0] for o in out] == ['ок', 'ок'] and state['max'] == 1
     kw = state['sent']
-    assert kw['max_tokens'] == 1000 and kw['temperature'] == 0.75 and kw['frequency_penalty'] == 0.05
-    assert kw['model'] == 'DeepSeek-V4.1-Flash-1017' and 'provider' not in kw and 'extra_body' not in kw
+    assert kw['max_tokens'] == 350 and kw['temperature'] == 0.75 and kw['frequency_penalty'] == 0.05
+    assert kw['model'] == 'DeepSeek-V4.1-Flash-1017' and 'provider' not in kw
+    assert kw['extra_body']['enable_thinking'] is False
+    assert kw['extra_body']['chat_template_kwargs'] == {'enable_thinking': False}
 
 
 def test_testmode_command_is_owner_only_and_hides_the_key():

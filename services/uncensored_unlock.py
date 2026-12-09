@@ -176,6 +176,12 @@ def entitled(user_row, premium: bool) -> bool:
 
 def entitled_for(telegram_id: int) -> bool:
     try:
+        from services import arliai_route as _ar
+        if _ar.enabled_for(telegram_id):
+            return True     # V3.78.0: the owner's /testmode never sees the 90 ₽ card
+    except Exception:
+        pass
+    try:
         from services.access_service import is_premium
         with SessionLocal() as s:
             row = s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
