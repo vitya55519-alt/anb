@@ -136,6 +136,9 @@ GEMINI_TTS_VOICES = {
     'ivy_01': 'Aoede',
     'lexi_01': 'Sulafat',
     'karina_01': 'Callirrhoe',
+    'angelina_01': 'Achernar',
+    'sabina_01': 'Despina',
+    'snezhana_01': 'Laomedeia',
 }
 GEMINI_FEMALE_VOICES = (
     'Leda', 'Kore', 'Aoede', 'Achernar', 'Autonoe',
@@ -208,6 +211,9 @@ GEMINI_TTS_MANNER = {
     'ivy_01': 'soft, teasing and quiet, a whispering playful tone, ',
     'lexi_01': 'low, bold and teasing, a hot direct tone, ',
     'karina_01': 'warm, husky and laughing, a cheeky smirk in the voice, ',
+    'angelina_01': 'soft, quiet and breathy, shy pauses and a blush in the voice, ',
+    'sabina_01': 'low, slow and lazy-confident, a warm velvet voice with long pauses, ',
+    'snezhana_01': 'bright, loud and laughing, a frosty breathless energy, ',
 }
 _DEFAULT_GEMINI_TTS_VOICE = GEMINI_TTS_VOICES['anna_01']
 
