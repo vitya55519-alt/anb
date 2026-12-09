@@ -1557,15 +1557,37 @@ def bust_lock_line(character_id: str) -> str:
         visual_identity = (character or {}).get('visual_identity', {}) or {}
         body_spec = visual_identity.get('body_spec') or BODY_SPECS.get(character_id, '') or DEFAULT_FEMALE_BODY_SPEC
     cup = next((c for c in BUST_VISUALS if c in body_spec), '')
+    butt = garden_butt_line(character_id)
     if not cup:
-        return ''
+        return butt
     return (
         f'BUST LOCK: her bust is exactly {cup} — {BUST_VISUALS[cup]}. '
         'The same size and shape as in every other photo of her: not bigger, not smaller. '
         'Clothing, bra cut, pose, hands or camera angle never change it — no push-up or padding effect, '
         'no squeezed or enlarged look; if a reference image shows another size, ignore it. '
-        + BUST_ANCHOR
+        + BUST_ANCHOR + (f' {butt}' if butt else '')
     )
+
+
+# V3.78.1 (owner): every heroine of «Персиковый сад» (the official storefront girls, not the
+# constructor builds) has a juicy, round, athletic butt — «чтоб вау» — in every frame where it shows
+GARDEN_BUTT_LOCK = (
+    'BUTT LOCK: her butt is juicy, round, high and firm — a lifted athletic gym-toned bubble butt with full '
+    'rounded glutes and a clear curve from the narrow waist; the same wow shape in every photo where her hips or '
+    'butt are visible, never flat, saggy or boyish. '
+)
+
+
+def garden_butt_line(character_id: str) -> str:
+    if not character_id:
+        return ''
+    try:
+        from services.custom_character_service import is_custom_character
+        if is_custom_character(character_id):
+            return ''
+    except Exception:
+        return ''
+    return GARDEN_BUTT_LOCK
 
 
 ORDINARY_IDENTITY_LOCK = ANNA_FACE_IDENTITY + ' ' + ORDINARY_BODY_IDENTITY + ' ' + ORDINARY_REFERENCE_PROTOCOL
