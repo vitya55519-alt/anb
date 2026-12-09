@@ -406,6 +406,8 @@ def prompt_block(world: dict) -> str:
         parts.append(chapter_line(world))
     parts.append(WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
+    parts.append('HIS MOVES WIN: when he writes what happens (also in the third person), follow his scene exactly; '
+                 'the chapter and the world plot are only a backdrop, never a reason to refuse or change his events.')
     return '\n'.join(parts)
 
 
@@ -512,7 +514,9 @@ def top_block(world: dict) -> str:
              'Окружение, угрозы, предметы, одежда и твои реплики на 100% подчиняются этому миру. Не скатывайся в обычную '
              'бытовуху (кафе, работа, офис, глинтвейн, обычная квартира, магазины, такси), если это противоречит миру. '
              'Старые сообщения до начала этого мира — только память о том, кто вы друг другу, не место действия.',
-             'Другие люди этого мира (напарники, выжившие, встречные) говорят сами — своим блоком [NPC: Имя].']
+             'Другие люди этого мира (напарники, выжившие, встречные) говорят сами — своим блоком [NPC: Имя].',
+             'События ведёт ОН: его сюжетный ход (в том числе от третьего лица) главнее главы и плана мира — '
+             'мир задаёт декорации, а не то, что случится.']
     if world.get('roles'):
         parts.append(f"Роли: {world['roles']}.")
     if preset.get('safety'):

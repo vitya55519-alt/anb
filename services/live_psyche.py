@@ -152,6 +152,43 @@ DIRECTOR_RULE = (
 _NAME_PAST = re.compile(r'\b[а-яё]{2,}(?:ла|лась|ли|лись|ло|лось)\b', re.I)
 
 
+# V3.101.3: he drives the story himself — «История такая что…», «Дед Коля трогает Снежану…», «мы … Снежану».
+# The old past-tense check missed every present-tense move, and she went on with her own plot «как танк».
+PLOT_RULE = (
+    'ЕГО СЮЖЕТ — ЗАКОН: он сам ведёт историю и только что задал, что происходит. Продолжи РОВНО его сцену с того '
+    'места, где он её поставил: те же участники, то же действие, то же место. Не придумывай препятствий, не '
+    'отказывайся, не спорь с его ходом, не уводи в план мира, главу, выживание или прошлое действие — мир только '
+    'декорация. Проживи происходящее от первого лица: что ты чувствуешь и делаешь в этой сцене, и дай ему следующий '
+    'ход. Если в сцене другие люди, они участвуют так, как он задал. Границы режима сохраняются: в «Романтике» '
+    'откровенное — намёком, но события его.'
+)
+_PLOT_CUE = re.compile(r'(?i)(истори[яю]\s+(?:такая|такова)|по\s+сюжету|сюжет\s*:|сцена\s*:|продолжа[йи]\w*\s+(?:эту\s+)?'
+                       r'(?:историю|сцену|сюжет)|представь(?:те)?,?\s+что|допустим,?\s+что|давай\s+сюжет)')
+
+
+def is_plot_input(text: str, names=()) -> bool:
+    """His story move in any tense: a plot cue, or she is named in the third person (not called by name)."""
+    t = (text or '').strip()
+    if len(t) < 10 or t.endswith('?'):
+        return False
+    if _PLOT_CUE.search(t):
+        return True
+    low = t.lower()
+    for n in names:
+        n = (n or '').strip().lower()
+        if len(n) < 3:
+            continue
+        stem = n[:-1] if len(n) > 3 else n
+        i = low.find(stem)
+        if i < 0:
+            continue
+        if i == 0 and re.match(re.escape(stem) + r'\w*\s*[,!]', low):
+            continue   # «Снежана, иди сюда» — he talks TO her
+        if re.search(r'\b[а-яё]{3,}(?:ет|ёт|ит|ут|ют|ат|ят|ем|им|ла|ли|ло|лась|лись)\b', low):
+            return True
+    return False
+
+
 def is_director_input(text: str, names=()) -> bool:
     """He talks about her by name / «она» in the past tense («Карина сделала Х, и теперь ей стыдно»)."""
     t = (text or '').strip()
