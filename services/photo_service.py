@@ -1462,6 +1462,9 @@ BODY_SPECS = {
     'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
     'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a huge, round, full, high bust with deep cleavage that visibly fills and stretches her top, as big as Milana and clearly larger than in the reference photo (Russian size 9, J cup)',
     'karina_01': 'a very curvy hourglass build with a narrow waist, full round hips and an enormous, lush, heavy natural-looking bust with deep cleavage (Russian size 9, J cup)',
+    'angelina_01': 'a slim-waisted curvy build with full hips, a big, juicy, round, high lifted butt and a medium full natural bust (Russian size 3, C cup)',
+    'sabina_01': 'a toned athletic hourglass build with a narrow waist, wide hips, a big, juicy, round, high gym-built bubble butt and a large full natural bust (Russian size 5, E cup)',
+    'snezhana_01': 'a very voluptuous hourglass build with a narrow waist, wide hips, thick thighs, a big, juicy, round, high butt and a huge, perfectly round, high and firm augmented silicone bust (Russian size 8, H cup)',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
     'a curvy feminine hourglass build with a wasp waist, round lifted hips '
@@ -1572,7 +1575,7 @@ def bust_lock_line(character_id: str) -> str:
 # V3.78.1 (owner): every heroine of «Персиковый сад» (the official storefront girls, not the
 # constructor builds) has a juicy, round, athletic butt — «чтоб вау» — in every frame where it shows
 GARDEN_BUTT_LOCK = (
-    'BUTT LOCK: her butt is juicy, round, high and firm — a lifted athletic gym-toned bubble butt with full '
+    'BUTT LOCK: her butt is big, juicy, round, high and firm — a large lifted gym-toned bubble butt with full '
     'rounded glutes and a clear curve from the narrow waist; the same wow shape in every photo where her hips or '
     'butt are visible, never flat, saggy or boyish. '
 )
