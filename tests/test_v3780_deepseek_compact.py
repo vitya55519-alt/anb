@@ -20,8 +20,8 @@ def _run(tid, text, monkeypatch, answer='ну привет. Кадр: где=с�
 
 def test_only_live_dialogue_goes_to_arli():
     assert ar.PURPOSES == frozenset({'dialogue'})
-    assert ar.MAX_TOKENS == 350 and ar.EXTRA_BODY['enable_thinking'] is False
-    assert ar.EXTRA_BODY['chat_template_kwargs'] == {'enable_thinking': False}
+    assert ar.MAX_TOKENS == 350
+    assert ar.EXTRA_BODY == {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
 
 
 def test_frame_line_glued_inline_is_cut_in_any_case():

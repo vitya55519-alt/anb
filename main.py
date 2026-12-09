@@ -3362,6 +3362,12 @@ async def admin_testmode(message: types.Message, command: CommandObject):
     if arg.lower() in ('ping', 'пинг', 'test', 'тест'):
         await message.answer(_ar.status_text() + '\n' + await _ar.ping())
         return
+    if arg.lower() in ('tts', 'voice', 'голос', 'озвучка'):
+        # V3.78.2: run 20–30 text turns without waiting for voice notes
+        on = await asyncio.to_thread(_ar.toggle_tts)
+        await message.answer('Озвучка в тестовом режиме ' + ('включена: голосовое приходит следом за текстом.'
+                                                             if on else 'выключена: только текст.'))
+        return
     if arg:
         await asyncio.to_thread(_ar.save_key, arg)
         try:
@@ -16098,6 +16104,70 @@ def _tts_text(text: str) -> str:
     return ''.join(ch for ch in (text or '') if ch.isalnum() or ch in ' .,!?:;-—…()«»\'\n')[:600]
 
 
+_DEFERRED_VOICE_TASKS: set = set()
+
+
+def _voice_after_text(telegram_id: int) -> bool:
+    """V3.78.2: on the owner's Arli test route the text never waits for TTS."""
+    try:
+        from services import arliai_route as _ar
+        return bool(_ar.enabled_for(telegram_id))
+    except Exception:
+        return False
+
+
+def _voice_after_text_tts() -> bool:
+    try:
+        from services import arliai_route as _ar
+        return bool(_ar.tts_on())
+    except Exception:
+        return True
+
+
+async def _deferred_reply_voice(telegram_id: int, uid: int, character_id: str, text: str, message_id: int):
+    """Synthesize after the text is already on his screen; the app picks the note up from voice-wait."""
+    t0 = _time.monotonic()
+    url = None
+    try:
+        url = await _webapp_reply_voice_url(telegram_id, character_id, text)
+        if url and url != 'offer':
+            await asyncio.to_thread(webapp_service.attach_reply_voice, uid, character_id, message_id, url)
+    except Exception:
+        logger.warning('deferred voice failed user=%s', telegram_id, exc_info=True)
+    finally:
+        try:
+            from services import arliai_route as _ar
+            if url != 'offer' and _ar.tts_on():
+                _ar.note_tts(_time.monotonic() - t0, ok=bool(url))
+        except Exception:
+            pass
+    return url
+
+
+async def _webapp_api_chat_voice_wait(request: web.Request) -> web.Response:
+    """V3.78.2: the voice note of a reply that went out as text first (null until ready)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        message_id = int(request.query.get('message_id', '0'))
+    except (TypeError, ValueError):
+        message_id = 0
+    if message_id <= 0:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+
+    def _load():
+        uid = ensure_user(telegram_id, user_info.get('first_name') or '',
+                          language_code=user_info.get('language_code'))
+        return webapp_service.reply_voice_url(uid, message_id)
+    url = await asyncio.to_thread(_load)
+    return web.json_response({'ok': True, 'voice_url': url}, headers={'Cache-Control': 'no-store'})
+
+
 async def _webapp_reply_voice_url(telegram_id: int, character_id: str, text: str):
     """V3.57.0: synthesize her voice note for an app-chat reply when allowed —
     same rules as the Telegram _send_voice_note: the voice_enabled toggle plus
@@ -16130,6 +16200,12 @@ async def _webapp_reply_voice_url(telegram_id: int, character_id: str, text: str
             taste[0] = voice_taste.decide(telegram_id, text, mine)
             return (user.voice_style or 'nova') if taste[0] == 'voice' else None
 
+        try:
+            from services import arliai_route as _ar_tts
+            if not await asyncio.to_thread(_ar_tts.tts_allowed_for, telegram_id):
+                return None     # V3.78.2: /testmode tts switched the owner's voice notes off
+        except Exception:
+            pass
         voice_style = await asyncio.to_thread(_allowed)
         if taste[0] == 'offer':
             await asyncio.to_thread(track_event, ensure_user(telegram_id), 'paywall_view',
@@ -17218,6 +17294,17 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                 f'{who}: {line}', entry.get('voice_url'))
             bubbles.append(entry)
         payload['reply_parts'] = bubbles
+    elif _voice_after_text(telegram_id):
+        # V3.78.2: the owner's test route — the text goes out now, the voice note follows when ready
+        voice_url = None
+        payload['message_id'] = await asyncio.to_thread(
+            webapp_service.chat_reply_message_id, uid, character_id, said, None)
+        if payload['message_id'] and _voice_after_text_tts():
+            payload['voice_pending'] = True
+            _bg_voice = asyncio.create_task(_deferred_reply_voice(
+                telegram_id, uid, character_id, said, payload['message_id']))
+            _DEFERRED_VOICE_TASKS.add(_bg_voice)
+            _bg_voice.add_done_callback(_DEFERRED_VOICE_TASKS.discard)
     else:
         # V3.151.0: only what she typed is ever spoken — her thoughts stay a
         # card on the screen.
@@ -17227,7 +17314,7 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             payload['voice_offer'] = True  # V3.106.0: «🎙 слышать её голос всегда»
     elif voice_url:
         payload['voice_url'] = voice_url
-    if len(parts) <= 1:
+    if len(parts) <= 1 and not payload.get('voice_pending'):
         payload['message_id'] = await asyncio.to_thread(
             webapp_service.chat_reply_message_id, uid, character_id, said,
             payload.get('voice_url'))
@@ -23590,6 +23677,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/action', _webapp_api_chat_action)
     app.router.add_post('/webapp/api/lang', _webapp_api_lang)
     app.router.add_post('/webapp/api/chat/voice', _webapp_api_chat_voice)
+    app.router.add_get('/webapp/api/chat/voice-wait', _webapp_api_chat_voice_wait)   # V3.78.2
     app.router.add_get('/webapp/api/call/info', _webapp_api_call_info)  # V3.115.0
     app.router.add_post('/webapp/api/call/turn', _webapp_api_call_turn)
     app.router.add_post('/webapp/api/call/end', _webapp_api_call_end)

@@ -4545,6 +4545,27 @@ function messageCard(text) {
 // сообщение уже сохранено и дождётся его в истории этого диалога.
 function sameChat(id) { return !id || (CHAT && CHAT.id === id); }
 
+async function followReplyVoice(messageId, chatId) {
+  for (let i = 0; i < 30; i++) {
+    await new Promise(res => setTimeout(res, i < 5 ? 1000 : 2000));
+    if (!sameChat(chatId)) return;
+    let j = null;
+    try {
+      const r = await fetch('/webapp/api/chat/voice-wait?init_data=' + encodeURIComponent(tg.initData || '') +
+        '&message_id=' + encodeURIComponent(messageId), { cache: 'no-store' });
+      j = await r.json();
+    } catch (e) { j = null; }
+    if (j && j.voice_url) {
+      const box = document.getElementById('chatMsgs');
+      if (!box || !sameChat(chatId)) return;
+      box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: '', media_kind: 'voice',
+        media_url: j.voice_url, character_id: chatId, ts: null }));
+      box.scrollTop = box.scrollHeight;
+      return;
+    }
+  }
+}
+
 function showRecording(done, ms, line, chatId) {
   if (!sameChat(chatId)) return;
   const box = document.getElementById('chatMsgs');
@@ -6062,6 +6083,8 @@ function insertChatReply(j, chatId) {
   // V3.166.9 (владелец): «пока генерируется фото... пусть она задаст вопрос».
   // Её слова пришли сразу, кадр ещё рисуется — под ними её короткая реплика,
   // и мы ждём картинку, не дёргая его ответ.
+  // V3.78.2: the owner's test route — her text is already here, the voice note follows when ready
+  if (j.voice_pending && j.message_id) duoPlayed.then(() => followReplyVoice(j.message_id, chatId));
   if (j.photo_pending) {
     if (j.photo_wait) box.insertAdjacentHTML('beforeend', chatBubble('bot', j.photo_wait, null));
     waitForChatPhoto(CHAT ? CHAT.id : '');
