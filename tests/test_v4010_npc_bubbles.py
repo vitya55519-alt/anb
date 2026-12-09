@@ -86,3 +86,17 @@ def test_direct_address_forces_npc_block():
                                    {'role': 'system', 'content': note}, {'role': 'user', 'content': 'Дед Коля, ответь'}],
                                   unc_on=True)
     assert any(m['content'].startswith('[ОН ОБРАЩАЕТСЯ НЕ К ТЕБЕ') for m in out)
+
+
+def test_spaced_tags_from_glm():
+    raw = '[ GIRL ] Бля, Коля, руки вперёд! [/GIRL]\n[ NPC : дед Коля ] Ладно-ладно, только нервничаю. [ / NPC ]'
+    her, npcs = npc_lines.split(raw)
+    assert her == 'Бля, Коля, руки вперёд!'
+    assert npcs == [{'name': 'дед Коля', 'text': 'Ладно-ладно, только нервничаю.', 'pos': 'after'}]
+
+
+def test_stray_tags_never_shown_or_voiced():
+    from services.chat_service import message_block, _clean
+    assert npc_lines.strip_tags('[ GIRL ] Привет [/GIRL]') == 'Привет'
+    assert '[' not in message_block('[ GIRL ] Привет, иди сюда [/GIRL]')
+    assert 'GIRL' not in _clean('[ GIRL ] Привет, иди сюда. [/GIRL]')
