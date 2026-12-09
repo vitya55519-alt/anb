@@ -4132,12 +4132,14 @@ function renderWorldWardrobe() {
   document.getElementById('wdTabWear').classList.toggle('on', true);
   document.getElementById('wdTabRoom').classList.toggle('on', false);
   const items = WORLD.wardrobe || [];
-  document.getElementById('wdList').innerHTML = '<div class="featlist">' + items.map(it => '<button type="button" class="plotitem" data-wo="' + esc(it.id) + '">'
-    + '<span class="pe">' + esc(it.emoji) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + esc(String(it.price)) + ' \ud83c\udf51</div></span></button>').join('') + '</div>';
+  document.getElementById('wdList').innerHTML = '<div class="featlist">' + items.map(it => '<button type="button" class="plotitem" data-wo="' + esc(it.id) + '"' + (it.locked ? ' style="opacity:.5"' : '') + '>'
+    + '<span class="pe">' + (it.locked ? '\ud83d\udd12' : esc(it.emoji)) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + esc(String(it.price)) + ' \ud83c\udf51</div>'
+    + (it.locked && it.unlock ? '<div class="ps">' + esc(it.unlock) + '</div>' : '') + '</span></button>').join('') + '</div>';
   document.getElementById('wdAct').innerHTML = '<div class="cap-sub">' + esc(L.wd_pick) + '</div>';
   document.querySelectorAll('#wdList [data-wo]').forEach(b => b.onclick = async () => {
     const it = items.find(x => x.id === b.dataset.wo);
     if (!it || !CHAT) return;
+    if (it.locked) { toast(it.unlock || L.reply_err); return; }
     document.querySelectorAll('#wdList [data-wo]').forEach(x => x.disabled = true);
     try {
       const r = await fetch('/webapp/api/world/outfit?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
@@ -10696,7 +10698,14 @@ function applyWorldBar(w) {
   const bar = document.getElementById('worldBar'), q = document.getElementById('worldQuick');
   if (!bar) return;
   if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; return; }
-  document.getElementById('worldBarText').textContent = L.world_in + ': ' + w.name;
+  const ch = w.chapter;
+  document.getElementById('worldBarText').textContent = L.world_in + ': ' + w.name
+    + (ch ? (LANG === 'ru' ? ' \u00b7 Глава ' : ' \u00b7 Chapter ') + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : '');
+  if (ch && w.new_chapter) {
+    celebrate(['\ud83d\udcd6', '\ud83d\udc57', '\u2728']);
+    toast(LANG === 'ru' ? 'Новая глава: \u00ab' + ch.title + '\u00bb. В гардеробе открылась новая одежда'
+      : 'New chapter: \u00ab' + ch.title + '\u00bb. New clothes unlocked in the wardrobe');
+  }
   document.getElementById('worldBarExit').textContent = L.world_back;
   bar.style.display = '';
   const btns = w.buttons || [];

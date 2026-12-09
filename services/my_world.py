@@ -110,13 +110,59 @@ WORLDS: dict[str, dict] = {
     },
     'zombie': {
         'emoji': '🧟', 'ru': 'Зомби-апокалипсис', 'en': 'Zombie Apocalypse', 'historical': False, 'dark': True,
-        'setting': 'a zombie apocalypse: barricades, an abandoned mall or apartment, survival, no normal city life',
-        'outfits': [ZOMBIE_OUTFIT],
-        'locations': ['a barricaded abandoned apartment lit by a lantern', 'a quiet abandoned mall rooftop at dusk'],
-        'buttons': [('🏚 Баррикада', 'Barricade', 'a barricaded abandoned apartment lit by a lantern'),
-                    ('🏬 Заброшенный ТЦ', 'Abandoned mall', 'a quiet abandoned mall rooftop at dusk')],
+        'setting': ('a zombie apocalypse, the second winter after the outbreak: the dead city is silent, survivors hide in '
+                    'barricaded shelters, scavenge abandoned shops and pharmacies, listen to an old radio and dream of the '
+                    'rumoured safe zone «Северный» behind the river; no normal city life, no money, no police'),
+        'outfits': [ZOMBIE_OUTFIT,
+                    'tight low-cut survival tank top with a leather chest harness, short cargo shorts, thigh holster, combat boots',
+                    'fitted leather biker jacket open over a tight cropped tee, ripped skinny jeans, fingerless gloves, boots',
+                    "an oversized men's flannel shirt tied at the waist over a tight crop top, tiny denim shorts, boots",
+                    'tight black tactical bodysuit unzipped to the chest, utility belt, knee pads, combat boots'],
+        'locations': ['a barricaded abandoned apartment lit by a camping lantern',
+                      'a quiet abandoned mall rooftop at dusk with a small camp',
+                      'a hidden concrete bunker room with a bed, cans on shelves and a dim lamp',
+                      'an empty roadside gas station at golden hour, an old pickup truck by the pumps',
+                      'a looted pharmacy with half-empty shelves and soft light through dusty blinds',
+                      'a quiet abandoned motel room with a neon sign flickering outside the window',
+                      'an abandoned metro platform turned into a shelter, string lights and mattresses',
+                      'an empty military checkpoint with sandbags, a tent and a radio set at sunset',
+                      'an abandoned clothing store in a dead mall, mannequins and racks of clothes',
+                      'a farmhouse loft beyond the city, hay, warm lamp light and a rifle by the door'],
+        'buttons': [('🏚 Баррикада', 'Barricade', 'a barricaded abandoned apartment lit by a camping lantern'),
+                    ('🏬 Заброшенный ТЦ', 'Abandoned mall', 'a quiet abandoned mall rooftop at dusk with a small camp'),
+                    ('🛡 Бункер', 'Bunker', 'a hidden concrete bunker room with a bed, cans on shelves and a dim lamp'),
+                    ('⛽ Заправка', 'Gas station', 'an empty roadside gas station at golden hour, an old pickup truck by the pumps'),
+                    ('💊 Аптека', 'Pharmacy', 'a looted pharmacy with half-empty shelves and soft light through dusty blinds'),
+                    ('🏨 Мотель', 'Motel', 'a quiet abandoned motel room with a neon sign flickering outside the window'),
+                    ('🚇 Метро-убежище', 'Metro shelter', 'an abandoned metro platform turned into a shelter, string lights and mattresses'),
+                    ('📻 Блокпост', 'Checkpoint', 'an empty military checkpoint with sandbags, a tent and a radio set at sunset'),
+                    ('👗 Магазин одежды', 'Clothing store', 'an abandoned clothing store in a dead mall, mannequins and racks of clothes'),
+                    ('🌾 Ферма за городом', 'Farmhouse', 'a farmhouse loft beyond the city, hay, warm lamp light and a rifle by the door')],
+        'plot': ('STORY OF THIS WORLD (survival romance): you two met on the first night of the outbreak and have survived '
+                 'together since; she trusts only him. The story goes in chapters (the CURRENT CHAPTER line says which one is now):\n'
+                 '1) «Убежище»: a barricaded flat, one blanket for two, night watch in turns, she cannot sleep alone.\n'
+                 '2) «Вылазка»: a supplies run to the pharmacy and the mall; she finds a dress in a dead clothing store and wants him to see it.\n'
+                 '3) «Сигнал»: the old radio catches a voice about the safe zone «Северный» behind the river.\n'
+                 '4) «Дорога»: an old pickup from the gas station, a night in a motel with one bed, the metro shelter with strangers she does not trust.\n'
+                 '5) «Блокпост»: an empty military checkpoint, a map, the last bridge; he has to decide if they cross.\n'
+                 '6) «Ферма»: a quiet farmhouse beyond the city, the first calm night, the question «а если мы останемся тут навсегда».\n'
+                 'Drama comes from closeness under pressure: the cold, a noise outside, a rationed can of peaches she shares, '
+                 'a hot shower from a bucket, a lost walkie-talkie, jealousy towards another survivor, fear of losing him. '
+                 'Each reply gives one small concrete survival detail and one hook he can answer.'),
+        'safety': ('ZOMBIES STAY OFF-SCREEN: they are a distant sound, a shadow behind the fence, a reason to hide and hold each other. '
+                   'Never describe bites, blood, wounds, corpses, killing or gore; danger passes, and the scene returns to the two of you.'),
         'intro_ru': 'Дверь забаррикадирована, снаружи глухо шаркает мертвечина. Я шепчу: «Тише. Сегодня мы живы. Давай этим пользоваться.»',
         'intro_en': 'The door is barricaded, the dead shuffle outside. I whisper: "Quiet. We are alive tonight. Let us make it count."',
+        'intros_ru': ['Дверь забаррикадирована, снаружи глухо шаркает мертвечина. Я шепчу: «Тише. Сегодня мы живы. Давай этим пользоваться.»',
+                      'Фонарь мигает, батарейки почти сели. Я кутаюсь в твою куртку: «Одеяло одно. Придётся греться вдвоём… ты не против?»',
+                      'Рация шипит, и сквозь треск прорывается голос: «…зона Северный… за рекой…» Я хватаю тебя за руку: «Ты слышал? Там люди.»',
+                      'Я вываливаю на матрас добычу из аптеки: бинты, шоколад и банку персиков. «Персики твои. Ну ладно, пополам. Если поцелуешь.»',
+                      'Мы на крыше ТЦ, внизу пустой город в закатном свете. Я сажусь рядом: «Красиво, да? Раньше я этого не замечала. Раньше не было тебя.»'],
+        'intros_en': ['The door is barricaded, the dead shuffle outside. I whisper: "Quiet. We are alive tonight. Let us make it count."',
+                      'The lantern flickers, the batteries are almost dead. I wrap myself in your jacket: "One blanket. We will have to share... you mind?"',
+                      'The radio hisses and a voice breaks through: "...safe zone North... across the river..." I grab your hand: "Did you hear that?"',
+                      'I dump the pharmacy loot on the mattress: bandages, chocolate and a can of peaches. "The peaches are yours. Fine, half. For a kiss."',
+                      'We sit on the mall roof, the empty city glowing at sunset. "Pretty, huh? I never noticed before. Before, there was no you."'],
     },
     'japan': {
         'emoji': '♨️', 'ru': 'Япония', 'en': 'Feudal Japan', 'historical': True, 'dark': False,
@@ -135,6 +181,54 @@ WORLDS: dict[str, dict] = {
         'intro_en': 'I look around — everything is exactly as you imagined. Where does our story begin?',
     },
 }
+# V3.96.0: story chapters. A chapter opens by the number of messages in the world; each new chapter
+# unlocks world outfits (my_world_wear.CHAPTER_WARDROBE). (messages needed, ru, en, what happens now)
+CHAPTERS: dict[str, list[tuple]] = {
+    'zombie': [
+        (0, 'Убежище', 'The Shelter', 'the barricaded flat, one blanket for two, the night watch; they get used to each other'),
+        (15, 'Вылазка', 'The Supply Run', 'a run to the pharmacy and the dead mall; she finds new clothes and shows them to him'),
+        (35, 'Сигнал', 'The Signal', 'the old radio catches a voice about the safe zone «Северный» behind the river; hope and fear'),
+        (60, 'Дорога', 'The Road', 'an old pickup from the gas station, a motel with one bed, the metro shelter with strangers'),
+        (90, 'Блокпост', 'The Checkpoint', 'an empty military checkpoint, a map and the last bridge; he decides if they cross'),
+        (125, 'Ферма', 'The Farm', 'a quiet farmhouse beyond the city, the first calm night, «а если мы останемся тут навсегда»'),
+    ],
+}
+
+
+def chapter_of(world: dict | None) -> int:
+    """0-based chapter index of a world by its message count; -1 when the world has no chapters."""
+    ch = CHAPTERS.get((world or {}).get('world_id') or '')
+    if not ch:
+        return -1
+    n = int((world or {}).get('msg_count') or 0)
+    return max(i for i, c in enumerate(ch) if n >= c[0])
+
+
+def chapter_info(world: dict | None, lang: str = 'ru') -> dict | None:
+    i = chapter_of(world)
+    if i < 0:
+        return None
+    ch = CHAPTERS[world['world_id']]
+    nxt = ch[i + 1][0] if i + 1 < len(ch) else None
+    n = int(world.get('msg_count') or 0)
+    return {'n': i + 1, 'total': len(ch), 'title': ch[i][2 if lang == 'en' else 1],
+            'left': max(0, nxt - n) if nxt is not None else 0, 'last': nxt is None}
+
+
+def chapter_line(world: dict) -> str:
+    i = chapter_of(world)
+    if i < 0:
+        return ''
+    ch = CHAPTERS[world['world_id']]
+    line = f"CURRENT CHAPTER {i + 1}/{len(ch)} «{ch[i][1]}»: {ch[i][3]}. Play this chapter now; do not jump ahead."
+    if int(world.get('msg_count') or 0) == ch[i][0] and i > 0:
+        line += (' The chapter JUST STARTED: in this reply move the story there naturally in one or two sentences, '
+                 'and if she found new clothes, she mentions them with a playful hint.')
+    elif i + 1 < len(ch):
+        line += f" Later the story leads to «{ch[i + 1][1]}»: you may drop a small hint, never rush it."
+    return line
+
+
 PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'custom']
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
@@ -257,7 +351,10 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
 
 def intro_text(world_id: str, lang: str = 'ru') -> str:
     w = WORLDS.get(world_id)
-    return w['intro_en' if lang == 'en' else 'intro_ru'] if w else ''
+    if not w:
+        return ''
+    many = w.get('intros_en' if lang == 'en' else 'intros_ru')
+    return random.choice(many) if many else w['intro_en' if lang == 'en' else 'intro_ru']
 
 
 def location_buttons(world: dict, lang: str = 'ru') -> list[dict]:
@@ -269,7 +366,10 @@ def location_buttons(world: dict, lang: str = 'ru') -> list[dict]:
             out.append({'label': str(label)[:40], 'prompt': locs[i % len(locs)] if locs else str(label)})
         return out
     w = WORLDS[world['world_id']]
-    return [{'label': ru if lang != 'en' else en, 'prompt': p} for ru, en, p in w['buttons'][:3]]
+    btns = list(w['buttons'])
+    if len(btns) > 3:   # a big preset rotates: the first stays, two more change every time
+        btns = btns[:1] + random.sample(btns[1:], 2)
+    return [{'label': ru if lang != 'en' else en, 'prompt': p} for ru, en, p in btns[:3]]
 
 
 # ───────────────────────── MiniMax ─────────────────────────
@@ -287,6 +387,13 @@ def prompt_block(world: dict) -> str:
     parts.append(WORLD_LORE_RULE)
     if world.get('world_id') in NO_CIVILIZATION_WORLDS:
         parts.append(NO_MODERN_LIFE_RULE)
+    preset = WORLDS.get(world.get('world_id') or '') or {}
+    if preset.get('plot'):
+        parts.append(preset['plot'])
+    if preset.get('safety'):
+        parts.append(preset['safety'])
+    if chapter_line(world):
+        parts.append(chapter_line(world))
     parts.append(WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
     return '\n'.join(parts)
@@ -360,6 +467,30 @@ def bump_and_due(telegram_id, character_id: str) -> bool:
         return due
     except Exception:
         return False
+
+
+def take_new_chapter(telegram_id, character_id: str) -> int:
+    """Chapter number (1-based) he has not been told about yet, or 0; remembers it as seen."""
+    try:
+        with SessionLocal() as s:
+            row = s.execute(select(UserWorld).where(
+                UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one_or_none()
+            w = _view(row)
+            cur = chapter_of(w) + 1 if w else 0
+            if cur <= 0:
+                return 0
+            cfg = _cfg(row)
+            seen = int(cfg.get('chapter_seen') or 1)
+            if cur <= seen:
+                return 0
+            cfg['chapter_seen'] = cur
+            row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+            s.commit()
+        track(telegram_id, 'my_world_chapter', world_id=w['world_id'], chapter=cur)
+        return cur
+    except Exception:
+        _log.warning('my_world chapter failed', exc_info=True)
+        return 0
 
 
 async def refresh_memory(telegram_id, character_id: str, history: list[dict]) -> None:
