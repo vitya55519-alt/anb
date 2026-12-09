@@ -1637,6 +1637,20 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # fought his plot in «Без цензуры» («в салоне я одна, это твоя фантазия»)
         from services import live_psyche as _lps
         messages = _lps.unc_scrub_messages(messages)
+    # V3.78.0: the owner's Arli AI / DeepSeek test route gets one short clean prompt (≤2500 tokens):
+    # no frame questionnaire, no English rule sheets; prod users keep the full prompt
+    _arli = False
+    try:
+        from services import arliai_route as _arr
+        _arli = bool(_arr.enabled_for(user_id)) and not duo_chat
+    except Exception:
+        _arli = False
+    if _arli:
+        try:
+            from services import deepseek_prompt as _dsp
+            messages = _dsp.rebuild(messages, unc_on=bool(_unc_on))
+        except Exception:
+            _logger.warning('deepseek prompt rebuild failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -1773,7 +1787,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
         except Exception:
             pass
-    if _unc_on:
+    if _unc_on or _arli:
         from services.output_sanitizer import strip_emoji
         answer = strip_emoji(answer)
     else:

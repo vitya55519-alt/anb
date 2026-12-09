@@ -8,6 +8,10 @@ import re
 _LINE_TAG = re.compile(r'(?im)^[ \t>*_\-–—]*(?:КАДР|СЦЕНА)[ \t*_]*[:：=][^\n]*')
 # the tag in the middle of a line: only the shouted form, so «любимая сцена: ты» survives
 _MID_TAG = re.compile(r'(?<![\w])(?:КАДР|СЦЕНА)[ \t*_]*[:：=][^\n]*')
+# V3.78.0: DeepSeek glues the frame line right after a full stop, in any case («…лампы. Кадр: где=спальня
+# рядом=нет кто= сцена=…»); the key=value tail marks it as service text, so plain «кадр:» words survive
+_MID_FRAME = re.compile(r'(?i)(?<![\w])кадр[ \t*_]*[:：=][ \t]*(?:где|рядом|кто|сцена)[ \t]*=[^\n]*')
+_KV_TAIL = re.compile(r'(?i)(?<![\w])где[ \t]*=[^\n]*?(?:рядом|кто|сцена)[ \t]*=[^\n]*')
 
 
 _PIPES = re.compile(r'[ \t]*\|+[ \t]*')
@@ -48,8 +52,10 @@ def strip_dup_name(text: str) -> str:
 
 def strip_service_tags(text: str) -> str:
     t = strip_dup_name(strip_cjk(strip_pipes(text or '')))
-    if not re.search(r'(?i)кадр|сцена', t):
+    if not re.search(r'(?i)кадр|сцена|где\s*=', t):
         return t.strip()
+    t = _MID_FRAME.sub('', t)
+    t = _KV_TAIL.sub('', t)
     t = _LINE_TAG.sub('', t)
     t = _MID_TAG.sub('', t)
     t = re.sub(r'[ \t]+\n', '\n', t)

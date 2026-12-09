@@ -40,6 +40,14 @@ MODE_NAME_EN = 'After Midnight'
 def is_on(user_row) -> bool:
     """V3.169.1 (owner): the mode counts as ON only for Premium, a bought unlock
     or an admin. A stale flag on any other account reads as «Романтика»."""
+    # V3.78.0: the owner testing Arli AI (/testmode) gets «Без цензуры» without the switch and
+    # without the 90 ₽ card; the 18+ gate (_adult_ok) still guards the open block itself
+    try:
+        from services import arliai_route as _ar
+        if user_row is not None and _ar.enabled_for(getattr(user_row, 'telegram_id', 0)):
+            return True
+    except Exception:
+        pass
     if user_row is None or not getattr(user_row, 'spicy_mode', False):
         return False
     try:
