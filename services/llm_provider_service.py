@@ -249,6 +249,28 @@ async def generate_text(
         logger.warning('LLM aux skipped by daily budget purpose=%s', purpose)
         return LLMResult('', 'budget', 'skipped', error='daily budget')
 
+    # V3.77.9: the owner's /testmode — his chat turns go to Arli AI (DeepSeek); everybody else never enters here.
+    # Any Arli failure falls through to the production chain below.
+    if purpose not in VISION_PURPOSES:
+        try:
+            from services import arliai_route
+            _arli = purpose in arliai_route.PURPOSES and arliai_route.enabled_for(spend_service.spend_user())
+        except Exception:
+            _arli = False
+        if _arli:
+            _started = time.monotonic()
+            try:
+                a_text, a_done, a_raw = await arliai_route.complete(messages, max_tokens=max_tokens, stop=stop)
+                _record_usage(purpose, 'arliai', arliai_route.ARLIAI_MODEL, a_raw)
+                if a_text:
+                    logger.info('LLM ok provider=arliai model=%s purpose=%s len=%d %.1fs', arliai_route.ARLIAI_MODEL,
+                                purpose, len(a_text), time.monotonic() - _started)
+                    return LLMResult(a_text, 'arliai', arliai_route.ARLIAI_MODEL, a_done)
+                errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): empty text')
+            except Exception as exc:
+                errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): {type(exc).__name__}: {_safe(str(exc))}')
+            logger.warning('Arli AI fell back to prod purpose=%s %s', purpose, errors[-1])
+
     mm_model = MINIMAX_DIALOGUE_MODEL if purpose == 'dialogue' else MINIMAX_MODEL
     minimax_empty = False
     # ── 1. MiniMax — единственный, кто ей отвечает текстом ────────────

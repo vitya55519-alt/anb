@@ -83,6 +83,11 @@ def current_spend_source() -> str:
     return _spend_source.get()
 
 
+def spend_user() -> int:
+    """V3.77.9: the Telegram id of the turn in progress (0 outside a turn)."""
+    return int(_spend_user.get() or 0)
+
+
 def set_spend_user(telegram_id: int | None) -> None:
     try:
         _spend_user.set(int(telegram_id or 0))

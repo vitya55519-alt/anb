@@ -23,6 +23,10 @@ TELEGRAM_BOT_NAME = os.getenv("TELEGRAM_BOT_NAME", "Anna")
 # Чат-агрегатор (лег «minimax/minimax-m3» через него) выпилен целиком: он мог
 # отвечать только 401, потому что тот же ключ лежал в его переменной.
 MINIMAX_API_KEY = os.getenv("MINIMAX_API_KEY", "").strip()
+# V3.77.9: Arli AI test route for the owner only (/testmode). The key saved by /testmode in the DB wins.
+ARLIAI_API_KEY = os.getenv("ARLIAI_API_KEY", "").strip()
+ARLIAI_BASE_URL = os.getenv("ARLIAI_BASE_URL", "https://api.arliai.com/v1").strip() or "https://api.arliai.com/v1"
+ARLIAI_MODEL = os.getenv("ARLIAI_MODEL", "DeepSeek-V4.1-Flash-1017").strip() or "DeepSeek-V4.1-Flash-1017"
 MINIMAX_BASE_URL = os.getenv("MINIMAX_BASE_URL", "https://api.minimax.io/v1").strip().rstrip("/")
 MINIMAX_MODEL = os.getenv("MINIMAX_MODEL", "MiniMax-M3").strip()
 # V3.63.12: optional separate model for the chat itself (e.g. to try a role-play model); empty = MINIMAX_MODEL.
