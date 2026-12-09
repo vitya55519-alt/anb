@@ -127,7 +127,7 @@ def test_one_request_at_a_time_and_429_overflows(monkeypatch):
     out = asyncio.run(both())
     assert [o[0] for o in out] == ['ок', 'ок'] and state['max'] == 1
     kw = state['sent']
-    assert kw['max_tokens'] == 400 and kw['temperature'] == 0.8 and kw['top_p'] == 0.9 and kw['frequency_penalty'] == 0.05
+    assert kw['max_tokens'] == 400 and kw['temperature'] == 0.8 and kw['top_p'] == 0.9 and kw['frequency_penalty'] == 0.25 and kw['presence_penalty'] == 0.2
     assert kw['model'] == 'GLM-4.6-Derestricted-v5' and 'provider' not in kw
     assert kw['extra_body'] == {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
     state['fails'] = 1     # V3.93.0: a 429 goes to the fallback at once, no retry inside the slot

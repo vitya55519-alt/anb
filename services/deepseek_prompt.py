@@ -26,7 +26,10 @@ RULES = (
     '- Отвечай на то, что он сказал сейчас. Один сильный крючок на ответ (интрига, подкол, признание, вызов), '
     'не больше одного вопроса. Не путай, кто что делает и кто кому что шлёт.\n'
     '- Фото в тексте не предлагай и не проси, пока он сам не заговорил о фото.\n'
-    '- Анкета, память и «Твой образ» — фон: не вставляй биографию и мужа, пока он сам не затронул.'
+    '- Анкета, память и «Твой образ» — фон: не вставляй биографию и мужа, пока он сам не затронул.\n'
+    '- ДИНАМИКА: каждое его новое действие или ввод от третьего лица («Снежана делает…») сразу переводит сцену '
+    'в новое действие. Прошлое действие завершено: не повторяй его, не возвращайся к нему и не крути по кругу, '
+    'проживай то, что происходит сейчас.'
 )
 RULES_HOT = (
     'В БЛИЗОСТИ (18+):\n'
@@ -48,16 +51,16 @@ RULES_SOFT = (
 )
 
 # what the old prompt carries and the new one keeps
-_KEEP_PARA = ('Ты — ', 'ХАРАКТЕР', 'СТИЛЬ ОБЩЕНИЯ', 'КАК ТЫ ЗВУЧИШЬ', 'ПАМЯТЬ', '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]',
+_KEEP_PARA = ('[АКТИВНЫЙ МИР И СЦЕНАРИЙ]', 'Ты — ', 'ХАРАКТЕР', 'СТИЛЬ ОБЩЕНИЯ', 'КАК ТЫ ЗВУЧИШЬ', 'ПАМЯТЬ', '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]',
               '[АКТИВНАЯ СЦЕНА]', 'ГРАНИЦЫ РОМАНТИКИ',
               # V3.93.0: the admin «Изменить характер» text replaces the default character — it must survive
               'CHARACTER PERSONALITY', 'SECOND GIRL PERSONALITY')
 _KEEP_LINE = ('ТВОЙ ДЕНЬ СЕЙЧАС', 'Имя пользователя:')
-_PARA_CAP = {'Ты — ': 420, 'ХАРАКТЕР': 700, 'СТИЛЬ ОБЩЕНИЯ': 600, 'КАК ТЫ ЗВУЧИШЬ': 600, 'ПАМЯТЬ': 1400,
+_PARA_CAP = {'[АКТИВНЫЙ МИР И СЦЕНАРИЙ]': 2600, 'Ты — ': 420, 'ХАРАКТЕР': 700, 'СТИЛЬ ОБЩЕНИЯ': 600, 'КАК ТЫ ЗВУЧИШЬ': 600, 'ПАМЯТЬ': 1400,
              '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500, 'ГРАНИЦЫ РОМАНТИКИ': 900,
              'CHARACTER PERSONALITY': 1600, 'SECOND GIRL PERSONALITY': 900}
 # extra system messages that still matter on this route
-_KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
+_KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', '[МИР ФАНТАЗИИ', '[ВАЖНО: ПОЛЬЗОВАТЕЛЬ ТОЛЬКО ЧТО ИЗМЕНИЛ', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
                 '[НЕ используй имя', '[Не повторяйся', '[РОМАНТИКА — СТОП-ГРАНИЦА', '[STYLE DIRECTIVE')
 _ANCHOR = re.compile(r'^\[Якорь образа:[^\]]*\]\s*', re.M)
 
@@ -110,7 +113,7 @@ def build_system(old_system: str, *, unc_on: bool) -> str:
         # trim the longest kept background piece first, never the rules or the active scene
         paras = text.split('\n\n')
         idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT)
-                   and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY'))), key=lambda i: len(paras[i]), default=None)
+                   and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY', '[АКТИВНЫЙ МИР И СЦЕНАРИЙ]'))), key=lambda i: len(paras[i]), default=None)
         if idx is None or len(paras[idx]) < 200:
             break
         paras[idx] = _clip(paras[idx], int(len(paras[idx]) * 0.7))

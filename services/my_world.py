@@ -291,6 +291,7 @@ def _view(row) -> dict | None:
         'custom_scenes': list(cfg.get('custom_scenes') or []) if custom else [],
         'hairstyle': str(cfg.get('custom_hairstyle_en') or '') if custom else '',
         'msg_count': int(row.msg_count or 0),
+        'started_at': row.started_at,
     }
 
 
@@ -343,6 +344,15 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
                 row.started_at = now
                 row.updated_at = now
             s.commit()
+        # V3.100.0: the old everyday scene digest («глинтвейн дома») must not pull the new world back
+        try:
+            from services import scene_memory
+            from services.user_service import ensure_user
+            uid = ensure_user(int(telegram_id))
+            for cid in ids:
+                scene_memory.forget(uid, cid)
+        except Exception:
+            _log.warning('my_world scene forget failed', exc_info=True)
         return True
     except Exception:
         _log.warning('my_world set failed', exc_info=True)
@@ -491,6 +501,31 @@ def take_new_chapter(telegram_id, character_id: str) -> int:
     except Exception:
         _log.warning('my_world chapter failed', exc_info=True)
         return 0
+
+
+def top_block(world: dict) -> str:
+    """V3.100.0: the active world at the very top of the system prompt (it used to sit under the profile and 20
+    old everyday messages, and GLM went back to the old flat and mulled wine)."""
+    preset = WORLDS.get(world.get('world_id') or '') or {}
+    name = preset.get('ru') or 'свой мир'
+    parts = [f"[АКТИВНЫЙ МИР И СЦЕНАРИЙ] Сейчас вы в мире «{name}»: {world.get('setting') or 'мир, который он придумал'}.",
+             'Окружение, угрозы, предметы, одежда и твои реплики на 100% подчиняются этому миру. Не скатывайся в обычную '
+             'бытовуху (кафе, работа, офис, глинтвейн, обычная квартира, магазины, такси), если это противоречит миру. '
+             'Старые сообщения до начала этого мира — только память о том, кто вы друг другу, не место действия.']
+    if world.get('roles'):
+        parts.append(f"Роли: {world['roles']}.")
+    if preset.get('safety'):
+        parts.append(preset['safety'])
+    if chapter_line(world):
+        parts.append(chapter_line(world))
+    return ' '.join(parts)
+
+
+def reminder(world: dict) -> str:
+    """Short line right before his last message: the world beats the inertia of the history."""
+    preset = WORLDS.get(world.get('world_id') or '') or {}
+    return (f"[МИР ФАНТАЗИИ «{preset.get('ru') or 'свой мир'}» — отвечай внутри этого мира: его место, угрозы, предметы и одежда. "
+            'Никакой обычной бытовухи из старой переписки.]')
 
 
 async def refresh_memory(telegram_id, character_id: str, history: list[dict]) -> None:
