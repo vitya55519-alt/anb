@@ -40,8 +40,11 @@ def direct_note(name: str) -> str:
 NPC_PREFIX = 'Персонаж сцены — '
 MAX_NPC = 2
 
-_TAG = re.compile(r'\[(GIRL|NPC)(?:\s*:\s*([^\]\n]{1,40}))?\]([\s\S]*?)(?:\[/\1\]|(?=\[(?:GIRL|NPC)\b)|\Z)', re.I)
-_STRAY = re.compile(r'\[/?(?:GIRL|NPC)(?:\s*:[^\]\n]*)?\]', re.I)
+# V3.101.2: GLM writes «[ GIRL ]», «[/ GIRL]», «[npc : Коля]» — spaces and case are tolerated
+_TAG = re.compile(r'\[\s*(GIRL|NPC)\s*(?::\s*([^\]\n]{1,40}?))?\s*\]([\s\S]*?)'
+                  r'(?:\[\s*/\s*\1\s*\]|(?=\[\s*(?:GIRL|NPC)\b)|\Z)', re.I)
+_STRAY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b[^\]\n]{0,44}\]', re.I)
+_ANY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b', re.I)
 
 
 def _npc_clean(text: str) -> str:
@@ -63,7 +66,7 @@ def _npc_clean(text: str) -> str:
 def split(raw: str) -> tuple[str, list[dict]]:
     """(her text, [{'name', 'text', 'pos': 'before'|'after'}]). No tags at all → the whole answer is hers."""
     raw = raw or ''
-    if not re.search(r'\[(?:GIRL|NPC)\b', raw, re.I):
+    if not _ANY.search(raw):
         return raw, []
     girl, npcs, seen_girl = [], [], False
     for m in _TAG.finditer(raw):
@@ -79,8 +82,15 @@ def split(raw: str) -> tuple[str, list[dict]]:
                              'pos': 'after' if seen_girl else 'before'})
     her = '\n\n'.join(g for g in girl if g)
     if not her:   # tags but no hers: keep what is outside of the NPC blocks
-        her = _STRAY.sub('', re.sub(r'\[NPC[^\]]*\][\s\S]*?(?:\[/NPC\]|\Z)', '', raw, flags=re.I)).strip()
+        her = _STRAY.sub('', re.sub(r'\[\s*NPC[^\]]*\][\s\S]*?(?:\[\s*/\s*NPC\s*\]|\Z)', '', raw, flags=re.I)).strip()
     return her, npcs
+
+
+def strip_tags(text: str) -> str:
+    """Last guard: no [GIRL]/[NPC] marker ever reaches a bubble, the DB or the voice."""
+    if not text or not _ANY.search(text):
+        return text
+    return re.sub(r'[ \t]{2,}', ' ', _STRAY.sub('', text)).strip()
 
 
 def history_line(name: str | None, text: str) -> str:

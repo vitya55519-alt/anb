@@ -382,6 +382,8 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     answer = re.sub(r"\n{3,}", "\n\n", answer)
     # V3.73.4: the one exit point — no КАДР:/СЦЕНА: line reaches a bubble, the DB or the voice
     from services.output_sanitizer import is_blank, strip_service_tags
+    from services.npc_lines import strip_tags as _npc_strip
+    answer = _npc_strip(answer)
     cleaned = strip_service_tags(answer)
     return '' if ((_had_tags or cleaned != answer.strip()) and is_blank(cleaned)) else cleaned
 
@@ -503,7 +505,8 @@ def thought_block(text: str) -> str:
 def message_block(text: str) -> str:
     """What he reads as her message — and the ONLY text that may reach TTS:
     «В TTS (озвучку) этот блок НЕ передавать»."""
-    return _blocks(text or '')[2]
+    from services.npc_lines import strip_tags as _npc_strip
+    return _npc_strip(_blocks(text or '')[2])
 
 
 def draft_block(text: str) -> str:
