@@ -35,7 +35,8 @@ EXTRA_BODY = {'chat_template_kwargs': {'enable_thinking': False, 'thinking': Fal
 TTS_SETTING = 'arliai_tts'
 TEMPERATURE = 0.8
 TOP_P = 0.9
-FREQUENCY_PENALTY = 0.05
+FREQUENCY_PENALTY = 0.25   # V3.100.0: 0.05 let GLM loop on one action and phrase
+PRESENCE_PENALTY = 0.2
 ATTEMPTS = 1              # V3.93.0: 429 / 503 overflow straight to the fallback, nobody waits for a retry
 RETRY_PAUSE = 1.5
 RETRY_STATUSES = (429, 503)
@@ -329,7 +330,8 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
     if not key:
         raise RuntimeError('Arli AI: no key')
     kwargs = {'model': model(), 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
-              'temperature': TEMPERATURE, 'top_p': TOP_P, 'frequency_penalty': FREQUENCY_PENALTY}
+              'temperature': TEMPERATURE, 'top_p': TOP_P, 'frequency_penalty': FREQUENCY_PENALTY,
+              'presence_penalty': PRESENCE_PENALTY}
     if thinking_off:
         kwargs['extra_body'] = dict(EXTRA_BODY)
     if stop:

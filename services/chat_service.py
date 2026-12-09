@@ -973,6 +973,26 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     premium = is_premium(user_id)
     memories = get_memories(db_user_id, character_id, 40 if premium else 14)
     history = get_recent_messages(db_user_id, character_id, min(HISTORY_TURNS_IN_PROMPT, scene_memory.WINDOW))
+    # V3.100.0: an active world starts a new scene — the everyday messages before it don't pull the plot back;
+    # a fresh «Характер» switch trims the history so the old tone isn't copied.
+    _world_early, _switch = None, False
+    try:
+        from services import my_world as _mw0
+        _world_early = _mw0.get_world(user_id, character_id)
+        _ws = (_world_early or {}).get('started_at')
+        if _ws:
+            history = [m for m in history if getattr(m, 'created_at', None) is None or m.created_at >= _ws]
+    except Exception:
+        _logger.warning('world history cut failed user=%s', user_id, exc_info=True)
+    try:
+        from services import personality_override as _po0
+        _po_at = _po0.changed_at(character_id, user_id)
+        if _po_at and sum(1 for m in history if m.role == 'assistant'
+                          and getattr(m, 'created_at', None) and m.created_at > _po_at) < 3:
+            _switch = True
+            history = history[-8:]
+    except Exception:
+        _logger.warning('persona switch check failed user=%s', user_id, exc_info=True)
     # V3.141.0: owner ТЗ (Фаза 2, Задача 1) — the 5th/7th message of a new
     # non-Premium user's first dialog is scripted: a prepared line + one
     # pre-saved selfie, no LLM call at all (zero credits). Once per user.
@@ -1320,6 +1340,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 system = system + '\n\n' + _hook
         except Exception:
             _logger.warning('d1 hook failed user=%s', user_id, exc_info=True)
+    if _world_early:
+        try:
+            system = _mw0.top_block(_world_early) + '\n\n' + system
+        except Exception:
+            _logger.warning('world top block failed user=%s', user_id, exc_info=True)
     messages = [{"role": "system", "content": system}]
     # V3.167.9: её запасные фразы в промпт не идут — в них диалог и застревал.
     for m in history:
@@ -1532,8 +1557,18 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _logger.exception('mood block failed')
     messages.append({'role': 'system', 'content': CONSISTENCY_BLOCK})
     _sd = _style_directive(user_id, character_id)
+    if _switch:
+        try:
+            _sd = _po0.switch_directive(character_id, user_id) or _sd
+        except Exception:
+            pass
     if _sd:
         messages.append({'role': 'system', 'content': _sd})
+    if _world_early:
+        try:
+            messages.append({'role': 'system', 'content': _mw0.reminder(_world_early)})
+        except Exception:
+            pass
     messages.append({"role": "user", "content": user_text})
     # V3.81.0: one-turn lines for the request only (never saved): the Romance stop-border
     # on a blunt 18+ request, and «don't use his name» when her last replies had it.
