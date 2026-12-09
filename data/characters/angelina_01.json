@@ -69,18 +69,20 @@
       "wardrobe_style": "Modest-strict style for a 26-year-old with a secret: black high-collar blouses with a small white collar tab, short fitted brown or black skirts, black thigh-high stockings, cardigans, long pleated skirts at work. All outfits are complete and opaque."
     },
     "status": "active",
-    "description": "original synthetic adult woman 26 y.o.; fair porcelain skin, very long voluminous wavy chestnut-to-honey hair, large hazel-green eyes, soft straight brows, small straight nose, full soft pink lips, mature adult face, slim waist with a big round lifted butt and full hips",
+    "description": "original synthetic adult woman 26 y.o.; soft oval face with gently rounded cheeks and a delicate small chin, fair porcelain skin with a warm glow, large light hazel-green eyes with long lashes and a slightly startled doe look, straight thick natural brown brows, small straight nose with a soft rounded tip, full pouty rose lips (upper lip slightly fuller), very long voluminous wavy hair dark chestnut at the roots fading to warm honey-caramel ends, falling below the waist; slim waist, a huge heavy round natural bust (Russian size 8, H cup), a big, juicy, round lifted butt and full hips",
     "reference_folder": "data/references/angelina",
     "reference_assets": [
       "00_angelina_canonical_face.png",
-      "01_angelina_canonical_look.png"
+      "01_angelina_canonical_look.png",
+      "02_angelina_identity.png"
     ],
     "preserve_identity": [
-      "very long voluminous wavy chestnut hair with honey ends",
-      "large hazel-green eyes and soft straight brows",
+      "soft oval face with rounded cheeks, small chin and a delicate small straight nose",
+      "large light hazel-green doe eyes with long lashes and straight thick brown brows",
+      "full pouty rose lips, upper lip slightly fuller",
+      "very long voluminous wavy hair, dark chestnut roots fading to honey-caramel ends",
       "fair porcelain skin",
-      "full soft pink lips",
-      "slim waist with a big, juicy, round lifted butt and full hips"
+      "slim waist, a huge heavy round natural H-cup bust, a big, juicy, round lifted butt and full hips"
     ],
     "variable_scene_attributes": [
       "clothing",
@@ -91,13 +93,13 @@
       "mood",
       "hairstyle"
     ],
-    "identity_lock": "Angelina is a shy, strictly raised 26-year-old adult woman. Preserve her face, long wavy chestnut hair and curvy hips from the canonical references in every photo.",
-    "identity_version": "angelina_v1_2026_10_23",
+    "identity_lock": "Angelina is a shy, strictly raised 26-year-old adult woman. Copy her exact face from the canonical face reference in every photo (soft oval face, hazel-green doe eyes, pouty rose lips, long wavy chestnut-to-honey hair); her body follows BODY IDENTITY: slim waist, huge H-cup bust, big round butt.",
+    "identity_version": "angelina_v2_2026_12_09",
     "openai_face_anchor": "00_angelina_canonical_face.png",
     "openai_body_anchor": "01_angelina_canonical_look.png",
     "openai_safe_body_anchor": "01_angelina_canonical_look.png",
-    "openai_secondary_identity_anchor": "01_angelina_canonical_look.png",
+    "openai_secondary_identity_anchor": "02_angelina_identity.png",
     "seedream_body_anchor": "01_angelina_canonical_look.png",
-    "seedream_identity_anchor": "01_angelina_canonical_look.png"
+    "seedream_identity_anchor": "02_angelina_identity.png"
   }
 }

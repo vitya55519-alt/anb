@@ -39,18 +39,24 @@ RULES_HOT = (
     'принуждения; на такое одной фразой в роли уведи обратно к вам двоим.'
 )
 RULES_SOFT = (
-    'БЛИЗОСТЬ: флирт, напряжение, телесные детали намёком; откровенный 18+ только в режиме «Без цензуры».'
+    'РЕЖИМ «РОМАНТИКА» (18+ выключен): флирт, искры, подколы, напряжение, телесные детали только намёком; '
+    'теплота и близость растут с уровнем. Откровенный секс не описывай и на него не соглашайся ни на каком уровне. '
+    'На прямой секс-запрос не читай мораль и не выходи из образа: горячо подразни, разожги и кокетливо поставь '
+    'барьер — чтобы зайти так далеко, ему нужно снять запреты (режим «Без цензуры»).'
 )
 
 # what the old prompt carries and the new one keeps
 _KEEP_PARA = ('Ты — ', 'ХАРАКТЕР', 'СТИЛЬ ОБЩЕНИЯ', 'КАК ТЫ ЗВУЧИШЬ', 'ПАМЯТЬ', '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]',
-              '[АКТИВНАЯ СЦЕНА]')
+              '[АКТИВНАЯ СЦЕНА]', 'ГРАНИЦЫ РОМАНТИКИ',
+              # V3.93.0: the admin «Изменить характер» text replaces the default character — it must survive
+              'CHARACTER PERSONALITY', 'SECOND GIRL PERSONALITY')
 _KEEP_LINE = ('ТВОЙ ДЕНЬ СЕЙЧАС', 'Имя пользователя:')
 _PARA_CAP = {'Ты — ': 420, 'ХАРАКТЕР': 700, 'СТИЛЬ ОБЩЕНИЯ': 600, 'КАК ТЫ ЗВУЧИШЬ': 600, 'ПАМЯТЬ': 1400,
-             '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500}
+             '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500, 'ГРАНИЦЫ РОМАНТИКИ': 500,
+             'CHARACTER PERSONALITY': 1600, 'SECOND GIRL PERSONALITY': 900}
 # extra system messages that still matter on this route
 _KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
-                '[НЕ используй имя', '[Не повторяйся')
+                '[НЕ используй имя', '[Не повторяйся', '[РОМАНТИКА — СТОП-ГРАНИЦА', '[STYLE DIRECTIVE')
 _ANCHOR = re.compile(r'^\[Якорь образа:[^\]]*\]\s*', re.M)
 
 
@@ -102,7 +108,7 @@ def build_system(old_system: str, *, unc_on: bool) -> str:
         # trim the longest kept background piece first, never the rules or the active scene
         paras = text.split('\n\n')
         idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT)
-                   and not p.startswith('[АКТИВНАЯ СЦЕНА]')), key=lambda i: len(paras[i]), default=None)
+                   and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY'))), key=lambda i: len(paras[i]), default=None)
         if idx is None or len(paras[idx]) < 200:
             break
         paras[idx] = _clip(paras[idx], int(len(paras[idx]) * 0.7))

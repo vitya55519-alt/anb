@@ -1741,7 +1741,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         answer = await _rewrite_if_needed(messages, user_text, answer, character, duo=duo_chat)
         # V3.81.0: level 1-2 in «Романтика», a blunt 18+ request, and she still agreed: one
         # cooler retry, then her own short brush-off.
-        if _explicit_req and adaptation_level <= 2 and _rb.consent_leak(answer):
+        if _explicit_req and _rb.consent_leak(answer):   # V3.93.0: every Romance level
             _logger.warning('romance consent leak user=%s level=%s', user_id, adaptation_level)
             fixed = ''
             try:
@@ -1790,6 +1790,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if _unc_on or _arli:
         from services.output_sanitizer import strip_emoji
         answer = strip_emoji(answer)
+    if _arli:
+        from services.text_sanitizer import restore_sentence_dots
+        answer = restore_sentence_dots(answer)   # V3.93.0: «знакомство Давай» -> «знакомство. Давай»
     else:
         answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     if not behavior_kind.startswith('task'):

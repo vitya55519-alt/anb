@@ -43,7 +43,8 @@ def test_tts_toggle_mutes_only_the_owner_on_the_test_route(monkeypatch):
     store = {}
     monkeypatch.setattr(ar, '_get', lambda k: store.get(k))
     monkeypatch.setattr(ar, '_set', lambda k, v: store.__setitem__(k, v))
-    monkeypatch.setattr(ar, 'enabled_for', lambda t: int(t or 0) == ADMIN)
+    monkeypatch.setattr(ar, 'enabled_for', lambda t: True)
+    monkeypatch.setattr(ar, 'ADMIN_TELEGRAM_IDS', {ADMIN})
     assert ar.tts_on() and ar.tts_allowed_for(ADMIN)
     assert ar.toggle_tts() is False
     assert not ar.tts_allowed_for(ADMIN) and ar.tts_allowed_for(111)
@@ -53,7 +54,7 @@ def test_tts_toggle_mutes_only_the_owner_on_the_test_route(monkeypatch):
 def test_testmode_tts_command_and_voice_after_text_wiring():
     body = MAIN[MAIN.index("@dp.message(Command('testmode'))"):MAIN.index("@dp.message(Command('grant'))")]
     assert "'tts'" in body and '_ar.toggle_tts' in body
-    send = MAIN[MAIN.index("elif _voice_after_text(telegram_id):"):]
+    send = MAIN[MAIN.index("elif await asyncio.to_thread(_voice_after_text, telegram_id):"):]
     send = send[:send.index("payload.update(extra or {})")]
     assert "payload['voice_pending'] = True" in send and 'asyncio.create_task(_deferred_reply_voice(' in send
     assert "add_get('/webapp/api/chat/voice-wait', _webapp_api_chat_voice_wait)" in MAIN

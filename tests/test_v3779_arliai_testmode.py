@@ -29,6 +29,7 @@ def db(monkeypatch):
 def test_testmode_key_is_saved_and_only_the_admin_is_routed(db):
     ar._set(ar.KEY_SETTING, '')
     ar._set(ar.FLAG_SETTING, '0')
+    ar._set(ar.PROD_SETTING, '0')    # V3.93.0: prod users have their own switch (/testmode prod)
     assert not ar.enabled_for(ADMIN)
     ar.save_key('  test-key-123  ')
     ar._cache.clear()   # read back from the DB, as after a redeploy
@@ -42,7 +43,7 @@ def test_testmode_key_is_saved_and_only_the_admin_is_routed(db):
 def test_env_key_turns_it_on_by_default(db, monkeypatch):
     monkeypatch.setattr(ar, '_get', lambda k: None)
     monkeypatch.setattr(ar, 'ARLIAI_API_KEY', 'env-key')
-    assert ar.enabled_for(ADMIN) and not ar.enabled_for(USER)
+    assert ar.enabled_for(ADMIN) and ar.enabled_for(USER)   # V3.93.0: every user on Arli by default
 
 
 def test_generate_text_routes_admin_to_arli_and_users_to_prod(monkeypatch):
@@ -90,8 +91,8 @@ class _Busy(Exception):
     status_code = 429
 
 
-def test_one_request_at_a_time_and_retry_on_429(monkeypatch):
-    state = {'now': 0, 'max': 0, 'fails': 2, 'sent': None}
+def test_one_request_at_a_time_and_429_overflows(monkeypatch):
+    state = {'now': 0, 'max': 0, 'fails': 0, 'sent': None}
 
     class _Resp:
         class _C:
@@ -129,6 +130,9 @@ def test_one_request_at_a_time_and_retry_on_429(monkeypatch):
     assert kw['max_tokens'] == 400 and kw['temperature'] == 0.8 and kw['top_p'] == 0.9 and kw['frequency_penalty'] == 0.05
     assert kw['model'] == 'GLM-4.6-Derestricted-v5' and 'provider' not in kw
     assert kw['extra_body'] == {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
+    state['fails'] = 1     # V3.93.0: a 429 goes to the fallback at once, no retry inside the slot
+    with pytest.raises(ar.ArliBusy):
+        asyncio.run(ar.complete([{'role': 'user', 'content': 'c'}]))
 
 
 def test_testmode_command_is_owner_only_and_hides_the_key():

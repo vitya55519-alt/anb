@@ -99,3 +99,25 @@ def linked_name(user_name: str, memory_names: list[str]) -> str:
 def identity_line(user_name: str, real_name: str) -> str:
     return (f'Имя пользователя: {real_name} (Telegram nickname: {user_name} — это один и тот же человек, '
             f'обращайся к нему «{real_name}»).')
+
+
+# V3.93.0: GLM sometimes drops the full stop between two sentences («знакомство Давай…»), and the voice
+# reads them as one breathless line. Only words that start a sentence are trusted, so a name in the
+# middle of a phrase («люблю Сашу») is never cut off.
+_SENTENCE_STARTERS = (
+    'А', 'Ах', 'Блин', 'Боже', 'Вот', 'Всё', 'Да', 'Давай', 'Знаешь', 'Иди', 'Капец', 'Как', 'Когда', 'Ладно',
+    'Мне', 'Может', 'Мы', 'Нет', 'Ну', 'Но', 'Ой', 'Он', 'Она', 'Ох', 'Пиздец', 'Подожди', 'Пойдём', 'Потом',
+    'Просто', 'Слушай', 'Смотри', 'Так', 'Теперь', 'Только', 'Ты', 'Хочешь', 'Хочу', 'Что', 'Это', 'Я',
+)
+_MISSING_DOT = re.compile(r'(?<![А-Яа-яЁё])([а-яё]+)(\s+)(' + '|'.join(_SENTENCE_STARTERS) + r')(?=[\s,!?.…]|$)')
+_GLUE_WORDS = frozenset('и а но что как если когда ведь ну да же ли то не ни или чтобы потому чем где кто '
+                        'раз пока хотя зато тоже также вот так'.split())
+
+
+def restore_sentence_dots(text: str) -> str:
+    """«знакомство Давай» -> «знакомство. Давай»: the voice makes its pause again."""
+    def _fix(m):
+        if m.group(1) in _GLUE_WORDS:
+            return m.group(0)
+        return m.group(1) + '.' + m.group(2) + m.group(3)
+    return _MISSING_DOT.sub(_fix, text or '')

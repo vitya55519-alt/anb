@@ -30,3 +30,15 @@ def test_trio_gets_big_round_butt_in_body_and_lock():
 def test_trio_has_seven_plots_each():
     for cid in TRIO:
         assert len(PLOTS[cid]) == 7
+
+
+def test_angelina_matches_her_photo_and_has_an_h_cup():
+    import json
+    from PIL import Image
+    from services import photo_service as ps
+    d = json.load(open('data/characters/angelina_01.json', encoding='utf-8'))['visual_identity']
+    assert 'H cup' in ps.BODY_SPECS['angelina_01'] and 'H cup' in d['description']
+    assert d['seedream_identity_anchor'] == '02_angelina_identity.png'
+    assert 'BUST LOCK: her bust is exactly H cup' in ps.bust_lock_line('angelina_01')
+    for name, side in (('00_angelina_canonical_face.png', 700), ('02_angelina_identity.png', 1000)):
+        assert max(Image.open(f'data/references/angelina/{name}').size) >= side

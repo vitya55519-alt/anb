@@ -4474,7 +4474,11 @@ async function loadLeaderboard() {
 
 // ── V3.35.0: in-app chat — tap a card, the dialog opens ───────────────────
 let CHAT = null;
-let chatBusy = false;
+// V3.93.0: «busy» belongs to one chat — he can write to another girl while this one answers.
+const chatBusySet = new Set();
+function chatBusyNow() { return !!CHAT && chatBusySet.has(CHAT.id); }
+function chatBusyOn() { const id = CHAT ? CHAT.id : ''; chatBusySet.add(id); return id; }
+function chatBusyOff(id) { chatBusySet.delete(id); }
 
 function openCharacter(el) {
   const status = el.dataset.status;
@@ -5935,28 +5939,70 @@ async function choosePersona(characterId, style) {
   }
 }
 
-async function sendChat(retryText, eventAction) {
-  if (!CHAT || chatBusy) return;
+// V3.93.0: two quick lines in a row go to her as one turn. A typed line waits 0.7 s (2 s while he keeps
+// typing) and anything he sends while she is still answering joins the next turn — per chat.
+const CHAT_MERGE_IDLE_MS = 700, CHAT_MERGE_TYPING_MS = 2000;
+const chatMerge = {};
+function armChatMerge(id, ms) {
+  const q = chatMerge[id]; if (!q) return;
+  clearTimeout(q.timer);
+  q.timer = setTimeout(() => flushChatMerge(id), ms);
+}
+function flushChatMerge(id) {
+  const q = chatMerge[id]; if (!q) return;
+  if (chatBusySet.has(id)) { armChatMerge(id, 500); return; }
+  delete chatMerge[id];
+  sendChat(q.texts.join('\n'), undefined, { shown: true, chatId: id });
+}
+function queueChatText(text) {
+  const id = CHAT.id;
+  const q = chatMerge[id] || (chatMerge[id] = { texts: [], timer: null });
+  q.texts.push(text);
+  const box = document.getElementById('chatMsgs');
+  const empty = box.querySelector('.chat-empty'); if (empty) empty.remove();
+  const hints = document.getElementById('chatHints'); if (hints) hints.remove();
+  box.insertAdjacentHTML('beforeend', chatBubble('user', text, null));
+  box.scrollTop = box.scrollHeight;
+  armChatMerge(id, CHAT_MERGE_IDLE_MS);
+}
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'chatText' && CHAT && chatMerge[CHAT.id]) armChatMerge(CHAT.id, CHAT_MERGE_TYPING_MS);
+});
+
+async function sendChat(retryText, eventAction, opts) {
+  opts = opts || {};
+  if (!CHAT) return;
+  if (sameChat(opts.chatId)) { const hints = document.getElementById('chatHints'); if (hints) hints.remove(); }
   const input = document.getElementById('chatText');
-  const text = (typeof retryText === 'string' ? retryText : input.value).trim();
+  if (typeof retryText !== 'string' && !eventAction) {
+    const typed = (input.value || '').trim();
+    if (!typed) return;
+    if (!tg.initData) { toast(L.auth_short); return; }
+    input.value = '';
+    syncSendBtn();
+    queueChatText(typed);
+    return;
+  }
+  const chatId = opts.chatId || CHAT.id;
+  if (chatBusySet.has(chatId)) return;
+  const text = String(retryText || '').trim();
   if (!text) return;
   if (!tg.initData) { toast(L.auth_short); return; }
-  chatBusy = true;
-  // V3.166.10: этот ответ принадлежит диалогу, в котором он ушёл, а не тому
-  // экрану, который будет открыт через пару секунд.
-  const chatId = CHAT.id;
-  if (typeof retryText !== 'string') input.value = '';
+  chatBusySet.add(chatId);
+  const _busyId = chatId;
+  const here = () => sameChat(chatId);
   syncSendBtn();
-  const hints = document.getElementById('chatHints'); if (hints) hints.remove();
   // ТЗ V3.167.3 §3: он написал — первый ход сыгран, она больше не дописывает.
   stopOpenerFollowPoll();
   const box = document.getElementById('chatMsgs');
-  const empty = box.querySelector('.chat-empty');
-  if (empty) empty.remove();
-  box.insertAdjacentHTML('beforeend', chatBubble('user', text, null));
-  box.insertAdjacentHTML('beforeend', `<div class="typing" id="chatTyping">${esc(CHAT.name)} ${esc(L.typing_now)}</div>`);
-  box.scrollTop = box.scrollHeight;
-  const sub = document.getElementById('chatSub');
+  if (here()) {
+    const empty = box.querySelector('.chat-empty');
+    if (empty) empty.remove();
+    if (!opts.shown) box.insertAdjacentHTML('beforeend', chatBubble('user', text, null));
+    box.insertAdjacentHTML('beforeend', `<div class="typing" id="chatTyping" data-chat="${esc(chatId)}">${esc(CHAT.name)} ${esc(L.typing_now)}</div>`);
+    box.scrollTop = box.scrollHeight;
+  }
+  const sub = here() ? document.getElementById('chatSub') : null;
   const subWas = sub ? sub.textContent : '';
   if (sub) sub.textContent = L.typing_now;
   try {
@@ -5976,7 +6022,7 @@ async function sendChat(retryText, eventAction) {
       if (sub) sub.textContent = chatSubText();
       // V3.71.7: «уснула» — her promise for tomorrow morning goes under the card.
       const lj = await r.json().catch(() => ({}));
-      if (lj && lj.sleep_hook) {
+      if (lj && lj.sleep_hook && here()) {
         box.insertAdjacentHTML('beforeend', chatBubble('assistant', lj.sleep_hook, null));
         box.scrollTop = box.scrollHeight;
       }
@@ -5998,10 +6044,10 @@ async function sendChat(retryText, eventAction) {
     toast(L.reply_err);
   } finally {
     const typing = document.getElementById('chatTyping');
-    if (typing) typing.remove();
-    if (sub) sub.textContent = chatSubText();
-    chatBusy = false;
-    input.focus();
+    if (typing && typing.dataset.chat === chatId) typing.remove();
+    if (sub && here()) sub.textContent = chatSubText();
+    chatBusyOff(_busyId);
+    if (here()) input.focus();
   }
 }
 
@@ -6306,7 +6352,7 @@ function micUp() {
 }
 
 async function startChatVoice() {
-  if (!CHAT || chatBusy) return;
+  if (!CHAT || chatBusyNow()) return;
   if (!tg.initData) { toast(L.auth_short); return; }
   let stream;
   try {
@@ -6348,8 +6394,8 @@ async function startChatVoice() {
 }
 
 async function sendChatVoice(blob, secs) {
-  if (!CHAT || chatBusy) return;
-  chatBusy = true;
+  if (!CHAT || chatBusyNow()) return;
+  const _busyId = chatBusyOn();
   const box = document.getElementById('chatMsgs');
   const empty = box.querySelector('.chat-empty');
   if (empty) empty.remove();
@@ -6387,7 +6433,7 @@ async function sendChatVoice(blob, secs) {
   } finally {
     const typing = document.getElementById('chatTyping');
     if (typing) typing.remove();
-    chatBusy = false;
+    chatBusyOff(_busyId);
   }
 }
 
@@ -6413,11 +6459,11 @@ function shrinkImage(file) {
 async function sendChatPhoto(file) {
   // V3.57.0: he sends a photo (a selfie) — she looks at it and answers in text.
   // V3.96.0: back on the owner's ask; the text in the field rides as a caption.
-  if (!CHAT || chatBusy) return;
+  if (!CHAT || chatBusyNow()) return;
   if (!tg.initData) { toast(L.auth_short); return; }
   if (!/^image\//.test(file.type || 'image/jpeg')) { toast(L.attach_err); return; }
   if (file.size > 25 * 1024 * 1024) { toast(L.attach_big); return; }
-  chatBusy = true;
+  const _busyId = chatBusyOn();
   const input = document.getElementById('chatText');
   const caption = input.value.trim().slice(0, 300);
   input.value = ''; syncSendBtn();
@@ -6454,7 +6500,7 @@ async function sendChatPhoto(file) {
   } finally {
     const typing = document.getElementById('chatTyping');
     if (typing) typing.remove();
-    chatBusy = false;
+    chatBusyOff(_busyId);
   }
 }
 
@@ -6733,7 +6779,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('click', async e => {
   const b = e.target && e.target.closest ? e.target.closest('[data-event-message]') : null;
-  if (!b || !CHAT || chatBusy) return;
+  if (!b || !CHAT || chatBusyNow()) return;
   e.stopPropagation();
   const row = b.closest('.event-actions');
   if (await sendChat(b.dataset.eventText, {
@@ -10531,7 +10577,7 @@ document.getElementById('recCancel').addEventListener('click', cancelChatVoice);
 document.getElementById('chatAttach').addEventListener('click', () => document.getElementById('chatFileIn').click());
 // V3.75.8: «📸 Фото этой сцены» — one tap, no menus: the server reads the last messages and draws what is happening now.
 document.getElementById('sceneShot').addEventListener('click', () => {
-  if (!CHAT || chatBusy) return;
+  if (!CHAT || chatBusyNow()) return;
   toast(LANG === 'en' ? 'Making a photo of your scene...' : 'Делаю фото по твоей сцене...');
   sendChat(LANG === 'en' ? 'Send a photo of this scene' : 'Скинь фото этой сцены');
 });

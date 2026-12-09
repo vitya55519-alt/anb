@@ -1462,7 +1462,7 @@ BODY_SPECS = {
     'ivy_01': 'a curvy hourglass build with a narrow waist and full hips and a full bust (Russian size 4)',
     'lexi_01': 'a curvy hourglass build with a narrow waist, full hips and a huge, round, full, high bust with deep cleavage that visibly fills and stretches her top, as big as Milana and clearly larger than in the reference photo (Russian size 9, J cup)',
     'karina_01': 'a very curvy hourglass build with a narrow waist, full round hips and an enormous, lush, heavy natural-looking bust with deep cleavage (Russian size 9, J cup)',
-    'angelina_01': 'a slim-waisted curvy build with full hips, a big, juicy, round, high lifted butt and a medium full natural bust (Russian size 3, C cup)',
+    'angelina_01': 'a voluptuous hourglass build with a slim waist, a huge, heavy, round natural bust (Russian size 8, H cup), full hips and a big, juicy, round, high lifted butt',
     'sabina_01': 'a toned athletic hourglass build with a narrow waist, wide hips, a big, juicy, round, high gym-built bubble butt and a large full natural bust (Russian size 5, E cup)',
     'snezhana_01': 'a very voluptuous hourglass build with a narrow waist, wide hips, thick thighs, a big, juicy, round, high butt and a huge, perfectly round, high and firm augmented silicone bust (Russian size 8, H cup)',
 }
@@ -1525,6 +1525,8 @@ BUST_VISUALS = {
     'D cup': 'large round lifted breasts — clearly bigger than average and obvious in any outfit, but not huge',
     'E cup': 'very large round lifted breasts (big implants) — the most prominent feature of her figure in any outfit, never small or medium',
     'F cup': 'huge heavy round breasts (very big implants) — enormous, the first thing anyone sees, far bigger than her head, never medium or merely large',
+    # V3.93.0 (owner): Ангелина — natural H cup
+    'H cup': 'enormous heavy round natural breasts with a soft natural sag — massive, the dominant feature of her slim figure, far bigger than her head, never medium, large or merely big',
 }
 
 
