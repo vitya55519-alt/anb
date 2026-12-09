@@ -108,6 +108,12 @@ def crop_lower_body(prompt: str) -> str:
 FULL_BODY_LINE = 'FULL-BODY FRAME: full-body shot, standing upright or sitting naturally on a chair, two arms only, natural proportions.'
 
 
+import contextvars as _cv
+TRYON_OUTFIT: _cv.ContextVar = _cv.ContextVar('tryon_outfit', default='')
+TRYON_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'OUTFIT FIT:', 'BASE TIER', 'TIER EXCLUSIONS',
+              'RELATIONSHIP VISUAL PROGRESSION:', 'CAMERA/POSE:', 'Mainstream general-audience', 'WARDROBE:')
+
+
 def finalize(prompt: str) -> str:
     try:
         t = prompt or ''
@@ -142,6 +148,19 @@ def finalize(prompt: str) -> str:
                     t = t.rstrip() + '\n' + _pos
         except Exception:
             extra_neg = ''
+        try:
+            # V3.99.0 (owner: «сексуальная одежда одета как бабка»): the try-on of a bought outfit (the regular
+            # wardrobe or a «Мой мир» one). The going-out scene, the winter season, the public dress code and the
+            # level outfit drew a coat, scarf, tights and a bag over it; they leave, and the outfit is the first line.
+            from services import my_world as _mw2
+            _ov = TRYON_OUTFIT.get() or (( _mw2.OVERRIDE.get() or {}).get('outfit') if _mw2.WORLD_CTX.get() else '')
+            if _ov and 'WARDROBE TRY-ON' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
+                t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP))
+                t = (f'WARDROBE TRY-ON (overrides every other clothing line): she wears exactly this and nothing over it: {_ov}. '
+                     'No coat, no jacket unless named, no scarf, no tights unless named, no bag, no winter layers. '
+                     'Full-body photo indoors at her place, a confident sexy pose that shows the outfit and her figure.\n') + t
+        except Exception:
+            pass
         try:
             from services import photo_looks
             _look = photo_looks.LOOK_CTX.get()

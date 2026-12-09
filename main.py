@@ -22650,6 +22650,9 @@ async def _deliver_wardrobe_photo(telegram_id: int, character_id: str, uid: int,
         req = PhotoRequest(scene=item.tryon, accessory=item.prompt)
     else:
         req = PhotoRequest(scene='home')  # room things come in through photo_overrides
+    if item.kind in ('wear', 'adult'):
+        from services.seedream_prompt import TRYON_OUTFIT
+        TRYON_OUTFIT.set(item.prompt)   # V3.99.0: the bought thing beats season, scene and level outfits
     try:
         data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, req)
     except Exception as exc:
