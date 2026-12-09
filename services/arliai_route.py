@@ -24,7 +24,10 @@ PURPOSES = frozenset({'dialogue'})
 MAX_TOKENS = 350          # thinking off: 2–4 live phrases fit with room
 MAX_TOKENS_CAP = 600      # a draft turn (erased draft + message) may ask a bit more
 # DeepSeek thinks before every answer by default (5–10 s); vLLM reads the flag from chat_template_kwargs
-EXTRA_BODY = {'chat_template_kwargs': {'enable_thinking': False}, 'enable_thinking': False}
+# V3.78.2: Arli reads the switch only inside chat_template_kwargs (a root-level key is ignored);
+# «thinking» is the DeepSeek V3.1+ template name, «enable_thinking» the Qwen-style one
+EXTRA_BODY = {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
+TTS_SETTING = 'arliai_tts'
 TEMPERATURE = 0.75
 FREQUENCY_PENALTY = 0.05
 ATTEMPTS = 3
@@ -41,11 +44,49 @@ _clients: dict[str, object] = {}
 LAST: dict = {}
 
 
-def note(ok: bool, detail: str = '', purpose: str = '') -> None:
+LAST_TTS: dict = {}
+
+
+def usage_of(raw) -> tuple[int, int]:
+    """(prompt tokens, completion tokens) of a response; zeros when the server sent no usage."""
+    u = getattr(raw, 'usage', None)
+    try:
+        return int(getattr(u, 'prompt_tokens', 0) or 0), int(getattr(u, 'completion_tokens', 0) or 0)
+    except (TypeError, ValueError):
+        return 0, 0
+
+
+def note(ok: bool, detail: str = '', purpose: str = '', *, seconds: float | None = None, raw=None) -> None:
     import datetime as _dt
     LAST.clear()
     LAST.update(ok=ok, detail=(detail or '')[:300], purpose=purpose,
                 at=_dt.datetime.now(_dt.timezone.utc).strftime('%H:%M:%S UTC'))
+    if seconds is not None:
+        LAST['seconds'] = round(float(seconds), 1)
+    if raw is not None:
+        LAST['tok_in'], LAST['tok_out'] = usage_of(raw)
+    LAST_TTS.clear()          # a new turn: its voice timing comes later
+
+
+def note_tts(seconds: float, ok: bool = True) -> None:
+    LAST_TTS.clear()
+    LAST_TTS.update(seconds=round(float(seconds), 1), ok=bool(ok))
+
+
+def timing_line() -> str:
+    """«LLM: 1.8 сек (tokens: 1650/74) | TTS: 3.1 сек» — the owner sees which part is slow."""
+    if 'seconds' not in LAST:
+        return ''
+    llm = f"LLM: {LAST['seconds']:.1f} сек"
+    if LAST.get('tok_in') or LAST.get('tok_out'):
+        llm += f" (tokens: {LAST.get('tok_in', 0)}/{LAST.get('tok_out', 0)})"
+    if not tts_on():
+        tts = 'TTS: выключен'
+    elif LAST_TTS:
+        tts = f"TTS: {LAST_TTS['seconds']:.1f} сек" + ('' if LAST_TTS.get('ok') else ' (ошибка)')
+    else:
+        tts = 'TTS: —'
+    return f'{llm} | {tts}'
 
 _THINK = re.compile(r'<think(?:ing)?>[\s\S]*?(?:</think(?:ing)?>|$)', re.I)
 _LONE_CLOSE = re.compile(r'\A[\s\S]*?</think(?:ing)?>', re.I)
@@ -122,6 +163,25 @@ def toggle() -> bool:
     return new
 
 
+def tts_on() -> bool:
+    """/testmode tts: voice notes on the owner's test route (on by default)."""
+    return _get(TTS_SETTING) != '0'
+
+
+def toggle_tts() -> bool:
+    new = not tts_on()
+    _set(TTS_SETTING, '1' if new else '0')
+    return new
+
+
+def tts_allowed_for(telegram_id) -> bool:
+    """False only for the owner on the test route with /testmode tts switched off."""
+    try:
+        return not (enabled_for(telegram_id) and not tts_on())
+    except Exception:
+        return True
+
+
 def status_text() -> str:
     if enabled():
         return f'Тестовый режим: Arli AI ({ARLIAI_MODEL}) включён для админа.'
@@ -133,7 +193,8 @@ def last_text() -> str:
     if not LAST:
         return 'Запросов в Arli с последнего деплоя ещё не было.'
     if LAST.get('ok'):
-        return f"Последний запрос в Arli: ОК, {LAST.get('at')}, {LAST.get('detail')}."
+        line = timing_line()
+        return f"Последний запрос в Arli: ОК, {LAST.get('at')}, {LAST.get('detail')}." + (f'\n{line}' if line else '')
     return (f"Последний запрос в Arli: ОШИБКА, {LAST.get('at')}: {LAST.get('detail')}. "
             'Этот ход ушёл в MiniMax.')
 
@@ -150,8 +211,11 @@ async def ping() -> str:
         msg = f'{type(exc).__name__}: {str(exc)[:300]}'
         note(False, msg, 'ping')
         return f'Arli AI ({ARLIAI_MODEL}) не ответил: {msg}'
-    note(True, f'{_t.monotonic() - t0:.1f} с, ping', 'ping')
-    return f'Arli AI ({ARLIAI_MODEL}) отвечает за {_t.monotonic() - t0:.1f} с: «{(text or "(пусто)")[:200]}»'
+    took = _t.monotonic() - t0
+    note(True, f'{took:.1f} с, ping', 'ping', seconds=took, raw=_r)
+    tin, tout = usage_of(_r)
+    return (f'Arli AI ({ARLIAI_MODEL}): LLM: {took:.1f} сек (tokens: {tin}/{tout}) | '
+            f'TTS: {"включён" if tts_on() else "выключен"}\nОтвет: «{(text or "(пусто)")[:200]}»')
 
 
 

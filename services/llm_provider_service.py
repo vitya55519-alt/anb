@@ -265,7 +265,8 @@ async def generate_text(
                 if a_text:
                     logger.info('LLM ok provider=arliai model=%s purpose=%s len=%d %.1fs', arliai_route.ARLIAI_MODEL,
                                 purpose, len(a_text), time.monotonic() - _started)
-                    arliai_route.note(True, f'{purpose}, {time.monotonic() - _started:.1f} с, {len(a_text)} знаков', purpose)
+                    arliai_route.note(True, f'{purpose}, {len(a_text)} знаков', purpose,
+                                      seconds=time.monotonic() - _started, raw=a_raw)
                     return LLMResult(a_text, 'arliai', arliai_route.ARLIAI_MODEL, a_done)
                 errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): empty text')
             except Exception as exc:

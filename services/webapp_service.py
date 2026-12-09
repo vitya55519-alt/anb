@@ -1274,6 +1274,26 @@ def chat_reply_message_id(db_user_id: int, character_id: str, content: str,
     return None
 
 
+def attach_reply_voice(db_user_id: int, character_id: str, message_id: int, voice_url: str) -> bool:
+    """V3.78.2: a voice note synthesized after the text went out joins its own stored reply."""
+    with SessionLocal() as session:
+        row = session.get(Message, int(message_id))
+        if (not row or row.user_id != db_user_id or row.character_id != character_id
+                or row.role != 'assistant' or row.media_url):
+            return False
+        row.media_kind, row.media_url = 'voice', voice_url
+        session.commit()
+        return True
+
+
+def reply_voice_url(db_user_id: int, message_id: int) -> str | None:
+    with SessionLocal() as session:
+        row = session.get(Message, int(message_id))
+        if not row or row.user_id != db_user_id or row.media_kind != 'voice':
+            return None
+        return row.media_url or None
+
+
 def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, opened: bool = False) -> list[dict]:
     """V3.35.0: recent dialog rows for the Mini App chat view (oldest first).
 
