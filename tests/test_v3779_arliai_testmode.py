@@ -36,7 +36,7 @@ def test_testmode_key_is_saved_and_only_the_admin_is_routed(db):
     assert ar.enabled_for(ADMIN) and not ar.enabled_for(USER) and not ar.enabled_for(0)
     assert ar.toggle() is False and not ar.enabled_for(ADMIN)
     assert 'выключен' in ar.status_text()
-    assert ar.toggle() is True and 'DeepSeek-V4.1-Flash-1017' in ar.status_text()
+    assert ar.toggle() is True and 'GLM-4.6-Derestricted-v5' in ar.status_text()
 
 
 def test_env_key_turns_it_on_by_default(db, monkeypatch):
@@ -126,8 +126,8 @@ def test_one_request_at_a_time_and_retry_on_429(monkeypatch):
     out = asyncio.run(both())
     assert [o[0] for o in out] == ['ок', 'ок'] and state['max'] == 1
     kw = state['sent']
-    assert kw['max_tokens'] == 350 and kw['temperature'] == 0.75 and kw['frequency_penalty'] == 0.05
-    assert kw['model'] == 'DeepSeek-V4.1-Flash-1017' and 'provider' not in kw
+    assert kw['max_tokens'] == 400 and kw['temperature'] == 0.8 and kw['top_p'] == 0.9 and kw['frequency_penalty'] == 0.05
+    assert kw['model'] == 'GLM-4.6-Derestricted-v5' and 'provider' not in kw
     assert kw['extra_body'] == {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
 
 
@@ -164,3 +164,19 @@ def test_status_and_ping_report_the_real_result(monkeypatch):
     assert '«привет»' in asyncio.run(ar.ping()) and ar.LAST['ok']
     body = MAIN[MAIN.index("@dp.message(Command('testmode'))"):MAIN.index("@dp.message(Command('grant'))")]
     assert "'status'" in body and "'ping'" in body and '_ar.last_text()' in body
+
+
+def test_testmode_model_switches_and_survives_a_redeploy(db):
+    ar._set(ar.MODEL_SETTING, '')
+    assert ar.model() == 'GLM-4.6-Derestricted-v5'
+    assert ar.set_model('deepseek-v4.1-flash-1017') == 'DeepSeek-V4.1-Flash-1017'
+    ar._cache.clear()
+    assert ar.model() == 'DeepSeek-V4.1-Flash-1017'
+    ar.save_key('k')
+    assert 'DeepSeek-V4.1-Flash-1017' in ar.status_text()
+    ar.set_model('GLM-4.6-Derestricted-v5')
+    assert ar.model() == 'GLM-4.6-Derestricted-v5'
+    assert ar.EXTRA_BODY['chat_template_kwargs'] == {'enable_thinking': False, 'thinking': False}
+    assert ar.MAX_TOKENS == 400 and ar.MAX_TOKENS_CAP == 650
+    src = open('main.py', encoding='utf-8').read()
+    assert "/testmode model <имя>" in src and '_ar.set_model' in src

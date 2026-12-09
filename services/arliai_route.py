@@ -18,17 +18,20 @@ logger = logging.getLogger(__name__)
 
 KEY_SETTING = 'arliai_api_key'
 FLAG_SETTING = 'arliai_enabled'
+MODEL_SETTING = 'arliai_model'   # V3.78.4: /testmode model <name>
+KNOWN_MODELS = ('GLM-4.6-Derestricted-v5', 'DeepSeek-V4.1-Flash-1017')
 # Text calls of a chat turn; aux helpers (memory, scene digest) stay on prod so they never queue behind the reply.
 # V3.78.0: only his live dialogue — background jobs never take the single Arli slot
 PURPOSES = frozenset({'dialogue'})
-MAX_TOKENS = 350          # thinking off: 2–4 live phrases fit with room
-MAX_TOKENS_CAP = 600      # a draft turn (erased draft + message) may ask a bit more
+MAX_TOKENS = 400          # thinking off: 2–4 live phrases fit with room
+MAX_TOKENS_CAP = 650      # a draft turn (erased draft + message) may ask a bit more
 # DeepSeek thinks before every answer by default (5–10 s); vLLM reads the flag from chat_template_kwargs
 # V3.78.2: Arli reads the switch only inside chat_template_kwargs (a root-level key is ignored);
 # «thinking» is the DeepSeek V3.1+ template name, «enable_thinking» the Qwen-style one
 EXTRA_BODY = {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
 TTS_SETTING = 'arliai_tts'
-TEMPERATURE = 0.75
+TEMPERATURE = 0.8
+TOP_P = 0.9
 FREQUENCY_PENALTY = 0.05
 ATTEMPTS = 3
 RETRY_PAUSE = 1.5
@@ -166,6 +169,22 @@ def enabled_for(telegram_id: int | None) -> bool:
     return bool(tid) and tid in ADMIN_TELEGRAM_IDS and enabled()
 
 
+def model() -> str:
+    """The Arli model of the test route: the owner's /testmode model choice, else config."""
+    return (_get(MODEL_SETTING) or '').strip() or ARLIAI_MODEL
+
+
+def set_model(name: str) -> str:
+    """Save the model name; a known name is matched case-insensitively to its exact spelling."""
+    name = (name or '').strip()
+    for known in KNOWN_MODELS:
+        if known.lower() == name.lower():
+            name = known
+            break
+    _set(MODEL_SETTING, name)
+    return name
+
+
 def save_key(key: str) -> None:
     _set(KEY_SETTING, key.strip())
     _set(FLAG_SETTING, '1')
@@ -201,9 +220,10 @@ def tts_allowed_for(telegram_id) -> bool:
 
 def status_text() -> str:
     if enabled():
-        return f'Тестовый режим: Arli AI ({ARLIAI_MODEL}) включён для админа.'
+        return f'Тестовый режим: Arli AI ({model()}) включён для админа.'
     tail = '' if api_key() else ' Ключа нет: /testmode <API_KEY>.'
-    return 'Тестовый режим выключен: твои чаты на основном провайдере (MiniMax).' + tail
+    return ('Тестовый режим выключен: твои чаты на основном провайдере (MiniMax).' + tail
+            + f'\nМодель Arli: {model()}')
 
 
 def last_text() -> str:
@@ -242,7 +262,7 @@ async def ping() -> str:
     if not api_key():
         return 'Ключа нет: /testmode <API_KEY>.'
     first = await _ping_once(True)
-    lines = [f'Arli AI ({ARLIAI_MODEL}), таймаут {TIMEOUT_SECONDS:.0f} сек:', first]
+    lines = [f'Arli AI ({model()}), таймаут {TIMEOUT_SECONDS:.0f} сек:', first]
     if 'нет ответа' in first or 'скрытые размышления: 0)' not in first:
         lines.append(await _ping_once(False))
     lines.append(f'TTS: {"включён" if tts_on() else "выключен"}')
@@ -277,8 +297,8 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
     key = api_key()
     if not key:
         raise RuntimeError('Arli AI: no key')
-    kwargs = {'model': ARLIAI_MODEL, 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
-              'temperature': TEMPERATURE, 'frequency_penalty': FREQUENCY_PENALTY}
+    kwargs = {'model': model(), 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
+              'temperature': TEMPERATURE, 'top_p': TOP_P, 'frequency_penalty': FREQUENCY_PENALTY}
     if thinking_off:
         kwargs['extra_body'] = dict(EXTRA_BODY)
     if stop:

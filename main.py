@@ -3362,6 +3362,16 @@ async def admin_testmode(message: types.Message, command: CommandObject):
     if arg.lower() in ('ping', 'пинг', 'test', 'тест'):
         await message.answer(_ar.status_text() + '\n' + await _ar.ping())
         return
+    if arg.lower().split()[0:1] in (['model'], ['модель']):
+        # V3.78.4: /testmode model <name> — switch the Arli model in a couple of seconds
+        name = arg.split(None, 1)[1].strip() if len(arg.split(None, 1)) > 1 else ''
+        if not name:
+            await message.answer(f'Модель Arli: {_ar.model()}\nСменить: /testmode model <имя>\n'
+                                 + '\n'.join(f'/testmode model {m}' for m in _ar.KNOWN_MODELS))
+            return
+        saved = await asyncio.to_thread(_ar.set_model, name)
+        await message.answer(f'Модель Arli переключена: {saved}. Проверь: /testmode ping')
+        return
     if arg.lower() in ('tts', 'voice', 'голос', 'озвучка'):
         # V3.78.2: run 20–30 text turns without waiting for voice notes
         on = await asyncio.to_thread(_ar.toggle_tts)
@@ -3374,7 +3384,7 @@ async def admin_testmode(message: types.Message, command: CommandObject):
             await message.delete()   # the key does not stay in the chat history
         except Exception:
             pass
-        await message.answer(f'Ключ Arli AI сохранён, тестовый режим ({_ar.ARLIAI_MODEL}) включён для админа.')
+        await message.answer(f'Ключ Arli AI сохранён, тестовый режим ({_ar.model()}) включён для админа.')
         return
     if not _ar.api_key():
         await message.answer(_ar.status_text())

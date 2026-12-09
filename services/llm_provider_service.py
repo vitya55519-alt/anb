@@ -261,16 +261,16 @@ async def generate_text(
             _started = time.monotonic()
             try:
                 a_text, a_done, a_raw = await arliai_route.complete(messages, max_tokens=max_tokens, stop=stop)
-                _record_usage(purpose, 'arliai', arliai_route.ARLIAI_MODEL, a_raw)
+                _record_usage(purpose, 'arliai', arliai_route.model(), a_raw)
                 if a_text:
-                    logger.info('LLM ok provider=arliai model=%s purpose=%s len=%d %.1fs', arliai_route.ARLIAI_MODEL,
+                    logger.info('LLM ok provider=arliai model=%s purpose=%s len=%d %.1fs', arliai_route.model(),
                                 purpose, len(a_text), time.monotonic() - _started)
                     arliai_route.note(True, f'{purpose}, {len(a_text)} знаков', purpose,
                                       seconds=time.monotonic() - _started, raw=a_raw)
-                    return LLMResult(a_text, 'arliai', arliai_route.ARLIAI_MODEL, a_done)
-                errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): empty text')
+                    return LLMResult(a_text, 'arliai', arliai_route.model(), a_done)
+                errors.append(f'Arli AI({arliai_route.model()}): empty text')
             except Exception as exc:
-                errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): {type(exc).__name__}: {_safe(str(exc))}')
+                errors.append(f'Arli AI({arliai_route.model()}): {type(exc).__name__}: {_safe(str(exc))}')
             logger.warning('Arli AI fell back to prod purpose=%s %s', purpose, errors[-1])
             arliai_route.note(False, f'{errors[-1]} (через {time.monotonic() - _started:.1f} с)', purpose)
 
