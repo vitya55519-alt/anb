@@ -1011,7 +1011,7 @@ _SPICY_TIERS = (
      'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
-_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:',)
+_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON')
 
 
 def _spicy_tier(line: str) -> int:

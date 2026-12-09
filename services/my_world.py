@@ -110,7 +110,7 @@ WORLDS: dict[str, dict] = {
     },
     'zombie': {
         'emoji': '🧟', 'ru': 'Зомби-апокалипсис', 'en': 'Zombie Apocalypse', 'historical': False, 'dark': True,
-        'setting': ('a zombie apocalypse, the second winter after the outbreak: the dead city is silent, survivors hide in '
+        'setting': ('a zombie apocalypse, a hot late summer a year after the outbreak: the dead city is silent, survivors hide in '
                     'barricaded shelters, scavenge abandoned shops and pharmacies, listen to an old radio and dream of the '
                     'rumoured safe zone «Северный» behind the river; no normal city life, no money, no police'),
         'outfits': [ZOMBIE_OUTFIT,
