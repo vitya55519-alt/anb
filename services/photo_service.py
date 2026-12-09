@@ -3357,27 +3357,100 @@ def place_from_dialog(texts) -> tuple[str, str]:
     return '', ''
 
 
+# V3.94.0 (owner: «у меня вечер по Москве, а она шлёт светлый день»): the light
+# follows the real sun at the user's own clock — in December it is dark in
+# Moscow by 16:30, so «11–17 = bright day» painted night requests as noon.
+# Latitude is a rough guess from the time zone name (no geolocation needed);
+# the southern hemisphere gets its own summer.
+_TZ_LAT = (
+    ('Europe/', 55.0), ('Asia/Yekaterinburg', 56.8), ('Asia/Omsk', 55.0), ('Asia/Novosibirsk', 55.0),
+    ('Asia/Krasnoyarsk', 56.0), ('Asia/Irkutsk', 52.3), ('Asia/Yakutsk', 62.0), ('Asia/Vladivostok', 43.1),
+    ('Asia/Magadan', 59.6), ('Asia/Kamchatka', 53.0), ('Asia/Almaty', 43.2), ('Asia/Tashkent', 41.3),
+    ('Asia/Tbilisi', 41.7), ('Asia/Yerevan', 40.2), ('Asia/Baku', 40.4), ('Asia/Dubai', 25.2),
+    ('Asia/Bangkok', 13.7), ('Asia/', 35.0), ('America/Sao_Paulo', -23.5), ('America/Argentina', -34.6),
+    ('America/', 40.0), ('Australia/', -33.9), ('Pacific/Auckland', -36.8), ('Africa/', 5.0),
+)
+
+
+def _tz_latitude(tz_name: str) -> float:
+    for prefix, lat in _TZ_LAT:
+        if (tz_name or '').startswith(prefix):
+            return lat
+    return 50.0
+
+
+def sun_hours(local: datetime, tz_name: str) -> tuple[float, float]:
+    """(sunrise, sunset) as local clock hours — declination formula, solar noon ≈ 12:30."""
+    import math
+    lat = math.radians(_tz_latitude(tz_name))
+    doy = local.timetuple().tm_yday
+    decl = math.radians(-23.44) * math.cos(2 * math.pi * (doy + 10) / 365)
+    x = -math.tan(lat) * math.tan(decl)
+    x = max(-1.0, min(1.0, x))
+    half = math.degrees(math.acos(x)) / 15.0
+    noon = 12.5
+    return noon - half, noon + half
+
+
+def light_for(local: datetime, tz_name: str) -> str:
+    """Light text for a local moment: night, morning, day, golden hour or dark evening."""
+    rise, sett = sun_hours(local, tz_name)
+    h = local.hour + local.minute / 60.0
+    night = 'late night: dim warm bedside or lamp light, deep dark night outside the window, no daylight anywhere'
+    dark_evening = 'evening: cozy warm indoor lamp light, already dark outside the window'
+    if h >= 23 or h < 5:
+        return night
+    if sett - rise < 0.5:            # polar night: lamps all day
+        return dark_evening
+    if h < rise - 0.4:
+        return 'early dawn: still dark outside the window, warm lamp light inside, no daylight'
+    if h < rise + 0.3:
+        return 'early dawn: blue pre-dawn twilight outside the window, warm lamp light inside'
+    if h < min(rise + 2.5, 11.5):
+        return 'soft morning light'
+    if h < sett - 1.0:
+        return 'bright daytime light'
+    if h < sett + 0.4:
+        return 'warm golden-hour evening light, low sun about to set'
+    return dark_evening
+
 def _local_time_light(telegram_id: int) -> str:
     """V3.59.8: the light of the user's own clock — a midnight request used to
-    come back as a sunny morning shot."""
+    come back as a sunny morning shot. V3.94.0: real sunrise/sunset for the season."""
     try:
         from zoneinfo import ZoneInfo
         from services.user_service import get_user
         user = get_user(telegram_id)
         if not user or not user.timezone:
             return ''
-        hour = datetime.now(ZoneInfo(user.timezone)).hour
+        tz_name = user.timezone
+        local = datetime.now(ZoneInfo(tz_name))
     except Exception:
         return ''
-    if 5 <= hour < 11:
-        return 'soft morning light'
-    if 11 <= hour < 17:
-        return 'bright daytime light'
-    if 17 <= hour < 20:
-        return 'warm golden-hour evening light'
-    if 20 <= hour < 23:
-        return 'evening: cozy warm indoor lamp light, already dark outside the window'
-    return 'late night: dim warm bedside or lamp light, deep dark night outside the window, no daylight anywhere'
+    light = light_for(local, tz_name)
+    logger.info('photo light user=%s tz=%s local=%s light=%s', telegram_id, tz_name, local.strftime('%H:%M'), light[:40])
+    return light
+
+
+# V3.94.0: the scene presets carry «sunlight through leaves», «soft daylight» —
+# they beat the TIME OF DAY line on a night request. In the dark hours those
+# words come out; scenes that ARE a time (sunset, morning) keep theirs.
+TIMED_SCENES = {'sunset', 'morning', 'morning_nude'}
+_DAYLIGHT_WORDS = re.compile(
+    r',?\s*(?:dappled\s+)?sunlight through (?:the )?leaves|,?\s*(?:with\s+)?(?:soft |natural |bright )?(?:daylight|sunlight)'
+    r'(?: through the windshield| through the window| from the window)?|\bsunlit\b\s*|\bsunny\s*|,?\s*at sunset|,?\s*warm golden light',
+    re.I)
+
+
+def is_dark_light(light: str) -> bool:
+    low = (light or '').lower()
+    return low.startswith(('late night', 'evening', 'night', 'early dawn'))
+
+
+def scrub_daylight(text: str, light: str, scene: str = '') -> str:
+    if not text or scene in TIMED_SCENES or not is_dark_light(light):
+        return text
+    return re.sub(r'\s{2,}', ' ', _DAYLIGHT_WORDS.sub('', text)).replace(' ,', ',').strip()
 
 
 def marital_status_for(telegram_id: int, character_id: str) -> str:
@@ -3691,12 +3764,12 @@ def enrich_scene_prompt(scene_id, user_id, character_id, base_prompt, passion_mo
 
 
 def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False, relationship_level: int = 1, character_id: str = CHARACTER_ID, *, force_safe: bool = False, duo_block: str = '') -> str:
-    scene = SCENES.get(request.scene, SCENES['selfie'])
+    scene = scrub_daylight(SCENES.get(request.scene, SCENES['selfie']), request.time_of_day, request.scene)
     # V3.166.5: a starter frame is described by the scenario itself — her first
     # line is the place, the garment and the pose, so the generic boudoir scene
     # text, her day context and the messy-bedroom amateur clause all step out.
     starter = bool(request.starter_note)
-    angle = _shot_variant(request.scene, shot_index, request.angle)
+    angle = scrub_daylight(_shot_variant(request.scene, shot_index, request.angle), request.time_of_day, request.scene)
     outfits = tuple(request.pack_outfits) if request.pack_outfits else (request.clothing,)
     wardrobe = outfits[min(shot_index, len(outfits) - 1)] if outfits else request.clothing
     if not seedream:
@@ -3869,7 +3942,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         + f'{accessory_lock}'
         + f'{adult_lock}\n'
         + (f'SCENE: {request.starter_note}.\n{STARTER_FRAME_LOCK}\n' if starter
-           else f'SCENE: {scene}. {request.location}.\n')
+           else f'SCENE: {scene}. {scrub_daylight(request.location, request.time_of_day, request.scene)}.\n')
         + f'SEASON/WEATHER: {season}. {season_rule}\n'
         f'RELATIONSHIP VISUAL PROGRESSION: {visual_rule}\n'
         f'PROGRESSION PACK FRAME {shot_index + 1}/{PHOTO_SET_SIZE}: {tier_rule}\n'
@@ -3890,8 +3963,10 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         + (f'STORY DETAIL: {request.story_detail}. Keep it small and natural; it never changes her face, body or outfit choice.\n'
            if request.story_detail else '')
         + 
-        f'TIME OF DAY: {request.time_of_day}. The light must match this time of day.\n'
-        f'CAMERA/POSE: {angle}.\n'
+        f'TIME OF DAY: {request.time_of_day}. The light must match this time of day'
+        + ('; it is dark outside — no sun, no daylight, no blue daytime sky anywhere in the frame.\n'
+           if is_dark_light(request.time_of_day) else '.\n')
+        + f'CAMERA/POSE: {angle}.\n'
         + (f'POSE NOTE: {_pose_note(request, shot_index, wardrobe)}. '
            'Use exactly this posture for this frame and keep it clearly different from the other frames of the set.\n'
            if request.pose_rotation else '')

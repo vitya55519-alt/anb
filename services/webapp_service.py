@@ -1297,6 +1297,18 @@ def reply_voice_url(db_user_id: int, message_id: int) -> str | None:
         return row.media_url or None
 
 
+_GIFT_NOTE = re.compile(r'^\[Пользователь (?:подарил тебе: (?P<title>[^.\]]+)|искренне извинился и подарил букет)')
+
+
+def gift_note_label(content: str) -> str:
+    """V3.94.0: «[Пользователь подарил тебе: …]» → «🎁 Подарок: …» (the instruction stays in the model's history only)."""
+    text = content or ''
+    m = _GIFT_NOTE.match(text)
+    if not m:
+        return text
+    return f'🎁 Подарок: {m.group("title").strip()}' if m.group('title') else '💐 Букет на примирение'
+
+
 def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, opened: bool = False) -> list[dict]:
     """V3.35.0: recent dialog rows for the Mini App chat view (oldest first).
 
@@ -1333,6 +1345,9 @@ def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, ope
         paid = bool(getattr(m, 'draft_unlocked', False))
         from services.chat_service import message_block
         content = message_block(m.content) if m.role == 'assistant' else m.content
+        if m.role == 'user':
+            # V3.94.0: a gift turn is a hidden note to the model — he sees only what he gave
+            content = gift_note_label(content)
         entry = {'id': m.id, 'role': m.role, 'content': content, 'ts': ts,
                  # V3.39.0: media messages (photo / circle / voice) travel
                  # with the history so the app renders them like the bot.
