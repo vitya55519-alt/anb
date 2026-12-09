@@ -30,13 +30,13 @@ def test_timing_line_splits_llm_and_tts(monkeypatch):
 
 
 def test_ping_reports_tokens(monkeypatch):
-    async def fake(messages, *, max_tokens=350, stop=None):
+    async def fake(messages, *, max_tokens=350, stop=None, thinking_off=True):
         return 'привет', True, SimpleNamespace(usage=SimpleNamespace(prompt_tokens=12, completion_tokens=3))
     monkeypatch.setattr(ar, 'complete', fake)
     monkeypatch.setattr(ar, 'api_key', lambda: 'k')
     monkeypatch.setattr(ar, 'tts_on', lambda: True)
     out = asyncio.run(ar.ping())
-    assert '(tokens: 12/3) | TTS: включён' in out and 'LLM: ' in out
+    assert '(tokens: 12/3, скрытые размышления: 0)' in out and 'TTS: включён' in out
 
 
 def test_tts_toggle_mutes_only_the_owner_on_the_test_route(monkeypatch):
@@ -76,3 +76,27 @@ def test_late_voice_joins_only_its_own_reply():
     assert ws.attach_reply_voice(uid, 'anna_01', mid, '/webapp/media/a.ogg')
     assert ws.reply_voice_url(uid, mid) == '/webapp/media/a.ogg'
     assert ws.reply_voice_url(other, mid) is None
+
+
+def test_timeout_is_short_and_ping_compares_with_and_without_the_switch(monkeypatch):
+    assert ar.TIMEOUT_SECONDS <= 30
+    sent = []
+
+    async def fake(messages, *, max_tokens=350, stop=None, thinking_off=True):
+        sent.append(thinking_off)
+        if thinking_off:
+            raise TimeoutError('Request timed out.')
+        return 'привет', True, SimpleNamespace(usage=SimpleNamespace(prompt_tokens=9, completion_tokens=2),
+                                               choices=[SimpleNamespace(message=SimpleNamespace(content='привет'))])
+    monkeypatch.setattr(ar, 'complete', fake)
+    monkeypatch.setattr(ar, 'api_key', lambda: 'k')
+    monkeypatch.setattr(ar, 'tts_on', lambda: True)
+    out = asyncio.run(ar.ping())
+    assert sent == [True, False]
+    assert '[thinking выключен] нет ответа' in out and '[без флага thinking] LLM:' in out
+
+
+def test_reasoning_tokens_are_read_from_usage():
+    raw = SimpleNamespace(usage=SimpleNamespace(prompt_tokens=1, completion_tokens=300,
+                                                completion_tokens_details=SimpleNamespace(reasoning_tokens=280)))
+    assert ar.reasoning_of(raw) == 280
