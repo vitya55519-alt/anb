@@ -4563,6 +4563,7 @@ async function followReplyVoice(messageId, chatId) {
       box.scrollTop = box.scrollHeight;
       return;
     }
+    if (j && j.done) return;
   }
 }
 

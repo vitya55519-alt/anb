@@ -100,3 +100,15 @@ def test_reasoning_tokens_are_read_from_usage():
     raw = SimpleNamespace(usage=SimpleNamespace(prompt_tokens=1, completion_tokens=300,
                                                 completion_tokens_details=SimpleNamespace(reasoning_tokens=280)))
     assert ar.reasoning_of(raw) == 280
+
+
+def test_voice_wait_reports_done_when_task_ended_without_voice():
+    import main as m
+    m._DEFERRED_VOICE_STATE.clear()
+    assert m._deferred_voice_done(777) is False
+    m._DEFERRED_VOICE_STATE[777] = 'pending'
+    assert m._deferred_voice_done(777) is False
+    m._DEFERRED_VOICE_STATE[777] = 'none'
+    assert m._deferred_voice_done(777) is True
+    src = open('webapp/index.html', encoding='utf-8').read()
+    assert 'if (j && j.done) return;' in src
