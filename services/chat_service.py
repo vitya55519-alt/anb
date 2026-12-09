@@ -1605,6 +1605,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             _director = _lpd.is_director_input(user_text, [character.get('name') or ''])
             if _director:
                 messages.append({'role': 'system', 'content': _lpd.DIRECTOR_RULE})   # V3.84.4
+            if _lpd.is_plot_input(user_text, [character.get('name') or '']):
+                messages.append({'role': 'system', 'content': _lpd.PLOT_RULE})   # V3.101.3: his plot wins
         except Exception:
             _director = False
     # V3.151.0: owner ТЗ — the format rule goes AFTER his message: whatever is
