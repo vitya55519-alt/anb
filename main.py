@@ -10007,8 +10007,22 @@ async def _send_duo_answer(message: types.Message, lines: list[tuple[str, str]],
         await message.answer(f'{who}: {line}')
 
 
+async def _send_npc_lines(message: types.Message, npcs: list, pos: str) -> None:
+    """V3.101.0: a side character's line (дед Коля, таксист) — plain text with his name, never voiced."""
+    import html as _html
+    for n in [n for n in npcs if n.get('pos') == pos]:
+        try:
+            await message.answer(f"👤 <b>{_html.escape(n['name'])}</b>\n{_html.escape(n['text'])}", parse_mode='HTML')
+        except Exception:
+            logger.warning('npc line send failed user=%s', message.from_user.id, exc_info=True)
+
+
 async def send_answer(message: types.Message, text: str):
+    from services import npc_lines as _npl
+    _npcs = _npl.take(message.from_user.id, get_user_character(message.from_user.id) or '')
+    await _send_npc_lines(message, _npcs, 'before')
     await _send_answer_body(message, text)
+    await _send_npc_lines(message, _npcs, 'after')
     # V3.152.0: owner ТЗ (Фогель, Модуль 1) — «✍️ …долго печатала и стёрла…»
     # lands right under her message, with the button that pays for it.
     from services import draft_service
@@ -17181,6 +17195,15 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                 out['locked_tease'] = {'url': f'/webapp/locked/{character_id}.jpg'}
             return web.json_response(out)
     payload = {'ok': True, 'reply': answer}
+    # V3.101.0: side characters of the scene ride as their own plain bubbles (no voice, no photo buttons)
+    try:
+        from services import npc_lines as _npl
+        _npcs = _npl.take(telegram_id, character_id)
+        if _npcs:
+            payload['npc_parts'] = [{'id': n.get('id'), 'name': n['name'], 'text': n['text'], 'pos': n['pos']}
+                                    for n in _npcs]
+    except Exception:
+        logger.warning('npc parts failed user=%s', telegram_id, exc_info=True)
     if draft_offer:
         payload['draft'] = draft_offer
     # V3.154.0: owner ТЗ (Фогель, Модуль 2) — «Перебивки». The event plate rides

@@ -37,7 +37,7 @@ def message_actions(value) -> list[dict]:
     return out
 
 
-def save_message(user_id, character_id, role, content, media_kind=None, media_url=None, draft_text=None, image_prompt=None, origin=None, actions=None, media_nude=False, *, life_context=None, life_scene_context=None, undress_stage=0, undress_ctx=None):
+def save_message(user_id, character_id, role, content, media_kind=None, media_url=None, draft_text=None, image_prompt=None, origin=None, actions=None, media_nude=False, *, life_context=None, life_scene_context=None, undress_stage=0, undress_ctx=None, sender_type=None, sender_name=None):
     """Store one chat line and return its id. V3.152.0: `draft_text` is the
     erased draft of THIS answer — paid text, kept out of `content` so neither
     the history endpoint nor the prompt can ship it to him for free.
@@ -57,6 +57,8 @@ def save_message(user_id, character_id, role, content, media_kind=None, media_ur
                       media_kind=media_kind, media_url=media_url, draft_text=draft_text,
                       image_prompt=image_prompt, origin=origin, media_nude=bool(media_nude),
                       undress_stage=int(undress_stage or 0), undress_ctx=undress_ctx,
+                      sender_type=sender_type or ('user' if role == 'user' else 'girl' if role == 'assistant' else None),
+                      sender_name=(sender_name or None) and str(sender_name)[:40],
                       actions_json=json.dumps(message_actions(actions), ensure_ascii=False) if actions else None)
         s.add(row)
         if role == "user":

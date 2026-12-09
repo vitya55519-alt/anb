@@ -1349,6 +1349,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.167.9: её запасные фразы в промпт не идут — в них диалог и застревал.
     for m in history:
         content = message_block(m.content) if m.role == 'assistant' else m.content
+        if content and getattr(m, 'sender_type', None) == 'npc':
+            # V3.101.0: a side character's line — named, so the model knows it was not her
+            from services.npc_lines import history_line as _npc_hl
+            messages.append({"role": "assistant", "content": _npc_hl(getattr(m, 'sender_name', None), m.content)})
+            continue
         if content and not (m.role == 'assistant' and is_stall_line(content)):
             messages.append({"role": m.role, "content": content})
     # V3.59.6: a status buried mid-prompt lost to 30 lines of history («свободна,
@@ -1684,6 +1689,10 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         try:
             from services import deepseek_prompt as _dsp
             messages = _dsp.rebuild(messages, unc_on=bool(_unc_on))
+            # V3.101.0: one request, two voices — her [GIRL] line and a side character's [NPC: Имя] line
+            if not foreign and messages and messages[0].get('role') == 'system':
+                from services import npc_lines as _npl
+                messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
         except Exception:
             _logger.warning('deepseek prompt rebuild failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
@@ -1721,6 +1730,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _logger.warning('pov mode failed user=%s', user_id, exc_info=True)
     prompt_budget.log_breakdown(messages, 'dialogue')
     r = await _gen(messages, max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE, purpose='dialogue', stop=stops)
+    _npcs = []
+    if _arli and (r.text or '').strip():
+        try:
+            from services import npc_lines as _npl
+            _her, _npcs = _npl.split(r.text)
+            if _her != r.text:
+                import dataclasses as _dc
+                r = _dc.replace(r, text=_her)
+        except Exception:
+            _logger.warning('npc split failed user=%s', user_id, exc_info=True)
+            _npcs = []
     thought = ''
     draft = ''
     # V3.167.1: язык заглушки пуст, пока её слова живые; рождается она одна и
@@ -1882,8 +1902,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         for name, line in parts:
             save_message(db_user_id, character_id, "assistant", f'{name}: {line}')
     else:
+        for _n in [n for n in _npcs if n['pos'] == 'before']:
+            _n['id'] = save_message(db_user_id, character_id, 'assistant', _n['text'],
+                                    sender_type='npc', sender_name=_n['name'])
         mid = save_message(db_user_id, character_id, "assistant", answer,
                            draft_text=draft or None, life_scene_context=life_context)
+        for _n in [n for n in _npcs if n['pos'] == 'after']:
+            _n['id'] = save_message(db_user_id, character_id, 'assistant', _n['text'],
+                                    sender_type='npc', sender_name=_n['name'])
+        from services import npc_lines as _npl2
+        _npl2.note(user_id, character_id, _npcs)
         if draft and mid:
             # The plate itself is drawn by the delivery layer (Mini App payload
             # / Telegram handler) — it gets the id, never the text.

@@ -1361,6 +1361,10 @@ def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, ope
         from services.memory_service import message_actions
         entry['actions'] = message_actions(getattr(m, 'actions_json', None))
         entry['origin'] = getattr(m, 'origin', None)
+        if getattr(m, 'sender_type', None) == 'npc':   # V3.101.0: a side character's bubble, no voice/photo
+            entry['sender_type'] = 'npc'
+            entry['sender_name'] = getattr(m, 'sender_name', None) or 'Персонаж'
+            entry['content'] = m.content
         if draft:
             entry['draft'] = {'paid': paid, 'price': DRAFT_PEACH_COST,
                               'text': draft if paid else ''}

@@ -20,7 +20,7 @@ def _run(tid, text, monkeypatch, answer='ну привет. Кадр: где=с�
 
 def test_only_live_dialogue_goes_to_arli():
     assert ar.PURPOSES == frozenset({'dialogue'})
-    assert ar.MAX_TOKENS == 400
+    assert ar.MAX_TOKENS == 550
     assert ar.EXTRA_BODY == {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
 
 

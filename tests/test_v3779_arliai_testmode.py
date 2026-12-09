@@ -127,7 +127,7 @@ def test_one_request_at_a_time_and_429_overflows(monkeypatch):
     out = asyncio.run(both())
     assert [o[0] for o in out] == ['ок', 'ок'] and state['max'] == 1
     kw = state['sent']
-    assert kw['max_tokens'] == 400 and kw['temperature'] == 0.8 and kw['top_p'] == 0.9 and kw['frequency_penalty'] == 0.25 and kw['presence_penalty'] == 0.2
+    assert kw['max_tokens'] == 550 and kw['temperature'] == 0.8 and kw['top_p'] == 0.9 and kw['frequency_penalty'] == 0.25 and kw['presence_penalty'] == 0.2
     assert kw['model'] == 'GLM-4.6-Derestricted-v5' and 'provider' not in kw
     assert kw['extra_body'] == {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
     state['fails'] = 1     # V3.93.0: a 429 goes to the fallback at once, no retry inside the slot
@@ -181,6 +181,6 @@ def test_testmode_model_switches_and_survives_a_redeploy(db):
     ar.set_model('GLM-4.6-Derestricted-v5')
     assert ar.model() == 'GLM-4.6-Derestricted-v5'
     assert ar.EXTRA_BODY['chat_template_kwargs'] == {'enable_thinking': False, 'thinking': False}
-    assert ar.MAX_TOKENS == 400 and ar.MAX_TOKENS_CAP == 650
+    assert ar.MAX_TOKENS == 550 and ar.MAX_TOKENS_CAP == 650
     src = open('main.py', encoding='utf-8').read()
     assert "/testmode model <имя>" in src and '_ar.set_model' in src
