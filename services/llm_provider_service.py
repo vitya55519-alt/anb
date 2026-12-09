@@ -265,11 +265,13 @@ async def generate_text(
                 if a_text:
                     logger.info('LLM ok provider=arliai model=%s purpose=%s len=%d %.1fs', arliai_route.ARLIAI_MODEL,
                                 purpose, len(a_text), time.monotonic() - _started)
+                    arliai_route.note(True, f'{purpose}, {time.monotonic() - _started:.1f} с, {len(a_text)} знаков', purpose)
                     return LLMResult(a_text, 'arliai', arliai_route.ARLIAI_MODEL, a_done)
                 errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): empty text')
             except Exception as exc:
                 errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): {type(exc).__name__}: {_safe(str(exc))}')
             logger.warning('Arli AI fell back to prod purpose=%s %s', purpose, errors[-1])
+            arliai_route.note(False, errors[-1], purpose)
 
     mm_model = MINIMAX_DIALOGUE_MODEL if purpose == 'dialogue' else MINIMAX_MODEL
     minimax_empty = False

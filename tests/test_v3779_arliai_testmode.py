@@ -143,3 +143,23 @@ def test_the_same_chat_pipeline_rides_on_arli():
                    'draft_service.trigger_directive('):
         assert marker in CHAT, marker
     assert 'generate_text' in CHAT
+
+
+def test_status_and_ping_report_the_real_result(monkeypatch):
+    ar.LAST.clear()
+    assert 'ещё не было' in ar.last_text()
+    ar.note(False, 'NotFoundError: model not found', 'dialogue')
+    assert 'ОШИБКА' in ar.last_text() and 'model not found' in ar.last_text() and 'MiniMax' in ar.last_text()
+    monkeypatch.setattr(ar, 'api_key', lambda: 'k')
+
+    async def bad(*a, **k):
+        raise RuntimeError('401 invalid key')
+    monkeypatch.setattr(ar, 'complete', bad)
+    assert '401 invalid key' in asyncio.run(ar.ping())
+
+    async def good(*a, **k):
+        return 'привет', True, None
+    monkeypatch.setattr(ar, 'complete', good)
+    assert '«привет»' in asyncio.run(ar.ping()) and ar.LAST['ok']
+    body = MAIN[MAIN.index("@dp.message(Command('testmode'))"):MAIN.index("@dp.message(Command('grant'))")]
+    assert "'status'" in body and "'ping'" in body and '_ar.last_text()' in body

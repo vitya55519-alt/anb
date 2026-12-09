@@ -3356,6 +3356,12 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         return
     from services import arliai_route as _ar
     arg = (command.args or '').strip()
+    if arg.lower() in ('status', 'статус'):
+        await message.answer(_ar.status_text() + '\n' + _ar.last_text())
+        return
+    if arg.lower() in ('ping', 'пинг', 'test', 'тест'):
+        await message.answer(_ar.status_text() + '\n' + await _ar.ping())
+        return
     if arg:
         await asyncio.to_thread(_ar.save_key, arg)
         try:
@@ -3368,7 +3374,7 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         await message.answer(_ar.status_text())
         return
     await asyncio.to_thread(_ar.toggle)
-    await message.answer(_ar.status_text())
+    await message.answer(_ar.status_text() + '\n' + _ar.last_text())
 
 
 @dp.message(Command('grant'))
