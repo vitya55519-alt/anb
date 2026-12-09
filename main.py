@@ -16105,6 +16105,13 @@ def _tts_text(text: str) -> str:
 
 
 _DEFERRED_VOICE_TASKS: set = set()
+# V3.78.3: message_id -> 'pending' | 'none' | url, so the app stops polling once the task is over.
+_DEFERRED_VOICE_STATE: dict = {}
+
+
+def _deferred_voice_done(message_id: int) -> bool:
+    state = _DEFERRED_VOICE_STATE.get(int(message_id))
+    return state is not None and state != 'pending'
 
 
 def _voice_after_text(telegram_id: int) -> bool:
@@ -16128,13 +16135,21 @@ async def _deferred_reply_voice(telegram_id: int, uid: int, character_id: str, t
     """Synthesize after the text is already on his screen; the app picks the note up from voice-wait."""
     t0 = _time.monotonic()
     url = None
+    attached = False
+    if len(_DEFERRED_VOICE_STATE) > 500:
+        _DEFERRED_VOICE_STATE.clear()
+    _DEFERRED_VOICE_STATE[int(message_id)] = 'pending'
     try:
         url = await _webapp_reply_voice_url(telegram_id, character_id, text)
         if url and url != 'offer':
-            await asyncio.to_thread(webapp_service.attach_reply_voice, uid, character_id, message_id, url)
+            attached = bool(await asyncio.to_thread(
+                webapp_service.attach_reply_voice, uid, character_id, message_id, url))
     except Exception:
         logger.warning('deferred voice failed user=%s', telegram_id, exc_info=True)
     finally:
+        _DEFERRED_VOICE_STATE[int(message_id)] = url if (url and attached) else 'none'
+        logger.info('deferred voice user=%s message=%s result=%s attached=%s took=%.1fs',
+                    telegram_id, message_id, (url or 'none'), attached, _time.monotonic() - t0)
         try:
             from services import arliai_route as _ar
             if url != 'offer' and _ar.tts_on():
@@ -16165,7 +16180,9 @@ async def _webapp_api_chat_voice_wait(request: web.Request) -> web.Response:
                           language_code=user_info.get('language_code'))
         return webapp_service.reply_voice_url(uid, message_id)
     url = await asyncio.to_thread(_load)
-    return web.json_response({'ok': True, 'voice_url': url}, headers={'Cache-Control': 'no-store'})
+    done = bool(url) or _deferred_voice_done(message_id)
+    return web.json_response({'ok': True, 'voice_url': url, 'done': done},
+                             headers={'Cache-Control': 'no-store'})
 
 
 async def _webapp_reply_voice_url(telegram_id: int, character_id: str, text: str):
@@ -16184,8 +16201,10 @@ async def _webapp_reply_voice_url(telegram_id: int, character_id: str, text: str
                 return None
             if telegram_id in ADMIN_TELEGRAM_IDS or is_premium(telegram_id):
                 if not getattr(user, 'voice_enabled', False):
+                    taste[0] = 'off'
                     return None
                 if telegram_id not in ADMIN_TELEGRAM_IDS and not _trial_voice_ok(telegram_id):
+                    taste[0] = 'trial'
                     return None
                 return user.voice_style or 'nova'
             # V3.106.0: without Premium — her first replies come as voice on
@@ -16212,6 +16231,8 @@ async def _webapp_reply_voice_url(telegram_id: int, character_id: str, text: str
                                     metadata={'product': 'voice_taste', 'character_id': character_id})
             return 'offer'
         if not voice_style:
+            if taste[0] in ('off', 'trial'):
+                logger.info('webapp reply voice skipped user=%s reason=%s', telegram_id, taste[0])
             return None
         clean = _tts_text(text)
         if not clean.strip():
@@ -16224,7 +16245,7 @@ async def _webapp_reply_voice_url(telegram_id: int, character_id: str, text: str
             await asyncio.to_thread(voice_taste.mark_sent, telegram_id, character_id)
         return f'/webapp/media/{filename}'
     except Exception:
-        logger.warning('webapp reply voice failed user=%s', telegram_id)
+        logger.warning('webapp reply voice failed user=%s', telegram_id, exc_info=True)
         return None
 
 
