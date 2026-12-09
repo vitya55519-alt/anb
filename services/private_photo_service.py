@@ -121,6 +121,26 @@ PRIVATE_PHOTO_CATEGORIES = {
             {"id": "leather_set", "name_ru": "🖤 Кожаное бельё", "name_en": "Faux leather set", "prompt": "black faux leather strappy bra and panties"},
             {"id": "sporty", "name_ru": "🏃 Спортивное", "name_en": "Sporty set", "prompt": "tight sporty cotton bralette and high-cut thong"},
             {"id": "micro", "name_ru": "🔥 Микро-бикини", "name_en": "Micro set", "prompt": "tiny micro string lingerie set"},
+            {"id": "babydoll", "name_ru": "🩷 Бэби-долл", "name_en": "Babydoll", "prompt": "sheer chiffon babydoll with lace cups and a matching thong"},
+            {"id": "teddy", "name_ru": "🖤 Кружевное тедди", "name_en": "Lace teddy", "prompt": "one-piece lace teddy with a plunging neckline and high-cut legs"},
+            {"id": "cutout", "name_ru": "✂️ Боди с вырезами", "name_en": "Cut-out bodysuit", "prompt": "bodysuit with bold side and chest cut-outs"},
+            {"id": "open_cup", "name_ru": "🔥 Бюстье без чашек", "name_en": "Open-cup bustier", "prompt": "open-cup lace bustier with a matching thong"},
+            {"id": "garter_skirt", "name_ru": "🎀 Пояс-юбочка с чулками", "name_en": "Garter skirt", "prompt": "short lace garter skirt over a thong with thigh-high stockings"},
+            {"id": "satin_pajama", "name_ru": "🌙 Атласная пижамка", "name_en": "Satin shorts set", "prompt": "satin camisole and tiny satin shorts"},
+            {"id": "crop_tee", "name_ru": "👕 Его футболка на голое тело", "name_en": "His T-shirt", "prompt": "an oversized men's white T-shirt slipping off one shoulder over a thong"},
+            {"id": "bandeau", "name_ru": "🎗 Бандо и стринги", "name_en": "Bandeau + thong", "prompt": "strapless bandeau bra with a string thong"},
+            {"id": "chain", "name_ru": "⛓️ Бельё с цепочками", "name_en": "Chain lingerie", "prompt": "delicate body chains over a minimal triangle bra and thong"},
+            {"id": "latex", "name_ru": "🖤 Латекс", "name_en": "Latex set", "prompt": "glossy latex bra and high-waist panties"},
+            {"id": "velvet", "name_ru": "🍷 Бархатный комплект", "name_en": "Velvet set", "prompt": "plush velvet balconette bra and high-cut briefs"},
+            {"id": "pearl", "name_ru": "🤍 Жемчужные стринги", "name_en": "Pearl thong", "prompt": "lace bralette with a pearl-string thong"},
+            {"id": "bridal", "name_ru": "👰 Свадебное бельё", "name_en": "Bridal set", "prompt": "white lace bridal bra, garter belt, stockings and a sheer veil"},
+            {"id": "kimono", "name_ru": "🌸 Кимоно-халатик", "name_en": "Short kimono", "prompt": "short silk kimono robe tied loosely over matching lingerie"},
+            {"id": "bodystocking", "name_ru": "🕸 Комбинезон-сетка", "name_en": "Bodystocking", "prompt": "full sheer fishnet bodystocking"},
+            {"id": "vintage", "name_ru": "📻 Винтаж пин-ап", "name_en": "Vintage pin-up", "prompt": "vintage high-waist panties, pointed bra, garters and seamed stockings"},
+            {"id": "sport_mesh", "name_ru": "🏃‍♀️ Спорт-топ и шортики", "name_en": "Sport top + shorts", "prompt": "tight cropped sports top and tiny booty shorts"},
+            {"id": "strappy_cage", "name_ru": "🖤 Бельё-клетка", "name_en": "Cage lingerie", "prompt": "strappy cage bra with a matching criss-cross thong"},
+            {"id": "sheer_shirt", "name_ru": "🤍 Прозрачная рубашка", "name_en": "Sheer shirt", "prompt": "an unbuttoned sheer white shirt over matching lingerie"},
+            {"id": "ribbon", "name_ru": "🎁 Лента-подарок", "name_en": "Gift ribbon", "prompt": "a wide satin ribbon tied around her like a gift over a tiny bra and thong"},
         ]
     },
     "nude_art": {
@@ -321,6 +341,53 @@ BRA_COLOR_POOL = (
     "navy blue", "lavender", "leopard print", "cream", "baby blue",
 )
 
+# V3.95.0 (owner): «Поза» and «Ракурс» steps of the «Наедине» wizard.
+HOT_POSES = [
+    {"id": "stand", "name_ru": "🧍‍♀️ Стоит", "name_en": "Standing", "prompt": "standing, weight on one leg, hip cocked, full figure visible"},
+    {"id": "bend", "name_ru": "🍑 Наклонилась", "name_en": "Bending over", "prompt": "bending forward at the waist with her back arched, looking back over her shoulder"},
+    {"id": "lie_back", "name_ru": "🛏 Лежит на спине", "name_en": "Lying on her back", "prompt": "lying on her back, one knee raised, arms relaxed above her head"},
+    {"id": "lie_belly", "name_ru": "🍑 Лежит на животе", "name_en": "Lying on her stomach", "prompt": "lying on her stomach, propped on her elbows, ankles crossed in the air behind her"},
+    {"id": "lie_side", "name_ru": "🌙 Лежит на боку", "name_en": "Lying on her side", "prompt": "lying on her side, head resting on her hand, the curve of her hip emphasized"},
+    {"id": "sit", "name_ru": "🪑 Сидит", "name_en": "Sitting", "prompt": "sitting on the edge, legs crossed, leaning slightly forward"},
+    {"id": "sit_wide", "name_ru": "🔥 Сидит, колени врозь", "name_en": "Sitting, knees apart", "prompt": "sitting with her knees apart, hands resting on her thighs, a bold look"},
+    {"id": "kneel", "name_ru": "🧎‍♀️ На коленях", "name_en": "Kneeling", "prompt": "kneeling upright, knees apart, hands on her thighs, back straight"},
+    {"id": "all_fours", "name_ru": "🐈 На четвереньках", "name_en": "On all fours", "prompt": "on all fours on the bed, back arched deeply, looking at the camera over her shoulder"},
+    {"id": "wall", "name_ru": "🧱 У стены", "name_en": "Against the wall", "prompt": "leaning her back against the wall, one leg bent with the foot on the wall"},
+    {"id": "squat", "name_ru": "⬇️ Присела", "name_en": "Squatting", "prompt": "squatting low on her heels, knees apart, elbows on her knees"},
+    {"id": "stretch", "name_ru": "🙆‍♀️ Потягивается", "name_en": "Stretching", "prompt": "stretching with both arms raised above her head, body elongated, back slightly arched"},
+    {"id": "hair_up", "name_ru": "💁‍♀️ Поправляет волосы", "name_en": "Fixing her hair", "prompt": "lifting her hair up with both hands, elbows raised, chest forward"},
+    {"id": "over_shoulder", "name_ru": "🔙 Спиной, взгляд через плечо", "name_en": "Back to camera", "prompt": "standing with her back to the camera, glancing back over her shoulder"},
+    {"id": "mirror", "name_ru": "🪞 У зеркала", "name_en": "At the mirror", "prompt": "posing in front of a full-length mirror, her reflection visible too"},
+    {"id": "chair_back", "name_ru": "💺 Верхом на стуле", "name_en": "Straddling a chair", "prompt": "straddling a chair backwards, arms folded on its backrest"},
+    {"id": "window", "name_ru": "🪟 У окна", "name_en": "By the window", "prompt": "standing by the window, one hand on the glass, body turned three-quarters"},
+    {"id": "undress", "name_ru": "👙 Снимает бретельку", "name_en": "Slipping a strap", "prompt": "slowly slipping one strap off her shoulder, a teasing look"},
+]
+HOT_ANGLES = [
+    {"id": "eye", "name_ru": "👁 На уровне глаз", "name_en": "Eye level", "prompt": "camera at her eye level, natural perspective"},
+    {"id": "top", "name_ru": "⬇️ Сверху", "name_en": "From above", "prompt": "high angle shot from directly above her, looking down at her"},
+    {"id": "low", "name_ru": "⬆️ Снизу", "name_en": "From below", "prompt": "low angle shot from below, looking up at her, making her legs look long"},
+    {"id": "side", "name_ru": "↔️ Сбоку", "name_en": "From the side", "prompt": "side profile shot, her silhouette and curves in profile"},
+    {"id": "behind", "name_ru": "🔙 Сзади", "name_en": "From behind", "prompt": "shot from behind at hip height, her back and butt in focus"},
+    {"id": "three_q", "name_ru": "📐 Три четверти", "name_en": "Three-quarter", "prompt": "three-quarter angle from the front-left, body turned slightly away"},
+    {"id": "pov", "name_ru": "🙈 От его лица", "name_en": "His POV", "prompt": "first-person point of view, as if he is standing right in front of her"},
+    {"id": "close", "name_ru": "🔍 Крупный план", "name_en": "Close-up", "prompt": "close-up from the chest up, shallow depth of field"},
+    {"id": "full", "name_ru": "🧍‍♀️ В полный рост", "name_en": "Full body", "prompt": "full body shot from head to toe"},
+    {"id": "dutch", "name_ru": "🎞 Наклонная камера", "name_en": "Dutch angle", "prompt": "tilted dutch angle, dynamic editorial framing"},
+    {"id": "doorway", "name_ru": "🚪 Подсмотр из-за двери", "name_en": "Through the doorway", "prompt": "candid shot through a half-open doorway, door frame blurred in the foreground"},
+    {"id": "mirror_refl", "name_ru": "🪞 Через отражение", "name_en": "In the mirror", "prompt": "shot of her reflection in a mirror, the frame showing only the reflection"},
+    {"id": "floor", "name_ru": "🐾 С пола", "name_en": "From the floor", "prompt": "camera lying on the floor, extreme low angle, dramatic perspective"},
+    {"id": "bed_level", "name_ru": "🛏 С уровня кровати", "name_en": "Bed level", "prompt": "camera at mattress level, sheets blurred in the foreground"},
+]
+
+
+def hot_pose_prompt(pose_id: str) -> str:
+    return next((p["prompt"] for p in HOT_POSES if p["id"] == pose_id), "")
+
+
+def hot_angle_prompt(angle_id: str) -> str:
+    return next((a["prompt"] for a in HOT_ANGLES if a["id"] == angle_id), "")
+
+
 LINGERIE_COLORS = [
     {"id": "black",   "name_ru": "🖤 Чёрное",    "name_en": "Black",   "word": "black"},
     {"id": "white",   "name_ru": "🤍 Белое",     "name_en": "White",   "word": "white"},
@@ -350,6 +417,9 @@ class PrivatePhotoRequest:
     character_id: str = CHARACTER_ID
     # V3.45.26: бельё/одежда — выбранный игроком цвет
     color: Optional[str] = None
+    # V3.95.0: his own pose and camera view from the wizard ('' = random)
+    pose_id: str = ''
+    angle_id: str = ''
     # Для косплея
     cosplay_id: Optional[str] = None
     # V3.165.0 (#104): «фото по фетишу» — the English visual line of the theme he
@@ -724,7 +794,7 @@ def build_private_photo_prompt(
                 parts.append(f"SCENE: {type_data['prompt']}.")
         # V3.60.1: not always the same black lace — every lingerie/bra shot
         # draws its own cut (and colour, unless the player picked one).
-        if request.category in ("lingerie", "suggestive") and request.type_id not in ("corset", "bodysuit", "fishnet", "coat", "shirt", "corset_garter", "mesh_bodysuit", "harness", "silk_slip", "sheer_robe", "leather_set", "sporty", "micro"):
+        if request.category in ("lingerie", "suggestive") and not (request.category == "lingerie" and (type_data or {}).get("prompt")) and request.type_id not in ("corset", "bodysuit", "fishnet", "coat", "shirt", "corset_garter", "mesh_bodysuit", "harness", "silk_slip", "sheer_robe", "leather_set", "sporty", "micro"):
             parts.append(f"BRA: {random.choice(BRA_CUT_POOL)}"
                          + ("" if request.color else f", in {random.choice(BRA_COLOR_POOL)}") + ".")
         # V3.45.23: explicit nudity directive — without it the model leaves her
@@ -787,10 +857,25 @@ def build_private_photo_prompt(
     # phone itself — PRIVATE_POSE_POOL spends both hands as it says.
     # V3.165.0 (#104): a fetish theme says what she wears AND what her hands do;
     # a second random pose on top of it is how a frame grows a third arm.
-    if not request.theme:
+    picked_pose = hot_pose_prompt(request.pose_id)
+    picked_angle = hot_angle_prompt(request.angle_id)
+    if picked_pose:
+        # V3.95.0: he picked the pose himself — it beats the random one and the theme's
+        parts.append(f"POSE (he chose it): {picked_pose}. Exactly this body position, natural for this place.")
+    elif not request.theme:
         parts.append(f"POSE: {pose}, natural for this place — "
                      "every object in the frame belongs to the same place.")
-    parts.append(f"CAMERA: {random.choice(FETISH_CAMERA_POOL if request.theme else PRIVATE_CAMERA_POOL)}.")
+    if picked_angle:
+        parts.append(f"CAMERA (he chose it): {picked_angle}.")
+    else:
+        parts.append(f"CAMERA: {random.choice(FETISH_CAMERA_POOL if request.theme else PRIVATE_CAMERA_POOL)}.")
+    # V3.95.0: her hair changes from frame to frame (the reference alone kept one look)
+    if request.category != "cosplay":
+        try:
+            from services.photo_service import _ordinary_hairstyle, _photo_style
+            parts.append(f"HAIRSTYLE: {_ordinary_hairstyle(request.character_id, _photo_style(request.character_id))}.")
+        except Exception:
+            pass
     
     # V3.60.8: «Наедине» never had an EXPRESSION line — only a weak «Mood: …»
     # (none at all for a random mood), so the girl came out stone-faced.
@@ -920,7 +1005,7 @@ _SPICY_TIERS = (
     ('SCENE:', 'WARDROBE:', 'CAMERA/POSE:', 'Create exactly ONE', 'Mainstream general-audience',
      'OUTFIT:', 'FACE LOCK:', 'BUST LOCK:', 'REFERENCE IMAGE 1', 'POSE NOTE:',
      'Photorealistic smartphone', 'Avoid identity drift', 'REFERENCE IMAGE 3',
-     'TIME OF DAY:'),   # V3.94.0: a night request never loses its night to the length cap
+     'TIME OF DAY:', 'POSE (he chose it)', 'CAMERA (he chose it)'),   # V3.94.0: a night request never loses its night to the length cap
     ('PHOTO IDENTITY:', 'HARD SUBJECT LOCK:'),
     ('TWO WOMEN IN FRAME:', 'AMATEUR HOT FRAME:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'HANDS:', 'STARTER FRAME:',
      'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),

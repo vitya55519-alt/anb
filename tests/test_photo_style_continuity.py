@@ -87,19 +87,12 @@ def resolve(request=None, cid=CID, tid=TG):
     return ps._resolve_request(tid, request or ps.PhotoRequest(scene='fashion'), character_id=cid)
 
 
-def test_same_hair_for_three_utc_days_despite_history_preferences_and_random(env, monkeypatch):
-    hairstyles = []
-    for day in (1, 2, 3):
-        monkeypatch.setattr(ps, '_today', lambda day=day: date(2026, 1, day))
-        monkeypatch.setattr(ps.random, 'random', lambda day=day: (day - 1) / 2)
-        us.update_state(TG, character_id=CID, hairstyle=env.style['hairstyles'][day - 1],
-                        recent_hairstyles_json=json.dumps(env.style['hairstyles'][:day]))
-        resolved = resolve()
-        hairstyles.append(resolved.hairstyle)
-        assert resolved.hair_color == ''  # canonical reference, no automatic dye
-    assert len(set(hairstyles)) == 1
-    assert hairstyles[0].split(';')[0] in env.style['hairstyles']
-    assert resolve(tid=TG + 1).hairstyle == hairstyles[0]
+def test_hair_changes_with_every_request(env, monkeypatch):
+    # V3.95.0 (owner: «причёски одни и те же»): a new hairstyle per request, no 3-day lock
+    hairstyles = [resolve().hairstyle for _ in range(4)]
+    assert len(set(hairstyles)) == 4
+    assert all(';' in h for h in hairstyles)
+    assert resolve().hair_color == ''  # canonical reference, no automatic dye
 
 
 def test_adjacent_periods_change_even_with_duplicate_styles(env, monkeypatch):

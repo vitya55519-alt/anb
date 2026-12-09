@@ -19920,6 +19920,9 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     loc_id = parts[2] if len(parts) > 2 else 'bedroom'
     mood_id = parts[3] if len(parts) > 3 else 'sensual'
     color_id = parts[4] if len(parts) > 4 else ''  # V3.45.26: lingerie colour
+    # V3.95.0: his pose and camera view from the wizard ('random'/'' = ours)
+    pose_id = parts[5] if len(parts) > 5 and parts[5] != 'random' else ''
+    angle_id = parts[6] if len(parts) > 6 and parts[6] != 'random' else ''
     if loc_id.startswith('wl') and loc_id[2:].isdigit():
         # V3.75.4: inside a world the wizard offers the world's own places.
         try:
@@ -19971,7 +19974,7 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
             type_id = types[0]['id'] if types else 'default'
         req = PrivatePhotoRequest(category=cat_id, type_id=type_id, location_id=loc_id,
                                   mood_id=mood_id, character_id=character_id,
-                                  color=color_id or None, theme=theme)
+                                  color=color_id or None, theme=theme, pose_id=pose_id, angle_id=angle_id)
     # V3.45.23: nude categories cannot be produced by image-to-image edit (the
     # model keeps a clothed reference clothed) — render them via text-to-image
     # instead, anchoring identity with the text visual-lock only.
@@ -20002,7 +20005,7 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     # V3.167.27: a wish frame never takes the stockpile either — the pooled
     # shot was rendered for someone else's words, and his fantasy must match
     # HIS words.
-    pooled = None if (series or wish or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(character_id, cat_id, req.type_id)
+    pooled = None if (series or wish or pose_id or angle_id or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(character_id, cat_id, req.type_id)
     if pooled:
         if not free_used:
             spend_peaches(telegram_id, peach_cost, paid_only=True)
@@ -20836,7 +20839,7 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
                 'is_admin': int(telegram_id) in ADMIN_TELEGRAM_IDS})
         except Exception:
             pass
-    scene = str(body.get('scene') or 'selfie')[:80]
+    scene = str(body.get('scene') or 'selfie')[:120]
     look = str(body.get('look') or '')[:30]
     world_scene = str(body.get('world_scene') or '')[:30]   # V3.75.2: a «Мой мир» scene id (w_*); the scene above stays the gate id
     # V3.165.0 (#104): «фото по фетишу» со СВОЕЙ темой — his own words travel in
@@ -22105,7 +22108,7 @@ def _webapp_api_feature_impl(request: web.Request) -> web.Response:
         import re
         from services.private_photo_service import (
             PRIVATE_PHOTO_CATEGORIES, get_private_photo_usage, get_category_cost, LOCATIONS, MOODS,
-            LINGERIE_COLORS, PLACE_TYPED_CATEGORIES,
+            LINGERIE_COLORS, PLACE_TYPED_CATEGORIES, HOT_POSES, HOT_ANGLES,
         )
         usage = get_private_photo_usage(telegram_id)
         items = []
@@ -22145,9 +22148,14 @@ def _webapp_api_feature_impl(request: web.Request) -> web.Response:
             logger.debug('world hot locations failed', exc_info=True)
         moods = [{'id': m['id'], 'name': m.get(f'name_{"en" if lang == EN else "ru"}', m['name_ru'])} for m in MOODS]
         colors = [{'id': c['id'], 'name': c.get(f'name_{"en" if lang == EN else "ru"}', c['name_ru'])} for c in LINGERIE_COLORS]
+        _nk = f'name_{"en" if lang == EN else "ru"}'
+        _rnd = {'id': 'random', 'name': '🎲 Random' if lang == EN else '🎲 На её вкус'}
+        poses = [_rnd] + [{'id': x['id'], 'name': x.get(_nk, x['name_ru'])} for x in HOT_POSES]
+        angles = [_rnd] + [{'id': x['id'], 'name': x.get(_nk, x['name_ru'])} for x in HOT_ANGLES]
         title = 'Private' if lang == EN else 'Наедине'
         return web.json_response({'ok': True, 'kind': kind, 'title': title, 'items': items,
                                   'locations': locations, 'moods': moods, 'colors': colors,
+                                  'poses': poses, 'angles': angles,
                                   # V3.165.0 (#104): the «Сутки без стеснения» strip
                                   # on top of this menu — the app sells the pass.
                                   'pass_products': [dict(HOT_PASS_PRODUCTS[k], id=k)
@@ -22945,7 +22953,7 @@ async def _webapp_api_series(request: web.Request) -> web.Response:
         body = {}
     body = body or {}
     character_id = str(body.get('character_id', ''))
-    scene = str(body.get('scene') or '')[:80]
+    scene = str(body.get('scene') or '')[:120]
     from services.private_photo_service import PRIVATE_PHOTO_CATEGORIES
     cat_id = scene.split(':')[0]
     if not character_id or cat_id not in PRIVATE_PHOTO_CATEGORIES:

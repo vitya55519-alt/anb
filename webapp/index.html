@@ -7562,10 +7562,10 @@ async function buyHotPass(btn) {
 
 // ── V3.45.22: «Наедине» wizard (category → type → [color] → location → mood) ──
 let _hotData = null; // cached feature response
-let _hotSel = { cat: '', type: '', loc: '', mood: '', color: '' };
+let _hotSel = { cat: '', type: '', loc: '', mood: '', color: '', pose: '', angle: '' };
 
 function hotSelectCategory(catId) {
-  _hotSel = { cat: catId, type: '', loc: '', mood: '', color: '' };
+  _hotSel = { cat: catId, type: '', loc: '', mood: '', color: '', pose: '', angle: '' };
   const cat = (_hotData?.items || []).find(i => i.id === catId);
   if (!cat) return;
   const box = document.getElementById('featBody');
@@ -7589,7 +7589,7 @@ function hotSelectType(typeId) {
 // V3.64.3: categories whose type already names the place skip «Обстановка».
 function hotAfterColor() {
   const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
-  if (cat.has_location === false) return hotSelectMood('auto');
+  if (cat.has_location === false) return hotSelectPose('auto');
   return hotSelectLocation('');
 }
 
@@ -7612,15 +7612,44 @@ function hotSelectLocation(locId) {
   box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + locs.map(l =>
     '<div class="featitem" data-id="' + esc(l.id) + '" data-locked="0"' + (l.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(l.name) + '</div></div></div>'
   ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
-  box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotSelectMood(el.dataset.id));
+  box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotSelectPose(el.dataset.id));
   document.getElementById('hotBack').onclick = () => {
     const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
     if (cat.has_color) hotSelectColor(); else hotSelectType(_hotSel.type);
   };
 }
 
+// V3.95.0 (owner): «Поза» and «Ракурс» — his own body position and camera view.
+function hotGridStep(title, list, onPick, onBack) {
+  const box = document.getElementById('featBody');
+  document.getElementById('featTitle').textContent = title;
+  box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + list.map(x =>
+    '<div class="featitem" data-id="' + esc(x.id) + '" data-locked="0"' + (x.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(x.name) + '</div></div></div>'
+  ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+  box.querySelectorAll('.featitem').forEach(el => el.onclick = () => onPick(el.dataset.id));
+  document.getElementById('hotBack').onclick = onBack;
+}
+
+function hotSelectPose(locId) {
+  if (locId != null) _hotSel.loc = locId;
+  const poses = _hotData?.poses || [];
+  if (!poses.length) return hotSelectMood(null);
+  hotGridStep('Поза', poses, id => { _hotSel.pose = id; hotSelectAngle(); }, () => {
+    const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
+    if (cat.has_location !== false) return hotSelectLocation(_hotSel.loc);
+    if (cat.has_color) return hotSelectColor();
+    return hotSelectCategory(_hotSel.cat);
+  });
+}
+
+function hotSelectAngle() {
+  const angles = _hotData?.angles || [];
+  if (!angles.length) return hotSelectMood(null);
+  hotGridStep('Ракурс', angles, id => { _hotSel.angle = id; hotSelectMood(null); }, () => hotSelectPose(null));
+}
+
 function hotSelectMood(moodId) {
-  _hotSel.loc = moodId;
+  if (moodId != null) _hotSel.loc = moodId;
   const box = document.getElementById('featBody');
   document.getElementById('featTitle').textContent = 'Настроение';
   const moods = _hotData?.moods || [];
@@ -7630,6 +7659,7 @@ function hotSelectMood(moodId) {
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotGenerate(el.dataset.id));
   document.getElementById('hotBack').onclick = () => {
     const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
+    if ((_hotData?.angles || []).length) return hotSelectAngle();
     if (cat.has_location !== false) return hotSelectLocation(_hotSel.loc);
     if (cat.has_color) return hotSelectColor();
     return hotSelectCategory(_hotSel.cat);
@@ -7638,7 +7668,7 @@ function hotSelectMood(moodId) {
 
 function hotScene() {
   // scene = cat:type:loc:mood:color (backend reads colour as the 5th part)
-  return [_hotSel.cat, _hotSel.type, _hotSel.loc, _hotSel.mood, _hotSel.color].join(':');
+  return [_hotSel.cat, _hotSel.type, _hotSel.loc, _hotSel.mood, _hotSel.color, _hotSel.pose || '', _hotSel.angle || ''].join(':');
 }
 
 // V3.165.0 (#104 / задача 112): the last step of the wizard sells the set.

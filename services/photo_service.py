@@ -415,7 +415,41 @@ HAIRSTYLE_POOL = [
     'twin space buns with a few loose strands',
     'a low twisted ponytail pinned loosely',
     'loose curls pinned back on one side',
+    # V3.95.0 (owner: «причёски одни и те же — распущенные, косички, хвост»): 20 more
+    'a sleek low bun with a silk scarf tied around it',
+    'a messy half-up top knot with loose waves below',
+    'a thick Dutch braid crown around her head',
+    'two Dutch boxer braids down her back',
+    'a fishtail braid draped over one shoulder',
+    'big glossy retro curls in a vintage pin-up style',
+    'a wet-look slicked-back hairstyle',
+    'tousled beach waves with a few undone strands',
+    'a high voluminous ponytail with a teased crown',
+    'a waterfall braid running into loose curls',
+    'a twisted half-updo held by a claw clip',
+    'loose waves with a velvet headband',
+    'a low side ponytail tied with a satin ribbon',
+    'a sleek straight high ponytail with a long wrapped base',
+    'a romantic loose updo with soft tendrils around her face',
+    'big bouncy blowout curls flipped to one side',
+    'a braided ponytail with a few loose strands',
+    'a low messy bun pinned with a pencil',
+    'pin-straight glossy hair tucked behind both ears',
+    'loose spiral curls falling over her shoulders',
 ]
+
+# V3.95.0: the hairstyle changes with every photo request (not once per 3 days);
+# the last few picks of each heroine are skipped so a style never repeats soon.
+_RECENT_HAIR: dict[str, list[str]] = {}
+
+
+def _fresh_pick(key: str, pool: list[str], memory: int = 6) -> str:
+    recent = _RECENT_HAIR.setdefault(key, [])
+    choices = [x for x in pool if x not in recent] or list(pool)
+    chosen = random.choice(choices)
+    recent.append(chosen)
+    del recent[:-min(memory, max(1, len(pool) - 1))]
+    return chosen
 
 # V3.31.7: per-frame posture notes. The owner complained that every photo in a
 # pack repeats the same mimicry and the same posture; each frame now draws its
@@ -3147,9 +3181,7 @@ def _ordinary_hairstyle(character_id: str, style: dict) -> str:
     if not pool:
         pool = ['hair styled with a natural side part',
                 'hair softly brushed back at its existing length']
-    period = (_today() - datetime(2026, 1, 1, tzinfo=timezone.utc).date()).days // 3
-    offset = int(hashlib.md5(character_id.encode()).hexdigest(), 16)
-    chosen = pool[(offset + period) % len(pool)]
+    chosen = _fresh_pick(character_id or '', pool)
     return f'{chosen}; preserve the canonical hair length and cut from the identity references'
 
 
@@ -3552,16 +3584,14 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
         if state.hairstyle:
             recent_hair.add(state.hairstyle.strip().lower())
         char_hairstyles = style.get('hairstyles', [])
-        base_hair_pool = char_hairstyles if char_hairstyles else HAIRSTYLE_POOL
+        base_hair_pool = list(char_hairstyles or []) + [x for x in HAIRSTYLE_POOL if x not in (char_hairstyles or [])]
         hair_pool = [x for x in base_hair_pool if x.strip().lower() not in recent_hair] or list(base_hair_pool)
         # V3.167.14: причёска привязана к дате — меняется раз в 3 дня для каждой модели.
         # Это создаёт ощущение "жизни": сегодня 18 ноября — одна причёска, 22 ноября — другая.
         today = _today()
         days_since_epoch = (today - datetime(2026, 1, 1, tzinfo=timezone.utc).date()).days
         three_day_period = days_since_epoch // 3
-        hair_seed = hashlib.md5(f"{character_id}_{three_day_period}".encode()).hexdigest()
-        hair_index = int(hair_seed, 16) % len(hair_pool)
-        hairstyle = hair_pool[hair_index]
+        hairstyle = _fresh_pick(character_id or '', hair_pool)   # V3.95.0: per request, not per 3 days
         uid = ensure_user(telegram_id)
         visual_prefs = get_visual_preferences(uid, character_id)
         hair_counts = visual_prefs.get('hairstyles', {}) if isinstance(visual_prefs, dict) else {}

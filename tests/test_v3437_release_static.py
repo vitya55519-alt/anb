@@ -104,7 +104,7 @@ def test_feature_endpoint_serves_the_photo_menu():
 
 def test_chat_media_accepts_and_gates_the_scene():
     # V3.167.4: сцену режут по 80 символов — держим нынешний лимит.
-    assert "scene = str(body.get('scene') or 'selfie')[:80]" in CHAT_MEDIA
+    assert "scene = str(body.get('scene') or 'selfie')[:120]" in CHAT_MEDIA
     # menu-scene whitelist, relationship-stage gate, the 18+ adult gate —
     # the same rules the bot's photo keyboard enforces
     assert 'if scene not in PHOTO_MENU_ORDER:' in CHAT_MEDIA
