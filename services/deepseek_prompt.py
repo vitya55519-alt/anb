@@ -60,7 +60,7 @@ _PARA_CAP = {'[АКТИВНЫЙ МИР И СЦЕНАРИЙ]': 2600, 'Ты — ':
              '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500, 'ГРАНИЦЫ РОМАНТИКИ': 900,
              'CHARACTER PERSONALITY': 1600, 'SECOND GIRL PERSONALITY': 900}
 # extra system messages that still matter on this route
-_KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', '[МИР ФАНТАЗИИ', '[ВАЖНО: ПОЛЬЗОВАТЕЛЬ ТОЛЬКО ЧТО ИЗМЕНИЛ', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
+_KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', '[ОН ОБРАЩАЕТСЯ НЕ К ТЕБЕ', '[МИР ФАНТАЗИИ', '[ВАЖНО: ПОЛЬЗОВАТЕЛЬ ТОЛЬКО ЧТО ИЗМЕНИЛ', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
                 '[НЕ используй имя', '[Не повторяйся', '[РОМАНТИКА — СТОП-ГРАНИЦА', '[STYLE DIRECTIVE')
 _ANCHOR = re.compile(r'^\[Якорь образа:[^\]]*\]\s*', re.M)
 

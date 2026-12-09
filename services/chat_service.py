@@ -1693,6 +1693,10 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             if not foreign and messages and messages[0].get('role') == 'system':
                 from services import npc_lines as _npl
                 messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
+                _who = _npl.addressed(user_text, str((character or {}).get('name') or ''))
+                if _who:   # «Дед Коля, ответь» — his line must come from Коля, not her retelling
+                    _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+                    messages.insert(_iu, {'role': 'system', 'content': _npl.direct_note(_who)})
         except Exception:
             _logger.warning('deepseek prompt rebuild failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
