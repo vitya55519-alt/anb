@@ -127,7 +127,8 @@ _I_STATE = re.compile(r'(?<![Мм]не )\b([Яя])\s+(стыдно|страшн�
 
 def voice_clean(text: str) -> str:
     """Safety net for TTS: *stage directions* become plain speech, no asterisks reach the voice."""
-    t = _STAR_ACTION.sub(lambda m: m.group(0).strip('*').strip(), text or '')
+    t = re.sub(r'<think(?:ing)?>[\s\S]*?(?:</think(?:ing)?>|$)', '', text or '', flags=re.I)   # V3.77.9: reasoning never reaches TTS
+    t = _STAR_ACTION.sub(lambda m: m.group(0).strip('*').strip(), t)
     t = t.replace('*', '')
     t = _I_STATE.sub(lambda m: ('Мне' if m.group(1) == 'Я' else 'мне') + ' ' + m.group(2), t)   # «я стыдно» -> «мне стыдно»
     return re.sub(r'[ \t]{2,}', ' ', t).strip()

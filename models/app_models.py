@@ -1191,3 +1191,12 @@ class CharacterPersonalityOverride(Base):
     scope: Mapped[str] = mapped_column(String(12), nullable=False)
     custom_personality: Mapped[str] = mapped_column(Text, nullable=False, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class AdminSetting(Base):
+    """V3.77.9: owner-level switches that must survive a redeploy (Arli AI test route: key and on/off).
+    Auto-created by create_all."""
+    __tablename__ = "admin_settings"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

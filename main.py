@@ -3348,6 +3348,29 @@ async def admin_set_spicy(message: types.Message, command: CommandObject):
     await message.answer(f'{cid}: уровень раскрепощённости {stored}')
 
 
+@dp.message(Command('testmode'))
+async def admin_testmode(message: types.Message, command: CommandObject):
+    """V3.77.9 (owner only, not in the menu): /testmode <API_KEY> saves the Arli AI key and turns the test route on;
+    /testmode alone flips his chats between Arli AI (DeepSeek) and the production provider."""
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import arliai_route as _ar
+    arg = (command.args or '').strip()
+    if arg:
+        await asyncio.to_thread(_ar.save_key, arg)
+        try:
+            await message.delete()   # the key does not stay in the chat history
+        except Exception:
+            pass
+        await message.answer(f'Ключ Arli AI сохранён, тестовый режим ({_ar.ARLIAI_MODEL}) включён для админа.')
+        return
+    if not _ar.api_key():
+        await message.answer(_ar.status_text())
+        return
+    await asyncio.to_thread(_ar.toggle)
+    await message.answer(_ar.status_text())
+
+
 @dp.message(Command('grant'))
 async def admin_grant(message: types.Message, command: CommandObject):
     """V3.31.0: off-bot payment flow — the owner received money outside the
