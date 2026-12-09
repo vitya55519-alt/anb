@@ -33,7 +33,8 @@ FREQUENCY_PENALTY = 0.05
 ATTEMPTS = 3
 RETRY_PAUSE = 1.5
 RETRY_STATUSES = (429, 503)
-TIMEOUT_SECONDS = 60.0
+# V3.78.3: a live chat turn must not hang for a minute; past this the turn goes to MiniMax
+TIMEOUT_SECONDS = 25.0
 _CACHE_TTL = 30.0
 
 # Arli Free/Core: one request at a time.
@@ -45,6 +46,20 @@ LAST: dict = {}
 
 
 LAST_TTS: dict = {}
+
+
+def reasoning_of(raw) -> int:
+    """Hidden thinking of a response: reasoning tokens, or a rough count from reasoning_content."""
+    try:
+        det = getattr(getattr(raw, 'usage', None), 'completion_tokens_details', None)
+        n = int(getattr(det, 'reasoning_tokens', 0) or 0)
+        if n:
+            return n
+        msg = raw.choices[0].message
+        rc = getattr(msg, 'reasoning_content', None) or getattr(msg, 'reasoning', None) or ''
+        return len(str(rc)) // 3
+    except Exception:
+        return 0
 
 
 def usage_of(raw) -> tuple[int, int]:
@@ -65,6 +80,7 @@ def note(ok: bool, detail: str = '', purpose: str = '', *, seconds: float | None
         LAST['seconds'] = round(float(seconds), 1)
     if raw is not None:
         LAST['tok_in'], LAST['tok_out'] = usage_of(raw)
+        LAST['think'] = reasoning_of(raw)
     LAST_TTS.clear()          # a new turn: its voice timing comes later
 
 
@@ -79,7 +95,8 @@ def timing_line() -> str:
         return ''
     llm = f"LLM: {LAST['seconds']:.1f} сек"
     if LAST.get('tok_in') or LAST.get('tok_out'):
-        llm += f" (tokens: {LAST.get('tok_in', 0)}/{LAST.get('tok_out', 0)})"
+        llm += f" (tokens: {LAST.get('tok_in', 0)}/{LAST.get('tok_out', 0)}"
+        llm += (f", размышления: {LAST['think']})" if LAST.get('think') else ')')
     if not tts_on():
         tts = 'TTS: выключен'
     elif LAST_TTS:
@@ -199,23 +216,37 @@ def last_text() -> str:
             'Этот ход ушёл в MiniMax.')
 
 
-async def ping() -> str:
-    """One tiny live request, so the owner sees the real answer or the real error."""
-    if not api_key():
-        return 'Ключа нет: /testmode <API_KEY>.'
+async def _ping_once(thinking_off: bool) -> str:
     import time as _t
     t0 = _t.monotonic()
+    label = 'thinking выключен' if thinking_off else 'без флага thinking'
     try:
-        text, _done, _r = await complete([{'role': 'user', 'content': 'Ответь одним словом: привет.'}], max_tokens=60)
+        text, _done, r = await complete([{'role': 'user', 'content': 'Ответь одним словом: привет.'}],
+                                        max_tokens=60, thinking_off=thinking_off)
     except Exception as exc:
-        msg = f'{type(exc).__name__}: {str(exc)[:300]}'
-        note(False, msg, 'ping')
-        return f'Arli AI ({ARLIAI_MODEL}) не ответил: {msg}'
+        took = _t.monotonic() - t0
+        msg = f'{type(exc).__name__}: {str(exc)[:200]}'
+        note(False, f'{msg} через {took:.1f} с', 'ping')
+        return f'[{label}] нет ответа через {took:.1f} сек: {msg}'
     took = _t.monotonic() - t0
-    note(True, f'{took:.1f} с, ping', 'ping', seconds=took, raw=_r)
-    tin, tout = usage_of(_r)
-    return (f'Arli AI ({ARLIAI_MODEL}): LLM: {took:.1f} сек (tokens: {tin}/{tout}) | '
-            f'TTS: {"включён" if tts_on() else "выключен"}\nОтвет: «{(text or "(пусто)")[:200]}»')
+    note(True, f'ping, {label}', 'ping', seconds=took, raw=r)
+    tin, tout = usage_of(r)
+    think = reasoning_of(r)
+    return (f'[{label}] LLM: {took:.1f} сек (tokens: {tin}/{tout}, скрытые размышления: {think}) '
+            f'— «{(text or "(пусто)")[:80]}»')
+
+
+async def ping() -> str:
+    """Live requests, so the owner sees the real answer or the real error. If the request with the
+    thinking switch fails or still thinks, a second one without the switch shows which part is at fault."""
+    if not api_key():
+        return 'Ключа нет: /testmode <API_KEY>.'
+    first = await _ping_once(True)
+    lines = [f'Arli AI ({ARLIAI_MODEL}), таймаут {TIMEOUT_SECONDS:.0f} сек:', first]
+    if 'нет ответа' in first or 'скрытые размышления: 0)' not in first:
+        lines.append(await _ping_once(False))
+    lines.append(f'TTS: {"включён" if tts_on() else "выключен"}')
+    return '\n'.join(lines)
 
 
 
@@ -240,14 +271,16 @@ def _status_of(exc: Exception) -> int:
         return 0
 
 
-async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: list[str] | None = None):
+async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: list[str] | None = None,
+                   thinking_off: bool = True):
     """(text, finished, raw response). One request at a time; up to 3 attempts on 429 / 503."""
     key = api_key()
     if not key:
         raise RuntimeError('Arli AI: no key')
     kwargs = {'model': ARLIAI_MODEL, 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
-              'temperature': TEMPERATURE, 'frequency_penalty': FREQUENCY_PENALTY,
-              'extra_body': dict(EXTRA_BODY)}
+              'temperature': TEMPERATURE, 'frequency_penalty': FREQUENCY_PENALTY}
+    if thinking_off:
+        kwargs['extra_body'] = dict(EXTRA_BODY)
     if stop:
         kwargs['stop'] = list(stop)[:4]
     last: Exception | None = None

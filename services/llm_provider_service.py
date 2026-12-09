@@ -272,7 +272,7 @@ async def generate_text(
             except Exception as exc:
                 errors.append(f'Arli AI({arliai_route.ARLIAI_MODEL}): {type(exc).__name__}: {_safe(str(exc))}')
             logger.warning('Arli AI fell back to prod purpose=%s %s', purpose, errors[-1])
-            arliai_route.note(False, errors[-1], purpose)
+            arliai_route.note(False, f'{errors[-1]} (через {time.monotonic() - _started:.1f} с)', purpose)
 
     mm_model = MINIMAX_DIALOGUE_MODEL if purpose == 'dialogue' else MINIMAX_MODEL
     minimax_empty = False
