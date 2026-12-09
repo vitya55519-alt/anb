@@ -1010,6 +1010,8 @@ _SPICY_TIERS = (
     ('TWO WOMEN IN FRAME:', 'AMATEUR HOT FRAME:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'HANDS:', 'STARTER FRAME:',
      'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
 )
+# V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
+_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:',)
 
 
 def _spicy_tier(line: str) -> int:
@@ -1046,7 +1048,7 @@ def _fit_spicy_prompt(prompt: str, limit: int = SPICYAPI_PROMPT_MAX) -> str:
     for tier in range(len(_SPICY_TIERS) + 1):
         while size() > limit:
             pool = [i for i, l in enumerate(lines)
-                    if _spicy_tier(l) == tier and len(_SENTENCE_SPLIT.split(l)) > 1]
+                    if _spicy_tier(l) == tier and len(_SENTENCE_SPLIT.split(l)) > 1 and not l.startswith(_SPICY_NEVER_TRIM)]
             if not pool:
                 break
             i = max(pool, key=lambda k: len(lines[k]))

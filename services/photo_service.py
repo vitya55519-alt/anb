@@ -1908,7 +1908,7 @@ _NO_PHONE_LEFTOVER = re.compile(
 # V3.167.17: it stays at the head for a different reason — the reveal is a NEW
 # frame again, and what must never be trimmed away is the lock that keeps her the
 # same woman in the same private place, in the pose the pool just picked for her.
-_NO_PHONE_HEAD_KEEP = ('TWO WOMEN IN FRAME:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'NEW SHOT LOCK:',
+_NO_PHONE_HEAD_KEEP = ('TWO WOMEN IN FRAME:', 'TWO WOMEN REFS:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'NEW SHOT LOCK:',
                        'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:')
 
 
@@ -2112,6 +2112,22 @@ def duo_head_lock(character_id: str, guest_id: str) -> str:
         'own clothes in a different colour, cut and style — never identical, never matching, never the same '
         'swimwear or lingerie set on both. Avoid:' + DUO_NEGATIVE
     )
+
+def duo_refs_lock(character_id: str, guest_id: str, guest_outfit: str = '') -> str:
+    """V3.97.0: which reference image is whose face. It used to ride in the long joint-photo block, which the
+    SpicyAPI length cap trimmed first, so the guest's face images 3–4 were left unexplained and the engine
+    drew a random second woman. Short, and kept at the head with the TWO WOMEN line (never trimmed)."""
+    host = _character_display_name_safe(character_id)
+    guest = _character_display_name_safe(guest_id)
+    try:
+        traits = _appearance_traits_en(guest_id)
+    except Exception:
+        traits = ''
+    return (f'TWO WOMEN REFS: reference images 1–2 are {host} (Girl 1, left); reference images 3–4 are {guest} '
+            f'(Girl 2, right){": " + traits if traits else ""}. Copy {guest}\'s face, hair colour, hairstyle length and skin tone EXACTLY from images 3–4: '
+            f'she is that exact woman, never a new or generic face, never a copy of {host}.'
+            + (f' {guest} wears: {guest_outfit}.' if guest_outfit else ''))
+
 
 # Задача 5: the intimate look and a public venue do not belong in one photo.
 PRIVATE_PLACES = ('her bedroom', 'her bathroom', 'her apartment', 'a hotel room')
@@ -3862,12 +3878,14 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         # or a blanket.
         wardrobe = STARTER_WARDROBE
         underlay_rule = ''
+    duo_right_outfit = ''
     if request.with_guest and not starter:
         _left, _right = duo_outfits(wardrobe, intimate=bool(INTIMATE_LOOK.search(wardrobe or '')))
         try:
             _la, _ra = _appearance_traits_en(character_id), _appearance_traits_en(request.with_guest)
         except Exception:
             _la = _ra = ''
+        duo_right_outfit = _right
         wardrobe = duo_wardrobe_text(_character_display_name_safe(character_id),
                                      _character_display_name_safe(request.with_guest), _left, _right, _la, _ra)
     tier_framing = ''
@@ -3947,7 +3965,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     amateur_lock = ''
     if private_look and seedream and not force_safe:
         amateur_lock = f'{STARTER_AMATEUR_LOCK if starter else AMATEUR_HOT_FRAME_LOCK}\n'
-    duo_head = f'{duo_head_lock(character_id, request.with_guest)}\n' if request.with_guest else ''
+    duo_head = (f'{duo_head_lock(character_id, request.with_guest)}\n'
+                f'{duo_refs_lock(character_id, request.with_guest, duo_right_outfit)}\n') if request.with_guest else ''
     # V3.165.0: the limb lock belongs at the head. It used to ride above the
     # quality block, where _fit_spicy_prompt cuts it first, so a long lingerie
     # prompt reached SpicyAPI with «exactly two arms» already trimmed off —
@@ -4015,6 +4034,11 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         + bust_lock_tail,
         character_id,
     )
+    if request.with_guest:
+        # V3.97.0 (owner: «рисуется другая девушка вместо гостьи»): the singular subject lock told the engine
+        # «the only person in the photo»; in a duo it covers Girl 1 only.
+        body = body.replace('HARD SUBJECT LOCK: the only person in the photo is the same fictional adult woman',
+                            'HARD SUBJECT LOCK: Girl 1 is the same fictional adult woman; Girl 2 is the guest from images 3–4')
     # V3.152.1 (Задача 5): lingerie/nude and a public venue never share a
     # photo. His own request is the only thing that keeps a public place, and
     # the words he typed are what we check — not the venue she ended up in.
@@ -4498,6 +4522,14 @@ async def _seedream_request(
 
 async def _openai_one_frame(character: dict, telegram_id: int, request: PhotoRequest, i: int, *, safe_retry: bool = False, single_reference: bool = False, character_id: str = CHARACTER_ID) -> GeneratedPhoto:
     refs = _openai_reference_paths(character, request.scene, safe=safe_retry)
+    guest_ref = ()
+    if request.with_guest:
+        # V3.97.0: a joint photo on the fallback engine also gets the guest's own face, never an invented one
+        try:
+            from services.character_service import get_character as _gc
+            guest_ref = tuple(_openai_reference_paths(_gc(request.with_guest), request.scene, safe=safe_retry)[:1])
+        except Exception:
+            logger.warning('duo guest refs failed guest=%s', request.with_guest, exc_info=True)
     if single_reference and len(refs) > 1:
         # Last ref is the fully-clothed full-body anchor and carries enough face +
         # silhouette information for providers/proxies that only accept one edit image.
@@ -4517,6 +4549,12 @@ async def _openai_one_frame(character: dict, telegram_id: int, request: PhotoReq
         prompt = _build_prompt(request, i, seedream=False, relationship_level=level, character_id=character_id)
     if single_reference:
         prompt += '\nCOMPATIBILITY RETRY: the single supplied fully-clothed reference controls the character\u2019s recognizable face and hair identity; her body follows the BODY IDENTITY declaration, never the reference silhouette.'
+    if guest_ref:
+        n = len(refs)
+        refs = tuple(refs) + guest_ref
+        prompt += (f'\nTWO WOMEN REFS: the last reference image (image {n + 1}) is '
+                   f'{_character_display_name_safe(request.with_guest)}, Girl 2 on the right: copy her face and hair from it exactly; '
+                   f'images 1–{n} are Girl 1.')
     started = time.monotonic()
     with ExitStack() as stack:
         image_files = [stack.enter_context(path.open('rb')) for path in refs]
