@@ -1185,6 +1185,23 @@ class UserWorld(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class CustomOutfit(Base):
+    """V3.102.0: an outfit the admin built in the chat constructor (top + bottom, category, level 1–5).
+    character_id NULL = every heroine. Auto-created by create_all."""
+    __tablename__ = "custom_outfits"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    character_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    world_id: Mapped[str] = mapped_column(String(32), nullable=False, default='default', index=True)
+    category: Mapped[str] = mapped_column(String(16), nullable=False, default='casual')
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    top_item: Mapped[str] = mapped_column(String(200), nullable=False, default='')
+    bottom_item: Mapped[str] = mapped_column(String(200), nullable=False, default='')
+    prompt_description: Mapped[str] = mapped_column(Text, nullable=False, default='')
+    required_level: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    enforce_underwear: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class CharacterPersonalityOverride(Base):
     """V3.75.6: admin-edited personality of a heroine. scope 'global' = every user, 'admin_only' = admin chats only
     (a test before the roll-out). One row per (character, scope). Table is auto-created by create_all."""

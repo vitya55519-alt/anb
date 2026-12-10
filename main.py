@@ -19857,7 +19857,7 @@ async def _webapp_pipeline_photo(telegram_id: int, character_id: str, request: P
 
 @_world_ctx
 async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 'selfie',
-                              guest_id: str = '', world_scene: str = '', look: str = ''):
+                              guest_id: str = '', world_scene: str = '', look: str = '', builder: dict | None = None):
     """V3.39.0: a personal in-character photo. V3.43.7: now through the real
     photo pipeline with the scene the app's picker chose — the figure follows
     the declared BODY IDENTITY instead of an improvised face-swap body."""
@@ -19882,6 +19882,12 @@ async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 
                     my_world.PRIVATE_SCENE.set(True)
         except Exception:
             logger.debug('world scene override failed', exc_info=True)
+    if builder:
+        from services import photo_builder as _pbm2, my_world as _mwb2
+        _pbm2.BUILDER_CTX.set(builder)
+        if _mwb2.WORLD_CTX.get():
+            _mwb2.OVERRIDE.set({'location': builder['location']})
+        angle = builder['pose']
     if look and not world_scene:
         # V3.75.4: «Какое фото?» extra looks — the base scene keeps every gate, the look overrides outfit and place.
         try:
@@ -20834,6 +20840,54 @@ async def _webapp_media_scene(telegram_id: int, character_id: str, scene: str):
     )
 
 
+async def _webapp_api_photo_builder(request: web.Request) -> web.Response:
+    """V3.102.0: the three-step photo menu for this chat (places, outfits by level with locks, poses; admin tools)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    character_id = str(request.query.get('character_id') or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import photo_builder as _pbm, my_world as _mwb
+
+    def _build():
+        w = _mwb.get_world(telegram_id, character_id)
+        lv = int(get_relationship_level(telegram_id, character_id) or 1)
+        return _pbm.menu(w, character_id, lv, bool(scenes_open_in_explicit_mode(telegram_id)),
+                         admin=telegram_id in ADMIN_TELEGRAM_IDS)
+    return web.json_response({'ok': True, **(await asyncio.to_thread(_build))})
+
+
+async def _webapp_api_photo_builder_outfit(request: web.Request) -> web.Response:
+    """V3.102.0: admin-only — publish a built outfit to the wardrobe category, or delete one."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    if telegram_id not in ADMIN_TELEGRAM_IDS:
+        return web.json_response({'ok': False, 'error': 'forbidden'}, status=403)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    from services import photo_builder as _pbm
+    if body.get('delete'):
+        ok = await asyncio.to_thread(_pbm.delete_custom, str(body['delete']))
+        return web.json_response({'ok': ok})
+    character_id = str(body.get('character_id') or '')[:64]
+    res = await asyncio.to_thread(
+        lambda: _pbm.save_custom(title=str(body.get('title') or ''), category=str(body.get('category') or 'casual'),
+                                 level=int(body.get('level') or 1), top=str(body.get('top') or ''),
+                                 top_detail=str(body.get('top_detail') or ''), bottom=str(body.get('bottom') or ''),
+                                 bottom_detail=str(body.get('bottom_detail') or ''),
+                                 world_id=str(body.get('world_id') or 'default')[:32],
+                                 character_id=None if body.get('all') else (character_id or None)))
+    if res.get('error'):
+        return web.json_response({'ok': False, 'error': res['error']})
+    return web.json_response({'ok': True, **res})
+
+
 async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     # V3.39.0: everything the bot dialog sends — photos, video circles, voice —
     # is requestable inside the Mini App chat too. Same gates as the bot:
@@ -20872,6 +20926,22 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     # their own field, never inside the colon-separated scene id. The hard-limit
     # filter is the server's (fetish_mode.clean_custom); this only caps transport.
     theme_text = str(body.get('theme_text') or '')[:120]
+    # V3.102.0: «📸 Фото» step builder (place → outfit by level → pose). The server re-checks the level, the
+    # open mode for «Ню» and picks the gate scene itself; the client only sends ids.
+    _pb_spec = None
+    _builder = body.get('builder') if isinstance(body.get('builder'), dict) else None
+    if _builder and kind == 'photo' and character_id:
+        from services import photo_builder as _pbm, my_world as _mwb
+        _bw = await asyncio.to_thread(_mwb.get_world, telegram_id, character_id)
+        _blv = int(await asyncio.to_thread(get_relationship_level, telegram_id, character_id) or 1)
+        _bunc = bool(await asyncio.to_thread(scenes_open_in_explicit_mode, telegram_id))
+        _bcustom = _builder.get('custom') if (telegram_id in ADMIN_TELEGRAM_IDS and isinstance(_builder.get('custom'), dict)) else None
+        _pb_spec = _pbm.compose(_bw, character_id, _blv, _bunc, str(_builder.get('location') or ''),
+                                str(_builder.get('outfit') or ''), str(_builder.get('pose') or 'random'), _bcustom)
+        if _pb_spec.get('error'):
+            return web.json_response({'ok': False, 'error': 'builder_' + _pb_spec['error'],
+                                      'note': _pb_spec.get('note', '')})
+        scene, look, world_scene = _pb_spec['scene'], '', ''
     if kind not in ('photo', 'circle', 'hotcircle', 'voice', 'video', 'hot', 'cosplay') or not character_id:
         logger.warning('webapp chat media bad_request user=%s kind=%r character=%r', telegram_id, kind, character_id)
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
@@ -21026,7 +21096,8 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     uid = gated
     try:
         if kind == 'photo':
-            data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene, look)
+            data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene, look,
+                                                        builder=_pb_spec)
         elif kind == 'circle':
             data, mime, ext = await _webapp_media_circle(telegram_id, character_id)
         elif kind == 'hotcircle':
@@ -23803,6 +23874,8 @@ async def _start_web_server() -> None:
     # V3.38.0: the Come Closer tabs — dialog list, picture studio + gallery.
     app.router.add_get('/webapp/api/chats', _webapp_api_chats)
     app.router.add_post('/webapp/api/chat/media', _webapp_api_chat_media)
+    app.router.add_get('/webapp/api/photo-builder', _webapp_api_photo_builder)
+    app.router.add_post('/webapp/api/photo-builder/outfit', _webapp_api_photo_builder_outfit)
     app.router.add_post('/webapp/api/chat/wish', _webapp_api_chat_wish)
     app.router.add_post('/webapp/api/chat/fantasy', _webapp_api_chat_fantasy)
     app.router.add_get('/webapp/api/character-photos', _webapp_api_fantasy_photos)

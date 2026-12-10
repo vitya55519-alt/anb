@@ -1,0 +1,281 @@
+"""V3.102.0: «📸 Фото» in the Mini App chat — three steps: Location → Category / Outfit (opens by relationship level
+1–5) → Pose. Outfits of levels 1–3 always keep underwear on (even in «Без цензуры»); «Ню» opens from level 4 in the
+open mode only. A world («Османская империя» and others) replaces the modern places and clothes with its own.
+Admins build new outfits right in the chat (top + bottom + level + category) and publish them to `custom_outfits`."""
+from __future__ import annotations
+
+import contextvars
+import logging
+from datetime import datetime
+
+from sqlalchemy import select
+
+_log = logging.getLogger(__name__)
+
+BUILDER_CTX: contextvars.ContextVar = contextvars.ContextVar('photo_builder', default=None)
+
+UNDERWEAR = ('wearing bra and panties underneath, covered intimate areas, no bare breasts, no bare nipples, '
+             'no full nudity')
+MAX_LEVEL = 5
+
+LOCATIONS = [
+    ('bedroom', '🛏 Спальня', 'a cosy bedroom with soft bedding and warm lamp light'),
+    ('bath', '🚿 Ванная / Душ', 'a modern bathroom with a glass shower, steam and soft light'),
+    ('kitchen', '🍳 Кухня', 'a bright stylish kitchen, morning light'),
+    ('mirror', '🪞 Гостиная у зеркала', 'a living room in front of a tall floor mirror'),
+    ('balcony', '🌃 Балкон / Ночной город', 'a balcony at night with city lights behind her'),
+    ('car', '🚗 Салон авто', 'the front seat of a luxury car, leather interior, evening light'),
+    ('beach', '🏖 Пляж / Бассейн', 'a sunny beach by a pool, turquoise water, golden light'),
+    ('fitting', '👗 Примерочная', 'a boutique fitting room with a curtain and a big mirror'),
+    ('gym', '🏋️ Фитнес-зал', 'a modern gym with mirrors and equipment'),
+]
+
+POSES = [
+    ('random', '🎲 На вкус героини', ''),
+    ('mirror', 'Стоя в полный рост у зеркала', 'standing full-length in front of a mirror, the whole figure in frame'),
+    ('sit', 'Сидя на краю кровати / дивана', 'sitting on the edge of the bed or sofa, legs crossed, leaning slightly forward'),
+    ('belly', 'Лёжа на животе с прогибом', 'lying on her belly with an arched back, focus on the curve of her hips and buttocks'),
+    ('back', 'Вид сзади вполоборота', 'seen from behind, turned half around, looking back over her shoulder'),
+    ('knees', 'На коленях, взгляд снизу вверх', 'kneeling, looking up at the camera from below'),
+    ('selfie', 'Крупный план / селфи сверху', 'close-up selfie from above, focus on her face and neckline'),
+    ('wall', 'Опершись руками о стену / перила', 'leaning with both hands on a wall or railing, back arched'),
+]
+
+CATEGORIES = [('casual', 'Повседневка'), ('evening', 'Вечернее и флирт'), ('lingerie', 'Бельё'), ('nude', 'Ню (18+)')]
+OTTOMAN_CATEGORIES = [('harem', 'Повседневка гарема'), ('evening', 'Вечерний образ'), ('dance', 'Восточное бельё / танец'),
+                      ('hammam', 'Хаммам'), ('nude', 'Ню гарема')]
+# the gate scene each category rides on: every existing check (level, Premium, adult, price) stays the same
+BASE_SCENE = {'casual': 'outfit', 'evening': 'outfit', 'harem': 'outfit', 'lingerie': 'lingerie', 'dance': 'lingerie',
+              'hammam': 'lingerie', 'nude': 'personal'}
+
+# (id, category, level, title, prompt)
+BASE_OUTFITS = [
+    ('c_sweater', 'casual', 1, 'Оверсайз-свитер и джинсы', 'an oversized soft knit sweater slipping off one shoulder and tight high-waist jeans'),
+    ('c_rib', 'casual', 1, 'Топ в рубчик и шортики', 'a tight ribbed home crop top and tiny cotton shorts'),
+    ('c_sport', 'casual', 1, 'Спортивный кроп-топ и леггинсы', 'a sports crop top and tight leggings'),
+    ('c_sundress', 'casual', 1, 'Лёгкий летний сарафан', 'a light short summer sundress with thin straps'),
+    ('c_pajama', 'casual', 1, 'Пижама: майка и шорты', 'cosy satin pajamas, a thin cami top and short shorts'),
+    ('c_hoodie', 'casual', 1, 'Худи и велосипедки', 'an oversized hoodie and tight biker shorts'),
+    ('c_turtle', 'casual', 2, 'Водолазка без рукавов и мини-юбка', 'a tight sleeveless turtleneck and a mini skirt'),
+    ('c_shirt', 'casual', 2, 'Расстёгнутая рубашка и шорты', 'a shirt with the top buttons undone over a bra and short denim shorts'),
+    ('e_mini', 'evening', 2, 'Мини-платье с глубоким декольте', 'a tight bodycon mini dress with a deep plunging neckline'),
+    ('e_robe', 'evening', 2, 'Шёлковый халатик поверх белья', 'a short silk robe loosely tied over a lace bra and panties'),
+    ('e_tennis', 'evening', 2, 'Теннисная юбка и топ', 'a short pleated tennis skirt and a tight crop top'),
+    ('e_leather', 'evening', 2, 'Кожаная мини-юбка и боди', 'a leather mini skirt and a tight black bodysuit'),
+    ('e_slip', 'evening', 2, 'Атласное платье-комбинация', 'a short satin slip dress with thin straps'),
+    ('e_maid', 'evening', 3, 'Игривый костюм горничной', 'a playful short French maid costume with a white apron and stockings'),
+    ('e_latex', 'evening', 3, 'Латексный комбинезон', 'a tight glossy black latex catsuit with a zip at the front'),
+    ('e_wet', 'evening', 3, 'Мокрая белая майка и мини-шорты', 'a wet white tank top showing the bra through it and tiny shorts'),
+    ('l_lace', 'lingerie', 3, 'Кружевной комплект', 'a matching lace bra and panties set'),
+    ('l_negligee', 'lingerie', 3, 'Пеньюар поверх белья', 'a sheer short negligee over lace lingerie'),
+    ('l_corset', 'lingerie', 3, 'Корсет и чулки на поясе', 'a lace corset, a garter belt and thigh-high stockings'),
+    ('l_harness', 'lingerie', 4, 'Портупея поверх кружева', 'a leather body harness over a black lace lingerie set'),
+    ('l_bikini', 'lingerie', 4, 'Микро-бикини на завязках', 'a tiny string micro bikini'),
+    ('n_shirt', 'nude', 4, 'Мужская рубашка на голое тело', "an unbuttoned men's white shirt over her bare body, nothing underneath"),
+    ('n_mesh', 'nude', 4, 'Прозрачная сетчатая туника', 'a see-through fishnet tunic over her bare body'),
+    ('n_topless', 'nude', 5, 'Топлес, только кружевной низ', 'topless, only lace panties'),
+    ('n_ribbons', 'nude', 5, 'Только ленты и украшения', 'nude except for silk ribbons and jewelry'),
+]
+OTTOMAN_LOCATIONS = [
+    ('ot_harem', '🕌 Покои султана / Гарем', 'an Ottoman sultan harem chamber with marble arches, silk canopies, Persian carpets, embroidered cushions, candles and oil lamps'),
+    ('ot_hammam', '♨️ Мраморный хаммам', 'a white carved marble Ottoman hammam with clouds of steam, copper bowls, water, wet skin, light falling from the dome'),
+    ('ot_terrace', '🌊 Терраса у Босфора', 'an Ottoman palace terrace by the Bosphorus with marble columns, cypress trees, an oriental fountain, a view of the strait and minarets'),
+    ('ot_night', '🌙 Покои фаворитки ночью', "the Ottoman favourite's chambers at night with velvet divans, gold trays of pomegranates, sheer curtains"),
+    ('ot_garden', '🌹 Дворцовый сад с розами', 'an Ottoman palace rose garden with a carved gazebo, blooming roses and oriental lanterns'),
+]
+OTTOMAN_OUTFITS = [
+    ('o_kaftan', 'harem', 1, 'Бархатный кафтан, корсет и шаровары', 'a velvet kaftan with gold embroidery, a fitted corset and silk harem trousers'),
+    ('o_chiffon', 'evening', 2, 'Шифоновое платье наложницы', 'a sheer chiffon concubine gown with a deep neckline and a belt of gold coins'),
+    ('o_dance', 'dance', 3, 'Лиф с изумрудами, вуаль и цепочки', 'a gold-embroidered bodice with emeralds, a sheer veil on the hips and gold chains'),
+    ('o_hammam', 'hammam', 4, 'Мокрое шёлковое полотно', 'a thin wet silk cloth on her damp body and many gold bracelets'),
+    ('o_nude', 'nude', 5, 'Только золотые цепочки и ленты', 'nude except for gold chains, jewelry and silk ribbons'),
+]
+
+TOP_PRESETS = ['Кроп-топ', 'Оверсайз-футболка', 'Шёлковая блузка', 'Кружевной бюстгальтер', 'Корсет',
+               'Кожаная куртка поверх топа', 'Худи', 'Восточный расшитый лиф', 'Без верха']
+BOTTOM_PRESETS = ['Джинсы с высокой талией', 'Кожаная мини-юбка', 'Джинсовые микро-шорты', 'Обтягивающие леггинсы',
+                  'Кружевные трусики', 'Чулки с поясом', 'Шёлковые шаровары', 'Стринги', 'Без низа']
+_TOP_EN = {'Кроп-топ': 'a crop top', 'Оверсайз-футболка': 'an oversized t-shirt', 'Шёлковая блузка': 'a silk blouse',
+           'Кружевной бюстгальтер': 'a lace bra', 'Корсет': 'a corset',
+           'Кожаная куртка поверх топа': 'a leather jacket over a tight top', 'Худи': 'a hoodie',
+           'Восточный расшитый лиф': 'an embroidered oriental bodice', 'Без верха': 'topless'}
+_BOTTOM_EN = {'Джинсы с высокой талией': 'high-waist jeans', 'Кожаная мини-юбка': 'a leather mini skirt',
+              'Джинсовые микро-шорты': 'denim micro shorts', 'Обтягивающие леггинсы': 'tight leggings',
+              'Кружевные трусики': 'lace panties', 'Чулки с поясом': 'stockings with a garter belt',
+              'Шёлковые шаровары': 'silk harem trousers', 'Стринги': 'a thong', 'Без низа': 'nothing below the waist'}
+
+
+def _is_ottoman(world: dict | None) -> bool:
+    return bool(world) and world.get('world_id') == 'ottoman'
+
+
+def _world_id(world: dict | None) -> str:
+    return (world or {}).get('world_id') or 'default'
+
+
+def locations(world: dict | None) -> list[dict]:
+    if _is_ottoman(world):
+        return [{'id': i, 'title': t, 'prompt': p} for i, t, p in OTTOMAN_LOCATIONS]
+    if world:
+        from services import my_world_wear
+        return [{'id': x['id'], 'title': ((x.get('emoji') or '') + ' ' + x['name']).strip(), 'prompt': x['prompt']}
+                for x in my_world_wear.scene_items(world)]
+    return [{'id': i, 'title': t, 'prompt': p} for i, t, p in LOCATIONS]
+
+
+def _custom_rows(world_id: str, character_id: str) -> list:
+    try:
+        from services.db import SessionLocal
+        from models.app_models import CustomOutfit as M
+        with SessionLocal() as s:
+            rows = s.execute(select(M).where(M.world_id == world_id).order_by(M.id)).scalars().all()
+            return [r for r in rows if not r.character_id or r.character_id == character_id]
+    except Exception:
+        _log.warning('custom outfits read failed', exc_info=True)
+        return []
+
+
+def outfits(world: dict | None, character_id: str = '') -> list[dict]:
+    base = OTTOMAN_OUTFITS if _is_ottoman(world) else ([] if world else BASE_OUTFITS)
+    out = [{'id': i, 'cat': c, 'level': lv, 'title': t, 'prompt': p, 'underwear': lv <= 3} for i, c, lv, t, p in base]
+    if world and not _is_ottoman(world):
+        # other worlds: their own wardrobe as one «образы мира» category by tier
+        from services import my_world_wear
+        for n, x in enumerate(my_world_wear.wardrobe_items(world)):
+            if x.get('locked'):
+                continue
+            out.append({'id': 'mw_' + x['id'], 'cat': 'casual', 'level': min(3, 1 + n // 3), 'title': x['name'],
+                        'prompt': x['prompt'], 'underwear': True})
+    for r in _custom_rows(_world_id(world), character_id):
+        out.append({'id': f'u{r.id}', 'cat': r.category, 'level': int(r.required_level), 'title': r.title,
+                    'prompt': r.prompt_description, 'underwear': bool(r.enforce_underwear), 'custom': True})
+    return out
+
+
+def categories(world: dict | None) -> list[tuple]:
+    return OTTOMAN_CATEGORIES if _is_ottoman(world) else CATEGORIES
+
+
+def lock_note(need: int, have: int) -> str:
+    return (f'Откроется на {need} уровне отношений (сейчас {have} ур.). '
+            'Общайся чаще или подари подарок, чтобы открыть быстрее!')
+
+
+def menu(world: dict | None, character_id: str, level: int, unc_on: bool, admin: bool = False) -> dict:
+    items = outfits(world, character_id)
+    cats = []
+    for cid, title in categories(world):
+        rows = []
+        for o in items:
+            if o['cat'] != cid:
+                continue
+            locked = o['level'] > level
+            note = lock_note(o['level'], level) if locked else ''
+            if not locked and cid == 'nude' and not unc_on:
+                locked, note = True, 'Ню открывается в режиме «Без цензуры».'
+            rows.append({'id': o['id'], 'title': o['title'], 'level': o['level'], 'locked': locked, 'note': note,
+                         'custom': bool(o.get('custom'))})
+        cats.append({'id': cid, 'title': title, 'items': rows})
+    out = {'level': level, 'world': _world_id(world), 'locations': [{'id': x['id'], 'title': x['title']} for x in locations(world)],
+           'categories': cats, 'poses': [{'id': i, 'title': t} for i, t, _ in POSES]}
+    if admin:
+        out['admin'] = {'tops': TOP_PRESETS, 'bottoms': BOTTOM_PRESETS,
+                        'mine': [{'id': o['id'], 'title': o['title'], 'cat': o['cat'], 'level': o['level']}
+                                 for o in items if o.get('custom')]}
+    return out
+
+
+def custom_prompt(top: str, top_detail: str, bottom: str, bottom_detail: str) -> str:
+    t = _TOP_EN.get(top, top or '')
+    b = _BOTTOM_EN.get(bottom, bottom or '')
+    t = (t + (f' ({top_detail.strip()[:80]})' if (top_detail or '').strip() else '')).strip()
+    b = (b + (f' ({bottom_detail.strip()[:80]})' if (bottom_detail or '').strip() else '')).strip()
+    return ', '.join(x for x in (t, b) if x)
+
+
+def outfit_prompt(prompt: str, level: int, underwear: bool | None = None) -> str:
+    """Levels 1–3 always keep underwear on — even in the open mode."""
+    if (underwear if underwear is not None else level <= 3) or level <= 3:
+        return f'{prompt}, {UNDERWEAR}'
+    return prompt
+
+
+def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc_id: str, outfit_id: str,
+            pose_id: str, custom: dict | None = None) -> dict:
+    """{'scene', 'location', 'outfit', 'pose', 'nude'} or {'error': ...}."""
+    loc = next((x for x in locations(world) if x['id'] == loc_id), None)
+    if not loc:
+        return {'error': 'bad_location'}
+    if custom:
+        lv = max(1, min(MAX_LEVEL, int(custom.get('level') or 1)))
+        cat = str(custom.get('category') or 'casual')
+        o = {'cat': cat, 'level': lv, 'underwear': lv <= 3,
+             'prompt': custom_prompt(custom.get('top', ''), custom.get('top_detail', ''),
+                                     custom.get('bottom', ''), custom.get('bottom_detail', ''))}
+    else:
+        o = next((x for x in outfits(world, character_id) if x['id'] == outfit_id), None)
+        if not o:
+            return {'error': 'bad_outfit'}
+        if o['level'] > level:
+            return {'error': 'locked', 'note': lock_note(o['level'], level)}
+        if o['cat'] == 'nude' and not unc_on:
+            return {'error': 'nude_needs_uncensored'}
+    pose = next((p for i, _t, p in POSES if i == pose_id), '')
+    if not pose:
+        import random
+        pose = random.choice([p for _i, _t, p in POSES if p])
+    nude = o['cat'] == 'nude' and o['level'] >= 4 and not o['underwear']
+    return {'scene': BASE_SCENE.get(o['cat'], 'outfit'), 'location': loc['prompt'],
+            'outfit': outfit_prompt(o['prompt'], o['level'], o['underwear']), 'pose': pose, 'nude': nude,
+            'ottoman': _is_ottoman(world)}
+
+
+def prompt_head(spec: dict) -> str:
+    """The first line of the Seedream prompt: his three choices beat every scene/season/level outfit line."""
+    head = (f"PHOTO BUILDER (overrides every other place, clothing and pose line): LOCATION: {spec['location']}. "
+            f"OUTFIT: she wears exactly {spec['outfit']}. POSE: {spec['pose']}.")
+    if spec.get('ottoman'):
+        from services.my_world import OTTOMAN_POSITIVE, OTTOMAN_NEGATIVE
+        head += f' ERA STYLE: {OTTOMAN_POSITIVE}. STRICTLY: {OTTOMAN_NEGATIVE}.'
+    return head
+
+
+# ── admin constructor ──
+def save_custom(*, title: str, category: str, level: int, top: str, top_detail: str, bottom: str, bottom_detail: str,
+                world_id: str = 'default', character_id: str | None = None) -> dict:
+    title = ' '.join(str(title or '').split())[:60]
+    if len(title) < 3:
+        return {'error': 'title'}
+    lv = max(1, min(MAX_LEVEL, int(level or 1)))
+    if category == 'nude' and lv < 4:
+        lv = 4
+    if top == 'Без верха' and lv < 4:
+        return {'error': 'top_needs_level4'}
+    if bottom == 'Без низа' and lv < 5:
+        return {'error': 'bottom_needs_level5'}
+    from services.db import SessionLocal
+    from models.app_models import CustomOutfit as M
+    with SessionLocal() as s:
+        row = M(character_id=character_id or None, world_id=world_id or 'default', category=category[:16], title=title,
+                top_item=f'{top} {top_detail}'.strip()[:200], bottom_item=f'{bottom} {bottom_detail}'.strip()[:200],
+                prompt_description=custom_prompt(top, top_detail, bottom, bottom_detail)[:400],
+                required_level=lv, enforce_underwear=lv <= 3, created_at=datetime.utcnow())
+        s.add(row)
+        s.commit()
+        return {'id': f'u{row.id}', 'level': lv}
+
+
+def delete_custom(outfit_id: str) -> bool:
+    try:
+        rid = int(str(outfit_id).lstrip('u'))
+    except ValueError:
+        return False
+    from services.db import SessionLocal
+    from models.app_models import CustomOutfit as M
+    with SessionLocal() as s:
+        row = s.get(M, rid)
+        if not row:
+            return False
+        s.delete(row)
+        s.commit()
+        return True

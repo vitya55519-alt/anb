@@ -153,8 +153,14 @@ def finalize(prompt: str) -> str:
             # wardrobe or a «Мой мир» one). The going-out scene, the winter season, the public dress code and the
             # level outfit drew a coat, scarf, tights and a bag over it; they leave, and the outfit is the first line.
             from services import my_world as _mw2
+            # V3.102.0: «📸 Фото» step builder — his place, outfit and pose beat every scene/season/level line
+            from services import photo_builder as _pb
+            _spec = _pb.BUILDER_CTX.get()
+            if _spec and 'PHOTO BUILDER' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
+                t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT')))
+                t = _pb.prompt_head(_spec) + '\n' + t
             _ov = TRYON_OUTFIT.get() or (( _mw2.OVERRIDE.get() or {}).get('outfit') if _mw2.WORLD_CTX.get() else '')
-            if _ov and 'WARDROBE TRY-ON' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
+            if _ov and not _spec and 'WARDROBE TRY-ON' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP))
                 t = (f'WARDROBE TRY-ON (overrides every other clothing line): she wears exactly this and nothing over it: {_ov}. '
                      'No coat, no jacket unless named, no scarf, no tights unless named, no bag, no winter layers. '

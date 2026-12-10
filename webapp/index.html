@@ -6859,7 +6859,7 @@ async function requestMedia(kind, scene, opts) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: chatId, kind: kind, scene: scene || '', joint: !!opts.joint,
-                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '', look: opts.look || '' }),
+                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '', look: opts.look || '', builder: opts.builder || null }),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 402) {
@@ -6886,6 +6886,7 @@ async function requestMedia(kind, scene, opts) {
     // ADMIN_TELEGRAM_IDS, so an admin sees the real provider cause (missing
     // key / transport error) while a normal user still gets the generic text.
     // V3.64.0: a failed photo said «Не получилось ответить» — it is a photo.
+    if (!j.ok && String(j.error || '').startsWith('builder_')) { toast(j.note || (j.error === 'builder_nude_needs_uncensored' ? 'Ню открывается в режиме «Без цензуры»' : 'Этот вариант сейчас недоступен')); return; }
     if (!j.ok) { toast(j.error === 'theme_refused' ? L.fet_refused : (j.reason || L.pic_gen_fail || L.reply_err)); return; }
     if (j.photo_block === 'duo') {
       // V3.139.0: owner ТЗ (Задача 5) — he asked the two of them for a joint
@@ -7422,7 +7423,106 @@ const SCENE_GROUPS = [
   { key: 'private', scenes: ['personal', 'lingerie', 'private_fashion'] },
 ];
 
+// V3.102.0: «📸 Фото» — три шага: Локация → Категория / Одежда (по уровню отношений) → Поза.
+let PB_OLD = false, PB = null, PB_SEL = {};
+function pbBox() { return document.getElementById('featBody'); }
+async function renderPhotoBuilder(oldMenu) {
+  const box = pbBox();
+  PB_SEL = { location: '', outfit: '', pose: '', cat: '' };
+  box.innerHTML = '<div class="featlist"><div class="featgroup">Загружаю…</div></div>';
+  try {
+    const r = await fetch('/webapp/api/photo-builder?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(CHAT.id));
+    PB = await r.json();
+  } catch (e) { PB = null; }
+  if (!PB || !PB.ok) { PB_OLD = true; renderPhotoScenes(oldMenu); PB_OLD = false; return; }
+  pbStep1(oldMenu);
+}
+function pbStep1(oldMenu) {
+  let h = '<div class="featlist"><div class="featgroup">Шаг 1 из 3 · Где снимаем?</div>';
+  PB.locations.forEach(l => { h += '<button class="featitem" data-pbloc="' + esc(l.id) + '">' + esc(l.title) + '</button>'; });
+  h += '<button class="featitem" data-pbold="1" style="opacity:.75">Готовые сцены</button>';
+  if (PB.admin) h += '<button class="featitem" data-pbadmin="1">🛠 Конструктор одежды</button>';
+  h += '</div>';
+  const box = pbBox(); box.innerHTML = h;
+  box.querySelectorAll('[data-pbloc]').forEach(b => b.onclick = () => { PB_SEL.location = b.dataset.pbloc; pbStep2(); });
+  const o = box.querySelector('[data-pbold]');
+  if (o) o.onclick = () => { PB_OLD = true; renderPhotoScenes(oldMenu); PB_OLD = false; };
+  const a = box.querySelector('[data-pbadmin]');
+  if (a) a.onclick = () => pbAdmin();
+}
+function pbStep2() {
+  const cats = PB.categories.filter(c => c.items.length);
+  if (!PB_SEL.cat || !cats.find(c => c.id === PB_SEL.cat)) PB_SEL.cat = (cats[0] || {}).id || '';
+  let h = '<div class="featlist"><div class="featgroup">Шаг 2 из 3 · Что надеть? (у вас ' + PB.level + ' ур.)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
+  cats.forEach(c => { h += '<button class="featitem" style="width:auto;margin:0;padding:8px 12px;' + (c.id === PB_SEL.cat ? 'border-color:var(--accent,#ff4f8b)' : '') + '" data-pbcat="' + esc(c.id) + '">' + esc(c.title) + '</button>'; });
+  h += '</div>';
+  const cat = cats.find(c => c.id === PB_SEL.cat);
+  (cat ? cat.items : []).forEach(it => {
+    h += '<button class="featitem' + (it.locked ? ' locked' : '') + '" data-pbout="' + esc(it.id) + '">' + (it.locked ? '🔒 ' : '') + esc(it.title) + ' · ' + it.level + ' ур.</button>';
+  });
+  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  const box = pbBox(); box.innerHTML = h;
+  box.querySelectorAll('[data-pbcat]').forEach(b => b.onclick = () => { PB_SEL.cat = b.dataset.pbcat; pbStep2(); });
+  box.querySelectorAll('[data-pbout]').forEach(b => b.onclick = () => {
+    const it = cat.items.find(x => x.id === b.dataset.pbout);
+    if (it.locked) { toast(it.note); return; }
+    PB_SEL.outfit = it.id; pbStep3();
+  });
+  box.querySelector('[data-pbback]').onclick = () => pbStep1();
+}
+function pbStep3() {
+  let h = '<div class="featlist"><div class="featgroup">Шаг 3 из 3 · Поза</div>';
+  PB.poses.forEach(p => { h += '<button class="featitem" data-pbpose="' + esc(p.id) + '">' + esc(p.title) + '</button>'; });
+  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  const box = pbBox(); box.innerHTML = h;
+  box.querySelectorAll('[data-pbpose]').forEach(b => b.onclick = () => {
+    PB_SEL.pose = b.dataset.pbpose;
+    closeFeature();
+    requestMedia('photo', 'outfit', { builder: { location: PB_SEL.location, outfit: PB_SEL.outfit, pose: PB_SEL.pose } });
+  });
+  box.querySelector('[data-pbback]').onclick = () => pbStep2();
+}
+function pbAdmin() {
+  const A = PB.admin, cats = PB.categories;
+  const opt = (arr) => arr.map(x => '<option>' + esc(x) + '</option>').join('');
+  const inp = 'style="width:100%;margin:4px 0 8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:var(--card);color:var(--text)"';
+  let h = '<div class="featlist"><div class="featgroup">🛠 Конструктор одежды · мир ' + esc(PB.world) + '</div>'
+    + '<label><input type="checkbox" id="pbAll"> Всем героиням (иначе только этой)</label>'
+    + '<select id="pbCat" ' + inp + '>' + cats.map(c => '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>').join('') + '</select>'
+    + 'Верх<select id="pbTop" ' + inp + '>' + opt(A.tops) + '</select><input id="pbTopD" placeholder="Деталь верха (цвет, ткань)" ' + inp + '>'
+    + 'Низ<select id="pbBot" ' + inp + '>' + opt(A.bottoms) + '</select><input id="pbBotD" placeholder="Деталь низа" ' + inp + '>'
+    + 'Уровень<select id="pbLv" ' + inp + '>' + [1, 2, 3, 4, 5].map(n => '<option>' + n + '</option>').join('') + '</select>'
+    + '<input id="pbTitle" placeholder="Название (видно в гардеробе)" ' + inp + '>'
+    + '<button class="featitem" id="pbTest">👁 Протестировать на фото</button>'
+    + '<button class="featitem" id="pbSave">✅ Добавить в категорию</button>'
+    + '<div class="featgroup">Созданные</div>';
+  (A.mine || []).forEach(m => { h += '<div class="featitem" style="justify-content:space-between">' + esc(m.title) + ' · ' + esc(m.cat) + ' · ' + m.level + ' ур.<button data-pbdel="' + esc(m.id) + '" style="background:none;border:0;font-size:18px">🗑</button></div>'; });
+  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  const box = pbBox(); box.innerHTML = h;
+  const val = (id) => document.getElementById(id).value;
+  const form = () => ({ category: val('pbCat'), top: val('pbTop'), top_detail: val('pbTopD'), bottom: val('pbBot'),
+                        bottom_detail: val('pbBotD'), level: Number(val('pbLv')), title: val('pbTitle') });
+  document.getElementById('pbTest').onclick = () => {
+    closeFeature();
+    requestMedia('photo', 'outfit', { builder: { location: PB.locations[0].id, pose: 'mirror', custom: form() } });
+  };
+  document.getElementById('pbSave').onclick = async () => {
+    const body = Object.assign(form(), { all: document.getElementById('pbAll').checked, character_id: CHAT.id, world_id: PB.world });
+    const r = await fetch('/webapp/api/photo-builder/outfit?init_data=' + encodeURIComponent(tg.initData),
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) { toast({ title: 'Название от 3 букв', top_needs_level4: '«Без верха» — только с 4 ур.', bottom_needs_level5: '«Без низа» — только 5 ур.' }[j.error] || 'Не сохранилось'); return; }
+    toast('Добавлено в гардероб'); renderPhotoBuilder();
+  };
+  box.querySelectorAll('[data-pbdel]').forEach(b => b.onclick = async () => {
+    await fetch('/webapp/api/photo-builder/outfit?init_data=' + encodeURIComponent(tg.initData),
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: b.dataset.pbdel }) });
+    toast('Удалено'); renderPhotoBuilder();
+  });
+  box.querySelector('[data-pbback]').onclick = () => pbStep1();
+}
 function renderPhotoScenes(j) {
+  if (!featJoint && !PB_OLD && CHAT) { renderPhotoBuilder(j); return; }
   const box = document.getElementById('featBody');
   const byId = {};
   (j.items || []).forEach(it => { byId[it.id] = it; });

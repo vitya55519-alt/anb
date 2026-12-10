@@ -5,6 +5,7 @@ import random
 import re
 
 HAIRSTYLES: dict[str, list[str]] = {
+    'ottoman': ['long dark glossy hair under a gold diadem with emeralds, loose waves', 'long braided hair woven with gold coins and pearls'],
     'medieval': ['long loose wavy hair with medieval braids', 'half-up braided hair with ribbons'],
     'dark_fantasy': ['long flowing ethereal waves with thin braids and silver hair ornaments'],
     'space': ['sleek high ponytail', 'futuristic styled hair'],
@@ -18,6 +19,12 @@ HAIRSTYLES: dict[str, list[str]] = {
 
 # (emoji, ru, en, price in peaches, outfit prompt)
 WARDROBE: dict[str, list[tuple]] = {
+    'ottoman': [
+        ('🧥', 'Бархатный кафтан и шаровары', 'Velvet kaftan', 350, 'open velvet Ottoman kaftan with gold embroidery over a fitted corset and sheer silk harem trousers, gold jewelry, no coat, no bag'),
+        ('💃', 'Платье наложницы с поясом из монет', 'Concubine gown', 400, 'sheer chiffon Ottoman concubine gown with a plunging neckline and a belt of gold coins, gold bracelets, no coat, no bag'),
+        ('💎', 'Лиф с изумрудами и вуаль', 'Emerald bodice', 450, 'gold-embroidered bodice with emeralds, a sheer veil on the hips, gold body chains, bare midriff, no coat, no bag'),
+        ('♨️', 'Шёлковое полотно хаммама', 'Hammam silk', 500, 'a thin wet silk hammam cloth wrapped around the damp body, many gold bracelets, steam, no coat, no bag'),
+    ],
     'medieval': [
         ('👗', 'Бархатное платье с корсетом', 'Velvet corset dress', 300, 'revealing medieval burgundy velvet dress with tight laced corset, deep plunging cleavage, off-shoulder sleeves, high slit, medieval leather boots, no coat, no bag'),
         ('🤍', 'Тонкая льняная сорочка', 'Thin linen chemise', 400, 'thin semi-sheer off-shoulder medieval linen chemise, low neckline showing cleavage, barefoot, candlelit stone room, no coat, no bag'),
@@ -111,6 +118,20 @@ CUSTOM_PRICES = (300, 350, 400, 450, 300, 350, 400, 450, 500, 500)
 # Every look stays in the clothes of the world and never names underwear: bra and lingerie belong to the
 # private scenes, the lingerie menu, Undress and the user's own request.
 OUTFIT_TIERS: dict[str, list[list[str]]] = {
+    'ottoman': [
+        ['a velvet Ottoman kaftan with gold embroidery over a corset and silk harem trousers, gold diadem',
+         'a crimson brocade kaftan with pearl buttons over a silk shirt and wide trousers, a gold headpiece',
+         'an emerald silk entari robe with a jeweled belt over silk trousers, a sheer veil on the hair',
+         'a sapphire velvet gown with long open sleeves and gold embroidery, a ruby necklace'],
+        ['a sheer chiffon concubine gown with a deep neckline and a belt of gold coins, gold bracelets',
+         'a rose silk gown with a low neckline and a corset of gold thread, pearl earrings',
+         'a lilac chiffon dress with slit sleeves and a coin belt, a gold diadem with emeralds',
+         'a white silk gown embroidered with gold tulips, a sheer veil and gold bangles'],
+        ['a gold-embroidered emerald bodice, a sheer hip veil and gold belly chains, bare midriff',
+         'a ruby beaded dance bodice with a low-slung chiffon skirt and gold coin chains',
+         'a turquoise silk bodice with pearl fringe, sheer harem trousers and anklets',
+         'a black and gold embroidered bodice, a sheer hip scarf with coins and many bracelets'],
+    ],
     'medieval': [
         ['fitted dark green velvet bodice dress with long sleeves and a modest laced neckline, leather belt, soft leather boots',
          'fitted burgundy riding jacket over a cream linen blouse with open collar, tight brown breeches, tall leather boots',
@@ -254,6 +275,13 @@ def pick_tier_outfit(world_id: str, level: int, key=None) -> str:
 
 # (id, emoji, ru, en, private18, place prompt)
 SCENES: dict[str, list[tuple]] = {
+    'ottoman': [
+        ('w_ot0', '🕌', 'Покои султана / Гарем', 'Sultan chambers / Harem', False, 'an Ottoman sultan harem chamber with marble arches, silk canopies, Persian carpets, embroidered cushions, candles and oil lamps'),
+        ('w_ot1', '♨️', 'Мраморный хаммам', 'Marble hammam', True, 'a white carved marble Ottoman hammam with clouds of steam, copper bowls, water, light falling from the dome'),
+        ('w_ot2', '🌊', 'Терраса у Босфора', 'Bosphorus terrace', False, 'an Ottoman palace terrace by the Bosphorus with marble columns, cypress trees, an oriental fountain, a view of the strait and minarets'),
+        ('w_ot3', '🌙', 'Покои фаворитки ночью', 'Favourite chambers at night', True, "the Ottoman favourite's chambers at night with velvet divans, gold trays of pomegranates, sheer curtains, oil lamps"),
+        ('w_ot4', '🌹', 'Дворцовый сад с розами', 'Palace rose garden', False, 'an Ottoman palace rose garden with a carved gazebo, blooming roses and oriental lanterns'),
+    ],
     'medieval': [
         ('w_throne', '🏰', 'В тронном зале', 'In the throne room', False, 'a grand medieval throne room with torches and banners'),
         ('w_tavern', '🍺', 'В таверне', 'At the tavern', False, 'a warm medieval tavern with a stone fireplace and wooden tables'),
