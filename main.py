@@ -18963,6 +18963,51 @@ async def _webapp_api_chat_level_pick(request: web.Request) -> web.Response:
     return web.json_response({'ok': True})
 
 
+async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
+    """V3.103.0: «🎭 Характер» on her page — GET the list + current voice, POST {character_id, voice} to pick one
+    ('' = back to her own). Stored in persona_style as 'v_<id>'; free, applies from the next reply."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    from services import char_voice as _cv
+    from services.character_service import get_character as _gc
+    from models.relationship_models import UserCharacterRelationship as _R
+    if request.method == 'GET':
+        character_id, voice = str(request.query.get('character_id') or '')[:64], None
+    else:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        character_id, voice = str(body.get('character_id') or '')[:64], str(body.get('voice') or '')
+        if voice and not (voice.startswith(_cv.PREFIX) and voice[len(_cv.PREFIX):] in _cv.VOICES):
+            return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+
+    def _do():
+        uid = ensure_user(telegram_id, '')
+        with SessionLocal() as s:
+            row = s.query(_R).filter_by(user_id=uid, character_id=character_id).first()
+            if voice is not None:
+                if row is None:
+                    row = _R(user_id=uid, character_id=character_id, path_axis=0.0)
+                    s.add(row)
+                row.persona_style = voice or None
+                s.commit()
+                track_event(uid, 'webapp_chat_voice', metadata={'character_id': character_id, 'voice': voice})
+            style = row.persona_style if row else None
+        try:
+            card = _gc(character_id)
+        except Exception:
+            card = {}
+        own = _cv.auto_voice(character_id, card)
+        cur = _cv.voice_id(style, character_id, card)
+        return {'ok': True, 'options': _cv.options(), 'current': _cv.PREFIX + cur, 'own': _cv.PREFIX + own}
+    return web.json_response(await asyncio.to_thread(_do))
+
+
 async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
     # V3.59.5: the user picks her relationship status (замужем / есть парень /
     # в разводе / …) on her page — any girl, built-in or custom. Stored per
@@ -23846,6 +23891,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/reset', _webapp_api_chat_reset)
     app.router.add_post('/webapp/api/chat/persona', _webapp_api_chat_persona)
     app.router.add_post('/webapp/api/chat/marital', _webapp_api_chat_marital)
+    app.router.add_get('/webapp/api/chat/voice', _webapp_api_chat_voice)
+    app.router.add_post('/webapp/api/chat/voice', _webapp_api_chat_voice)
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
     app.router.add_get('/webapp/api/pov', _webapp_api_pov)

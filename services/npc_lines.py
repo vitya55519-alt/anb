@@ -44,7 +44,9 @@ MAX_NPC = 2
 _TAG = re.compile(r'\[\s*(GIRL|NPC)\s*(?::\s*([^\]\n]{1,40}?))?\s*\]([\s\S]*?)'
                   r'(?:\[\s*/\s*\1\s*\]|(?=\[\s*(?:GIRL|NPC)\b)|\Z)', re.I)
 _STRAY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b[^\]\n]{0,44}\]', re.I)
-_ANY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b', re.I)
+_ANY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b|\[[A-Za-zА-Яа-яЁё ]{2,24}:[^\]\n]{1,120}\]', re.I)
+# V3.103.0: a leaked role card «[Роль: Снежана, помощница капитана…]» never reaches the bubble or the voice
+_CARD = re.compile(r'\[[A-Za-zА-Яа-яЁё ]{2,24}:[^\]\n]{1,120}\]')
 
 
 def _npc_clean(text: str) -> str:
@@ -90,7 +92,7 @@ def strip_tags(text: str) -> str:
     """Last guard: no [GIRL]/[NPC] marker ever reaches a bubble, the DB or the voice."""
     if not text or not _ANY.search(text):
         return text
-    return re.sub(r'[ \t]{2,}', ' ', _STRAY.sub('', text)).strip()
+    return re.sub(r'[ \t]{2,}', ' ', _CARD.sub('', _STRAY.sub('', text))).strip()
 
 
 def history_line(name: str | None, text: str) -> str:

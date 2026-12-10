@@ -1187,8 +1187,19 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             if marital_line:
                 style_line = (style_line + '\n' if style_line else '') + (
                     'СЕМЕЙНОЕ ПОЛОЖЕНИЕ (выбор пользователя, важнее описания выше): ' + marital_line)
+                # V3.103.0: the «завязка» he picked under her status plays in every mode, not only in 18+
+                _sub = _sub_scenario_prompt(db_user_id, character_id, marital_status)
+                if _sub:
+                    style_line += ' ЗАВЯЗКА (его выбор, держи её в разговоре): ' + _sub
                 marital_reminder = ('Напоминание о роли: ' + marital_line + ' Если раньше в переписке ты '
                                     'говорила иначе — теперь это так; не называй себя свободной, если это не так.')
+        # V3.103.0: «ГОЛОС ХАРАКТЕРА» — her own way of talking (auto by her card or his pick on her page)
+        try:
+            from services import char_voice as _cv
+            style_line = (style_line + '\n' if style_line else '') + _cv.block(
+                _cv.voice_id(persona_style, character_id, character), str(character.get('name') or ''))
+        except Exception:
+            pass
         # V3.114.0: «👗 Гардероб» — what he gave her is part of her life now.
         try:
             from services.wardrobe_service import chat_line as _wardrobe_line

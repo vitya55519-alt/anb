@@ -2086,7 +2086,7 @@
     <button class="tunebtn" id="charTune" style="display:none"></button>
     <!-- V3.51.0: story player entry, right under the path bar (choice -> result) -->
     <!-- V3.59.5: her relationship status for this user — bends how she chats -->
-    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="marc" id="charArc"></div></div></div>
+    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="mh" style="margin-top:10px">🎭 Характер в общении</div><div class="mchips" id="charVoice"></div><div class="marc" id="charArc"></div></div></div>
     <!-- V3.78.0: «🎬 Сюжеты» — Premium role-play storylines -->
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
     <!-- V3.75.0: «🌍 Мой мир» row between storylines and fantasies -->
@@ -5684,10 +5684,30 @@ function renderMarital(c) {
     chooseMarital(c, b.dataset.ms);
   }));
   loadSubs(c);
+  loadVoice(c);
   loadPov(c);
   loadPersona(c);
 }
 
+// V3.103.0: «🎭 Характер» — how she talks with him (her own by default, or one of the voices).
+async function loadVoice(c, pick) {
+  const box = document.getElementById('charVoice');
+  if (!box || !c || !c.id || !tg.initData) return;
+  let j = null;
+  try {
+    const u = '/webapp/api/chat/voice?init_data=' + encodeURIComponent(tg.initData) + (pick === undefined ? '&character_id=' + encodeURIComponent(c.id) : '');
+    const r = await fetch(u, pick === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: c.id, voice: pick }) });
+    j = await r.json();
+  } catch (e) { j = null; }
+  if (!j || !j.ok || CHARPAGE !== c) return;
+  box.innerHTML = (j.options || []).map(o => '<button class="mchip' + (o.id === j.current ? ' on' : '') + '" data-v="' + esc(o.id) + '">' +
+    esc(o.emoji + ' ' + o.title) + (o.id === j.own ? ' <small>· её</small>' : '') + '</button>').join('');
+  box.querySelectorAll('.mchip').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.v === j.current) return;
+    loadVoice(c, b.dataset.v === j.own ? '' : b.dataset.v).then(() => toast('Характер сменён — со следующего сообщения'));
+  }));
+}
 // V3.73.7: «завязки» — the situations under the current status; one tap saves it and the next reply plays it.
 let SUBS_OPEN = true;
 let SUBS = null;
