@@ -51,7 +51,7 @@ def test_ru_block_ends_system_prompt_and_stays_short():
     msgs = cap[0][0]
     assert msgs[0]['content'].rstrip().endswith(cs.RU_SPEECH_BLOCK.rstrip())
     assert pb.tokens(len(cs.RU_SPEECH_BLOCK.split('ЖИВОЕ ЗЕРКАЛО')[0])) <= 180   # V3.82.0: the humor block follows
-    assert pb.breakdown(msgs)['total_tokens'] < 7500   # was 13k before the diet; +active scene and style layer (V3.77.5)
+    assert pb.breakdown(msgs)['total_tokens'] < 8000   # V3.103.0: +ГОЛОС ХАРАКТЕРА; was 13k before the diet; +active scene and style layer (V3.77.5)
 
 
 def test_sanitizer_feminizes_first_person_only():

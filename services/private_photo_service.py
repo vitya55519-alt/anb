@@ -1071,16 +1071,23 @@ def _spicy_leg(model: str, image_urls: Optional[List[str]]) -> str:
 
 
 def spicyapi_breaker_open(model: str, image_urls: Optional[List[str]]) -> bool:
+    # V3.103.0: the admin always probes the engine — after a top-up he must not wait out 15 minutes
+    if spend_service.current_spend_source() == 'admin':
+        return False
     return asyncio.get_event_loop().time() < _spicy_skip_until.get(_spicy_leg(model, image_urls), 0.0)
 
 
 def _spicyapi_note_result(leg: str, ok: bool) -> None:
     if ok:
         _spicy_fail_streak[leg] = 0
+        # V3.103.0: one success means the account works again (e.g. the balance was topped up) — close every leg
+        _spicy_skip_until.clear()
         return
     _spicy_fail_streak[leg] = _spicy_fail_streak.get(leg, 0) + 1
     if _spicy_fail_streak[leg] >= SPICYAPI_BREAKER_FAILURES:
-        _spicy_skip_until[leg] = asyncio.get_event_loop().time() + SPICYAPI_BREAKER_COOLDOWN_SECONDS
+        # a money error is fixed by a top-up, not by time: re-probe every minute instead of 15
+        balance = any(x in (_spicy_last_error or '') for x in ('40201', 'Insufficient balance'))
+        _spicy_skip_until[leg] = asyncio.get_event_loop().time() + (60 if balance else SPICYAPI_BREAKER_COOLDOWN_SECONDS)
         _spicy_fail_streak[leg] = 0
         logger.error('SpicyAPI breaker open for %s: %s misses in a row, skipping for %ss',
                      leg, SPICYAPI_BREAKER_FAILURES, SPICYAPI_BREAKER_COOLDOWN_SECONDS)
