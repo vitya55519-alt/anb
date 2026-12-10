@@ -16,9 +16,11 @@ def test_chest_is_a_tight_cleavage_closeup_not_a_waist_up_portrait():
 
 
 def test_chest_in_explicit_mode_or_nude_frame_is_topless_closeup():
-    for kw in ({'explicit': True}, {'nude': True}):
-        p = u.closeup_prompt('chest', **kw)
-        assert 'bare breasts' in p and 'topless' in p
+    # V3.102.0: «Грудь» stays in a bra even in «Без цензуры»; only a frame «Раздеть» already undressed stays bare
+    p = u.closeup_prompt('chest', explicit=True)
+    assert 'no bare breasts' in p and 'lace bra' in p
+    p = u.closeup_prompt('chest', nude=True)
+    assert 'bare breasts' in p and 'topless' in p
     assert 'already undressed' in u.closeup_prompt('chest', nude=True)
 
 

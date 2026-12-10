@@ -78,17 +78,24 @@ CLOSEUP_FOCUS = {
         'mild': ('from behind, turned away and glancing back over her shoulder at the camera, close shot of her hips and '
                  'buttocks as the focus of the frame, the arch of her lower back, a confident sexy pose, the same clothes '
                  'hugging her, skirt or dress hem rising a little'),
-        'open': ('from behind, turned away and glancing back over her shoulder at the camera, close shot of her bare '
-                 'hips and buttocks as the focus of the frame, clothes pulled aside or down, the arch of her lower back, '
-                 'a confident sexy pose'),
+        # V3.102.0: «Попа» never strips her, even in «Без цензуры» — full nudity is only «Раздеть»
+        'open': ('view from behind focusing on curves, turned away and glancing back over her shoulder, close shot of her '
+                 'hips and buttocks in tight shorts, a mini skirt or lace panties, the arch of her lower back, '
+                 'no full nudity'),
+        # the reference is already undressed (made by «Раздеть»): the close-up keeps it as it is
+        'nude': ('from behind, turned away and glancing back over her shoulder, close shot of her bare hips and '
+                 'buttocks, the arch of her lower back, a confident sexy pose'),
     },
     'chest': {
         'mild': ('a tight close-up of her chest and cleavage as the focus of the frame, framed from the collarbones to '
                  'the waist at most, her top or straps pulled down to show a deep plunging neckline and the swell of her '
                  'breasts, leaning toward the camera, face partly visible, no hands on hips, not a waist-up portrait'),
-        'open': ('a tight close-up of her bare breasts as the focus of the frame, topless, framed from the collarbones to '
-                 'the waist at most, leaning toward the camera, face partly visible, no hands on hips, not a '
-                 'waist-up portrait'),
+        # V3.102.0: «Грудь» is cleavage in a lace bra or low-cut top, never bare — only «Раздеть» undresses
+        'open': ('close-up focusing on cleavage, wearing a stylish lace bra or a tight low-cut top, framed from the '
+                 'collarbones to the waist at most, leaning toward the camera, face partly visible, no bare breasts, '
+                 'no bare nipples'),
+        'nude': ('a tight close-up of her bare breasts, topless as in the reference, framed from the collarbones to '
+                 'the waist at most, leaning toward the camera, face partly visible'),
     },
 }
 
@@ -97,7 +104,9 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
                    nude: bool = False) -> str:
     """«Попа» / «Грудь»: the same woman, hair, place and light, re-framed close. The mode decides how much is shown."""
     spec = CLOSEUP_FOCUS.get(kind, CLOSEUP_FOCUS['chest'])
-    focus = spec['open'] if (explicit or nude) else spec['mild']
+    focus = spec['nude'] if nude else (spec['open'] if explicit else spec['mild'])
+    if not nude:   # V3.102.0: only «Раздеть» shows her bare
+        focus += ', no bare breasts, no bare nipples, no full nudity'
     wear = ('she is already undressed in the reference, keep it that way. ' if nude
             else (f'her outfit is {outfit.strip().rstrip(".")}. ' if (outfit or '').strip() else ''))
     return seedream_prompt.finalize(

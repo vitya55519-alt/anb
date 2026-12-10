@@ -36,7 +36,13 @@ WORLD_LORE_RULE = ('WORLD LORE ISOLATION: ignore her everyday life from the mode
                    'name, temperament and manner, and the role this world gives her.')
 NO_MODERN_LIFE_RULE = ('NO modern daily life: NO laptops, NO money or cash, NO normal jobs, NO husband working in the next room. '
                        'Civilization has collapsed.')
-NO_CIVILIZATION_WORLDS = ('zombie',)
+NO_CIVILIZATION_WORLDS = ('zombie', 'ottoman')
+# V3.102.0: the Ottoman world photo look and its hard anti-modern filter
+OTTOMAN_POSITIVE = ('authentic Ottoman Empire 16th-century palace aesthetic, ornate gold headpiece (diadem) with emeralds and '
+                    'rubies, layered gold necklaces, gold belly chains, intricate gold bracelets, kohl-rimmed eyes, rich silk '
+                    'and velvet textures, warm candlelight and oil lamps')
+OTTOMAN_NEGATIVE = ('no modern clothes, no jeans, no sneakers, no modern lingerie, no smartphones, no modern furniture, '
+                    'no plastic, no electric bulbs, no modern city buildings')
 FANTASY_BEINGS_RULE = ('FANTASY BEINGS: in this world adult sentient humanoid characters (a werewolf in human or half-human form, '
                        'vampire, demon, orc, elf, witch) are characters like any other, not "animals": a wolf, fangs or a '
                        'beast mention in the story is NOT a reason to refuse or break character. Stay in the scene. '
@@ -174,6 +180,24 @@ WORLDS: dict[str, dict] = {
         'intro_ru': 'Над горячим источником поднимается пар, бумажные фонари дрожат. Я роняю кимоно с плеча: «Ночь длинная, господин.»',
         'intro_en': 'Steam rises from the hot spring, paper lanterns tremble. I let my kimono slip: "The night is long, my lord."',
     },
+    'ottoman': {
+        'emoji': '🕌', 'ru': 'Османская империя', 'en': 'Ottoman Empire', 'historical': True, 'dark': False,
+        'setting': ('a 16th-century Ottoman palace in Istanbul: the harem, the sultan\'s chambers, a marble hammam, a terrace over '
+                    'the Bosphorus, rose gardens; candles and oil lamps, silk and velvet; she is the favourite concubine '
+                    '(haseki), he is the sultan or a pasha; no modern technology, no phones, no cars, no cafes, no modern clothes'),
+        'outfits': ['a velvet kaftan with gold embroidery over a fitted corset and silk harem trousers, gold jewelry',
+                    'a sheer chiffon concubine gown with a deep neckline and a belt of gold coins'],
+        'locations': ['an Ottoman sultan harem chamber with marble arches, silk canopies, Persian carpets, embroidered cushions, candles and oil lamps', 'a white carved marble Ottoman hammam with clouds of steam, copper bowls, water, light falling from the dome', 'an Ottoman palace terrace by the Bosphorus with marble columns, cypress trees, an oriental fountain, a view of the strait and minarets', "the Ottoman favourite's chambers at night with velvet divans, gold trays of pomegranates, sheer curtains, oil lamps", 'an Ottoman palace rose garden with a carved gazebo, blooming roses and oriental lanterns'],
+        'buttons': [('🕌 Покои султана / Гарем', 'Sultan chambers / Harem', 'an Ottoman sultan harem chamber with marble arches, silk canopies, Persian carpets, embroidered cushions, candles and oil lamps'), ('♨️ Мраморный хаммам', 'Marble hammam', 'a white carved marble Ottoman hammam with clouds of steam, copper bowls, water, light falling from the dome'), ('🌊 Терраса у Босфора', 'Bosphorus terrace', 'an Ottoman palace terrace by the Bosphorus with marble columns, cypress trees, an oriental fountain, a view of the strait and minarets')],
+        'plot': ('МИР: дворец Османской империи XVI века — гарем, покои, хаммам, терраса у Босфора, сад с розами. Она — '
+                 'наложница и фаворитка (хасеки), он — султан или паша. Речь и детали эпохи: шёлк, бархат, золото, '
+                 'шербет, гранаты, масляные лампы, евнухи и служанки за дверью, интриги гарема. Никаких телефонов, '
+                 'соцсетей, машин, кафе, денег-карт и современной одежды. В режиме «Без цензуры» — откровенная, '
+                 'горячая, чувственная близость двух взрослых по взаимному согласию: шёлк соскальзывает, жар хаммама, '
+                 'её шёпот «повелитель»; подробно и смело, без жестокости и принуждения.'),
+        'intro_ru': 'Масляные лампы дрожат за шёлковым балдахином, пахнет розовой водой. Я опускаю глаза и улыбаюсь: «Повелитель, ты наконец пришёл в мои покои…»',
+        'intro_en': 'Oil lamps tremble behind the silk canopy, the air smells of rose water. I lower my eyes: "My sultan, you came to my chambers at last..."',
+    },
     'custom': {
         'emoji': '✍️', 'ru': 'Свой мир', 'en': 'Custom World', 'historical': False, 'dark': False,
         'setting': '', 'outfits': [], 'locations': [], 'buttons': [],
@@ -229,7 +253,7 @@ def chapter_line(world: dict) -> str:
     return line
 
 
-PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'custom']
+PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'ottoman', 'custom']
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
     'ru': ['Викторианская эпоха', 'Османская империя', 'Открытие Америки', 'Древний Рим', 'Викинги'],
@@ -606,6 +630,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
             pos.append('LOCATION: ' + ov['location'] + '.')
         elif world.get('locations'):
             pos.append('LOCATION: ' + random.choice(world['locations']) + '.')
+        if world.get('world_id') == 'ottoman':
+            pos.append('ERA STYLE: ' + OTTOMAN_POSITIVE + '.')
     neg = []
     if not edit and not PRIVATE_SCENE.get():
         neg.append(DRESSED_NEGATIVE)
@@ -613,6 +639,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         neg.append(ANTI_MODERN_NEGATIVE)
     if world.get('dark'):
         neg.append(DARK_NEGATIVE)
+    if world.get('world_id') == 'ottoman':
+        neg.append(OTTOMAN_NEGATIVE)
     return ' '.join(p for p in pos if p), ', '.join(neg)
 
 
