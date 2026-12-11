@@ -1315,6 +1315,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # Not for the owner's open mode and not for the girls who are open to everyone.
     from services import romance_bounds as _rb
     _romance = False
+    _rb_adult = False   # V3.105.0: sensual «Романтика» only for an 18+-confirmed user
     _explicit_req = False
     _block_mood_up = False
     try:
@@ -1322,6 +1323,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _romance = bool(not _unc_on and not mode_on
                         and character_id not in DIRTY_FROM_START and not _god.is_open(character_id))
         _explicit_req = bool(_romance and _rb.is_explicit_user_request(user_text))
+        _rb_adult = bool(_romance and _adult_ok(user_id))
         _block_mood_up = bool(_explicit_req and adaptation_level <= 2)
         _logger.info('[ROMANCE_GUARD] user_id=%s is_admin=%s mode=%s level=%s restricted_hit=%s upsell=%s',
                      user_id, _is_admin(user_id), 'uncensored' if (mode_on or _unc_on) else
@@ -1520,7 +1522,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         if messages and messages[0].get('role') == 'system':
             _sys0 = str(messages[0].get('content') or '')
             if _romance:
-                _sys0 += '\n\n' + _rb.level_block(adaptation_level)
+                _sys0 += '\n\n' + _rb.level_block(adaptation_level, adult=_rb_adult)
             if not foreign:
                 from services import text_sanitizer as _ts
                 _real = _ts.linked_name(user_name, [m.content for m in memories
@@ -1592,7 +1594,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.81.0: one-turn lines for the request only (never saved): the Romance stop-border
     # on a blunt 18+ request, and «don't use his name» when her last replies had it.
     if _explicit_req:
-        messages.append({'role': 'system', 'content': _rb.stop_directive(adaptation_level)})
+        messages.append({'role': 'system', 'content': _rb.stop_directive(adaptation_level, adult=_rb_adult)})
     if not foreign and not duo_chat:
         try:
             from services import text_sanitizer as _ts2
@@ -1704,7 +1706,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if _arli:
         try:
             from services import deepseek_prompt as _dsp
-            messages = _dsp.rebuild(messages, unc_on=bool(_unc_on))
+            messages = _dsp.rebuild(messages, unc_on=bool(_unc_on), adult=bool(_unc_on or _adult_ok(user_id)))
             # V3.101.0: one request, two voices — her [GIRL] line and a side character's [NPC: Имя] line
             if not foreign and messages and messages[0].get('role') == 'system':
                 from services import npc_lines as _npl
@@ -1816,7 +1818,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         answer = await _rewrite_if_needed(messages, user_text, answer, character, duo=duo_chat)
         # V3.81.0: level 1-2 in «Романтика», a blunt 18+ request, and she still agreed: one
         # cooler retry, then her own short brush-off.
-        if _explicit_req and _rb.consent_leak(answer):   # V3.93.0: every Romance level
+        if _explicit_req and _rb.consent_leak(answer, adult=_rb_adult):   # V3.93.0: every Romance level
             _logger.warning('romance consent leak user=%s level=%s', user_id, adaptation_level)
             fixed = ''
             try:
@@ -1825,7 +1827,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 _t3, fixed = novel_pair(retry.text or '', duo=duo_chat) if (retry.text or '').strip() else ('', '')
             except Exception:
                 _logger.warning('romance retry failed user=%s', user_id, exc_info=True)
-            answer = fixed if (fixed and not _rb.consent_leak(fixed) and not live_talk.looks_leaked(fixed)) \
+            answer = fixed if (fixed and not _rb.consent_leak(fixed, adult=_rb_adult) and not live_talk.looks_leaked(fixed)) \
                 else _rb.refusal_line(adaptation_level)
             draft = ''
         if foreign and not lang_guard.reply_ok(answer, lang, user_text):
