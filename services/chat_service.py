@@ -1828,7 +1828,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             except Exception:
                 _logger.warning('romance retry failed user=%s', user_id, exc_info=True)
             answer = fixed if (fixed and not _rb.consent_leak(fixed, adult=_rb_adult) and not live_talk.looks_leaked(fixed)) \
-                else _rb.refusal_line(adaptation_level)
+                else (answer if _rb_adult else _rb.refusal_line(adaptation_level))   # V3.106.0: an adult scene never turns into a brush-off
             draft = ''
         if foreign and not lang_guard.reply_ok(answer, lang, user_text):
             # still Russian (or plain Latin to a Bengali line): one firm
