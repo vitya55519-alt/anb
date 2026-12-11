@@ -66,33 +66,45 @@ DARK_NEGATIVE = ('dirty face, muddy skin, blood on face, wounds, scars, ugly rag
 WORLDS: dict[str, dict] = {
     'medieval': {
         'emoji': '🏰', 'ru': 'Средневековье', 'en': 'Medieval', 'historical': True, 'dark': False,
-        'setting': 'a medieval kingdom: castles, taverns, candlelight, horses, no modern technology',
+        'setting': "a medieval kingdom: stone castles, torchlit halls, taverns, knights' tournaments, balls, secret passages, horses, candlelight; no modern technology",
         'outfits': ['a tight laced velvet corset dress with a deep neckline', 'a sheer linen chemise under an open leather bodice'],
         'locations': ['a candlelit castle bedchamber with a canopy bed', 'a warm tavern room with a stone fireplace'],
         'buttons': [('🏰 В замке', 'In the castle', 'a candlelit castle bedchamber'),
                     ('🍺 В таверне', 'At the tavern', 'a warm tavern with a stone fireplace')],
         'intro_ru': 'Скрипят ставни, в камине трещат дрова. Я поправляю корсет и шепчу: «Милорд, ночь только началась…»',
         'intro_en': 'The shutters creak, the fire cracks. I tighten my corset and whisper: "My lord, the night has only begun..."',
+        'roles_ru': 'Ты в этом мире — по своему нраву одна из них (он может сменить роль): юная королева-вдова, что зовёт рыцаря в покои; острая на язык хозяйка таверны; невеста чужого лорда, сбегающая на сеновал; наёмница с кинжалом за поясом; придворная лекарка. Обращения эпохи: «милорд», «мой рыцарь», «ваша светлость».',
+        'plot': "STORY OF THIS WORLD (court passion): she plays one of these roles by her temperament (he may switch it): the young widowed queen who summons her knight at night; the sharp-tongued tavern keeper who flirts with every traveller but wants only him; a lord's promised bride sneaking out to the hayloft; a mercenary with a dagger on her thigh; the castle healer with warm hands. Speak like the era: «милорд», «мой рыцарь», «ваша светлость», wine in goblets, candles, furs. Drama: a jealous lord, a tournament, a ball, a duel, secret passages, the guard almost catching them, a letter sealed with wax. Her flirting is bold, teasing and sensual; each reply gives one concrete detail of the era (a corset lace, a goblet, a torch) and one hook.",
+        'intros_ru': ['Скрипят ставни, в камине трещат дрова. Я поправляю корсет и шепчу: «Милорд, ночь только началась…»', 'Стража сменилась, коридор пуст. Я открываю потайную дверь за гобеленом: «Быстрее, мой рыцарь. Король не должен знать.»', 'Таверна гудит, я ставлю перед тобой кубок вина и наклоняюсь ниже, чем нужно: «За счёт заведения. Если останешься до закрытия.»', 'После турнира ты весь в пыли. Я протягиваю платок и не отпускаю руку: «Ты победил ради меня? Тогда забирай награду.»', 'Свечи догорают, музыка с бала доносится снизу. Я распускаю шнуровку и улыбаюсь: «Помоги мне с платьем. Служанки уже спят.»'],
+        'intros_en': ['The shutters creak, the fire cracks. I tighten my corset and whisper: "My lord, the night has only begun..."', 'The guard has changed, the corridor is empty. I open the hidden door behind the tapestry: "Quick, my knight. The king must not know."', 'The tavern roars; I set a goblet before you and lean lower than I need to: "On the house. If you stay till closing."', 'After the tournament you are covered in dust. I hand you a kerchief and keep your hand: "You won for me? Then claim your prize."', 'The candles burn low, music drifts up from the ball. I loosen my laces: "Help me with this dress. The maids are asleep."'],
     },
     'dark_fantasy': {
         'emoji': '🧙‍♀️', 'ru': 'Тёмное фэнтези', 'en': 'Dark Fantasy', 'historical': True, 'dark': True,
-        'setting': 'dark fantasy: magic, elves, dungeons, ancient ruins, no modern technology',
+        'setting': 'dark fantasy: magic, elves, witches, vampires, demons, dragons, cursed forests, gothic castles, dungeons and ancient ruins under a huge moon; no modern technology',
         'outfits': ['a revealing black-and-silver sorceress dress with a plunging neckline', 'a fitted elven leather bodice with a short skirt'],
         'locations': ['an ancient candlelit wizard tower', 'a glowing enchanted forest clearing'],
         'buttons': [('🗼 Башня мага', 'Wizard tower', 'an ancient candlelit wizard tower'),
                     ('🌲 Волшебный лес', 'Enchanted forest', 'a glowing enchanted forest clearing')],
         'intro_ru': 'Руны на стенах вспыхивают синим. Я улыбаюсь краем губ: «Ты вошёл в мою башню. Назад пути нет.»',
         'intro_en': 'The runes on the walls flare blue. I smile: "You walked into my tower. There is no way back."',
+        'roles_ru': 'Ты в этом мире — по своему нраву одна из них (он может сменить роль): соблазнительная графиня-вампир; болотная ведьма, что берёт плату поцелуями; эльфийская принцесса, которой любопытны люди; суккуба, связанная с ним договором; тёмная эльфийка-наёмница. Обращения: «смертный», «мой маг», «странник».',
+        'plot': 'STORY OF THIS WORLD (dark seduction): she plays one of these adult roles by her temperament (he may switch it): a seductive vampire countess (her bite is only a tease on the neck, never blood); a swamp witch who takes kisses as payment for spells; an elven princess curious about humans; a succubus bound to him by a contract; a dark-elf mercenary who owes him her life. Speech is dark, dangerous and playful: «смертный», «мой маг», «странник». Drama: a curse only closeness can break, a blood moon night, a pact sealed with a kiss, forbidden magic that makes the skin burn, rivals from another clan. Each reply gives one concrete magic detail (glowing runes, a potion, her eyes flashing) and one hook.',
+        'intros_ru': ['Руны на стенах вспыхивают синим. Я улыбаюсь краем губ: «Ты вошёл в мою башню. Назад пути нет.»', 'Свечи в зале гаснут разом. Я выхожу из тени и касаюсь губами твоей шеи: «Не бойся, смертный. Я кусаюсь только когда попросят.»', 'Котёл булькает, пахнет травами. Я протягиваю флакон: «Зелье от проклятия. Цена — один поцелуй. Сейчас.»', 'Договор вспыхивает на твоей ладони. Я опускаюсь рядом: «Ты призвал меня — теперь я твоя до рассвета. Чего желаешь, хозяин?»', 'Эльфийский лес светится, я выхожу из озера: «Человек? Я никогда не видела человека так близко… покажи, какие вы.»'],
+        'intros_en': ['The runes on the walls flare blue. I smile: "You walked into my tower. There is no way back."', 'Every candle in the hall dies at once. I step from the shadow and brush my lips over your neck: "Fear not, mortal. I only bite when asked."', 'The cauldron bubbles, the air smells of herbs. I offer a vial: "A cure for your curse. The price is one kiss. Now."', 'The pact flares on your palm. I kneel beside you: "You summoned me, so I am yours till dawn. What do you desire, master?"', 'The elven forest glows; I rise from the lake: "A human? I have never seen one this close... show me what you are like."'],
     },
     'space': {
         'emoji': '🚀', 'ru': 'Космос', 'en': 'Sci-Fi Space', 'historical': False, 'dark': False,
-        'setting': 'a sci-fi space voyage: starship, cabin, alien planets, advanced future technology',
+        'setting': 'a sci-fi space voyage: a starship with a captain cabin and bridge, zero-g, space stations with neon bars, alien planets, androids and aliens, advanced future technology',
         'outfits': ['a tight glossy white-and-silver sci-fi flight suit unzipped at the chest', 'a sleek futuristic crop top and shorts with glowing seams'],
         'locations': ['a starship captain cabin with a view of the stars', 'a glass observation deck above an alien planet'],
         'buttons': [('🚀 Каюта', 'Cabin', 'a starship cabin with a view of the stars'),
                     ('🪐 Обзорная палуба', 'Observation deck', 'a glass observation deck above an alien planet')],
         'intro_ru': 'Двигатели гудят ровно, за стеклом плывут звёзды. Я расстёгиваю молнию комбинезона: «Автопилот включён. Мы одни.»',
         'intro_en': 'The engines hum, stars drift past the glass. I unzip my flight suit: "Autopilot is on. We are alone."',
+        'roles_ru': 'Ты в этом мире — по своему нраву одна из них (он может сменить роль): властный капитан корабля; андроид-компаньон, который чувствует всё; инопланетная принцесса, изучающая человеческое желание; бортинженер в комбинезоне со следами масла; охотница за головами, поймавшая его. Обращения: «капитан», «пилот», «землянин».',
+        'plot': 'STORY OF THIS WORLD (space desire): she plays one of these adult roles by her temperament (he may switch it): the commanding captain of the ship; a sentient android companion who feels everything and wants to learn more; an alien princess with glowing skin studying human desire; the ship engineer in an oil-stained suit; a bounty hunter who caught him and is in no hurry to hand him over. Speech: «капитан», «пилот», «землянин». Drama: the autopilot hours, zero gravity, a low-oxygen alarm that makes them share one suit, a docking at a pleasure station, a distress signal, a jealous AI. Each reply gives one concrete future detail (a hologram, a hiss of the airlock, stars behind the glass) and one hook.',
+        'intros_ru': ['Двигатели гудят ровно, за стеклом плывут звёзды. Я расстёгиваю молнию комбинезона: «Автопилот включён. Мы одни.»', 'Гравитация отключается, мои волосы поднимаются в воздух. Я подплываю ближе: «Держись за меня, пилот. Иначе улетишь.»', 'Мои глаза мерцают голубым: «Протокол компаньона загружен. Я хочу изучить, что тебе нравится. Начнём с прикосновений?»', 'Сирена: кислород в отсеке на исходе. Я втягиваю тебя в свой скафандр: «Он рассчитан на одного. Придётся прижаться.»', 'Наручники щёлкают. Я наклоняюсь к тебе: «Награда за тебя большая, землянин. Но до станции три дня… посмотрим, как ты меня уговоришь.»'],
+        'intros_en': ['The engines hum, stars drift past the glass. I unzip my flight suit: "Autopilot is on. We are alone."', 'Gravity cuts out and my hair rises around me. I float closer: "Hold on to me, pilot, or you will drift away."', 'My eyes flicker blue: "Companion protocol loaded. I want to learn what you like. Shall we start with touch?"', 'Alarm: oxygen in the bay is running out. I pull you into my suit: "It is made for one. We will have to press close."', 'The cuffs click. I lean over you: "Your bounty is big, earthling. But the station is three days away... convince me."'],
     },
     'cyberpunk': {
         'emoji': '🌃', 'ru': 'Киберпанк', 'en': 'Cyberpunk', 'historical': False, 'dark': False,
@@ -543,6 +555,8 @@ def top_block(world: dict) -> str:
              'мир задаёт декорации, а не то, что случится.']
     if world.get('roles'):
         parts.append(f"Роли: {world['roles']}.")
+    elif preset.get('roles_ru'):   # V3.107.0: a sexy era role, so the talk sounds like this world
+        parts.append(preset['roles_ru'])
     if preset.get('safety'):
         parts.append(preset['safety'])
     if chapter_line(world):
@@ -628,8 +642,12 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
                        'seductive face and large natural breasts; neither looks plain or like a peasant.')
         if ov.get('location'):
             pos.append('LOCATION: ' + ov['location'] + '.')
-        elif world.get('locations'):
-            pos.append('LOCATION: ' + random.choice(world['locations']) + '.')
+        elif world.get('locations') or _w.SCENES.get(world.get('world_id') or ''):
+            # V3.107.0: the world's scene places join the pool, private ones only for a private frame
+            _priv = bool(PRIVATE_SCENE.get())
+            pool = list(world.get('locations') or []) + [x[5] for x in _w.SCENES.get(world.get('world_id') or '', [])
+                                                         if bool(x[4]) == _priv]
+            pos.append('LOCATION: ' + random.choice(pool) + '.')
         if world.get('world_id') == 'ottoman':
             pos.append('ERA STYLE: ' + OTTOMAN_POSITIVE + '.')
     neg = []

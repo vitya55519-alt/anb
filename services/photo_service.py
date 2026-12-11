@@ -2563,6 +2563,38 @@ def attach_guest(request: Optional[PhotoRequest], telegram_id: int, character_id
     return request
 
 
+_SEE_YOU = re.compile(
+    r'\b(?:хочу|хотел\w*|хочется|дай|можно|мечтаю)\b.{0,25}\b(?:у|по)?видеть\s+тебя\b|'
+    r'\b(?:хочу|хотел\w*|хочется|мечтаю)\s+тебя\s+(?:у|по)?видеть\b|\bпокажись\b|\bпокажи\s+себя\b|\bwant\s+to\s+see\s+you\b|\bshow\s+yourself\b', re.I)
+# V3.107.0: a place he names in free text -> an English location (to_english drops unknown Cyrillic words)
+PLACE_EN: tuple[tuple[str, str], ...] = (
+    ('заправк', 'a roadside gas station with fuel pumps and a small shop'), ('азс', 'a roadside gas station with fuel pumps'),
+    ('пляж', 'a sunny sandy beach by the sea'), ('море', 'a seaside promenade by the sea'), ('озер', 'a quiet lake shore'),
+    ('бассейн', 'a hotel swimming pool'), ('лес', 'a green forest path'), ('гор', 'a mountain viewpoint'),
+    ('балкон', 'a balcony with a city view'), ('кухн', 'a cosy home kitchen'), ('ванн', 'a bright bathroom'),
+    ('душ', 'a bathroom with a glass shower'), ('сауна', 'a wooden sauna'), ('бан', 'a wooden russian banya'),
+    ('офис', 'a modern office'), ('работ', 'a modern office'), ('библиотек', 'a quiet library'), ('гараж', 'a garage'),
+    ('поезд', 'a train compartment'), ('самол', 'an airplane cabin seat'), ('аэропорт', 'an airport terminal'),
+    ('яхт', 'the deck of a yacht'), ('лодк', 'a small boat on the water'), ('дач', 'a country house garden'),
+    ('сад', 'a blooming garden'), ('пол', 'an open summer field'), ('лифт', 'a mirrored elevator'),
+    ('подъезд', 'an apartment building entrance hall'), ('универ', 'a university hallway'), ('школ', 'a classroom'),
+    ('больниц', 'a hospital corridor'), ('музе', 'a museum hall'), ('театр', 'a theatre foyer'),
+    ('метро', 'a metro station platform'), ('остановк', 'a bus stop on a city street'), ('снег', 'a snowy winter park'),
+)
+_PLACE_TAIL = re.compile(r'\b(?:в|во|на|у|около|возле|под|за)\s+([а-яё\- ]{3,40})', re.I)
+
+
+def _place_from_text(low: str) -> str:
+    m = _PLACE_TAIL.search(low)
+    tail = (m.group(1) if m else '').lower()
+    if not tail:
+        return ''
+    for stem, en in PLACE_EN:
+        if re.search(r'(?<![а-яё])' + stem, tail):
+            return en + ' (the place he asked for)'
+    return ''
+
+
 def parse_photo_request(text: str) -> Optional[PhotoRequest]:
     t = (text or '').strip()
     low = t.lower()
@@ -2576,6 +2608,8 @@ def parse_photo_request(text: str) -> Optional[PhotoRequest]:
         or bool(re.match(r'^\s*(?:фото|фотку|photo|pic)\b', low))
         or bool(re.search(r'\b(?:сделай|пришли|дай|хочу|покажи|скинь|кинь|скинешь|скинуть|отправь|вышли|кидай|жду)\b.{0,45}\b(?:фото|фотку|фоточку|фотографию|фотки|фоточки|селфи|селфач)\b', low))
         or bool(re.search(r'\b(?:make|send|take|want|show)\b.{0,45}\b(?:photo|pic|selfie|picture)\b', low))
+        # V3.107.0: «хочу тебя увидеть на заправке» — the bot help promises it, the parser missed it
+        or bool(_SEE_YOU.search(low))
     )
     if not direct:
         return None
@@ -2678,8 +2712,10 @@ def parse_photo_request(text: str) -> Optional[PhotoRequest]:
         location = 'a tidy modern living room with a sofa'
     elif 'спальн' in low or 'bedroom' in low:
         location = 'a tasteful modern bedroom with soft daylight'
-    elif 'отел' in low or 'hotel' in low:
+    elif re.search(r'(?<![а-яё])отел', low) or 'hotel' in low:   # V3.107.0: «хотел» is not a hotel
         location = 'a tasteful modern hotel room'
+    elif scene in ('selfie', 'outfit', 'evening'):
+        location = _place_from_text(low)
 
     rear_auto = bool(REAR_VIEW_STYLE.search(low))
     customized = bool(clothing or hairstyle or location or (angle and not rear_auto))
