@@ -1117,6 +1117,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # the Mini App chat) steers her manner in every dialog with him — bot and app
     # share this pipeline. Fail-silent: no row / no choice = no extra line.
     style_line = ''
+    _voice_pick = ''
     marital_reminder = ''
     novel_marital = ''
     # «Мой мир»: her everyday life from «Наш мир» (husband, laptop, flat, money) does not exist inside the world
@@ -1139,6 +1140,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 )
             ).first()
         persona_style = style_row[0] if style_row else None
+        try:
+            from services import char_voice as _cvk
+            _voice_pick = _cvk.picked(persona_style)
+        except Exception:
+            _voice_pick = ''
         marital_status = style_row[1] if style_row else None
         rel_stage = style_row[2] if style_row else None
         # V3.153.0: owner ТЗ (Фогель, Модуль 4) — «🎁 Подарки». His gifts stay on
@@ -1717,6 +1723,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                     messages.insert(_iu, {'role': 'system', 'content': _npl.direct_note(_who)})
         except Exception:
             _logger.warning('deepseek prompt rebuild failed user=%s', user_id, exc_info=True)
+    # V3.109.1: the speech character he picked on her page beats her card's own style
+    try:
+        from services import char_voice as _cvp
+        if _voice_pick and not duo_chat:
+            messages = _cvp.apply_pick(messages, _voice_pick, str((character or {}).get('name') or ''))
+    except Exception:
+        _logger.debug('voice pick failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
