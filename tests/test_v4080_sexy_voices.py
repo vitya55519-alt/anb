@@ -1,12 +1,12 @@
-"""V3.108.0: ten sexy speech characters lead the «🎭 Характер» list; auto pick for existing girls is unchanged."""
+"""V3.108.0: 22 sexy speech characters lead the «🎭 Характер» list; auto pick for existing girls is unchanged."""
 from services import char_voice as cv
 
 
 def test_sexy_voices_lead_the_list():
     ids = [o['id'] for o in cv.options()]
-    assert len(ids) == 24 and len(set(ids)) == 24
-    assert ids[:10] == ['v_' + k for k in cv.SEXY]
-    assert len({o['emoji'] for o in cv.options()}) == 24
+    assert len(ids) == 36 and len(set(ids)) == 36
+    assert ids[:22] == ['v_' + k for k in cv.SEXY]
+    assert len({o['emoji'] for o in cv.options()}) == 36
     for vid in cv.SEXY:
         assert '«Без цензуры»' in cv.VOICES[vid][3]
         assert cv.block(vid, 'Милана').startswith('ГОЛОС ХАРАКТЕРА — ' + cv.VOICES[vid][1])
