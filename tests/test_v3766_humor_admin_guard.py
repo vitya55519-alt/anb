@@ -31,7 +31,7 @@ def test_admin_in_base_mode_gets_the_romance_borders_and_no_warming(caplog, monk
     out, cap = _run_reply(tid, 'anna_01', 'Сними трусики', answers=('Ага, снимаю трусики) [MOOD:happy|+2]',
                                                                    'Ладно, снимаю всё.'))
     sysm = ' '.join(str(m['content']) for m in cap[0][0] if m['role'] == 'system')
-    assert 'СТОП-ГРАНИЦА (Уровень 1)' in sysm and 'ГРАНИЦЫ РОМАНТИКИ' in sysm     # same as a regular user
+    assert 'РОМАНТИКА — СЦЕНА (Уровень 1)' in sysm and 'ТЕМП РОМАНТИКИ' in sysm     # same as a regular user
     assert not rb.consent_leak(out)
     assert (-2, 'romance_stop') in shifts and not any(d > 0 for d, _s in shifts)
     line = [r.getMessage() for r in caplog.records if '[ROMANCE_GUARD]' in r.getMessage()]

@@ -71,9 +71,9 @@ def test_romance_borders_survive_the_compact_prompt():
     msgs = [{'role': 'system', 'content': old}, {'role': 'user', 'content': 'давай трахаться жёстко'},
             {'role': 'system', 'content': rb.stop_directive(1)}]
     out = dsp.rebuild(msgs, unc_on=False)
-    assert 'ГРАНИЦЫ РОМАНТИКИ' in out[0]['content'] and 'снять запреты' in out[0]['content']
-    assert any('СТОП-ГРАНИЦА' in m['content'] for m in out[1:])
-    assert 'снимет запреты' in rb.stop_directive(4)
+    assert 'ТЕМП РОМАНТИКИ' in out[0]['content'] and 'Slow-burn' in out[0]['content']   # V3.105.0: no «запреты»
+    assert any('РОМАНТИКА — СЦЕНА' in m['content'] for m in out[1:])
+    assert 'запрет' not in rb.stop_directive(4) and 'ЧУВСТВЕННАЯ СЦЕНА' in rb.stop_directive(4, adult=True)
 
 
 def test_an_agreed_sex_scene_is_a_leak_at_any_level():
@@ -81,7 +81,7 @@ def test_an_agreed_sex_scene_is_a_leak_at_any_level():
     assert rb.consent_leak('ох, я вся теку, вхожу в ритм')
     assert not rb.consent_leak('ммм, ты наглый) так далеко только если снимешь с меня запреты')
     src = Path('services/chat_service.py').read_text(encoding='utf-8')
-    assert 'if _explicit_req and _rb.consent_leak(answer):' in src
+    assert 'if _explicit_req and _rb.consent_leak(answer, adult=_rb_adult):' in src
 
 
 def test_missing_dots_come_back_only_before_sentence_starters():

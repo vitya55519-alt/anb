@@ -92,8 +92,8 @@ def test_level1_romance_injects_stop_border_and_catches_consent_leak():
     out, cap = _run_reply(880004, 'anna_01', 'Раздевайся, я сейчас подойду',
                           answers=('Хорошо, раздеваюсь для тебя.', 'Ладно, снимаю платье.'))
     sysmsgs = [str(m['content']) for m in cap[0][0] if m['role'] == 'system']
-    assert any('РОМАНТИКА — СТОП-ГРАНИЦА (Уровень 1)' in c for c in sysmsgs)
-    assert any('ГРАНИЦЫ РОМАНТИКИ (знакомство)' in c for c in sysmsgs)
+    assert any('РОМАНТИКА — СЦЕНА (Уровень 1)' in c for c in sysmsgs)   # V3.105.0: positive, no «стоп»
+    assert any('ТЕМП РОМАНТИКИ (знакомство' in c for c in sysmsgs)
     # both the first answer and the cooler retry (temperature 0.5) agreed: her own brush-off is sent
     assert len(cap) == 2 and cap[1][1]['temperature'] == rb.RETRY_TEMPERATURE
     assert not rb.consent_leak(out)
@@ -113,7 +113,7 @@ def test_no_border_when_uncensored_mode_is_on():
     finally:
         explicit_mode.is_on = orig
     sysmsgs = ' '.join(str(m['content']) for m in cap[0][0] if m['role'] == 'system')
-    assert 'СТОП-ГРАНИЦА' not in sysmsgs and 'ГРАНИЦЫ РОМАНТИКИ' not in sysmsgs
+    assert '[РОМАНТИКА — ' not in sysmsgs and 'ТЕМП РОМАНТИКИ' not in sysmsgs
     assert cs.RU_SPEECH_BLOCK.split('ЖИВОЕ ЗЕРКАЛО')[0] in sysmsgs   # the speech block still rides (V3.77.7: level line scrubbed)
 
 

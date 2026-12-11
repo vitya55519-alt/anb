@@ -46,7 +46,12 @@ def feminize(text: str) -> str:
     out = _NE_UP.sub(lambda m: m.group(1) + m.group(2) + 'поняла', out)
     out = _I_VERB.sub(lambda m: m.group(1) + _keep_case(m.group(2), _PAIRS[m.group(2).lower()]), out)
     out = _MID.sub('поняла', out)
+    # V3.105.0: «подскажу сам», «я сам» → «сама» (GLM slipped into the masculine)
+    out = _SAM.sub(lambda m: m.group(1) + 'сама', out)
     return out
+
+
+_SAM = re.compile(r'((?:\b[Яя]\s+|(?<![а-яё])[а-яё]{3,}(?:у|ю)\s+))(сам|Сам)(?![а-яёА-ЯЁ])')
 
 
 def _name_re(name: str) -> str:
