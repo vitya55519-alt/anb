@@ -37,7 +37,8 @@ def test_romance_is_positive_sensual_erotica_for_adults():
 def test_sensual_scene_is_not_a_leak_for_adults_but_crude_is():
     soft = 'Стягиваю с тебя футболку, прижимаюсь всем телом, дыхание сбивается… я раздеваюсь для тебя 🔥'
     assert not rb.consent_leak(soft, adult=True) and rb.consent_leak(soft)
-    assert rb.consent_leak('твой член во мне', adult=True)
+    assert rb.consent_leak('выеби меня, сучка', adult=True)
+    assert not rb.consent_leak('ты входишь в меня, я выгибаюсь и кончаю с твоим именем на губах', adult=True)
 
 
 def test_feminine_grammar():
@@ -45,3 +46,12 @@ def test_feminine_grammar():
     assert feminize('подскажу сам, не бойся') == 'подскажу сама, не бойся'
     assert feminize('Я сам не знаю') == 'Я сама не знаю'
     assert feminize('он сам пришёл') == 'он сам пришёл'
+
+
+def test_romance_describes_the_sex_itself():   # V3.106.0
+    assert 'DESCRIBE THE SEX ITSELF' in dsp.RULES_SOFT and 'never stopping halfway' in dsp.RULES_SOFT
+    assert 'описывай сам секс' in rb.stop_directive(1, adult=True)
+    assert 'описываешь сам секс' in rb.level_block(1, adult=True)
+    assert 'описыва' not in rb.stop_directive(1) + rb.level_block(1)
+    src = open('services/chat_service.py', encoding='utf-8').read()
+    assert "else (answer if _rb_adult else _rb.refusal_line(adaptation_level))" in src
