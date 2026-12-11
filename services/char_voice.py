@@ -269,3 +269,50 @@ def block(vid: str, name: str = '') -> str:
 
 def options() -> list[dict]:
     return [{'id': PREFIX + vid, 'emoji': v[0], 'title': v[1]} for vid, v in VOICES.items()]
+
+
+# V3.109.1: owner — «разницы вообще нет». The pick sat mid-prompt after the memory block while her card
+# above it kept its own «СТИЛЬ ОБЩЕНИЯ», phrase examples («КАК ТЫ ЗВУЧИШЬ») and «ФЛИРТ … сдержанно»;
+# the model followed the examples. A voice HE picked now replaces those card paragraphs and rides as a
+# short system note right before his message — the last instruction the model reads.
+PICK_HEAD = '[ХАРАКТЕР ОБЩЕНИЯ — ЕГО ВЫБОР'
+_CARD_STYLE = ('СТИЛЬ ОБЩЕНИЯ', 'КАК ТЫ ЗВУЧИШЬ', 'ФЛИРТ И ЧУВСТВЕННОСТЬ', 'ГОЛОС ХАРАКТЕРА — ')
+
+
+def picked(persona_style: str | None) -> str:
+    """The voice id he chose on her page ('' when it is her automatic one)."""
+    s = str(persona_style or '')
+    return s[len(PREFIX):] if s.startswith(PREFIX) and s[len(PREFIX):] in VOICES else ''
+
+
+def pick_note(vid: str, name: str = '') -> str:
+    emoji, title, _kw, card = VOICES[vid]
+    who = name or 'ты'
+    return (f'{PICK_HEAD}: {title}] Сейчас {who} говорит ТОЛЬКО так, с этой же реплики: {card} '
+            'Это сильнее анкеты, прежних примеров и того, как ты писала раньше в этом чате: старую манеру '
+            'не продолжай. Словечки и ритм этого характера слышны в каждом ответе.')
+
+
+def apply_pick(messages: list[dict], vid: str, name: str = '') -> list[dict]:
+    """Drop the card's own style paragraphs from the system prompt and put the pick before his message."""
+    if not vid or vid not in VOICES or not messages:
+        return messages
+    out = []
+    for m in messages:
+        if m.get('role') == 'system' and isinstance(m.get('content'), str):
+            if m['content'].startswith(PICK_HEAD):
+                continue
+            paras = m['content'].split('\n\n')
+            kept = []
+            for p in paras:
+                lines = [ln for ln in p.split('\n') if not ln.startswith('ГОЛОС ХАРАКТЕРА — ')]
+                if lines and lines[0].startswith(_CARD_STYLE[:3]):
+                    continue
+                if lines:
+                    kept.append('\n'.join(lines))
+            m = {**m, 'content': '\n\n'.join(kept)}
+        out.append(m)
+    users = [i for i, m in enumerate(out) if m.get('role') == 'user']
+    at = users[-1] if users else len(out)
+    out.insert(at, {'role': 'system', 'content': pick_note(vid, name)})
+    return out
