@@ -16819,7 +16819,6 @@ def _d1_turn_notices(telegram_id: int, character_id: str) -> list[dict]:
     return out
 
 
-@_pings_app_reply
 def _romance_restricted_photo(telegram_id: int, character_id: str, text: str) -> bool:
     """V3.81.0: «Романтика» (base mode): a photo request worded as a blunt 18+ ask is not generated;
     the turn goes to the dialogue, where she keeps her border in character and the «Без цензуры»
@@ -16836,6 +16835,7 @@ def _romance_restricted_photo(telegram_id: int, character_id: str, text: str) ->
         return False
 
 
+@_pings_app_reply
 async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str,
                             text: str, extra: dict | None = None) -> web.Response:
     from services import spend_service

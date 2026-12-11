@@ -2568,6 +2568,12 @@ _SEE_YOU = re.compile(
     r'\b(?:хочу|хотел\w*|хочется|мечтаю)\s+тебя\s+(?:у|по)?видеть\b|\bпокажись\b|\bпокажи\s+себя\b|\bwant\s+to\s+see\s+you\b|\bshow\s+yourself\b', re.I)
 # V3.107.0: a place he names in free text -> an English location (to_english drops unknown Cyrillic words)
 PLACE_EN: tuple[tuple[str, str], ...] = (
+    # V3.107.1: fantasy places named in a world chat («где ты в пещере»)
+    ('пещер', 'a dark cave with glowing blue crystals and torchlight'), ('подземель', 'a torch-lit stone dungeon'),
+    ('башн', 'a candle-lit stone tower room of a mage'), ('замк', 'a medieval castle hall with banners and torches'),
+    ('замок', 'a medieval castle hall with banners and torches'), ('таверн', 'a warm medieval tavern with a fireplace'),
+    ('руин', 'ancient overgrown stone ruins'), ('склеп', 'a candle-lit gothic crypt'),
+    ('звездолет', 'a spaceship cabin with a starry window'), ('корабл', 'a spaceship cabin with a starry window'),
     ('заправк', 'a roadside gas station with fuel pumps and a small shop'), ('азс', 'a roadside gas station with fuel pumps'),
     ('пляж', 'a sunny sandy beach by the sea'), ('море', 'a seaside promenade by the sea'), ('озер', 'a quiet lake shore'),
     ('бассейн', 'a hotel swimming pool'), ('лес', 'a green forest path'), ('гор', 'a mountain viewpoint'),
