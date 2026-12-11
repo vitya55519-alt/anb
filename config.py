@@ -658,7 +658,7 @@ PLATEGA_PREMIUM_TRIAL_PRICE_RUB = max(1, int(os.getenv("PLATEGA_PREMIUM_TRIAL_PR
 # V3.169: «Без цензуры» (the 18+ mode) is a one-time purchase per account; Premium has it
 # included. Romance stays free. The ruble price goes through Platega, the other is Stars.
 UNCENSORED_UNLOCK_ENABLED = os.getenv("UNCENSORED_UNLOCK_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
-UNCENSORED_UNLOCK_RUB = max(1, int(os.getenv("UNCENSORED_UNLOCK_RUB", "90")))
+UNCENSORED_UNLOCK_RUB = max(1, int(os.getenv("UNCENSORED_UNLOCK_RUB", "50")))   # V3.104.0: owner — 50 ₽ everywhere
 UNCENSORED_UNLOCK_STARS = max(1, int(os.getenv("UNCENSORED_UNLOCK_STARS", "75")))
 # V3.170: the same unlock paid in crypto — a flat dollar price.
 UNCENSORED_UNLOCK_USD = max(0.5, float(os.getenv("UNCENSORED_UNLOCK_USD", "1")))

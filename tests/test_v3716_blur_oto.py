@@ -139,7 +139,7 @@ def test_blur_payment_is_a_ledger_row_with_event():
 
 
 def test_prices_aligned_to_one_dollar_and_blur_300_peaches():
-    assert config.UNCENSORED_UNLOCK_RUB == 90 and config.UNCENSORED_UNLOCK_STARS == 75
+    assert config.UNCENSORED_UNLOCK_RUB == 50 and config.UNCENSORED_UNLOCK_STARS == 75
     assert config.UNCENSORED_UNLOCK_USD == 1 and round(config.UNCENSORED_UNLOCK_USD * config.ROI_USD_RUB) == 90
     assert config.BLUR_TEASE_PEACHES == 200
     assert 'вместо 249 ₽' in uncensored_oto.TEXT_RU and '299' not in uncensored_oto.TEXT_RU

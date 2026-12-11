@@ -111,7 +111,7 @@ def test_buttons_carry_todays_prices(monkeypatch):
     text, rows = AC.build_message('uncensored_unlock')
     labels = [r[0] for r in rows]
     assert text in AC.TEXT_VARIANTS['uncensored_unlock']
-    assert f'🔓 Открыть за {config.UNCENSORED_UNLOCK_RUB} ₽ (карта / СБП)' in labels and config.UNCENSORED_UNLOCK_RUB == 90
+    assert f'🔓 Открыть за {config.UNCENSORED_UNLOCK_RUB} ₽ (карта / СБП)' in labels and config.UNCENSORED_UNLOCK_RUB == 50
     assert f'⭐ Оплатить {config.UNCENSORED_UNLOCK_STARS} ⭐' in labels and config.UNCENSORED_UNLOCK_STARS == 75
     assert any(l.startswith('💎 Крипта · $1') for l in labels)
     text, rows = AC.build_message('peach_pack_10')

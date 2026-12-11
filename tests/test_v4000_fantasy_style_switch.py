@@ -31,10 +31,10 @@ def test_chat_wires_world_and_switch():
 
 
 def test_action_rule_and_penalties():
-    assert 'ДИНАМИКА' in deepseek_prompt.RULES and 'Прошлое действие завершено' in deepseek_prompt.RULES
+    assert 'DYNAMICS' in deepseek_prompt.RULES and 'never loop back' in deepseek_prompt.RULES
     assert 'НОВОЕ действие' in live_psyche.DIRECTOR_RULE
     assert '- Сейчас:' in scene_memory.SUMMARY_PROMPT
-    assert arliai_route.FREQUENCY_PENALTY == 0.25 and arliai_route.PRESENCE_PENALTY == 0.2
+    assert arliai_route.FREQUENCY_PENALTY == 0.25 and arliai_route.PRESENCE_PENALTY == 0.15
     assert "'presence_penalty': PRESENCE_PENALTY" in Path('services/arliai_route.py').read_text(encoding='utf-8')
 
 

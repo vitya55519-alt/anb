@@ -121,3 +121,16 @@ def restore_sentence_dots(text: str) -> str:
             return m.group(0)
         return m.group(1) + '.' + m.group(2) + m.group(3)
     return _MISSING_DOT.sub(_fix, text or '')
+
+
+_QUOTE_PAIRS = (('«', '»'), ('"', '"'), ('“', '”'), ('„', '“'))
+
+
+def strip_outer_quotes(text: str) -> str:
+    """V3.104.0: «весь ответ в кавычках» -> весь ответ в кавычках (inner quotes stay)."""
+    t = (text or '').strip()
+    for a, b in _QUOTE_PAIRS:
+        if len(t) > 2 and t.startswith(a) and t.endswith(b) and t.count(a) == 1 and t.count(b) == 1 if a != b \
+                else len(t) > 2 and t.startswith(a) and t.endswith(b) and t.count(a) == 2:
+            return t[1:-1].strip()
+    return text
