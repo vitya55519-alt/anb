@@ -114,6 +114,10 @@ TRYON_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'OUTFIT FIT:', 
               'RELATIONSHIP VISUAL PROGRESSION:', 'CAMERA/POSE:', 'Mainstream general-audience', 'WARDROBE:')
 
 
+WORLD_PLACE_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'SHOT PLACE:', 'PLACE:', 'PLACE FROM HER MESSAGE:',
+                    'TIME SETTING:', 'PLACE LOCK:', 'PRIVATE PLACE OVERRIDE:')
+
+
 def finalize(prompt: str) -> str:
     try:
         t = prompt or ''
@@ -143,9 +147,24 @@ def finalize(prompt: str) -> str:
                     if not my_world.PRIVATE_SCENE.get():
                         # dressed scene: the level rules talk about lingerie outlines and bodycon dresses — the tier outfit replaces them
                         t = '\n'.join(l for l in t.split('\n') if not l.startswith(('Relationship visual level', 'LEVEL VISUAL')))
-                _pos, extra_neg = my_world.photo_tags(_w, edit=_edit, duo=('TWO WOMEN IN FRAME' in t or 'BOTH of them' in t))
+                _his = re.search(r'([^\n.:]*?) \(the place he asked for\)', t)
+                _tok = None
+                if _his and not _edit and not (my_world.OVERRIDE.get() or {}).get('location'):
+                    _tok = my_world.OVERRIDE.set({**(my_world.OVERRIDE.get() or {}), 'location': _his.group(1).strip(' :')})
+                try:
+                    _pos, extra_neg = my_world.photo_tags(_w, edit=_edit, duo=('TWO WOMEN IN FRAME' in t or 'BOTH of them' in t))
+                finally:
+                    if _tok is not None:
+                        my_world.OVERRIDE.reset(_tok)
                 if _pos:
                     t = t.rstrip() + '\n' + _pos
+                # V3.107.0 (owner: «фон фото не соответствует»): the world place was appended last, after the ordinary
+                # scene, season and dress-code lines, and the model drew those. They leave; the world place leads.
+                _loc = re.search(r'LOCATION: ([^\n]*?\.)(?= [A-Z]{3,}|$)', _pos or '')
+                if _loc and not _edit:
+                    t = '\n'.join(l for l in t.split('\n') if not l.startswith(WORLD_PLACE_DROP))
+                    t = (f'WORLD PLACE (the only background of this photo, overrides every other place or season line): '
+                         f'{_loc.group(1)}\n') + t
         except Exception:
             extra_neg = ''
         try:
