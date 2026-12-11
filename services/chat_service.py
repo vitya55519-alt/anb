@@ -1862,12 +1862,14 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
         except Exception:
             pass
-    if _unc_on or _arli:
+    if _unc_on and not _arli:
         from services.output_sanitizer import strip_emoji
         answer = strip_emoji(answer)
     if _arli:
-        from services.text_sanitizer import restore_sentence_dots
-        answer = restore_sentence_dots(answer)   # V3.93.0: «знакомство Давай» -> «знакомство. Давай»
+        # V3.104.0: GLM keeps its 1–2 emojis in the chat (the voice cuts them); a reply wrapped
+        # whole in «…» or "…" loses the outer quotes.
+        from services.text_sanitizer import restore_sentence_dots, strip_outer_quotes
+        answer = restore_sentence_dots(strip_outer_quotes(answer))   # V3.93.0: «знакомство Давай» -> «знакомство. Давай»
     else:
         answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     if not behavior_kind.startswith('task'):

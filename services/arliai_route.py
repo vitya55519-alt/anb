@@ -33,10 +33,10 @@ MAX_TOKENS_CAP = 650      # a draft turn (erased draft + message) may ask a bit 
 # «thinking» is the DeepSeek V3.1+ template name, «enable_thinking» the Qwen-style one
 EXTRA_BODY = {'chat_template_kwargs': {'enable_thinking': False, 'thinking': False}}
 TTS_SETTING = 'arliai_tts'
-TEMPERATURE = 0.8
-TOP_P = 0.9
+TEMPERATURE = 0.85   # V3.104.0: owner spec for GLM-4.6-Derestricted
+TOP_P = 0.92
 FREQUENCY_PENALTY = 0.25   # V3.100.0: 0.05 let GLM loop on one action and phrase
-PRESENCE_PENALTY = 0.2
+PRESENCE_PENALTY = 0.15
 ATTEMPTS = 1              # V3.93.0: 429 / 503 overflow straight to the fallback, nobody waits for a retry
 RETRY_PAUSE = 1.5
 RETRY_STATUSES = (429, 503)

@@ -21979,8 +21979,26 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
     async with lock:
         st = await asyncio.to_thread(sg.get_state, telegram_id)
         if act == 'start':
-            if st and st.get('char') == character_id and st.get('phase') != 'done':
-                pass  # resume the running game below
+            if st and st.get('char') == character_id and st.get('phase') not in ('done', 'done_final'):
+                # V3.104.0: a running game resumes with its last photo and the buttons of its phase
+                # (it used to fall through to «bad_state» 409 and the chat showed nothing)
+                ph = st.get('phase')
+                last = f"/webapp/media/{st['last_media']}" if st.get('last_media') else None
+                logger.info('strip resume user=%s phase=%s photo=%s', telegram_id, ph, bool(last))
+                if ph == 'pick1':
+                    return _out(photo_url=last, text='Ты выиграл раунд. Что с неё снять?', phase=ph, buttons=[
+                        {'act': 'pick', 'arg': 'top', 'label': '👕 Снять верх'},
+                        {'act': 'pick', 'arg': 'bottom', 'label': '🩳 Снять низ'}])
+                if ph == 'final':
+                    return _out(photo_url=last, text=sgp.pick(telegram_id, 'final_choice'), phase=ph, buttons=[
+                        {'act': 'final', 'arg': 'chest', 'label': f'👙 Снять верх · {sg.FINAL_PEACHES} 🍑'},
+                        {'act': 'final', 'arg': 'butt', 'label': f'🍑 Снять трусики · {sg.FINAL_PEACHES} 🍑'}])
+                if ph == 'lost':
+                    return _out(photo_url=last, text='Ты проиграл раунд.', phase=ph, buttons=[
+                        {'act': 'revenge', 'arg': '', 'label': f'🔁 Реванш · {sg.REVENGE_PEACHES} 🍑'},
+                        {'act': 'giveup', 'arg': '', 'label': 'Сдаться'}])
+                text, buttons = _round_payload(st, 'Продолжаем игру.')
+                return _out(photo_url=last, text=text, buttons=buttons, phase='round')
             else:
                 if st:
                     await asyncio.to_thread(sg.clear_state, telegram_id)
@@ -21998,6 +22016,7 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
                     return web.json_response({'ok': False, 'error': 'gen'}, status=502)
                 st['last_media'] = name
                 await asyncio.to_thread(sg.save_state, telegram_id, st)
+                logger.info('strip start photo user=%s url=%s cached=%s', telegram_id, url, cached)
                 _ev('photo_generated_context', time_slot=bundle['time_bucket'], scene_type='strip_game',
                     outfit_tier=bundle['tier'], from_cache=cached)
                 phrase = sgp.pick(telegram_id, st['status_key'])

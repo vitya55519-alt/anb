@@ -421,6 +421,9 @@ async def synthesize_bytes(text: str, voice: str | None = None, character_id: st
     # V3.73.4: the last guard before the voice — service lines are cut, an empty rest is not spoken
     from services.output_sanitizer import sanitize_for_output
     text = sanitize_for_output(text)
+    # V3.104.0: emojis stay in the chat bubble and the DB, never in the voice
+    from services.output_sanitizer import strip_emoji as _strip_emoji
+    text = _strip_emoji(text).strip()
     if not text:
         raise ValueError('empty_text_after_sanitize')
 

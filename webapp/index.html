@@ -7216,6 +7216,10 @@ async function stripRun(act, arg) {
   const chatId = CHAT.id;
   const box = document.getElementById('chatMsgs');
   STRIP_BUSY = true;
+  // V3.104.0: a round photo takes 20–60 s — show a loader bubble right away, the photo replaces it
+  const wait = (act === 'start' || act === 'pick' || act === 'final' || act === 'animate')
+    ? (box.insertAdjacentHTML('beforeend', '<div class="modenote stripwait">📸 ' + esc(LANG === 'ru' ? 'Она готовит кадр…' : 'She is getting the shot ready…') + '</div>'), box.lastElementChild) : null;
+  if (wait) box.scrollTop = box.scrollHeight;
   try {
     const r = await fetch('/webapp/api/chat/strip?init_data=' + encodeURIComponent(tg.initData), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -7231,6 +7235,7 @@ async function stripRun(act, arg) {
       return;
     }
     if (!j.ok) {
+      if (j.error === 'bad_state' || j.error === 'no_game') { toast(LANG === 'ru' ? 'Игра сбилась — начни заново' : 'Game reset — start again'); return; }
       if (j.refunded) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(LANG === 'ru' ? 'Не вышло, персики вернулись на баланс' : 'Failed, peaches returned') + '</div>');
       else toast(j.error === 'busy' ? '…' : (L.pic_gen_fail || L.reply_err));
       if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
@@ -7248,6 +7253,7 @@ async function stripRun(act, arg) {
   } catch (e) {
     toast(L.reply_err);
   } finally {
+    if (wait) wait.remove();
     STRIP_BUSY = false;
     box.scrollTop = box.scrollHeight;
   }

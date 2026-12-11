@@ -18,7 +18,7 @@ def test_compact_prompt_keeps_status_voice_and_manner():
     sys = dsp.build_system(old, unc_on=False)
     for k in ('мужа зовут Андрей', 'НЕЖНЫЙ СТИЛЬ', 'ГОЛОС ХАРАКТЕРА — Дерзкая хулиганка', 'ФЛИРТ И ЧУВСТВЕННОСТЬ'):
         assert k in sys, k
-    assert 'не вставляй биографию и мужа' not in dsp.RULES and 'СЕМЕЙНОЕ ПОЛОЖЕНИЕ — твоя жизнь' in dsp.RULES
+    assert 'не вставляй биографию и мужа' not in dsp.RULES and 'СЕМЕЙНОЕ ПОЛОЖЕНИЕ is your life right now' in dsp.RULES
     msgs = [{'role': 'system', 'content': old}, {'role': 'system', 'content': 'Напоминание о роли: замужем'},
             {'role': 'system', 'content': 'ИСТОРИЯ «Измена», шаг 1'}, {'role': 'user', 'content': 'привет'}]
     kept = [m['content'] for m in dsp.rebuild(msgs, unc_on=False)]

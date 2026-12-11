@@ -223,6 +223,11 @@ def format_suffix() -> str:
     return DRAFT_FORMAT_SUFFIX
 
 
+# V3.104.0 (owner ТЗ): the erased draft is an impulse, never a retelling of her card
+DRAFT_SHAPE = ('\nDRAFT shape: 1–2 short impulsive, hot phrases she really typed in a rush of desire and erased; '
+               'no retelling of her bio.')
+
+
 def trigger_directive(in_scene: bool = False) -> str:
     """[SYSTEM TRIGGER: DRAFT_MESSAGE] — the hidden switch from the ТЗ.
     V3.77.8: inside a live scene the erased line is what she almost said aloud right now, not «alone with the phone»."""
@@ -230,8 +235,10 @@ def trigger_directive(in_scene: bool = False) -> str:
         return ('[SYSTEM TRIGGER: DRAFT_MESSAGE]\n'
                 'Вы прямо в сцене. В DRAFT то, что ты чуть не сказала вслух в эту секунду: стыдное, горячее или '
                 'дерзкое признание про то, что сейчас происходит с вами, в настоящем времени. Сцену не обнуляй. '
-                'MESSAGE продолжает действие с того же места.')
+                'MESSAGE продолжает действие с того же места.'
+                + DRAFT_SHAPE)
     return ('[SYSTEM TRIGGER: DRAFT_MESSAGE]\n'
             'Сегодня ты не смогла отправить то, что набрала. Держи это в блоке '
             'DRAFT: напиши честно, до конца, как есть — и только потом '
-            'сформулируй MESSAGE так, как ты реально осмелилась ему написать.')
+            'сформулируй MESSAGE так, как ты реально осмелилась ему написать.'
+            + DRAFT_SHAPE)
