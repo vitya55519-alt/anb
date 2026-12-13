@@ -2889,6 +2889,141 @@ async def admin_panel(message: types.Message):
     await message.answer('⚙️ Админка AnnaBot', reply_markup=admin_keyboard())
 
 
+# ── V3.110.0: /broadcast — one admin message to every user (services/broadcast.py) ──
+_BROADCAST_WAIT: set[int] = set()
+_BROADCAST_DRAFT: dict[int, dict] = {}
+
+
+def _broadcast_markup(draft: dict) -> InlineKeyboardMarkup | None:
+    from services import broadcast as _bc
+    if not draft.get('button', True):
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        text=_bc.BUTTON_TEXT, web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp'))]])
+
+
+async def _broadcast_send(chat_id: int, draft: dict):
+    if draft['kind'] == 'photo':
+        return await bot.send_photo(chat_id, draft['file_id'], caption=draft.get('text') or None,
+                                    caption_entities=draft.get('entities') or None,
+                                    reply_markup=_broadcast_markup(draft))
+    return await bot.send_message(chat_id, draft['text'], entities=draft.get('entities') or None,
+                                  reply_markup=_broadcast_markup(draft))
+
+
+def _broadcast_confirm_markup(draft: dict, total: int) -> InlineKeyboardMarkup:
+    toggle = '🔘 Без кнопки Mini App' if draft.get('button', True) else '✨ Вернуть кнопку Mini App'
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f'✅ Разослать всем ({total} чел.)', callback_data='bc:go')],
+        [InlineKeyboardButton(text=toggle, callback_data='bc:btn'),
+         InlineKeyboardButton(text='❌ Отмена', callback_data='bc:cancel')]])
+
+
+async def _broadcast_preview(message: types.Message, draft: dict) -> None:
+    from services import broadcast as _bc
+    warn = _bc.too_long(draft)
+    if warn:
+        await message.answer(warn + '\n\n/cancel — отменить')
+        _BROADCAST_WAIT.add(message.from_user.id)
+        return
+    _BROADCAST_WAIT.discard(message.from_user.id)
+    _BROADCAST_DRAFT[message.from_user.id] = draft
+    ids, skipped = await asyncio.to_thread(_bc.audience)
+    await message.answer('👇 Так увидят пользователи:')
+    await _broadcast_send(message.chat.id, draft)
+    await message.answer(f'Аудитория: {len(ids)} пользователей (пропускаю {skipped}: заблокировали бота '
+                         f'или выключили сообщения). Запускаем рассылку?',
+                         reply_markup=_broadcast_confirm_markup(draft, len(ids)))
+
+
+@dp.message(Command('broadcast'))
+async def admin_broadcast(message: types.Message):
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import broadcast as _bc
+    if _bc.is_running():
+        await message.answer('Рассылка уже идёт — дождись отчёта.')
+        return
+    src = message.reply_to_message
+    draft = _bc.draft_from(src) if src else None
+    if draft:
+        await _broadcast_preview(message, draft)
+        return
+    _BROADCAST_WAIT.add(message.from_user.id)
+    await message.answer('Пришли сообщение для рассылки (фото с подписью или просто текст). '
+                         'Для отмены напиши /cancel')
+
+
+@dp.message(lambda m: m.from_user is not None and m.from_user.id in _BROADCAST_WAIT
+            and m.from_user.id in ADMIN_TELEGRAM_IDS and not (m.text or '').startswith('/'))
+async def admin_broadcast_content(message: types.Message):
+    from services import broadcast as _bc
+    draft = _bc.draft_from(message)
+    if not draft:
+        await message.answer('Нужно фото с подписью или текст. /cancel — отменить')
+        return
+    await _broadcast_preview(message, draft)
+
+
+@dp.callback_query(F.data.startswith('bc:'))
+async def admin_broadcast_cb(cq: types.CallbackQuery):
+    if cq.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import broadcast as _bc
+    action = cq.data.split(':', 1)[1]
+    draft = _BROADCAST_DRAFT.get(cq.from_user.id)
+    if action == 'cancel' or not draft:
+        _BROADCAST_DRAFT.pop(cq.from_user.id, None)
+        await cq.answer('Отменено' if draft else 'Черновик устарел — начни с /broadcast')
+        try:
+            await cq.message.edit_reply_markup(reply_markup=None)
+        except Exception:
+            pass
+        return
+    if action == 'btn':
+        draft['button'] = not draft.get('button', True)
+        await cq.answer('Без кнопки' if not draft['button'] else 'С кнопкой')
+        await _broadcast_send(cq.message.chat.id, draft)
+        ids, _skipped = await asyncio.to_thread(_bc.audience)
+        await cq.message.answer('Превью обновлено. Запускаем?', reply_markup=_broadcast_confirm_markup(draft, len(ids)))
+        return
+    if action != 'go':
+        return
+    if _bc.is_running():
+        await cq.answer('Рассылка уже идёт')
+        return
+    _bc._running = True   # set before the task starts: a double tap cannot launch a second loop
+    _BROADCAST_DRAFT.pop(cq.from_user.id, None)
+    await cq.answer('Запускаю')
+    try:
+        await cq.message.edit_reply_markup(reply_markup=None)
+    except Exception:
+        pass
+    admin_chat = cq.message.chat.id
+
+    async def _job():
+        try:
+            ids, _skipped = await asyncio.to_thread(_bc.audience)
+            status = await bot.send_message(admin_chat, f'📣 Рассылка запущена: 0 / {len(ids)}')
+
+            async def _progress(n, total):
+                try:
+                    await status.edit_text(f'📣 Отправлено: {n} / {total}…')
+                except Exception:
+                    pass
+            from services.scheduler_service import _mark_blocked_tg
+            stats = await _bc.run(lambda tid: _broadcast_send(tid, draft), ids,
+                                  on_blocked=_mark_blocked_tg, on_progress=_progress)
+            logger.info('broadcast done %s', stats)
+            await bot.send_message(admin_chat, _bc.report(stats))
+        except Exception:
+            logger.exception('broadcast failed')
+            await bot.send_message(admin_chat, '⚠️ Рассылка упала — см. логи')
+        finally:
+            _bc._running = False
+    _spawn_background(_job())
+
+
 @dp.message(Command('revoke_all_premium'))
 async def admin_revoke_all_premium(message: types.Message):
     """V3.56.0: pull every live Premium entitlement in one shot (the test/admin
@@ -4895,6 +5030,11 @@ async def admin_roi_button(cq: types.CallbackQuery):
 
 @dp.message(Command('cancel'))
 async def cancel_admin_edit(message: types.Message):
+    if message.from_user.id in _BROADCAST_WAIT or message.from_user.id in _BROADCAST_DRAFT:
+        _BROADCAST_WAIT.discard(message.from_user.id)
+        _BROADCAST_DRAFT.pop(message.from_user.id, None)
+        await message.answer('рассылка отменена')
+        return
     # V3.149.0: /cancel also steps out of the ⏰/📝 wait — the answer would
     # otherwise be swallowed by the utility state.
     if _utility_wait_of(message.from_user.id):
