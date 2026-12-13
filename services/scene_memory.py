@@ -17,8 +17,8 @@ from models.app_models import Message, SceneMemory
 
 logger = logging.getLogger(__name__)
 
-WINDOW = 40            # lines of working memory (20 pairs)
-UPDATE_EVERY = 16      # fold the digest when this many lines have left the window
+WINDOW = 16            # V3.112.0: lines of working memory (8 pairs; was 40)
+UPDATE_EVERY = 8       # fold the digest when this many lines have left the window
 MAX_WORDS = 300
 _INPUT_CHARS = 7000
 

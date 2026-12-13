@@ -478,6 +478,9 @@
   .chat-field { position: relative; flex: 1; min-width: 0; display: flex; }
   .chat-field input { flex: 1; min-width: 0; padding-right: 84px; }
   #sceneShot { right: 42px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  /* V3.112.0: the camera pulses until his first scene photo */
+  #sceneShot.nudge { animation: shotPulse 1.6s ease-in-out infinite; border-radius: 50%; }
+  @keyframes shotPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,90,140,.55); transform: scale(1); } 50% { box-shadow: 0 0 0 7px rgba(255,90,140,0); transform: scale(1.12); } }
   .chat-field .inbtn {
     position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
     padding: 0; border: none; border-radius: 50%; background: transparent;
@@ -3864,7 +3867,7 @@ function maybeDeepOpenChat(chars) {
       || (chars || []).find(x => x.selected) || (chars || []).find(x => x.status === 'active');
     if (!c || (c.status !== 'active' && !(c.status === 'premium' && ME && ME.premium))) return;
     openChat({ id: c.id, name: c.name, photo: c.photo, emoji: c.emoji, status: c.status, custom: !!c.custom, selected: !!c.selected });
-    if (sp.get('entry') === 'auto') d1Event('onboarding_auto_chat_opened');
+    if (sp.get('entry') === 'auto' || sp.get('entry') === 'card') d1Event('onboarding_auto_chat_opened');   // V3.112.0: card = the start photo card
     if (wardrobe) openWardrobe();
     if (gifts) openGifts();
   } catch (e) {}
@@ -10757,8 +10760,11 @@ document.getElementById('chatText').addEventListener('input', syncSendBtn);
 document.getElementById('recCancel').addEventListener('click', cancelChatVoice);
 document.getElementById('chatAttach').addEventListener('click', () => document.getElementById('chatFileIn').click());
 // V3.75.8: «📸 Фото этой сцены» — one tap, no menus: the server reads the last messages and draws what is happening now.
+try { if (!localStorage.getItem('shotUsed')) document.getElementById('sceneShot').classList.add('nudge'); } catch (e) {}
 document.getElementById('sceneShot').addEventListener('click', () => {
   if (!CHAT || chatBusyNow()) return;
+  try { localStorage.setItem('shotUsed', '1'); } catch (e) {}
+  document.getElementById('sceneShot').classList.remove('nudge');
   toast(LANG === 'en' ? 'Making a photo of your scene...' : 'Делаю фото по твоей сцене...');
   sendChat(LANG === 'en' ? 'Send a photo of this scene' : 'Скинь фото этой сцены');
 });

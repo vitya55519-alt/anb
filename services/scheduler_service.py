@@ -1504,14 +1504,22 @@ async def _life_events(bot):
             # V3.168 (ТЗ блоки 1-2): one governor for the life rail too — night on
             # HIS clock (Moscow when unset), a one-time night pass under 72 h,
             # the 90-minute spacing (young accounts exempt) and the rail budget.
-            gov_ok, _gov_why = await asyncio.to_thread(
-                push_governor.allow_push, uid, tz, 'life', account_hours=account_hours, hour=local_hour)
-            if not gov_ok:
-                continue
-            night_flag = 1 if _in_quiet_hours(local_hour) else 0
             # V3.168 (ТЗ 5.2): an account still waiting for its first event is
             # guaranteed one inside NEW_USER_FIRST_EVENT_HOURS of consent.
             first_state = await asyncio.to_thread(new_user_first_event.state, uid, account_hours)
+            gov_ok, _gov_why = await asyncio.to_thread(
+                push_governor.allow_push, uid, tz, 'life', account_hours=account_hours, hour=local_hour)
+            if not gov_ok:
+                # V3.112.0: a first event the night held is queued for 12:00–14:00 MSK, not burned
+                if _gov_why == 'night' and first_state:
+                    await asyncio.to_thread(new_user_first_event.defer_night, uid)
+                continue
+            night_flag = 1 if _in_quiet_hours(local_hour) else 0
+            noon_first = False
+            if first_state and await asyncio.to_thread(new_user_first_event.night_deferred, uid):
+                if not new_user_first_event.in_noon_window():
+                    continue
+                first_state, noon_first = 'force', True
             # V3.167.4 #173 (владелец ТЗ §6): он вернулся, а за его спиной
             # накопились её дни. Догонять их по одной смс уже поздно — вместо
             # этого приходит одна сводка, что у неё было. Слот суток она не
@@ -1534,12 +1542,12 @@ async def _life_events(bot):
             # a return push, not a third voice in a live dialog: while he is
             # still writing, nothing from scheduler_service enters the chat.
             silence_need = LIFE_EVENTS_YOUNG_SILENCE_HOURS if young else LIFE_EVENTS_SILENCE_HOURS
-            if silence_hours(uid, char_id) < silence_need:
+            if silence_hours(uid, char_id) < silence_need and not noon_first:
                 continue
             # V3.167.4 #173: пока он не ответил, её строк в диалоге не больше
             # LIFE_EVENTS_UNANSWERED_MAX. Рельса встаёт и ждёт, слот суток НЕ
             # сжигается: после его ответа она заговорит в этой же части суток.
-            if life_backlog.is_capped(uid, char_id):
+            if not noon_first and life_backlog.is_capped(uid, char_id):
                 life_backlog.note_denial(uid, 'life', 'unanswered', tz)
                 continue
             # Sprinkle sends across the scan window instead of firing at the

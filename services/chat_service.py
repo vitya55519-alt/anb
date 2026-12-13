@@ -98,9 +98,10 @@ def _spawn_background(coro, label: str) -> None:
 # V3.167.14: уровень раскрепощённости берём из services/spicy_confidence.py.
 
 
-LLM_HISTORY_TAIL_CHARS = min(14000, max(1000, int(os.getenv('LLM_HISTORY_TAIL_CHARS', '9000'))))
+LLM_HISTORY_TAIL_CHARS = min(14000, max(1000, int(os.getenv('LLM_HISTORY_TAIL_CHARS', '3500'))))
 # V3.77.5: working window is 40 last lines (it was 12); older talk lives in services/scene_memory.py
-LLM_HISTORY_TAIL_MESSAGES = max(6, min(60, int(os.getenv('LLM_HISTORY_TAIL_MESSAGES', '40'))))
+# V3.112.0: owner metrics — 9024 tokens a call; 16 lines / 3500 chars, the rest is scene_memory + user_memories
+LLM_HISTORY_TAIL_MESSAGES = max(6, min(60, int(os.getenv('LLM_HISTORY_TAIL_MESSAGES', '16'))))
 
 
 PERSONA_ANCHOR_ENABLED = os.getenv('PERSONA_ANCHOR_ENABLED', '1').strip().lower() in {'1', 'true', 'yes', 'on'}
@@ -1737,6 +1738,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             messages = _ltm.inject(messages, _ltm.block(db_user_id, character_id, in_world=bool(_world_on)))
         except Exception:
             _logger.debug('long memory block failed user=%s', user_id, exc_info=True)
+        # V3.112.0: owner metrics — users made 0 photos a day; on his 4th and 12th message with no
+        # photo yet she offers to show herself (the camera under the input), once each time
+        try:
+            from services import photo_nudge as _pn
+            _note = _pn.note(db_user_id, character_id, str((character or {}).get('name') or ''))
+            if _note:
+                _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+                messages.insert(_iu, {'role': 'system', 'content': _note})
+        except Exception:
+            _logger.debug('photo nudge failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.

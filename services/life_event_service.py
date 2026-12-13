@@ -234,6 +234,18 @@ def _memory_callback(telegram_id: int, character_id: str) -> str:
     за то, что он уже рассказывал, а не за анкету. Ручка LIFE_EVENTS_MEMORY_CHANCE."""
     if random.random() >= LIFE_EVENTS_MEMORY_CHANCE:
         return ''
+    # V3.112.0: the long memory (user_memories, per heroine) first — a fresh event of his
+    # («завтра собеседование») is the strongest hook; the old memories table is the fallback.
+    try:
+        from services.user_service import ensure_user
+        from services import long_memory
+        rows = [r for r in long_memory.facts(ensure_user(telegram_id), character_id)
+                if r.category in ('event', 'life', 'profile')]
+        if rows:
+            ev = [r for r in rows if r.category == 'event']
+            return str(random.choice(ev or rows).fact_text or '')[:200]
+    except Exception:
+        pass
     try:
         from services.user_service import ensure_user
         from services.memory_service import get_memories
@@ -288,12 +300,16 @@ def _system_prompt(name: str, when: str, tastes: list[str], temperament: str,
         'Обязательно одна бытовая деталь, которую видно: где ты стоишь, что '
         'держишь в руках, что только что случилось, что ты сейчас делаешь. Без '
         'общих слов вроде «день был сумасшедший».',
-        'Это НЕ «скучаю / почему не пишешь» и НЕ вопрос про него. Не спрашивай '
-        '«как дела», «что делаешь», «расскажи о себе», не проси фото и не '
-        'задавай вопросов-анкет — он не обязан отвечать на пуш.',
-        'Закончи недосказанностью — одной фразой, которая просит тап «расскажи '
-        'дальше» («и тут он позвонил…», «угадаешь, что я ответила?»). Больше '
-        'ничего после неё. Без хэштегов, не упоминай, что ты ИИ или что это рассылка.',
+        'Это НЕ «скучаю / почему не пишешь» и не анкета. Не спрашивай '
+        '«как дела», «что делаешь», «расскажи о себе», не проси его фото — '
+        'он не обязан отвечать на пуш, ответить должно хотеться.',
+        # V3.112.0 (owner metrics): «я пью кофе» без крючка читается как рассылка — 5 ответов на 86.
+        'Закончи ОДНИМ крючком, на который хочется ответить (выбери один): личный вопрос про ЕГО '
+        'жизнь, лучше про его же факт ниже («ну что, забрал тачку из сервиса?»); лёгкая ревность '
+        '(«с кем это ты там так занят?»); провокация («спорим, не угадаешь, что на мне?»); '
+        'обещание кадра («ответишь — покажу, что купила 👀»). Или недосказанность под тап '
+        '«расскажи дальше» («и тут он позвонил…»). Больше ничего после крючка. Без хэштегов, '
+        'не упоминай, что ты ИИ или что это рассылка.',
     ]
     if participation:
         from services.life_scene import PARTICIPATION_RULE
