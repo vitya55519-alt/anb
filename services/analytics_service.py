@@ -290,7 +290,7 @@ def rail_activity(days: int = 1) -> dict:
 #: как назвать рельсу на экране кухни (ключи — FAMILY_EVENTS из push_governor)
 RAIL_LABELS = {'life': 'её день', 'ritual': 'утро/вечер', 'scenario': 'карточка',
                'marketing': 'замолчание', 'other': 'прочее'}
-DENIAL_LABELS = {'night': 'ночь', 'burst': 'кучей', 'daily': 'норма дня'}
+DENIAL_LABELS = {'night': 'ночь', 'burst': 'кучей', 'daily': 'норма дня', 'muted': 'muted', 'unanswered': 'без ответа'}
 
 
 def format_rail_lines(rails: dict) -> list[str]:
@@ -304,9 +304,23 @@ def format_rail_lines(rails: dict) -> list[str]:
         out.append('✋ придержали: ' + ' · '.join(
             f'{RAIL_LABELS.get(k, k)} {v}' for k, v in sorted(held.items(), key=lambda kv: -kv[1])))
     if reasons:
-        out.append('почему: ' + ' · '.join(
-            f'{DENIAL_LABELS.get(p.split(":")[-1], p.split(":")[-1])} {n}'
-            for p, n in sorted(reasons.items(), key=lambda kv: -kv[1])))
+        # V3.112.0: keys are «rail:reason»; the screen showed «ночь 103 · ночь 57 · ночь 1».
+        # One total per reason, the rails it came from in brackets.
+        by: dict[str, dict[str, int]] = {}
+        for p, n in reasons.items():
+            rail, _, why = str(p).rpartition(':')
+            d = by.setdefault(why, {})
+            d[rail] = d.get(rail, 0) + int(n or 0)
+        parts = []
+        for why, d in sorted(by.items(), key=lambda kv: -sum(kv[1].values())):
+            label = DENIAL_LABELS.get(why, why)
+            rows = sorted(d.items(), key=lambda kv: -kv[1])
+            if len(rows) == 1:
+                rails_txt = RAIL_LABELS.get(rows[0][0], rows[0][0])
+            else:
+                rails_txt = ', '.join(f'{RAIL_LABELS.get(r, r)} {n}' for r, n in rows)
+            parts.append(f'{label} {sum(d.values())}' + (f' ({rails_txt})' if rails_txt else ''))
+        out.append('почему: ' + ' · '.join(parts))
     out.append(f'💬 ответы на её день: {rails.get("life_replied", 0)}/{rails.get("life_shown", 0)} '
                f'({rails.get("event_reply_rate", 0.0):.0f}% · надо ≥12%)')
     out.append(f'🎯 событие в первые сутки: {rails.get("event_first_day", 0)}/'

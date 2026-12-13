@@ -71,6 +71,12 @@ def fresh_start(monkeypatch):
         seen['banner'] = (lang, caption, markup)
 
     monkeypatch.setattr(main, '_send_welcome_banner', _banner)
+
+    async def _card(msg, lang, cid, photo, kb, uid=None):
+        seen['card'] = (cid, photo, kb)
+        return True
+
+    monkeypatch.setattr(main, '_send_hero_card', _card)
     monkeypatch.setattr(main.chat_hygiene, 'open_screen', _noop)
     monkeypatch.setattr(main.chat_hygiene, 'close_screen', lambda token: None)
     return main, seen
@@ -102,6 +108,10 @@ def test_first_start_shows_the_single_button(fresh_start):
     asyncio.run(main.start(_start_message(), CommandObject()))
     lang, caption, markup = seen['banner']
     assert lang == 'ru'
+    # V3.112.0: the banner keeps the text, the buttons ride under her photo card (Снежана)
+    assert markup is None
+    cid, photo, markup = seen['card']
+    assert cid == 'snezhana_01' and photo.endswith('.png')
     # V3.71.7: right after 18+ the card is the auto-picked heroine's dialog
     # door plus the catalogue, not the bare app button.
     texts = [r[0].text for r in markup.inline_keyboard]

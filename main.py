@@ -727,6 +727,55 @@ def _welcome_banner_file(lang: str = RU):
 _welcome_gif_file_id = dialog_store.DialogStore('welcome_gif_file_id')
 
 
+# V3.112.0 (owner metrics): half of the newcomers never opened the catalogue. Right after 18+
+# the bot sends a photo card of the top heroine with a door straight into her chat.
+START_HERO_ID = os.getenv('START_HERO_ID', 'snezhana_01').strip() or 'snezhana_01'
+START_HERO_CARD = os.getenv('START_HERO_CARD', '1').strip().lower() not in ('0', 'false', 'no', 'off')
+_hero_card_file_id: dict[str, str] = {}
+
+
+def _hero_photo_path(cid: str | None) -> str | None:
+    """Her canonical look from data/references/<name>/01_*look*.png, or None."""
+    if not cid:
+        return None
+    base = Path(__file__).resolve().parent / 'data' / 'references' / str(cid).split('_')[0]
+    try:
+        hits = sorted(base.glob('01_*look*.*'))
+    except Exception:
+        return None
+    return str(hits[0]) if hits else None
+
+
+async def _send_hero_card(message, lang, cid: str, photo_path: str, kb, uid=None) -> bool:
+    nm = _character_display_name(cid)
+    caption = (f'{nm} is already waiting for you 💬\nWrite her first — she answers right away.'
+               if lang == EN else
+               f'{nm} уже ждёт тебя 💬\nНапиши ей первым — она ответит сразу.')
+    card_kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=(f'💬 Chat with {nm}' if lang == EN else f'💬 Написать {nm}'),
+                              web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?open=chat&char={cid}&entry=card'))],
+        [InlineKeyboardButton(text=('👗 Choose another girl' if lang == EN else '👗 Выбрать другую девушку'),
+                              web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?open=characters'))],
+    ])
+    try:
+        cached = _hero_card_file_id.get(cid)
+        try:
+            msg = await message.answer_photo(cached or FSInputFile(photo_path), caption=caption, reply_markup=card_kb)
+        except Exception:
+            if not cached:
+                raise
+            _hero_card_file_id.pop(cid, None)
+            msg = await message.answer_photo(FSInputFile(photo_path), caption=caption, reply_markup=card_kb)
+        if getattr(msg, 'photo', None):
+            _hero_card_file_id[cid] = msg.photo[-1].file_id
+        if uid:
+            track_event(uid, 'start_hero_card_shown', metadata={'character_id': cid})
+        return True
+    except Exception:
+        logger.warning('hero card failed cid=%s', cid, exc_info=True)
+        return False
+
+
 async def _send_welcome_banner(message, lang, caption, markup):
     banner = _welcome_banner_file(lang)
     if banner is None:
@@ -2573,6 +2622,11 @@ async def start(message: types.Message, command: CommandObject):
                                                  valid=lambda c: c in _valid)
             if command.args and gday:
                 _cid = gday
+            # V3.112.0 (owner metrics): 374 /start → 183 catalogue; with no pinned girl in the
+            # link the top heroine (Снежана: 488 messages a week) opens the dialog.
+            _pinned = any((command.args or '').lower().startswith(p) for p in ('char_', 'src_girlday_', 'src_char_')) or bool(gday)
+            if not _pinned and START_HERO_ID in _valid:
+                _cid = START_HERO_ID
             await asyncio.to_thread(set_user_character, message.from_user.id, _cid)
             if PUBLIC_BASE_URL:
                 _nm = _character_display_name(_cid)
@@ -2587,6 +2641,16 @@ async def start(message: types.Message, command: CommandObject):
                 ])
         except Exception:
             logger.warning('auto heroine failed user=%s', message.from_user.id, exc_info=True)
+            _cid = None
+        # V3.112.0: her photo card with the dialog door is the LAST bubble (the banner keeps
+        # only the text); without a photo of her the banner keeps the buttons as before.
+        _photo = _hero_photo_path(_cid) if (START_HERO_CARD and _cid and PUBLIC_BASE_URL) else None
+        if _photo:
+            await _send_welcome_banner(message, lang, welcome, None)
+            if await _send_hero_card(message, lang, _cid, _photo, auto_kb, uid):
+                return
+            await message.answer('👇', reply_markup=auto_kb)
+            return
         await _send_welcome_banner(message, lang, welcome, auto_kb)
         return
 

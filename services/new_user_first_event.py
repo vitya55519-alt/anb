@@ -94,3 +94,36 @@ def life_event_today(uid: int, tz_name=None) -> bool:
                 ProductEvent.created_at >= _local_day_start(tz_name)).limit(1)))
     except Exception:
         return False
+
+
+# V3.112.0 (owner metrics): 103 first-day events were held by the night filter and never came back —
+# by morning the random sprinkle, the silence rule or the unanswered cap (her greeting he never
+# answered) kept them shut. A first event the night held is now queued for 12:00–14:00 Moscow and
+# then sent as a forced one: no sprinkle, no unanswered cap, no silence rule.
+NIGHT_DEFER_EVENT = 'first_event_night_deferred'
+NOON_WINDOW_MSK = (12, 14)
+
+
+def defer_night(uid: int) -> None:
+    """Remember once that the night held this account's first event."""
+    try:
+        if night_deferred(uid):
+            return
+        from services.analytics_service import track_event
+        track_event(int(uid), NIGHT_DEFER_EVENT, metadata={'until_msk': f'{NOON_WINDOW_MSK[0]}:00'})
+    except Exception:
+        logger.debug('night defer failed user=%s', uid, exc_info=True)
+
+
+def night_deferred(uid: int) -> bool:
+    try:
+        with SessionLocal() as s:
+            return bool(s.scalar(select(ProductEvent.id).where(
+                ProductEvent.user_id == int(uid), ProductEvent.event_name == NIGHT_DEFER_EVENT).limit(1)))
+    except Exception:
+        return False
+
+
+def in_noon_window(now_utc: dt.datetime | None = None) -> bool:
+    msk = (now_utc or _naive_utc()) + dt.timedelta(hours=3)
+    return NOON_WINDOW_MSK[0] <= msk.hour < NOON_WINDOW_MSK[1]

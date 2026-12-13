@@ -91,7 +91,7 @@ def test_there_is_exactly_one_hook_button():
     assert 'miss_you' not in LIFE               # второй кнопки больше нет
     # кнопка продолжает ИМЕННО её историю: персонаж живёт в callback
     assert "f'life_reply:{character_id}:{key}'" in LIFE
-    assert 'Закончи недосказанностью' in L._system_prompt('', 'day', [], '', '', '')
+    assert 'Закончи ОДНИМ крючком' in L._system_prompt('', 'day', [], '', '', '')   # V3.112.0
 
 
 # ── Блок 3: шанс кадра и общий кап бесплатных кадров ────────────────────────

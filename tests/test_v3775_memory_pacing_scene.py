@@ -13,11 +13,11 @@ CHAT = (ROOT / 'services/chat_service.py').read_text()
 
 
 def test_window_is_forty_lines():
-    assert sm.WINDOW == 40 and config.HISTORY_TURNS_IN_PROMPT == 40
-    assert cs.LLM_HISTORY_TAIL_MESSAGES == 40 and cs.LLM_HISTORY_TAIL_CHARS >= 9000
+    assert sm.WINDOW == 16 and config.HISTORY_TURNS_IN_PROMPT == 40   # V3.112.0
+    assert cs.LLM_HISTORY_TAIL_MESSAGES == 16 and cs.LLM_HISTORY_TAIL_CHARS == 3500   # V3.112.0
     assert 'min(HISTORY_TURNS_IN_PROMPT, scene_memory.WINDOW)' in CHAT
     history = [{'role': 'assistant' if i % 2 else 'user', 'content': f'м{i}'} for i in range(100)]
-    assert cs._cap_history_tail(history) == history[-40:]
+    assert cs._cap_history_tail(history) == history[-16:]   # V3.112.0
 
 
 def test_scene_digest_is_injected_before_psychology_and_pacing():
