@@ -1730,6 +1730,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             messages = _cvp.apply_pick(messages, _voice_pick, str((character or {}).get('name') or ''))
     except Exception:
         _logger.debug('voice pick failed user=%s', user_id, exc_info=True)
+    # V3.111.0: [USER LONG-TERM MEMORY] — after the GLM rebuild so the block survives the compaction
+    if not duo_chat:
+        try:
+            from services import long_memory as _ltm
+            messages = _ltm.inject(messages, _ltm.block(db_user_id, character_id, in_world=bool(_world_on)))
+        except Exception:
+            _logger.debug('long memory block failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -2007,6 +2014,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _spawn_background(extract_memory(db_user_id, character_id, user_text,
                                          previous_question=previous_question), 'extract_memory')
         _spawn_background(scene_memory.maybe_update(db_user_id, character_id), 'scene_memory')
+        # V3.111.0: long memory about him (per girl), background, Arli only when its slot is free
+        try:
+            from services import long_memory as _ltm
+            _ltm.note_mentioned(db_user_id, character_id, answer if isinstance(answer, str) else '')
+            _spawn_background(_ltm.extract(db_user_id, user_id, character_id, user_text), 'long_memory')
+        except Exception:
+            _logger.debug('long memory spawn failed user=%s', user_id, exc_info=True)
     # V3.155.0 (Фогель, Модуль 3): every ANCHOR_EVERY_MESSAGES of his lines the
     # background pulls ONE bright moment the two of them lived through out of the
     # dialog. He never reads this round trip, so it runs after the answer, the
@@ -2066,6 +2080,15 @@ async def proactive_reply(user_id: int, user_name: str, hours_inactive: int, lan
         content = message_block(m.content) if m.role == 'assistant' else m.content
         if content:
             messages.append({"role": m.role, "content": content})
+    # V3.111.0: a personal ping — one of his fresh events or life facts instead of «привет, скучаю»
+    try:
+        from services import long_memory as _ltm
+        from services import my_world as _mwp
+        _push_mem = '' if _mwp.get_world(user_id, character_id) else _ltm.for_push(db_user_id, character_id)
+        if _push_mem:
+            messages.append({"role": "system", "content": _push_mem})
+    except Exception:
+        _logger.debug('long memory push line failed user=%s', user_id, exc_info=True)
     messages.append({"role": "user", "content": f"Пользователь не писал около {hours_inactive} часов. Напиши естественно первой, не упоминая отслеживание активности."})
     # V3.117.0: she writes first in the language he talks in (Bengali, Spanish…)
     from services import lang_guard

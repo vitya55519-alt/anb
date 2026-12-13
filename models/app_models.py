@@ -1221,3 +1221,21 @@ class AdminSetting(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[str] = mapped_column(Text, nullable=False, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class UserMemory(Base):
+    """V3.111.0: long memory about HIM, per (user, girl) — never shared between heroines.
+    profile / life / preference / bond live until replaced; event expires (3–7 days)."""
+    __tablename__ = "user_memories"
+    __table_args__ = (UniqueConstraint("user_id", "character_id", "fact_key", name="uq_user_memory_key"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    character_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    category: Mapped[str] = mapped_column(String(16), default="life")
+    fact_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    fact_text: Mapped[str] = mapped_column(String(160), nullable=False)
+    importance: Mapped[int] = mapped_column(Integer, default=2)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_mentioned_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
