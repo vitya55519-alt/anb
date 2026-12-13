@@ -3024,6 +3024,26 @@ async def admin_broadcast_cb(cq: types.CallbackQuery):
     _spawn_background(_job())
 
 
+
+@dp.message(Command('memory'))
+async def admin_long_memory(message: types.Message, command: CommandObject):
+    """V3.111.0: /memory — what the current girl remembers about the admin; /memory clear — wipe it."""
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import long_memory as _ltm
+    tid = message.from_user.id
+    character_id = get_user_character(tid)
+    uid = await asyncio.to_thread(ensure_user, tid, message.from_user.first_name or '')
+    arg = (command.args or '').strip().lower()
+    if arg in ('clear', 'очистить'):
+        n = await asyncio.to_thread(_ltm.clear, uid, character_id)
+        await message.answer(f'Долгая память ({character_id}) очищена: {n} фактов.')
+        return
+    if arg in ('now', 'сейчас'):
+        res = await _ltm.extract(uid, tid, character_id, '', force=True)
+        await message.answer(f'Извлечение: {res or "ничего (или слот Arli занят)"}')
+    await message.answer((await asyncio.to_thread(_ltm.admin_text, uid, character_id))[:4000])
+
 @dp.message(Command('revoke_all_premium'))
 async def admin_revoke_all_premium(message: types.Message):
     """V3.56.0: pull every live Premium entitlement in one shot (the test/admin
