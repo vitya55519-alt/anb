@@ -507,7 +507,8 @@ def message_block(text: str) -> str:
     """What he reads as her message — and the ONLY text that may reach TTS:
     «В TTS (озвучку) этот блок НЕ передавать»."""
     from services.npc_lines import strip_tags as _npc_strip
-    return _npc_strip(_blocks(text or '')[2])
+    from services.npc_partner import strip_npc_blocks
+    return _npc_strip(strip_npc_blocks(_blocks(text or '')[2]))
 
 
 def draft_block(text: str) -> str:
@@ -1711,6 +1712,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.78.0: the owner's Arli AI / DeepSeek test route gets one short clean prompt (≤2500 tokens):
     # no frame questionnaire, no English rule sheets; prod users keep the full prompt
     _arli = False
+    _nps = None
     try:
         from services import arliai_route as _arr
         _arli = bool(_arr.enabled_for(user_id)) and not duo_chat
@@ -1724,6 +1726,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             if not foreign and messages and messages[0].get('role') == 'system':
                 from services import npc_lines as _npl
                 messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
+                # V3.116.1: «🎭 Партнёр участвует в диалоге» — his role and scene, or a hard ban when off
+                try:
+                    from services import npc_partner as _npp
+                    _nps = _npp.state(db_user_id, character_id)
+                    _npb = _npp.prompt_block(_nps['status'], _nps['sub'], _nps['enabled'], _nps['mode'],
+                                             world_on=bool(_world_on))
+                    if _npb:
+                        messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npb}
+                except Exception:
+                    _nps = None
+                    _logger.debug('npc partner block failed user=%s', user_id, exc_info=True)
                 _who = _npl.addressed(user_text, str((character or {}).get('name') or ''))
                 if _who:   # «Дед Коля, ответь» — his line must come from Коля, not her retelling
                     _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
@@ -1794,6 +1807,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         try:
             from services import npc_lines as _npl
             _her, _npcs = _npl.split(r.text)
+            if _nps:
+                from services import npc_partner as _npp
+                _npcs = _npp.filter_npcs(_npcs, _nps['status'], _nps['sub'], _nps['enabled'])
             if _her != r.text:
                 import dataclasses as _dc
                 r = _dc.replace(r, text=_her)

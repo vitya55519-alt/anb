@@ -38,6 +38,9 @@ class UserCharacterRelationship(Base):
     # = her default). Bends the chat voice. Auto-migrated by services/db.py.
     marital_status: Mapped[str | None] = mapped_column(String(16), nullable=True)
     sub_scenario: Mapped[str | None] = mapped_column(String(32), nullable=True)  # V3.73.7: завязка под семейным положением
+    # V3.116.1: «🎭 Партнёр участвует в диалоге» — off by default; 'secret' | 'watching'. Auto-migrated.
+    npc_partner_enabled: Mapped[bool | None] = mapped_column(Boolean, default=False, nullable=True)
+    npc_partner_mode: Mapped[str | None] = mapped_column(String(10), default='secret', nullable=True)
     persuasion_turns: Mapped[int | None] = mapped_column(Integer, nullable=True)   # V3.73.8: «Уговоры -> Сдача»
     persuasion_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # V3.74.1: owner-only «От лица девушки»: he plays her, the AI plays the man he picked

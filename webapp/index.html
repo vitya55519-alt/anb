@@ -917,6 +917,19 @@
   /* V3.165.0 (#105): the cost rides inside the status chip itself — no separate
      «смена 500 🍑» caption and no confirmation dialog before the tap. */
   .mchip small { float: right; font-size: 12px; font-weight: 500; opacity: .62; }
+  /* V3.116.1: «🎭 Партнёр участвует в диалоге» switch under the завязки */
+  .npcp { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
+  .npcp .nrow { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .npcp .ntxt { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+  .npcp .ntxt small { display: block; font-weight: 400; font-size: 12px; opacity: .6; margin-top: 2px; }
+  .npcp .nsw { flex: none; width: 42px; height: 24px; border-radius: 12px; background: rgba(255,255,255,.18); position: relative; transition: background .2s; }
+  .npcp .nsw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .npcp.on .nsw { background: linear-gradient(90deg, #ff2d78, #b03cff); }
+  .npcp.on .nsw::after { left: 21px; }
+  .npcp .npills { display: none; gap: 6px; margin-top: 10px; }
+  .npcp.on .npills { display: flex; }
+  .npcp .npill { flex: 1; padding: 8px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: inherit; font: inherit; font-size: 13px; }
+  .npcp .npill.on { border-color: var(--accent, #ff5d8f); background: rgba(255,93,143,.14); font-weight: 600; }
   /* V3.131.0: «Семейное положение» and «Сюжеты» fold into one tap-to-open row */
   .charblock.foldable .foldhead { cursor: pointer; user-select: none; }
   .charblock.foldable .foldhead::after { content: '›'; opacity: .6; transition: transform .2s; display: inline-block; }
@@ -2094,7 +2107,7 @@
     <button class="tunebtn" id="charTune" style="display:none"></button>
     <!-- V3.51.0: story player entry, right under the path bar (choice -> result) -->
     <!-- V3.59.5: her relationship status for this user — bends how she chats -->
-    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="mh" style="margin-top:10px">🎭 Характер в общении</div><div class="mchips" id="charVoice"></div><div class="marc" id="charArc"></div></div></div>
+    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="npcp" id="charNpc" style="display:none"></div><div class="mh" style="margin-top:10px">🎭 Характер в общении</div><div class="mchips" id="charVoice"></div><div class="marc" id="charArc"></div></div></div>
     <!-- V3.78.0: «🎬 Сюжеты» — Premium role-play storylines -->
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
     <!-- V3.75.0: «🌍 Мой мир» row between storylines and fantasies -->
@@ -5745,6 +5758,33 @@ async function loadSubs(c) {
     '<small>' + esc(o.desc) + '</small></button>').join('') + '</div>';
   box.classList.toggle('open', SUBS_OPEN && (j.options || []).length > 0);
   box.querySelectorAll('.msub').forEach(b => b.addEventListener('click', () => pickSub(c, b.dataset.sid)));
+  renderNpcPartner(c, j.npc_partner);
+}
+// V3.116.1: «🎭 Партнёр участвует в диалоге» — caption and pills follow the status + завязка; hidden for «Свободна».
+function renderNpcPartner(c, n) {
+  const box = document.getElementById('charNpc');
+  if (!box) return;
+  if (!n || !n.visible) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  box.classList.toggle('on', !!n.enabled);
+  box.innerHTML = '<div class="nrow" role="switch" aria-checked="' + (n.enabled ? 'true' : 'false') + '"><div class="ntxt">' + esc(n.label) +
+    '<small>' + esc(n.subtitle) + '</small></div><div class="nsw"></div></div><div class="npills">' +
+    (n.modes || []).map(m => '<button class="npill' + (m.id === n.mode ? ' on' : '') + '" data-nm="' + esc(m.id) + '">' + esc(m.title) + '</button>').join('') + '</div>';
+  box.querySelector('.nrow').addEventListener('click', () => saveNpcPartner(c, { enabled: !n.enabled }));
+  box.querySelectorAll('.npill').forEach(b => b.addEventListener('click', () => { if (b.dataset.nm !== n.mode) saveNpcPartner(c, { mode: b.dataset.nm }); }));
+}
+async function saveNpcPartner(c, patch) {
+  if (!tg.initData) { toast(L.auth_short); return; }
+  try {
+    const r = await fetch('/webapp/api/chat/npc_partner?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ character_id: c.id }, patch)),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { toast(j.error === 'consent' ? L.consent_needed : L.reply_err); return; }
+    if (CHARPAGE === c) renderNpcPartner(c, j.npc_partner);
+    toast(L.marital_saved);
+  } catch (e) { toast(L.reply_err); }
 }
 async function pickSub(c, sid) {
   if (!tg.initData) { toast(L.auth_short); return; }
@@ -5757,6 +5797,7 @@ async function pickSub(c, sid) {
     if (!r.ok || !j.ok) { toast(j.error === 'consent' ? L.consent_needed : L.reply_err); return; }
     if (SUBS) SUBS.current = sid;
     document.querySelectorAll('#charSubs .msub').forEach(x => x.classList.toggle('on', x.dataset.sid === sid));
+    loadSubs(c);   // V3.116.1: the «🎭 … участвует» caption follows the завязка
     toast(L.marital_saved);
   } catch (e) { toast(L.reply_err); }
 }
