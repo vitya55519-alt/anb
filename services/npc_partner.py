@@ -118,6 +118,45 @@ def _world_rule(world: dict | None) -> str:
     return rule
 
 
+# V3.116.6: [WORLD + RELATIONSHIP ADAPTER] — her marital status lives inside the medieval world, not in a modern flat
+_MEDIEVAL_ANACHRONISMS = 'offices, cars, phones, calls, TV, a bath with a tap, the internet, money transfers'
+_MEDIEVAL_WHERE = {
+    'tavern': 'drinks ale in the common room of the tavern one floor below',
+    'hayloft': 'sees to the horses in the yard below the hayloft',
+    'bathhouse': 'chops wood behind the bathhouse wall',
+    'hearth_bedroom': 'sleeps behind the wooden partition by the hearth',
+    'forest_stream': 'hunts nearby in the same forest, his horn can be heard',
+    'manor': 'receives guests in the great hall of the manor',
+}
+
+
+def relationship_adapter(world: dict | None, status: str | None, sub_id: str | None) -> str:
+    """'' unless the medieval world meets a status with a third person."""
+    if not world or world.get('world_id') != 'medieval':
+        return ''
+    c = config_for(status, sub_id)
+    if not c:
+        return ''
+    try:
+        from services import my_world
+        loc = my_world.location_key(world)
+    except Exception:
+        loc = ''
+    where = _MEDIEVAL_WHERE.get(loc) or _MEDIEVAL_WHERE['tavern']
+    tag = c['tag']
+    if status == 'mar_married' and sub_id == 'stepmom':
+        who = ('She is the young wife of the tavern keeper / lord of the house, the user is his grown son (an adult man, '
+               'no blood tie); they all live under one roof — the roadside tavern, the farmstead or the manor. '
+               f'[NPC: {tag}] is the head of the tavern / house and stays near, by the distance rules: '
+               f'right now he {where} (or he is busy with the horses in the yard, or asleep behind the wooden partition).')
+    else:
+        who = (f'«{tag}» lives in this medieval world as well (a knight, a tavern keeper, a lord, a farmer) and stays near: '
+               f'right now he {where}.')
+    return ('[WORLD + RELATIONSHIP ADAPTER] World «Средневековье». ' + who
+            + f' No anachronisms in her lines or in [NPC: {tag}] lines: no {_MEDIEVAL_ANACHRONISMS}. '
+              'They speak of ale, horses, candles, the hearth, the guard, the lord and the road.')
+
+
 def prompt_block(status: str | None, sub_id: str | None, enabled: bool, mode: str | None,
                  world_on: bool = False, *, partner_name: str = '', world: dict | None = None,
                  awake: bool = False) -> str:
@@ -129,8 +168,9 @@ def prompt_block(status: str | None, sub_id: str | None, enabled: bool, mode: st
     world_on = bool(world_on or world)
     if not enabled:
         if world_on:   # side characters of the world still speak; only the partner stays silent
+            _ad = relationship_adapter(world, status, sub_id)
             return (f'[NPC PARTNER OFF] «{tag}» never speaks in this chat: no [NPC: {tag}] block, no line of his. '
-                    'He may exist off-screen, as her status says.')
+                    'He may exist off-screen, as her status says.' + ('\n' + _ad if _ad else ''))
         return ('[NPC PARTNER OFF] Strictly one-on-one with her: never output any [NPC: …] block. '
                 f'«{tag}» stays off-screen — physically near as her status says (another room, a call, '
                 'on his way), the risk is felt, but he never writes in the chat himself.')
@@ -138,6 +178,9 @@ def prompt_block(status: str | None, sub_id: str | None, enabled: bool, mode: st
     who = f'{tag}' + (f' (his name is {partner_name})' if partner_name else '')
     if world_on:
         place = _world_rule(world) or ' A world/setting is active — place him inside that world and its era, speaking its language.'
+        _ad = relationship_adapter(world, status, sub_id)
+        if _ad:
+            place += ' ' + _ad
     else:
         place = ' Adapt him to the current place and situation of the scene.'
     if m == 'watching':

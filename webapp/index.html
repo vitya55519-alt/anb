@@ -913,6 +913,9 @@
   .ltease .lt-b { margin-top: 8px; width: 100%; border: none; border-radius: 12px; padding: 10px; color: #fff;
     font-weight: 700; font-size: 14px; background: linear-gradient(90deg, #ff2d78, #b03cff); }
   .chat-offer .mchip { width: auto; }
+  /* V3.116.6: six medieval places in the world bar — they wrap, the picked one is lit */
+  #worldQuick { flex-wrap: wrap; gap: 6px; }
+  #worldQuick .mchip { padding: 7px 11px; font-size: 13px; }
   .mchip.on { background: linear-gradient(90deg, #ff2d78, #b03cff); border-color: transparent; font-weight: 600; }
   /* V3.165.0 (#105): the cost rides inside the status chip itself — no separate
      «смена 500 🍑» caption and no confirmation dialog before the tap. */
@@ -10929,10 +10932,22 @@ function applyWorldBar(w) {
   document.getElementById('worldBarExit').textContent = L.world_back;
   bar.style.display = '';
   const btns = w.buttons || [];
-  q.innerHTML = btns.map((b, i) => '<button type="button" class="mchip on" data-wq="' + i + '">' + esc(b.label) + '</button>').join('');
+  // V3.116.6: medieval places carry a key; the picked one is saved and lit, and becomes the photo background
+  const _keyed = btns.some(b => b.key);
+  q.innerHTML = btns.map((b, i) => '<button type="button" class="mchip' + (!_keyed || b.active ? ' on' : '') + '" data-wq="' + i + '">' + esc(b.label) + '</button>').join('');
   q.style.display = btns.length ? '' : 'none';
-  q.querySelectorAll('[data-wq]').forEach(el => el.onclick = () => {
+  q.querySelectorAll('[data-wq]').forEach(el => el.onclick = async () => {
     const b = btns[+el.dataset.wq];
+    if (b.key && CHAT) {
+      if (b.active) return;
+      btns.forEach(x => { x.active = x.key === b.key; });
+      q.querySelectorAll('[data-wq]').forEach(x => x.classList.toggle('on', !!btns[+x.dataset.wq].active));
+      try {
+        await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'location', character_id: CHAT.id,
+            guest_id: (CHAT.guest && CHAT.guest.id) ? CHAT.guest.id : '', location: b.key }) });
+      } catch (e) {}
+    }
     sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : 'Let us go: ') + b.label);
   });
   document.getElementById('worldBarExit').onclick = async () => {

@@ -37,6 +37,89 @@ WORLD_LORE_RULE = ('WORLD LORE ISOLATION: ignore her everyday life from the mode
 NO_MODERN_LIFE_RULE = ('NO modern daily life: NO laptops, NO money or cash, NO normal jobs, NO husband working in the next room. '
                        'Civilization has collapsed.')
 NO_CIVILIZATION_WORLDS = ('zombie', 'ottoman')
+
+# V3.116.6 (owner ТЗ «Средневековье»): six down-to-earth places in the world bar; the picked one is saved per pair
+# (custom_config_json['current_location']), goes into the chat prompt and is the background of every world photo.
+# key: (ru label, en label, Seedream background)
+MEDIEVAL_LOCATION_BACKGROUNDS: dict[str, tuple[str, str, str]] = {
+    'tavern': ('🍺 Таверна у тракта', '🍺 Roadside tavern',
+               'rustic medieval wooden tavern upper room, heavy oak tables, timber beams, wrought-iron candle chandelier, '
+               'warm amber candlelight, stone hearth in background'),
+    'hayloft': ('🌾 Сеновал в конюшне', '🌾 Stable hayloft',
+                'cozy rustic medieval wooden barn hayloft at night, piles of golden straw and hay, rough timber walls, '
+                'silver moonlight streaming through wooden slats, warm oil lantern glow'),
+    'bathhouse': ('🛁 Деревянная купальня', '🛁 Wooden bathhouse',
+                  'authentic medieval wooden bathhouse interior, large steaming oak barrel tub, thick rising steam, wet timber '
+                  'walls, bundled birch twigs, warm flickering torchlight'),
+    'hearth_bedroom': ('🛏️ Спальня за очагом', '🛏️ Bedroom behind the hearth',
+                       'intimate medieval wooden bedroom behind a stone hearth, rustic bed covered with thick fur pelts and coarse '
+                       'linen, glowing fireplace embers, flickering beeswax candles'),
+    'forest_stream': ('🌲 Ручей в лесу', '🌲 Forest stream',
+                      'secluded medieval forest clearing beside a shallow woodland stream, mossy stones, ancient pine and oak trees, '
+                      'dappled sunlight through leaves, lush ferns, natural daylight'),
+    'manor': ('🏰 Поместье на холме', '🏰 Manor on the hill',
+              'wealthy medieval stone manor chamber, stone walls with heavy woven tapestries, canopy bed with velvet drapes, '
+              'silver goblets on oak table, golden candelabrum light'),
+}
+MEDIEVAL_DEFAULT_LOCATION = 'tavern'
+OUTDOOR_LOCATIONS = frozenset({'forest_stream'})
+# where the chat story is (Russian, for the chat prompt)
+MEDIEVAL_LOCATION_STORY = {
+    'tavern': 'the upper room of a roadside tavern: oak tables, ale, the hearth, travellers downstairs',
+    'hayloft': 'the hayloft above the stable at night: straw, horses below, a lantern, moonlight through the boards',
+    'bathhouse': 'a wooden bathhouse: a steaming oak tub, birch twigs, torchlight, wet timber',
+    'hearth_bedroom': 'the small bedroom behind the stone hearth: furs on the bed, embers, beeswax candles',
+    'forest_stream': 'a secluded clearing by a forest stream in daylight: mossy stones, ferns, old oaks and pines',
+    'manor': 'a chamber of the stone manor on the hill: tapestries, a canopy bed, silver goblets, candelabra',
+}
+MEDIEVAL_MODERN_NEGATIVE = ('modern apartment, modern bed, sofa, TV, electric lamps, modern tiles, plumbing, plastic, '
+                            'contemporary furniture')
+# V3.116.6: five medieval looks by relationship level (no room inside the outfit, so they fit any of the six places).
+# Level 5 is nude — it is used only for a private 18+ frame (PRIVATE_SCENE), never in a dressed scene.
+MEDIEVAL_LEVEL_OUTFITS = (
+    'medieval tavern keeper dress, laced brown leather bodice over off-shoulder white linen chemise, long rustic wool skirt, '
+    'messy braided hair',
+    'tight medieval laced leather corset over thin off-shoulder white linen chemise, deep cleavage, bare shoulders',
+    'thin semi-sheer medieval white linen nightgown with untied neckline, tousled loose hair',
+    'wet clinging sheer white linen shift sticking tightly to body, droplets of water on flushed skin',
+    'completely nude, bare breasts, wearing only an unlaced medieval leather waist cincher and a thin silver pendant',
+)
+
+
+def medieval_outfit_step(level: int, private: bool) -> int:
+    """1..5 look for a relationship level (1-10): two levels a step; step 5 (nude) only in a private frame."""
+    try:
+        lv = int(level or 1)
+    except Exception:
+        lv = 1
+    step = min(5, max(1, (lv + 1) // 2))
+    return step if private else min(step, 4)
+
+
+def medieval_outfit(level: int, private: bool) -> str:
+    return MEDIEVAL_LEVEL_OUTFITS[medieval_outfit_step(level, private) - 1]
+
+
+_INDOOR_WORDS = re.compile(r'\b(?:indoors?|interior|bedroom|ceiling|in (?:the|her) (?:room|flat|apartment))\b,?\s*', re.I)
+
+
+def strip_indoor(prompt: str) -> str:
+    """V3.116.6: an outdoor place (forest stream) — the base template's room words leave, the place line and Avoid stay."""
+    out = []
+    for line in (prompt or '').split('\n'):
+        if line.startswith(('WORLD PLACE', 'Avoid', 'LOCATION:')):
+            out.append(line)
+        else:
+            out.append(_INDOOR_WORDS.sub('', line))
+    return '\n'.join(out)
+
+
+def location_key(world: dict | None) -> str:
+    """The saved place of a medieval world ('' elsewhere)."""
+    if not world or world.get('world_id') != 'medieval':
+        return ''
+    k = world.get('location_key') or ''
+    return k if k in MEDIEVAL_LOCATION_BACKGROUNDS else MEDIEVAL_DEFAULT_LOCATION
 # V3.102.0: the Ottoman world photo look and its hard anti-modern filter
 OTTOMAN_POSITIVE = ('authentic Ottoman Empire 16th-century palace aesthetic, ornate gold headpiece (diadem) with emeralds and '
                     'rubies, layered gold necklaces, gold belly chains, intricate gold bracelets, kohl-rimmed eyes, rich silk '
@@ -326,6 +409,8 @@ def _view(row) -> dict | None:
         'quick_buttons': list(cfg.get('quick_buttons') or []),
         'custom_scenes': list(cfg.get('custom_scenes') or []) if custom else [],
         'hairstyle': str(cfg.get('custom_hairstyle_en') or '') if custom else '',
+        'location_key': (str(cfg.get('current_location') or MEDIEVAL_DEFAULT_LOCATION)
+                         if row.world_id == 'medieval' else ''),
         'msg_count': int(row.msg_count or 0),
         'started_at': row.started_at,
     }
@@ -403,8 +488,38 @@ def intro_text(world_id: str, lang: str = 'ru') -> str:
     return random.choice(many) if many else w['intro_en' if lang == 'en' else 'intro_ru']
 
 
+def set_location(telegram_id, character_ids, key: str) -> bool:
+    """V3.116.6: save the picked medieval place for the pair (a Duo's two girls share it)."""
+    if key not in MEDIEVAL_LOCATION_BACKGROUNDS:
+        return False
+    tg = str(int(telegram_id))
+    ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
+    done = False
+    try:
+        with SessionLocal() as s:
+            for cid in ids:
+                row = s.execute(select(UserWorld).where(
+                    UserWorld.telegram_id == tg, UserWorld.character_id == cid)).scalar_one_or_none()
+                if row is None or row.world_id != 'medieval':
+                    continue
+                cfg = _cfg(row)
+                cfg['current_location'] = key
+                row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+                row.updated_at = datetime.utcnow()
+                done = True
+            s.commit()
+    except Exception:
+        _log.warning('my_world set_location failed', exc_info=True)
+        return False
+    return done
+
+
 def location_buttons(world: dict, lang: str = 'ru') -> list[dict]:
     """2-3 quick location buttons: the preset's own, or the custom config's quick_buttons."""
+    if world.get('world_id') == 'medieval':   # V3.116.6: six fixed places, the saved one is marked
+        cur = location_key(world)
+        return [{'key': k, 'label': ru if lang != 'en' else en, 'prompt': bg, 'active': k == cur}
+                for k, (ru, en, bg) in MEDIEVAL_LOCATION_BACKGROUNDS.items()]
     if world['world_id'] == 'custom':
         locs = world.get('locations') or []
         out = []
@@ -440,6 +555,9 @@ def prompt_block(world: dict) -> str:
         parts.append(preset['safety'])
     if chapter_line(world):
         parts.append(chapter_line(world))
+    if location_key(world):
+        parts.append(f'CURRENT PLACE (he picked it in the world bar): {MEDIEVAL_LOCATION_STORY[location_key(world)]}. '
+                     'The scene happens here until he moves it; describe only this place and its era-true objects.')
     parts.append(WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
     parts.append('HIS MOVES WIN: when he writes what happens (also in the third person), follow his scene exactly; '
@@ -621,6 +739,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         ov = OVERRIDE.get() or {}
         if ov.get('outfit'):
             outfit = ov['outfit']
+        elif world['world_id'] == 'medieval':   # V3.116.6: five looks by level, nude only in a private frame
+            outfit = medieval_outfit(world.get('level') or 1, bool(PRIVATE_SCENE.get()))
         elif not PRIVATE_SCENE.get() and _w.OUTFIT_TIERS.get(world['world_id']):
             # dressed scene: the look follows the relationship level (3 tiers) and never repeats the last one
             outfit = _w.pick_tier_outfit(world['world_id'], world.get('level') or 1, world.get('_user_key'))
@@ -642,6 +762,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
                        'seductive face and large natural breasts; neither looks plain or like a peasant.')
         if ov.get('location'):
             pos.append('LOCATION: ' + ov['location'] + '.')
+        elif location_key(world):   # V3.116.6: the place he picked in the world bar is the background of every photo
+            pos.append('LOCATION: ' + MEDIEVAL_LOCATION_BACKGROUNDS[location_key(world)][2] + '.')
         elif world.get('locations') or _w.SCENES.get(world.get('world_id') or ''):
             # V3.107.0: the world's scene places join the pool, private ones only for a private frame
             _priv = bool(PRIVATE_SCENE.get())
@@ -655,6 +777,10 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         neg.append(DRESSED_NEGATIVE)
     if world.get('historical'):
         neg.append(ANTI_MODERN_NEGATIVE)
+    if world.get('world_id') == 'medieval':
+        neg.append(MEDIEVAL_MODERN_NEGATIVE)
+        if location_key(world) in OUTDOOR_LOCATIONS and not edit:
+            neg.append('indoor room, bedroom, ceiling, walls')
     if world.get('dark'):
         neg.append(DARK_NEGATIVE)
     if world.get('world_id') == 'ottoman':

@@ -165,6 +165,8 @@ def finalize(prompt: str) -> str:
                     t = '\n'.join(l for l in t.split('\n') if not l.startswith(WORLD_PLACE_DROP))
                     t = (f'WORLD PLACE (the only background of this photo, overrides every other place or season line): '
                          f'{_loc.group(1)}\n') + t
+                    if my_world.location_key(_w) in my_world.OUTDOOR_LOCATIONS and not (my_world.OVERRIDE.get() or {}).get('location'):
+                        t = my_world.strip_indoor(t)   # V3.116.6: forest stream — no room / ceiling words
         except Exception:
             extra_neg = ''
         try:
@@ -183,7 +185,9 @@ def finalize(prompt: str) -> str:
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP))
                 t = (f'WARDROBE TRY-ON (overrides every other clothing line): she wears exactly this and nothing over it: {_ov}. '
                      'No coat, no jacket unless named, no scarf, no tights unless named, no bag, no winter layers. '
-                     'Full-body photo indoors at her place, a confident sexy pose that shows the outfit and her figure.\n') + t
+                     + ('Full-body photo in the WORLD PLACE named below' if _mw2.location_key(_mw2.WORLD_CTX.get()) else
+                        'Full-body photo indoors at her place')
+                     + ', a confident sexy pose that shows the outfit and her figure.\n') + t
         except Exception:
             pass
         try:
