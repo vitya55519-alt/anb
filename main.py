@@ -19071,6 +19071,15 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     body = body or {}
     character_id = str(body.get('character_id', ''))[:64]
     guest_id = str(body.get('guest_id', ''))[:64]
+    if body.get('action') == 'location':   # V3.116.6: a place in the medieval world bar is saved for the pair
+        key = str(body.get('location', ''))[:32]
+        ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
+        if not character_id or key not in my_world.MEDIEVAL_LOCATION_BACKGROUNDS:
+            return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+        ok = await asyncio.to_thread(my_world.set_location, telegram_id, ids, key)
+        w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id) if ok else None
+        return web.json_response({'ok': bool(ok), 'location': key,
+                                  'buttons': my_world.location_buttons(w, lang) if w else []})
     world_id = str(body.get('world_id', '') or 'default')
     if not character_id or (world_id != 'default' and world_id not in my_world.WORLDS):
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)

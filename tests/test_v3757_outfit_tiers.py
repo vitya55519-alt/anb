@@ -73,6 +73,9 @@ def test_every_world_gets_guard_in_dressed_scene():
     for wid in ww.OUTFIT_TIERS:
         p = _render(5, wid=wid, key=('2', wid))
         assert 'bra, underwear, lingerie, naked, topless' in p.split('\nAvoid:')[-1], wid
+        if wid == 'medieval':   # V3.116.6: the medieval world uses its own 5-level ladder (my_world.MEDIEVAL_LEVEL_OUTFITS)
+            assert any(o in _outfit_line(p) for o in my_world.MEDIEVAL_LEVEL_OUTFITS[:4]), wid
+            continue
         assert any(o in _outfit_line(p) for o in ww.OUTFIT_TIERS[wid][1]), wid
 
 
