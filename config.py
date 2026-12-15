@@ -1288,3 +1288,5 @@ UNCENSORED_OTO_RUB = int(os.getenv("UNCENSORED_OTO_RUB", "149"))
 UNCENSORED_OTO_DAYS = int(os.getenv("UNCENSORED_OTO_DAYS", "7"))
 UNCENSORED_OTO_PHOTOS = int(os.getenv("UNCENSORED_OTO_PHOTOS", "5"))
 UNCENSORED_OTO_MINUTES = int(os.getenv("UNCENSORED_OTO_MINUTES", "15"))
+# V3.114.0: offended/angry no longer refuses hot frames — she does it with a grumpy face (owner ТЗ). 1 = old refusal.
+MOOD_BLOCKS_PHOTOS = os.getenv("MOOD_BLOCKS_PHOTOS", "0").strip().lower() in ("1", "true", "yes", "on")

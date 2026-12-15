@@ -6603,6 +6603,8 @@ async function photoAction(action, mediaUrl, btn) {
     // offers the next frame herself, so the app puts that tap under her line:
     // it opens the paid «Наедине» scenes (one frame = the frame price).
     if (j.already_nude) nudeFrameOffer(box);
+    // V3.114.0: offended/angry she still sends it, grumpy — and a gift lifts her mood
+    if (j.mood_lift) moodLiftOffer(box, j.mood_lift_label);
     box.scrollTop = box.scrollHeight;
     if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
   } catch (e) {
@@ -6613,6 +6615,16 @@ async function photoAction(action, mediaUrl, btn) {
     if (btn) btn.disabled = false;
     mediaBusy = false;
   }
+}
+// V3.114.0: «🎁 Поднять настроение» under a grumpy frame opens the gifts.
+function moodLiftOffer(box, label) {
+  if (!box) return;
+  const old = document.getElementById('moodLift');
+  if (old) old.remove();
+  box.insertAdjacentHTML('beforeend', '<div class="chathints" id="moodLift"><button type="button">' +
+    esc(label || '🎁 Поднять настроение') + '</button></div>');
+  const row = document.getElementById('moodLift');
+  row.firstElementChild.onclick = () => { row.remove(); openGifts(); };
 }
 // V3.165.0 (#107): the chip that lands under her «я уже голая». One tap takes
 // him to the paid «Наедине» scenes — the next frame costs the frame price.
@@ -6923,6 +6935,7 @@ async function requestMedia(kind, scene, opts) {
     if (!sameChat(chatId)) return;
     box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.content, media_kind: j.kind, media_url: j.url, nude: !!j.nude, stage: Number(j.stage) || 0, ts: null }));
     if (kind === 'photo' && !j.nude) undressTease(j.url);
+    if (j.mood_lift) moodLiftOffer(box, j.mood_lift_label);
     // V3.164.0: owner — «кнопка скачет, убери из чата кнопку позвать друга».
     // This CTA used to be appended after every delivered photo/video/circle and
     // never after voice, so it appeared and disappeared between her bubbles.

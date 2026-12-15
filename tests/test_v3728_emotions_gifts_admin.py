@@ -147,9 +147,10 @@ def test_photo_prompt_carries_the_mood_expression():
         body = ps._build_prompt(req, 0, seedream=True)
     finally:
         mood.PHOTO_MOOD.reset(tok)
-    assert 'FACIAL EXPRESSION (her current mood): furrowed brows' in body
-    assert 'stern annoyed glare' in body
-    assert 'FACIAL EXPRESSION (her current mood)' not in ps._build_prompt(req, 0, seedream=True)
+    # V3.114.0: the mood sets the pose and body language too (services/mood_visual.py)
+    assert 'POSE AND EMOTION (her current mood): tense annoyed stance' in body
+    assert 'stern piercing glare' in body
+    assert 'POSE AND EMOTION (her current mood)' not in ps._build_prompt(req, 0, seedream=True)
 
 
 # ---- gifts -------------------------------------------------------------------
