@@ -92,13 +92,41 @@ def ui(status: str | None, sub_id: str | None, enabled: bool, mode: str | None) 
             'modes': [{'id': k, 'title': c['pills'][k]} for k in MODES]}
 
 
+# V3.116.2: worlds with no peaceful life — he never mentions a bath, a TV or the office there
+_NO_PEACE = ('ванна', 'душ', 'телевизор', 'сериал', 'офис', 'работа в офисе', 'доставка', 'такси', 'интернет',
+             'холодильник', 'магазин')
+
+
+def _world_rule(world: dict | None) -> str:
+    if not world:
+        return ''
+    title, setting = '', ''
+    try:
+        from services import my_world
+        base = my_world.WORLDS.get(world.get('world_id') or '') or {}
+        title = base.get('ru') or ('свой мир' if world.get('world_id') == 'custom' else '')
+        no_civ = (world.get('world_id') or '') in getattr(my_world, 'NO_CIVILIZATION_WORLDS', ())
+    except Exception:
+        no_civ = False
+    setting = re.sub(r'\s+', ' ', str(world.get('setting') or '')).strip()[:300]
+    rule = (f' WORLD LOCK: the scene is in the world «{title or "active world"}»'
+            + (f' ({setting})' if setting else '')
+            + '. Every [NPC] line of his belongs 100% to this world, its era, dangers and objects; '
+              'he lives there, not in a modern flat.')
+    if no_civ or world.get('historical'):
+        rule += (' He never mentions peaceful modern life: ' + ', '.join(_NO_PEACE) + ' — none of it exists here.')
+    return rule
+
+
 def prompt_block(status: str | None, sub_id: str | None, enabled: bool, mode: str | None,
-                 world_on: bool = False) -> str:
+                 world_on: bool = False, *, partner_name: str = '', world: dict | None = None,
+                 awake: bool = False) -> str:
     """System-prompt block. '' when her status has no third person."""
     c = config_for(status, sub_id)
     if not c:
         return ''
     tag = c['tag']
+    world_on = bool(world_on or world)
     if not enabled:
         if world_on:   # side characters of the world still speak; only the partner stays silent
             return (f'[NPC PARTNER OFF] «{tag}» never speaks in this chat: no [NPC: {tag}] block, no line of his. '
@@ -107,16 +135,86 @@ def prompt_block(status: str | None, sub_id: str | None, enabled: bool, mode: st
                 f'«{tag}» stays off-screen — physically near as her status says (another room, a call, '
                 'on his way), the risk is felt, but he never writes in the chat himself.')
     m = norm_mode(mode)
-    world = (' A world/setting is active — place him inside that world and its era, speaking its language.'
-             if world_on else ' Adapt him to the current place and situation of the scene.')
+    who = f'{tag}' + (f' (his name is {partner_name})' if partner_name else '')
+    if world_on:
+        place = _world_rule(world) or ' A world/setting is active — place him inside that world and its era, speaking its language.'
+    else:
+        place = ' Adapt him to the current place and situation of the scene.'
+    if m == 'watching':
+        fmt = (' WATCHING: he is awake and present, he does not hide «asleep behind the door» — he reacts to what '
+               'happens and to the user\'s provocations in his own character.')
+    else:
+        fmt = ''
+    timeline = (' ONE TIMELINE: keep track of where he is and whether he is awake; once he has woken up or spoken, '
+                'he stays awake and where he was — never call him asleep again unless the scene shows him falling asleep.')
+    if awake:
+        timeline += f' RIGHT NOW: {tag} spoke in the last messages — he is AWAKE and in the scene; do not say he sleeps.'
     return (
         '[ACTIVE NPC PARTNER]\n'
-        f'Role: {tag}. Scene format: {"behind his back" if m == "secret" else "right in front of him"} — {c[m]}\n'
+        f'Role: {who}. Scene format: {"behind his back" if m == "secret" else "right in front of him"} — {c[m]}{fmt}\n'
         f'Every 2–4 messages, or at a sharp moment, add one short live line of his as a separate block '
-        f'[NPC: {tag}] … [/NPC] (1st person, 1–2 phrases, no stage notes); her own line stays in [GIRL] … [/GIRL].'
-        f'{world} He is text only: he is never in her photos and never speaks with her voice.\n'
+        f'[NPC: {tag}] … [/NPC] (1st person, 1–2 phrases, no stage notes); her own line stays in [GIRL] … [/GIRL]. '
+        f'Tags are Latin letters only: [GIRL], [NPC: {tag}].'
+        f'{place}{timeline} He is text only: he is never in her photos and never speaks with her voice.\n'
         '[/ACTIVE NPC PARTNER]'
     )
+
+
+# ── V3.116.2: he speaks to the husband directly — «Артём, как спалось?» → the [NPC] block is mandatory ──
+_ROLE_WORDS = r'муж|мужик|мужу|парень|отец|отец|папа|пап|батя|начальник|шеф|босс|бывший|партн[её]р'
+_VOC_TAIL = r'\s*(?:[,!?]|$)'
+
+
+def _name_forms(name: str) -> list[str]:
+    n = (name or '').strip().lower().replace('ё', 'е')
+    if len(n) < 3:
+        return []
+    return [re.escape(n)]
+
+
+def addressed_partner(user_text: str, partner_name: str = '') -> bool:
+    """True when he speaks TO the partner: «Артём, …», «Муж, ты где?», «эй, начальник», «…, Артем?»."""
+    t = (user_text or '').strip().lower().replace('ё', 'е')
+    if not t:
+        return False
+    words = _ROLE_WORDS.replace('ё', 'е').replace('[её]', 'е')
+    alts = [words] + _name_forms(partner_name)
+    who = '(?:' + '|'.join(alts) + ')'
+    # at the very start or after a sentence break / «эй», followed by a comma, «!», «?» or the end
+    if re.search(rf'(?:^|[.!?…]\s+|\bэй,?\s+|\bслышь,?\s+)(?:{who}){_VOC_TAIL}', t):
+        return True
+    # «…, Артём?» / «…, муж!» — a vocative at the end of a phrase
+    return bool(re.search(rf',\s*(?:{who})\s*[!?]', t))
+
+
+def direct_note(tag: str, partner_name: str = '') -> str:
+    who = f'«{tag}»' + (f' ({partner_name})' if partner_name else '')
+    return (f'[ОН ОБРАЩАЕТСЯ НАПРЯМУЮ К {who}. В ЭТОМ ХОДУ ОБЯЗАТЕЛЬНО: первым блоком [NPC: {tag}] … [/NPC] — '
+            'его прямой ответ на вопрос, от первого лица, 1–2 живые фразы, в его характере и в текущем мире. '
+            'Не пересказывай его реакцию своими словами. Потом, если к месту, твоя короткая реакция в [GIRL] … [/GIRL].]')
+
+
+def partner_spoke_recently(db_user_id: int, character_id: str, last: int = 3) -> bool:
+    """His [NPC] bubble is among the last few lines — he is awake and in the scene."""
+    try:
+        from sqlalchemy import select
+        from models.app_models import Message
+        from services.db import SessionLocal
+        with SessionLocal() as s:
+            rows = s.execute(select(Message.sender_type, Message.sender_name).where(
+                Message.user_id == db_user_id, Message.character_id == character_id,
+                Message.role == 'assistant').order_by(Message.id.desc()).limit(max(1, last) * 2)).all()
+    except Exception:
+        return False
+    return any(st == 'npc' and is_partner_name(nm) for st, nm in rows[:last * 2])
+
+
+def partner_name_for(character_id: str) -> str:
+    try:
+        from services.marital_arcs import partner_name
+        return partner_name(character_id) or ''
+    except Exception:
+        return ''
 
 
 _ROLE_RE = re.compile(r'(?i)^\s*(?:бывш\w*\s+)?(муж|парень|отец|папа|начальник|босс|бывший|партн[её]р)\b')
@@ -126,27 +224,30 @@ def is_partner_name(name: str | None) -> bool:
     return bool(_ROLE_RE.match(name or ''))
 
 
-def filter_npcs(npcs: list[dict], status: str | None, sub_id: str | None, enabled: bool) -> list[dict]:
+def filter_npcs(npcs: list[dict], status: str | None, sub_id: str | None, enabled: bool,
+                partner_name: str = '') -> list[dict]:
     """Server-side guard: with the switch off the partner never gets a bubble; on — his name is the tag."""
     c = config_for(status, sub_id)
     if not c or not npcs:
         return list(npcs or [])
+    pn = (partner_name or '').strip().lower().replace('ё', 'е')
+
+    def _his(name):
+        n = (name or '').strip().lower().replace('ё', 'е')
+        return is_partner_name(name) or bool(pn and (n == pn or n.startswith(pn + ' ')))
     if not enabled:
-        return [n for n in npcs if not is_partner_name(n.get('name'))]
-    out = []
-    for n in npcs:
-        if is_partner_name(n.get('name')):
-            n = {**n, 'name': c['tag']}
-        out.append(n)
-    return out
+        return [n for n in npcs if not _his(n.get('name'))]
+    return [{**n, 'name': c['tag']} if _his(n.get('name')) else n for n in npcs]
 
 
-_NPC_BLOCK = re.compile(r'\[\s*NPC\b[^\]\n]{0,44}\][\s\S]*?(?:\[\s*/\s*NPC\s*\]|(?=\[\s*/?\s*GIRL\b)|\Z)', re.I)
+from services.npc_lines import GIRL_W as _G, NPC_W as _N   # noqa: E402  (Latin + Cyrillic look-alikes)
+_NPC_BLOCK = re.compile(rf'\[\s*{_N}\b[^\]\n]{{0,44}}\][\s\S]*?(?:\[\s*/\s*{_N}\s*\]|(?=\[\s*/?\s*{_G}\b)|\Z)', re.I)
+_NPC_HINT = re.compile(_N, re.I)
 
 
 def strip_npc_blocks(text: str) -> str:
     """Every [NPC: …]…[/NPC] block (any role, any spelling) is cut with its words — the TTS never reads him."""
-    if not text or 'npc' not in text.lower():
+    if not text or not _NPC_HINT.search(text):
         return text or ''
     return re.sub(r'[ \t]{2,}', ' ', _NPC_BLOCK.sub('', text)).strip()
 

@@ -41,10 +41,21 @@ NPC_PREFIX = 'Персонаж сцены — '
 MAX_NPC = 2
 
 # V3.101.2: GLM writes «[ GIRL ]», «[/ GIRL]», «[npc : Коля]» — spaces and case are tolerated
-_TAG = re.compile(r'\[\s*(GIRL|NPC)\s*(?::\s*([^\]\n]{1,40}?))?\s*\]([\s\S]*?)'
-                  r'(?:\[\s*/\s*\1\s*\]|(?=\[\s*(?:GIRL|NPC)\b)|\Z)', re.I)
-_STRAY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b[^\]\n]{0,44}\]', re.I)
-_ANY = re.compile(r'\[\s*/?\s*(?:GIRL|NPC)\b|\[[A-Za-zА-Яа-яЁё ]{2,24}:[^\]\n]{1,120}\]', re.I)
+# V3.116.2: Qwen swaps Latin letters for Cyrillic look-alikes — «[ГIRL]», «[НPC: Муж]», «[/GІRL]»
+GIRL_W = r'[GГ][IІ]RL'
+NPC_W = r'[NН][PР][CС]'
+_KIND = rf'(?:{GIRL_W}|{NPC_W})'
+_TAG = re.compile(rf'\[\s*({_KIND})\s*(?::\s*([^\]\n]{{1,40}}?))?\s*\]([\s\S]*?)'
+                  rf'(?:\[\s*/\s*{_KIND}\s*\]|(?=\[\s*/?\s*{_KIND}\b)|\Z)', re.I)
+_STRAY = re.compile(rf'\[\s*/?\s*{_KIND}\b[^\]\n]{{0,44}}\]', re.I)
+_ANY = re.compile(rf'\[\s*/?\s*{_KIND}\b|\[[A-Za-zА-Яа-яЁё ]{{2,24}}:[^\]\n]{{1,120}}\]', re.I)
+_NPC_BODY = re.compile(rf'\[\s*{NPC_W}\b[^\]]*\][\s\S]*?(?:\[\s*/\s*{NPC_W}\s*\]|\Z)', re.I)
+
+
+def _is_girl(kind: str) -> bool:
+    return (kind or ' ')[0].upper() in 'GГ'
+
+
 # V3.103.0: a leaked role card «[Роль: Снежана, помощница капитана…]» never reaches the bubble or the voice
 _CARD = re.compile(r'\[[A-Za-zА-Яа-яЁё ]{2,24}:[^\]\n]{1,120}\]')
 
@@ -62,7 +73,8 @@ def _npc_clean(text: str) -> str:
         t = restore_sentence_dots(t)
     except Exception:
         pass
-    return t[:400]
+    from services.text_sanitizer import finish_bubble   # V3.116.2
+    return finish_bubble(t[:400])
 
 
 def split(raw: str) -> tuple[str, list[dict]]:
@@ -72,8 +84,8 @@ def split(raw: str) -> tuple[str, list[dict]]:
         return raw, []
     girl, npcs, seen_girl = [], [], False
     for m in _TAG.finditer(raw):
-        kind, name, body = m.group(1).upper(), (m.group(2) or '').strip(), m.group(3)
-        if kind == 'GIRL':
+        kind, name, body = m.group(1), (m.group(2) or '').strip(), m.group(3)
+        if _is_girl(kind):
             if body.strip():
                 girl.append(_STRAY.sub('', body).strip())
                 seen_girl = True
@@ -84,7 +96,7 @@ def split(raw: str) -> tuple[str, list[dict]]:
                              'pos': 'after' if seen_girl else 'before'})
     her = '\n\n'.join(g for g in girl if g)
     if not her:   # tags but no hers: keep what is outside of the NPC blocks
-        her = _STRAY.sub('', re.sub(r'\[\s*NPC[^\]]*\][\s\S]*?(?:\[\s*/\s*NPC\s*\]|\Z)', '', raw, flags=re.I)).strip()
+        her = _STRAY.sub('', _NPC_BODY.sub('', raw)).strip()
     return her, npcs
 
 

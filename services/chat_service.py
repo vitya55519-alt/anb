@@ -384,9 +384,14 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     # V3.73.4: the one exit point — no КАДР:/СЦЕНА: line reaches a bubble, the DB or the voice
     from services.output_sanitizer import is_blank, strip_service_tags
     from services.npc_lines import strip_tags as _npc_strip
-    answer = _npc_strip(answer)
+    from services.npc_partner import strip_npc_blocks as _npc_blocks   # V3.116.2: his words never stay in hers
+    answer = _npc_strip(_npc_blocks(answer))
     cleaned = strip_service_tags(answer)
-    return '' if ((_had_tags or cleaned != answer.strip()) and is_blank(cleaned)) else cleaned
+    if (_had_tags or cleaned != answer.strip()) and is_blank(cleaned):
+        return ''
+    # V3.116.2: capital first letter, closed «…», a full stop on a bare ending — per bubble
+    from services.text_sanitizer import finish_message
+    return finish_message(cleaned)
 
 
 # V3.138.0: owner — «это не переписка, это театральная пьеса». MiniMax keeps
@@ -1730,17 +1735,36 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 try:
                     from services import npc_partner as _npp
                     _nps = _npp.state(db_user_id, character_id)
-                    _npb = _npp.prompt_block(_nps['status'], _nps['sub'], _nps['enabled'], _nps['mode'],
-                                             world_on=bool(_world_on))
+                    _nps['partner_name'] = _npp.partner_name_for(character_id)
+                    _npw = None
+                    if _world_on:
+                        try:
+                            from services import my_world as _mwn
+                            _npw = _mwn.get_world(user_id, character_id)
+                        except Exception:
+                            _npw = None
+                    _npb = _npp.prompt_block(
+                        _nps['status'], _nps['sub'], _nps['enabled'], _nps['mode'], world_on=bool(_world_on),
+                        partner_name=_nps['partner_name'], world=_npw,
+                        awake=bool(_nps['enabled']) and _npp.partner_spoke_recently(db_user_id, character_id))
                     if _npb:
                         messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npb}
                 except Exception:
                     _nps = None
                     _logger.debug('npc partner block failed user=%s', user_id, exc_info=True)
-                _who = _npl.addressed(user_text, str((character or {}).get('name') or ''))
-                if _who:   # «Дед Коля, ответь» — his line must come from Коля, not her retelling
+                # V3.116.2: «Артём, как спалось?» — when the partner is on, his own [NPC] answer is mandatory
+                _np_note = ''
+                try:
+                    if _nps and _nps['enabled'] and _npp.config_for(_nps['status'], _nps['sub']) \
+                            and _npp.addressed_partner(user_text, _nps.get('partner_name', '')):
+                        _np_note = _npp.direct_note(_npp.tag_name(_nps['status'], _nps['sub']),
+                                                    _nps.get('partner_name', ''))
+                except Exception:
+                    _np_note = ''
+                _who = '' if _np_note else _npl.addressed(user_text, str((character or {}).get('name') or ''))
+                if _np_note or _who:   # «Дед Коля, ответь» — his line must come from Коля, not her retelling
                     _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
-                    messages.insert(_iu, {'role': 'system', 'content': _npl.direct_note(_who)})
+                    messages.insert(_iu, {'role': 'system', 'content': _np_note or _npl.direct_note(_who)})
         except Exception:
             _logger.warning('deepseek prompt rebuild failed user=%s', user_id, exc_info=True)
     # V3.109.1: the speech character he picked on her page beats her card's own style
@@ -1809,7 +1833,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             _her, _npcs = _npl.split(r.text)
             if _nps:
                 from services import npc_partner as _npp
-                _npcs = _npp.filter_npcs(_npcs, _nps['status'], _nps['sub'], _nps['enabled'])
+                _npcs = _npp.filter_npcs(_npcs, _nps['status'], _nps['sub'], _nps['enabled'],
+                                         partner_name=_nps.get('partner_name', ''))
             if _her != r.text:
                 import dataclasses as _dc
                 r = _dc.replace(r, text=_her)

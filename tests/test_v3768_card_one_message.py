@@ -38,7 +38,7 @@ def test_romance_turn_is_one_message_one_llm_call():
     out, cap = _run_reply(883003, 'anna_01', 'привет, как дела', answers=('ой, привет ||| да нормально ||| а ты как',))
     assert len(cap) == 1                       # one model call, so at most one voice note downstream
     assert '\n\n' not in out and '|' not in out
-    assert 'ой, привет' in out and 'а ты как' in out
+    assert 'ой, привет' in out.lower() and 'а ты как' in out.lower()
 
 
 def test_topic_and_laughter_rules_are_in_the_ru_block():

@@ -218,6 +218,27 @@ def reverse_engagement_logs_migration() -> None:
                    users, events, life, denials)
 
 
+_FOGEL_MIGRATION = 'user_memories_drop_fogel_v1'
+
+
+def _drop_hallucinated_fogel() -> None:
+    """V3.116.2: a model hallucination «его зовут Фогель» got into user_memories from a draft. No user typed
+    it; the facts that carry it are removed once (the new name guard in long_memory keeps it from coming back)."""
+    try:
+        with engine.begin() as conn:
+            _ensure_migration_ledger(conn)
+            if _already_applied(conn, _FOGEL_MIGRATION):
+                return
+            n = 0
+            if 'user_memories' in set(inspect(conn).get_table_names()):
+                n = conn.execute(text("DELETE FROM user_memories WHERE fact_text LIKE '%Фогел%' "
+                                      "OR fact_text LIKE '%фогел%'")).rowcount or 0
+            _mark_applied(conn, _FOGEL_MIGRATION)
+        logger.warning('user_memories: dropped %s hallucinated «Фогель» facts', n)
+    except Exception:
+        logger.warning('fogel cleanup failed', exc_info=True)
+
+
 def _migrate_existing_users():
     bool_false='FALSE'; bool_true='TRUE'
     wanted={
@@ -464,6 +485,7 @@ def init_db():
     # are added to models but forgotten in explicit migrations.
     _auto_migrate_all_tables()
     _migrate_engagement_logs()
+    _drop_hallucinated_fogel()
     # V3.167.5 §10: индекс по ленте событий — после того как таблицы есть.
     _index_analytics_stream()
     # V3.65.0: after every table exists, multiply stored peaches once.

@@ -27,7 +27,8 @@ def test_repair_keeps_text_or_falls_back(monkeypatch):
         return R()
     monkeypatch.setattr(cs, 'generate_text', ok)
     src = 'понимаю, немного переживать нормально, especially когда это важное дело'
-    assert asyncio.run(cs._fix_stray_english(src, [])) == R.text
+    # V3.116.2: the finish pass capitalises and closes the bubble
+    assert asyncio.run(cs._fix_stray_english(src, [])) == 'П' + R.text[1:] + '.'
 
     class Bad:
         text = 'да'

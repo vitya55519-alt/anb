@@ -139,3 +139,28 @@ def strip_outer_quotes(text: str) -> str:
                 else len(t) > 2 and t.startswith(a) and t.endswith(b) and t.count(a) == 2:
             return t[1:-1].strip()
     return text
+
+
+# V3.116.2: owner hotfix — «ну давай…», «я фыркаю», ««Вот так смотри» reached the chat as they were.
+# The last pass over every bubble (hers and the [NPC] one): a capital first letter, a closed «…», and a
+# full stop when a bubble ends on a bare word. A bubble ending on ».!?…", a bracket or an emoji is left alone.
+_LEAD = re.compile(r'^([\s«"„“—–-]*)([a-zа-яё])')
+
+
+def finish_bubble(text: str) -> str:
+    t = (text or '').strip()
+    if not t:
+        return t
+    t = _LEAD.sub(lambda m: m.group(1) + m.group(2).upper(), t, count=1)
+    if t.count('«') > t.count('»'):
+        t = t + '»'
+    elif t[-1].isalnum():
+        t = t + '.'
+    return t
+
+
+def finish_message(text: str) -> str:
+    """Every paragraph (= a bubble) gets finish_bubble(); line breaks stay as they were."""
+    if not text or not text.strip():
+        return text or ''
+    return '\n\n'.join(finish_bubble(p) if p.strip() else p for p in re.split(r'\n\s*\n', text.strip()))
