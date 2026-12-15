@@ -2049,6 +2049,8 @@ _PUBLIC_GROUPS = {'day_casual', 'warm_outdoor', 'evening', 'fashion'}
 PUBLIC_LOCATIONS = {'park', 'street', 'cafe', 'restaurant', 'bar', 'terrace', 'rooftop', 'embankment', 'club'}
 _ANY_LEVEL_POOLS = set(PUBLIC_WARDROBE_POOL) | set(PRIVATE_WARDROBE_POOL) | set(PRIVATE_NUDE_POOL)
 # baggy clothes never reach a frame, and a public frame is never nude
+# V3.116.1: the chat may have a third person ([NPC: Муж] etc.) — her photo never does
+SOLO_NEGATIVE = ' No man, husband, boyfriend or any other person in the frame — she is the only person in the photo.'
 BAGGY_NEGATIVE = 'baggy clothes, baggy dress, oversized, shapeless outfit, frumpy'
 PUBLIC_NEGATIVE = 'full nudity, naked, nude, topless, exposed nipples'
 _COLOR_WORDS = ('black', 'white', 'red', 'blue', 'navy', 'green', 'emerald', 'pink', 'yellow', 'purple', 'violet',
@@ -4074,7 +4076,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{safety}\n'
         f'{QUALITY_BLOCK}\n'
         f'{NEGATIVE_BLOCK}'
-        + (DUO_NEGATIVE if request.with_guest else '')
+        + (DUO_NEGATIVE if request.with_guest else SOLO_NEGATIVE)
         + (f' {PUBLIC_NEGATIVE}.' if location_type(request.scene, request.location) == 'public' and not private_look else '')
         + bust_lock_tail,
         character_id,

@@ -126,6 +126,8 @@ def reserve(telegram_id: int, character_id: str, message_id: int, *, part: int =
             Message.character_id == character_id, Message.role == 'assistant'))
         if source is None or getattr(source, 'origin', None) == 'system':
             return _error('not_found')   # V3.71.8: system plates are never voiced
+        if getattr(source, 'sender_type', None) == 'npc':
+            return _error('not_found')   # V3.116.1: [NPC: Муж/Парень/…] lines never go to TTS
         # V3.74.1: in the owner's «От лица девушки» the man does not speak with her voice
         try:
             from services import pov_mode as _pov
