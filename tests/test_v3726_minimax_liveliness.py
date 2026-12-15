@@ -9,11 +9,11 @@ def test_bubble_marker_becomes_paragraphs_max_three():
     parts = out.split('\n\n')
     assert len(parts) == 3 and parts[2] == 'три четыре'
     assert '|||' not in cs._clean('привет ||| как дела')
-    assert cs._clean('привет ||| как дела') == 'привет\n\nкак дела'
+    assert cs._clean('привет ||| как дела') == 'Привет.\n\nКак дела.'   # V3.116.2 finish pass
 
 
 def test_single_bubble_untouched():
-    assert cs._clean('просто одна мысль') == 'просто одна мысль'
+    assert cs._clean('просто одна мысль') == 'Просто одна мысль.'   # V3.116.2 finish pass
 
 
 def test_cliches_are_scrubbed_sentence_level():

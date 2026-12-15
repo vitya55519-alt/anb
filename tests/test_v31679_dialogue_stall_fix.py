@@ -113,7 +113,7 @@ def test_her_own_stall_lines_leave_the_prompt(monkeypatch):
 
     monkeypatch.setattr(cs, 'generate_text', fake)
     answer = asyncio.run(cs.reply(tid, 'stallloop', 'расскажи, как день', language_code='ru'))
-    assert 'скучала' in answer
+    assert 'скучала' in answer.lower()
     contents = [m['content'] for m in seen[0]]
     assert not any(is_stall_line(c) for c in contents), contents
     assert any('скучала' not in c and 'очень хочу' in c for c in contents), 'живая её строка осталась'

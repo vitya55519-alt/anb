@@ -97,8 +97,27 @@ def clear(user_id: int, character_id: str) -> int:
     return int(n)
 
 
+# V3.116.2: «Дилара считает, что его зовут Фогель» — a name / surname fact is saved only when that word
+# was typed by HIM in the dialog; her guesses, drafts and the [NPC] lines never name him.
+_NAME_KEYS = re.compile(r'(?:^|_)(name|first_?name|last_?name|surname|nickname|nick|familiya|imya)(?:_|$)')
+_NAME_TEXT = re.compile(r'(?i)зовут|имя|фамили|называть|прозвищ|ник\b')
+_CAP_WORD = re.compile(r'(?<![\w])([A-ZА-ЯЁ][a-zа-яё]{2,})')
+
+
+def name_fact_ok(key: str, text: str, his_text: str | None) -> bool:
+    """False for a name-like profile fact whose proper name he never typed himself."""
+    if his_text is None or not (_NAME_KEYS.search(key or '') or _NAME_TEXT.search(text or '')):
+        return True
+    his = (his_text or '').lower().replace('ё', 'е')
+    names = [w for w in _CAP_WORD.findall(text or '')[1:] or _CAP_WORD.findall(text or '')]
+    names = [w for w in names if w.lower() not in ('его', 'он', 'пользователь', 'пользователя', 'любит', 'просит')]
+    if not names:
+        return True
+    return all(w.lower().replace('ё', 'е')[:max(3, len(w) - 2)] in his for w in names)
+
+
 def apply(user_id: int, character_id: str, data: dict, *, in_world: bool = False,
-          now: datetime | None = None) -> dict:
+          now: datetime | None = None, his_text: str | None = None) -> dict:
     """Validate the extractor's JSON and write it. Returns {'upserted': n, 'deleted': n}."""
     now = now or _now()
     out = {'upserted': 0, 'deleted': 0}
@@ -124,6 +143,9 @@ def apply(user_id: int, character_id: str, data: dict, *, in_world: bool = False
                 continue
             if in_world and cat not in WORLD_ALLOWED:
                 continue   # «султан», «бункер» never leak into his real profile
+            if cat in ('profile', 'bond') and not name_fact_ok(key, text, his_text):
+                logger.info('long memory: name fact dropped (not his words) user=%s key=%s', user_id, key)
+                continue
             try:
                 imp = max(1, min(3, int(it.get('importance') or 2)))
             except (TypeError, ValueError):
@@ -297,10 +319,15 @@ async def extract(user_id: int, telegram_id: int, character_id: str, user_text: 
         except Exception:
             in_world = False
         with SessionLocal() as s:
-            msgs = s.execute(select(Message.role, Message.content).where(
+            msgs = s.execute(select(Message.role, Message.content, Message.sender_type).where(
                 Message.user_id == user_id, Message.character_id == character_id,
                 Message.role.in_(('user', 'assistant'))).order_by(Message.created_at.desc()).limit(HISTORY_LINES)).all()
-        dialog = [{'who': 'он' if r == 'user' else 'она', 'text': str(c or '')[:500]} for r, c in reversed(msgs)]
+        # V3.116.2: a side character's [NPC] bubble is not her and not him; her text is only what she sent
+        from services.chat_service import message_block
+        dialog = [{'who': 'он' if r == 'user' else 'она',
+                   'text': (str(c or '') if r == 'user' else message_block(str(c or '')))[:500]}
+                  for r, c, st in reversed(msgs) if st != 'npc']
+        his_text = ' '.join(d['text'] for d in dialog if d['who'] == 'он')
         if not any(d['who'] == 'он' for d in dialog):
             return {}
         known = [{'fact_key': r.fact_key, 'category': r.category, 'fact_text': r.fact_text}
@@ -312,7 +339,7 @@ async def extract(user_id: int, telegram_id: int, character_id: str, user_text: 
         data = _parse(raw)
         if data is None:
             return {}
-        res = apply(user_id, character_id, data, in_world=in_world)
+        res = apply(user_id, character_id, data, in_world=in_world, his_text=his_text)
         logger.info('long memory user=%s character=%s %s world=%s', user_id, character_id, res, in_world)
         return res
     except Exception:

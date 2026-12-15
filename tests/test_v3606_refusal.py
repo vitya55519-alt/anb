@@ -18,7 +18,7 @@ def test_refusal_reworded_in_character(monkeypatch):
         return SimpleNamespace(text='ой, тут я притормозлю 🙈 лучше расскажи, как прошёл день')
     monkeypatch.setattr(cs, 'generate_text', fake_generate)
     out = asyncio.run(cs._recover_from_refusal('я не поддерживаю такое', {'name': 'Злата'}))
-    assert out.startswith('ой, тут я')
+    assert out.startswith('Ой, тут я')   # V3.116.2 finish pass
 
 
 def test_still_refusing_gets_a_safe_in_voice_line(monkeypatch):
