@@ -81,6 +81,7 @@ from services.photo_idea_service import (
     idea_counts, list_admin_ideas, add_admin_idea, delete_admin_idea,
 )
 from config import PREMIUM_TRIAL_DAYS, PREMIUM_TRIAL_STARS, PLATEGA_PREMIUM_TRIAL_PRICE_RUB  # V3.88.0
+from config import MOOD_BLOCKS_PHOTOS  # V3.114.0
 from config import UNDRESS_ONE_ENABLED, UNDRESS_ONE_PRICE_RUB, UNDRESS_ONE_STARS  # V3.132.0
 from config import SPICYAPI_QWEN_EDIT_COST_USD  # V3.77
 from services.payments import trial_eligible, starter_pack_eligible  # V3.88.0 / V3.168.1
@@ -2250,6 +2251,14 @@ async def _run_photo_background(chat_id: int, telegram_id: int, request: PhotoRe
         except Exception:
             logger.exception('chat history photo mirror failed user=%s', telegram_id)
         try:
+            # V3.114.0: offended/angry she still sends the frame — grumpy, with a gift to lift her mood
+            if sent and not app_only:
+                from services import mood_visual as _mvb
+                if _mvb.is_sulky(await asyncio.to_thread(_mvb.mood_of, telegram_id, character_id)):
+                    await bot.send_message(chat_id, _mvb.grumpy_line(), reply_markup=_mvb.gifts_markup())
+        except Exception:
+            logger.debug('mood lift note failed user=%s', telegram_id, exc_info=True)
+        try:
             if sent:
                 from services import couple_service
                 latest = {'id': delivered_ids[-1]} if delivered_ids else get_latest_photo_delivery(telegram_id)
@@ -2398,7 +2407,7 @@ async def handle_photo_request(chat_id: int, telegram_id: int, request: PhotoReq
     # V3.73.1: offended or angry, she refuses the hot frame in text and points to the bouquet.
     if spicy_needs_premium(request):
         from services import mood_service as _mood_gate
-        if await asyncio.to_thread(_mood_gate.intimacy_blocked, telegram_id, get_user_character(telegram_id)):
+        if MOOD_BLOCKS_PHOTOS and await asyncio.to_thread(_mood_gate.intimacy_blocked, telegram_id, get_user_character(telegram_id)):
             await bot.send_message(chat_id, _mood_gate.INTIMACY_REFUSAL)
             return
 
@@ -20988,6 +20997,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         return web.json_response({'ok': True, 'kind': '', 'url': '', 'content': content,
                                   'already_nude': True})
     revealed = False
+    mood_lift = False
     try:
         if action == 'animate':
             raw = await asyncio.to_thread(_source_bytes)
@@ -21013,6 +21023,9 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             except Exception:
                 pass
             _ctx = undress_stages.parse_ctx(stage_box[1])
+            # V3.114.0: her mood sets the pose and face of the frame; offended/angry she still does it, grumpy
+            from services import mood_visual as _mvis
+            _mood_now = await asyncio.to_thread(_mvis.mood_of, telegram_id, character_id)
             if action in ('butt', 'chest'):
                 # V3.84.2: a close-up of the frame he tapped: same woman, clothes and place.
                 new_stage = stage_box[0]
@@ -21023,7 +21036,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                     _explicit_scene = False
                 prompt = undress_stages.closeup_prompt(action, location=_ctx.get('location', ''),
                                                        outfit=_ctx.get('outfit', ''), explicit=_explicit_scene,
-                                                       nude=bool(frame_box[0]))
+                                                       nude=bool(frame_box[0]), mood=_mood_now)
                 # V3.84.7: the close-up is the SAME frame: only his photo is the reference. The canonical
                 # portrait as a second image dragged her into a bedroom, loose hair and a latex top.
                 refs = refs[:1]
@@ -21031,7 +21044,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 new_stage = undress_stages.next_stage(stage_box[0], nude=False)
                 _variant = _ctx.get('variant') or (undress_stages.pick_variant(_ctx.get('outfit', '')) if new_stage == 1 else '')
                 prompt = undress_stages.stage_prompt(new_stage, location=_ctx.get('location', ''),
-                                                     outfit=_ctx.get('outfit', ''), variant=_variant)
+                                                     outfit=_ctx.get('outfit', ''), variant=_variant,
+                                                     mood=_mood_now)
             secret = False
             if new_stage == 2 and action == 'undress':
                 _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
@@ -21052,6 +21066,9 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             ext, mime, kind = 'jpg', 'image/jpeg', 'photo'
             content = (random.choice(CLOSEUP_LINES[action]) if action in ('butt', 'chest')
                        else random.choice(UNDRESS_SECRET_LINES if secret else UNDRESS_LINES))
+            if _mvis.is_sulky(_mood_now):
+                content = _mvis.grumpy_line()
+                mood_lift = True
             _stage_ctx = undress_stages.dump_ctx(_ctx.get('location', ''), _ctx.get('outfit', ''), _variant)
     except Exception as exc:
         logger.exception('photo action failed user=%s action=%s', telegram_id, action)
@@ -21092,7 +21109,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 undress_credits.spend(telegram_id)
         return {'ok': True, 'kind': kind, 'url': url, 'content': content, 'nude': bool(revealed),
                 'stage': (new_stage if action in ('undress', 'butt', 'chest') else 0),
-                'credits_left': get_photo_credits(telegram_id)}
+                'credits_left': get_photo_credits(telegram_id), 'mood_lift': mood_lift,
+                'mood_lift_label': '🎁 Поднять настроение' if mood_lift else ''}
 
     out = await asyncio.to_thread(_deliver)
     _app_ping(telegram_id, character_id, out.get('content') or '', 'video' if kind == 'video' else 'photo')
@@ -21296,7 +21314,7 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         if (kind == 'hot' or (kind == 'photo' and spicy_needs_premium(PhotoRequest(scene=scene)))) \
                 and telegram_id not in ADMIN_TELEGRAM_IDS:
             from services import mood_service as _mood_gate
-            if _mood_gate.intimacy_blocked(telegram_id, character_id):
+            if MOOD_BLOCKS_PHOTOS and _mood_gate.intimacy_blocked(telegram_id, character_id):
                 return web.json_response({'ok': False, 'error': 'mood_blocked', 'reconcile': True,
                                           'message': _mood_gate.INTIMACY_REFUSAL}, status=403)
         if kind == 'hot' and telegram_id not in ADMIN_TELEGRAM_IDS and not is_premium(telegram_id):
@@ -21363,6 +21381,12 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
     if not isinstance(gated, int):
         return gated
     uid = gated
+    # V3.114.0: her mood shapes the pose and face of this frame (and the grumpy caption below)
+    _media_mood = 'neutral'
+    if kind in ('photo', 'hot', 'cosplay'):
+        from services import mood_service as _mood_pin, mood_visual as _mv_pin
+        _media_mood = await asyncio.to_thread(_mv_pin.mood_of, telegram_id, character_id)
+        _mood_pin.PHOTO_MOOD.set('calm' if _media_mood == 'neutral' else _media_mood)
     try:
         if kind == 'photo':
             data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene, look,
@@ -21431,6 +21455,11 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
                            'voice': '\U0001f399 \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u043b\u0430 \u0433\u043e\u043b\u043e\u0441\u043e\u0432\u043e\u0435',
                            'video': '\U0001f3ac \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u043b\u0430 \u0432\u0438\u0434\u0435\u043e'}
             content = _media_caps.get(kind, '')
+        _mood_lift = False
+        if kind in ('photo', 'hot', 'cosplay'):
+            from services import mood_visual as _mv_cap
+            if _mv_cap.is_sulky(_media_mood):
+                content, _mood_lift = _mv_cap.grumpy_line(), True
         # V3.72.0: a hot circle is stored and drawn as a regular round circle.
         save_message(uid, character_id, 'assistant', content, media_kind=shown_kind, media_url=url,
                      media_nude=frame_nude)
@@ -21467,7 +21496,8 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         return {'ok': True, 'kind': shown_kind, 'url': url, 'content': content, 'nude': frame_nude,
                 'credits_left': get_photo_credits(telegram_id),
                 'set_completed': _set_completed,
-                'gallery': _gallery}
+                'gallery': _gallery, 'mood_lift': _mood_lift,
+                'mood_lift_label': '🎁 Поднять настроение' if _mood_lift else ''}
 
     out = await asyncio.to_thread(_finish)
     if isinstance(out, dict) and out.get('ok'):

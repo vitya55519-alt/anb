@@ -859,9 +859,19 @@ def build_private_photo_prompt(
     # a second random pose on top of it is how a frame grows a third arm.
     picked_pose = hot_pose_prompt(request.pose_id)
     picked_angle = hot_angle_prompt(request.angle_id)
+    # V3.114.0: her mood (services/mood_visual.py) — full pose when he did not pick one, face only when he did
+    try:
+        from services import mood_service as _ms
+        from services import mood_visual as _mv
+        _pmood = _ms.PHOTO_MOOD.get()
+    except Exception:
+        _pmood = None
     if picked_pose:
         # V3.95.0: he picked the pose himself — it beats the random one and the theme's
         parts.append(f"POSE (he chose it): {picked_pose}. Exactly this body position, natural for this place.")
+    elif _pmood is not None and _mv.norm(_pmood) != 'neutral' and not request.theme:
+        parts.append(f"POSE AND EMOTION (her current mood): {_mv.layer(_pmood, 'full')}, natural for this place — "
+                     "every object in the frame belongs to the same place.")
     elif not request.theme:
         parts.append(f"POSE: {pose}, natural for this place — "
                      "every object in the frame belongs to the same place.")
@@ -882,7 +892,10 @@ def build_private_photo_prompt(
     from services.photo_expression_service import expression_description, shuffled_private_sensual_keys
     mood_faces = _MOOD_EXPRESSIONS.get(request.mood_id)
     face_key = random.choice(mood_faces) if mood_faces else shuffled_private_sensual_keys()[0]
-    parts.append(expression_description(face_key, "she"))
+    if _pmood is not None and _mv.norm(_pmood) != 'neutral':
+        parts.append(f"EXPRESSION (her current mood): {_mv.layer(_pmood, 'emotion')}.")
+    else:
+        parts.append(expression_description(face_key, "she"))
     
     # V3.60.7: the bust size goes right before the face lock (the face keeps the very last line) — it used to jump between photos.
     from services.photo_service import bust_lock_line

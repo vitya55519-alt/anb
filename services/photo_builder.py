@@ -221,19 +221,29 @@ def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc
         if o['cat'] == 'nude' and not unc_on:
             return {'error': 'nude_needs_uncensored'}
     pose = next((p for i, _t, p in POSES if i == pose_id), '')
+    pose_fixed = bool(pose)   # V3.114.0: his own pose keeps; the mood then changes only her face
     if not pose:
         import random
         pose = random.choice([p for _i, _t, p in POSES if p])
     nude = o['cat'] == 'nude' and o['level'] >= 4 and not o['underwear']
     return {'scene': BASE_SCENE.get(o['cat'], 'outfit'), 'location': loc['prompt'],
             'outfit': outfit_prompt(o['prompt'], o['level'], o['underwear']), 'pose': pose, 'nude': nude,
-            'ottoman': _is_ottoman(world)}
+            'ottoman': _is_ottoman(world), 'pose_fixed': pose_fixed}
 
 
 def prompt_head(spec: dict) -> str:
     """The first line of the Seedream prompt: his three choices beat every scene/season/level outfit line."""
+    pose = spec['pose']
+    try:   # V3.114.0: a random pose gives way to her mood pose; his own pose stays (the face follows the mood)
+        from services import mood_service as _ms, mood_visual as _mv
+        _m = _ms.PHOTO_MOOD.get()
+        if _m is not None:
+            pose = (f"{pose}; face: {_mv.layer(_m, 'emotion')}" if spec.get('pose_fixed')
+                    else _mv.layer(_m, 'full'))
+    except Exception:
+        pass
     head = (f"PHOTO BUILDER (overrides every other place, clothing and pose line): LOCATION: {spec['location']}. "
-            f"OUTFIT: she wears exactly {spec['outfit']}. POSE: {spec['pose']}.")
+            f"OUTFIT: she wears exactly {spec['outfit']}. POSE: {pose}.")
     if spec.get('ottoman'):
         from services.my_world import OTTOMAN_POSITIVE, OTTOMAN_NEGATIVE
         head += f' ERA STYLE: {OTTOMAN_POSITIVE}. STRICTLY: {OTTOMAN_NEGATIVE}.'

@@ -4101,9 +4101,23 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     # V3.72.8: her mood shows on her face (angry/offended: strictly no smile).
     try:
         from services import mood_service as _mood
-        _mx = _mood.expression_for(_mood.PHOTO_MOOD.get()) if _mood.PHOTO_MOOD.get() not in (None, 'calm') else ''
-        if _mx and not starter:
-            _line = f'FACIAL EXPRESSION (her current mood): {_mx}.'
+        # V3.114.0: the mood sets the pose and body language too (services/mood_visual.py). His own pose from
+        # the constructor stays — then only her face follows the mood.
+        from services import mood_visual as _mv
+        _pm = _mood.PHOTO_MOOD.get()
+        _mx = ''
+        if _pm is not None and not starter:
+            _fixed = False
+            try:
+                from services import photo_builder as _pbx
+                _fixed = bool((_pbx.BUILDER_CTX.get() or {}).get('pose_fixed'))
+            except Exception:
+                pass
+            if not _fixed:
+                body = _mv.strip_calm(body)
+            _mx = _mv.photo_line(_pm, pose_fixed=_fixed)
+        if _mx:
+            _line = _mx
             _cut2 = body.rfind(NEGATIVE_BLOCK)
             body = (body[:_cut2] + _line + '\n' + body[_cut2:]) if _cut2 > 0 else (body.rstrip() + '\n' + _line)
     except Exception:

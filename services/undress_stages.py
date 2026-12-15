@@ -5,6 +5,7 @@ Message.undress_ctx (JSON: location, outfit, variant) so stage 2 repeats stage 1
 from __future__ import annotations
 
 import json
+import re
 import random
 
 from services import seedream_prompt
@@ -44,7 +45,7 @@ def _place(location: str) -> str:
     return f'same {loc} background' if loc else 'same location and background as the reference photo'
 
 
-def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: str = '') -> str:
+def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: str = '', mood: str | None = None) -> str:
     """Final English prompt for the edit. `location` / `outfit` are English fragments when the source frame
     carries them; otherwise the reference photo itself holds the place and the clothes."""
     place = _place(location)
@@ -62,6 +63,10 @@ def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: s
         else:
             act = 'lifting up her skirt or dress high to flash underneath, playful cheeky expression'
         body = f'{act}, {place}, same lighting, same clothes as the reference photo, {SAME_FRAME}, {NO_LIMBS}'
+    if mood is not None:
+        # V3.114.0: her mood sets the pose and face; offended/angry she still shows everything, just grumpy
+        from services import mood_visual as _mv
+        body = f'{_mv.strip_calm(body)}, {_mv.layer(mood, "undress")}'
     return seedream_prompt.finalize(
         'EDIT THE REFERENCE PHOTO, keep everything except what is named below. Adult woman, 25+.\n'
         f'{body}\n{EXTRA_NEGATIVE}')
@@ -101,10 +106,16 @@ CLOSEUP_FOCUS = {
 
 
 def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit: bool = False,
-                   nude: bool = False) -> str:
+                   nude: bool = False, mood: str | None = None) -> str:
     """«Попа» / «Грудь»: the same woman, hair, place and light, re-framed close. The mode decides how much is shown."""
     spec = CLOSEUP_FOCUS.get(kind, CLOSEUP_FOCUS['chest'])
     focus = spec['nude'] if nude else (spec['open'] if explicit else spec['mild'])
+    if mood is not None:
+        # V3.114.0: the camera angle stays, her look over the shoulder and her face carry the mood
+        from services import mood_visual as _mv
+        focus = re.sub(r'glancing back over her shoulder(?: at the camera)?', _mv.closeup_gaze(mood), focus, count=1)
+        if 'over her shoulder' not in focus:
+            focus += f', {_mv.layer(mood, "emotion")}'
     if not nude:   # V3.102.0: only «Раздеть» shows her bare
         focus += ', no bare breasts, no bare nipples, no full nudity'
     wear = ('she is already undressed in the reference, keep it that way. ' if nude
