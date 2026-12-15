@@ -77,6 +77,21 @@ def sanitize_for_output(text: str) -> str:
 _EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\uFE0F\u200D]')
 
 
+_EMOJI_ONE = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF](?:\uFE0F|\u200D[\U0001F000-\U0001FAFF\u2600-\u27BF])*')
+
+
+def cap_emoji(text: str, keep: int = 2) -> str:
+    """V3.113.0: the bubble keeps its first `keep` emojis (Qwen likes to sprinkle five); the voice strips all."""
+    n = 0
+
+    def _one(m):
+        nonlocal n
+        n += 1
+        return m.group(0) if n <= keep else ''
+    t = _EMOJI_ONE.sub(_one, text or '')
+    return re.sub(r'[ \t]{2,}', ' ', t).strip() if n > keep else (text or '')
+
+
 def strip_emoji(text: str) -> str:
     """V3.73.7: hot replies carry no emoji (they also read badly in TTS)."""
     t = _EMOJI.sub('', text or '')

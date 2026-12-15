@@ -13,7 +13,8 @@ import logging
 import re
 import time
 
-from config import ADMIN_TELEGRAM_IDS, ARLIAI_API_KEY, ARLIAI_BASE_URL, ARLIAI_MODEL
+from config import (ADMIN_TELEGRAM_IDS, ARLI_DUO, ARLI_MODEL_ROMANCE, ARLI_MODEL_UNCENSORED, ARLIAI_API_KEY,
+                    ARLIAI_BASE_URL, ARLIAI_MODEL)
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +50,40 @@ QUEUE_TIMEOUT = max(0.5, float(os.getenv('ARLIAI_QUEUE_TIMEOUT', '3.5') or 3.5))
 _CACHE_TTL = 30.0
 
 _lock = asyncio.Semaphore(CONCURRENCY)
+
+# V3.113.0 (owner ТЗ): two Qwen3.8 models through the SAME slot above. chat_service marks the turn
+# 'uncensored' when «Без цензуры» is on; everything else is 'romance'. Each model has its own sampling.
+import contextvars as _cv
+_MODE: _cv.ContextVar[str] = _cv.ContextVar('arli_mode', default='romance')
+MODE_PARAMS = {
+    'romance': {'temperature': 0.80, 'top_p': 0.90, 'frequency_penalty': 0.08, 'presence_penalty': 0.15},
+    'uncensored': {'temperature': 0.84, 'top_p': 0.92, 'frequency_penalty': 0.05, 'presence_penalty': 0.15},
+}
+# a model Arli does not know (404 / 400 «model») is remembered for this long; the turn retries on ARLIAI_MODEL
+BAD_MODEL_TTL = 600.0
+_bad_models: dict[str, float] = {}
+
+
+def set_mode(mode: str) -> None:
+    _MODE.set('uncensored' if mode == 'uncensored' else 'romance')
+
+
+def mode() -> str:
+    return _MODE.get()
+
+
+def _duo_model(m: str) -> str:
+    return ARLI_MODEL_UNCENSORED if m == 'uncensored' else ARLI_MODEL_ROMANCE
+
+
+def _model_ok(name: str) -> bool:
+    t = _bad_models.get(name)
+    if t is None:
+        return True
+    if time.monotonic() - t > BAD_MODEL_TTL:
+        _bad_models.pop(name, None)
+        return True
+    return False
 
 
 class ArliBusy(RuntimeError):
@@ -199,8 +234,21 @@ def enabled_for(telegram_id: int | None) -> bool:
 
 
 def model() -> str:
-    """The Arli model of the test route: the owner's /testmode model choice, else config."""
+    """The Arli model of this turn: V3.113.0 the duo model of the turn's mode (unless Arli rejected it),
+    else the owner's /testmode model choice, else config."""
+    if ARLI_DUO:
+        m = _duo_model(mode())
+        if _model_ok(m):
+            return m
     return (_get(MODEL_SETTING) or '').strip() or ARLIAI_MODEL
+
+
+def params() -> dict:
+    """Sampling of this turn: the duo mode's own, or the single-model V3.104.0 set."""
+    if ARLI_DUO and model() == _duo_model(mode()):
+        return dict(MODE_PARAMS[mode()])
+    return {'temperature': TEMPERATURE, 'top_p': TOP_P, 'frequency_penalty': FREQUENCY_PENALTY,
+            'presence_penalty': PRESENCE_PENALTY}
 
 
 def set_model(name: str) -> str:
@@ -313,6 +361,12 @@ def _client(key: str):
     return c
 
 
+def _unknown_model(exc: Exception) -> bool:
+    code = _status_of(exc)
+    text = str(exc).lower()
+    return code == 404 or (code in (400, 422) and 'model' in text)
+
+
 def _status_of(exc: Exception) -> int:
     code = getattr(exc, 'status_code', None)
     if code is None:
@@ -330,8 +384,7 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
     if not key:
         raise RuntimeError('Arli AI: no key')
     kwargs = {'model': model(), 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
-              'temperature': TEMPERATURE, 'top_p': TOP_P, 'frequency_penalty': FREQUENCY_PENALTY,
-              'presence_penalty': PRESENCE_PENALTY}
+              **params()}
     if thinking_off:
         kwargs['extra_body'] = dict(EXTRA_BODY)
     if stop:
@@ -349,6 +402,20 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
                 r = await _client(key).chat.completions.create(**kwargs)
             except Exception as exc:
                 last = exc
+                if _unknown_model(exc) and kwargs['model'] != ARLIAI_MODEL:
+                    # V3.113.0: the duo model is not on this Arli plan — remember it, answer on ARLIAI_MODEL now
+                    logger.warning('Arli AI model %s rejected (%s), falling back to %s', kwargs['model'],
+                                   _status_of(exc), ARLIAI_MODEL)
+                    _bad_models[kwargs['model']] = time.monotonic()
+                    kwargs.update(model=ARLIAI_MODEL, temperature=TEMPERATURE, top_p=TOP_P,
+                                  frequency_penalty=FREQUENCY_PENALTY, presence_penalty=PRESENCE_PENALTY)
+                    try:
+                        r = await _client(key).chat.completions.create(**kwargs)
+                    except Exception as exc2:
+                        last = exc2
+                        raise
+                    text = strip_think((r.choices[0].message.content or '').strip())
+                    return text, (getattr(r.choices[0], 'finish_reason', None) or 'stop') != 'length', r
                 if _status_of(exc) in RETRY_STATUSES:
                     logger.warning('Arli AI busy (%s), attempt %d', _status_of(exc), attempt + 1)
                     continue
