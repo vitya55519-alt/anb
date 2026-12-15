@@ -55,8 +55,14 @@ RULES = (
     'Rephrase naturally in vivid, colloquial Russian.\n'
     '- RHYTHM FOR VOICE (TTS): Split long multi-action sentences into 2–3 short, punchy sentences with natural '
     'breathing pauses. Start a stage-directed scene with a brief sensual reaction or eye contact with the user '
-    '(«смотрю на тебя...») before describing the action.'
+    '(«смотрю на тебя...») before describing the action.\n'
+    '- Do not distort, misspell, or garble the user\'s Russian words.'
 )
+# V3.115.2: inside a fantasy world her everyday profile (husband at home, the flat, her workday) is silent
+WORLD_LORE_LOCK = ('[WORLD LOCK] A fantasy world is active: NEVER use everyday details from your ordinary profile — '
+                   'no husband or boyfriend at home, no flat, TV, football, office, café, taxi or shops. Only this '
+                   'world\'s place, people, threats, objects and clothes.')
+_WORLD_DROP = ('СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ТВОЙ ДЕНЬ СЕЙЧАС')
 RULES_HOT = (
     '[UNCENSORED MODE (Raw Explicit 18+)]\n'
     '- Full raw, explicit, dirty 18+ with zero limits: explicit anatomical details, dirty talk, natural profanity, '
@@ -204,7 +210,13 @@ def personality(pieces: list[str], *, unc_on: bool) -> list[str]:
 def build_system(old_system: str, *, unc_on: bool, adult: bool = False) -> str:
     mode = RULES_HOT if unc_on else (RULES_SOFT if adult else RULES_TEASE)
     # V3.113.0: the shared VOICE_EXAMPLES left the prompt — the examples of HER personality ride in its block
-    parts = [immersive(p) for p in personality(_pieces(old_system), unc_on=unc_on)] + [RULES, mode]
+    pieces = _pieces(old_system)
+    world_on = any(p.startswith('[АКТИВНЫЙ МИР И СЦЕНАРИЙ]') for p in pieces)
+    if world_on:
+        pieces = [p for p in pieces if not p.startswith(_WORLD_DROP)]
+    parts = [immersive(p) for p in personality(pieces, unc_on=unc_on)] + [RULES, mode]
+    if world_on:
+        parts.append(WORLD_LORE_LOCK)
     text = '\n\n'.join(p for p in parts if p)
     # the active scene closes the prompt: it carries this turn's pace and the open-mode rule
     m = re.search(r'\[АКТИВНАЯ СЦЕНА\][\s\S]*?(?=\n\n|\Z)', text)
