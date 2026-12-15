@@ -57,7 +57,7 @@ import contextvars as _cv
 _MODE: _cv.ContextVar[str] = _cv.ContextVar('arli_mode', default='romance')
 MODE_PARAMS = {
     'romance': {'temperature': 0.80, 'top_p': 0.90, 'frequency_penalty': 0.08, 'presence_penalty': 0.15},
-    'uncensored': {'temperature': 0.84, 'top_p': 0.92, 'frequency_penalty': 0.05, 'presence_penalty': 0.15},
+    'uncensored': {'temperature': 0.78, 'top_p': 0.88, 'frequency_penalty': 0.05, 'presence_penalty': 0.15},
 }
 # a model Arli does not know (404 / 400 «model») is remembered for this long; the turn retries on ARLIAI_MODEL
 BAD_MODEL_TTL = 600.0

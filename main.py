@@ -20732,6 +20732,12 @@ def _undress_prompt(telegram_id: int, character_id: str, *, safe: bool = False) 
 
 def _undress_secret_suffix(telegram_id: int, character_id: str) -> tuple[str, bool]:
     """The husband / boyfriend is in the room: the extra prompt line and the «secret» flag."""
+    try:   # V3.115.2: a fantasy world has no husband behind her back
+        from services import my_world as _mw_s
+        if _mw_s.get_world(telegram_id, character_id):
+            return '', False
+    except Exception:
+        pass
     try:
         from services import scene_card_service
         from services.webapp_service import _batch_marital, _default_marital
@@ -21026,6 +21032,11 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             # V3.114.0: her mood sets the pose and face of the frame; offended/angry she still does it, grumpy
             from services import mood_visual as _mvis
             _mood_now = await asyncio.to_thread(_mvis.mood_of, telegram_id, character_id)
+            # V3.115.2: inside a fantasy world her caption comes from the world + the last 4 messages
+            # (written while the frame renders); the everyday profile never reaches it.
+            from services import world_caption as _wcap
+            _wcap_task = asyncio.create_task(_wcap.caption(
+                telegram_id, character_id, _character_display_name(character_id), action, _mood_now))
             if action in ('butt', 'chest'):
                 # V3.84.2: a close-up of the frame he tapped: same woman, clothes and place.
                 new_stage = stage_box[0]
@@ -21069,6 +21080,12 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             if _mvis.is_sulky(_mood_now):
                 content = _mvis.grumpy_line()
                 mood_lift = True
+            try:
+                _wline = await asyncio.wait_for(_wcap_task, 8)
+            except Exception:
+                _wline = ''
+            if _wline:
+                content = _wline
             _stage_ctx = undress_stages.dump_ctx(_ctx.get('location', ''), _ctx.get('outfit', ''), _variant)
     except Exception as exc:
         logger.exception('photo action failed user=%s action=%s', telegram_id, action)
@@ -21387,6 +21404,12 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         from services import mood_service as _mood_pin, mood_visual as _mv_pin
         _media_mood = await asyncio.to_thread(_mv_pin.mood_of, telegram_id, character_id)
         _mood_pin.PHOTO_MOOD.set('calm' if _media_mood == 'neutral' else _media_mood)
+    # V3.115.2: inside a fantasy world the caption comes from the world + the last 4 messages
+    _wcap_media = None
+    if kind in ('photo', 'hot', 'cosplay'):
+        from services import world_caption as _wcm
+        _wcap_media = asyncio.create_task(_wcm.caption(
+            telegram_id, character_id, _character_display_name(character_id), kind, _media_mood))
     try:
         if kind == 'photo':
             data, mime, ext = await _webapp_media_photo(telegram_id, character_id, scene, guest_id, world_scene, look,
@@ -21460,6 +21483,8 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
             from services import mood_visual as _mv_cap
             if _mv_cap.is_sulky(_media_mood):
                 content, _mood_lift = _mv_cap.grumpy_line(), True
+            if _world_line:
+                content = _world_line
         # V3.72.0: a hot circle is stored and drawn as a regular round circle.
         save_message(uid, character_id, 'assistant', content, media_kind=shown_kind, media_url=url,
                      media_nude=frame_nude)
@@ -21499,6 +21524,12 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
                 'gallery': _gallery, 'mood_lift': _mood_lift,
                 'mood_lift_label': '🎁 Поднять настроение' if _mood_lift else ''}
 
+    _world_line = ''
+    if _wcap_media is not None:
+        try:
+            _world_line = await asyncio.wait_for(_wcap_media, 8)
+        except Exception:
+            _world_line = ''
     out = await asyncio.to_thread(_finish)
     if isinstance(out, dict) and out.get('ok'):
         _app_ping(telegram_id, character_id, out.get('content') or '',
