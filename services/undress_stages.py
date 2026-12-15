@@ -66,7 +66,13 @@ def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: s
     if mood is not None:
         # V3.114.0: her mood sets the pose and face; offended/angry she still shows everything, just grumpy
         from services import mood_visual as _mv
-        body = f'{_mv.strip_calm(body)}, {_mv.layer(mood, "undress")}'
+        if stage >= 2:
+            # V3.115.1: the nude tags lead in every mood (a bad mood must not dress her in a corset)
+            body = f'{_mv.NUDE_LEAD}, {_mv.strip_calm(body)}, {_mv.layer(mood, "undress")}'
+        else:
+            # stage 1 is a partial undress: only her face follows the mood
+            body = f'{_mv.strip_calm(body)}, {_mv.face_only(mood)}'
+        body += f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
     return seedream_prompt.finalize(
         'EDIT THE REFERENCE PHOTO, keep everything except what is named below. Adult woman, 25+.\n'
         f'{body}\n{EXTRA_NEGATIVE}')
@@ -113,15 +119,18 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
     if mood is not None:
         # V3.114.0: the camera angle stays, her look over the shoulder and her face carry the mood
         from services import mood_visual as _mv
-        focus = re.sub(r'glancing back over her shoulder(?: at the camera)?', _mv.closeup_gaze(mood), focus, count=1)
-        if 'over her shoulder' not in focus:
-            focus += f', {_mv.layer(mood, "emotion")}'
+        # V3.115.1: fixed camera angle — face only, no arm/torso tags from the mood
+        focus += f', facial expression: {_mv.face_only(mood)}, natural neck and jawline clearly visible'
     if not nude:   # V3.102.0: only «Раздеть» shows her bare
         focus += ', no bare breasts, no bare nipples, no full nudity'
     wear = ('she is already undressed in the reference, keep it that way. ' if nude
             else (f'her outfit is {outfit.strip().rstrip(".")}. ' if (outfit or '').strip() else ''))
+    guard = ''
+    if mood is not None:
+        from services import mood_visual as _mv
+        guard = f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
     return seedream_prompt.finalize(
-        f'{KEEP_SCENE}\n{wear}Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}\n{EXTRA_NEGATIVE}')
+        f'{KEEP_SCENE}\n{wear}Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}\n{EXTRA_NEGATIVE}{guard}')
 
 
 def parse_ctx(raw) -> dict:

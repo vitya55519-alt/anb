@@ -10,32 +10,45 @@ def test_full_layer_for_all_five_moods():
         line = mv.photo_line(m)
         assert line.startswith('POSE AND EMOTION') and mv.MOOD_VISUAL_MODIFIERS[m]['full_pose_and_emotion'] in line
     assert mv.norm('calm') == 'neutral' and mv.norm(None) == 'neutral'
-    assert 'arms crossed' in mv.layer('offended', 'full') and 'glare' in mv.layer('angry', 'full')
+    assert 'pouty lips' in mv.layer('offended', 'full') and 'glare' in mv.layer('angry', 'full')
 
 
 def test_undress_in_bad_mood_never_covers_her():
     for m in ('offended', 'angry'):
         p = undress_stages.stage_prompt(2, mood=m)
         body = p.split('\n')[1]
+        assert body.startswith(mv.NUDE_LEAD)            # V3.115.1: nude tags lead in every mood
         assert mv.MOOD_VISUAL_MODIFIERS[m]['undress_pose_and_emotion'] in body
         low = mv.MOOD_VISUAL_MODIFIERS[m]['undress_pose_and_emotion'].lower()
         assert not any(c in low for c in COVER), m
-        assert 'without covering body' in low and 'nothing covering her breasts' in body
+        assert 'without covering body' in low and 'clear neck and jawline' in low
         assert 'natural relaxed pose' not in body          # the neutral pose gives way
-    # stage 1: the teasing smile gives way to the sulk
+        assert mv.ANATOMY_GUARD in p
+    # stage 1 (partial undress): face only, no nude lead
     p1 = undress_stages.stage_prompt(1, variant='top', mood='angry')
-    assert 'playful teasing smile' not in p1 and 'stern piercing glare' in p1
+    assert 'playful teasing smile' not in p1 and 'stern piercing glare' in p1 and mv.NUDE_LEAD not in p1
     # no mood = old prompt
     assert 'natural relaxed pose' in undress_stages.stage_prompt(2)
 
 
-def test_closeup_keeps_the_angle_and_carries_the_mood():
-    sulky = undress_stages.closeup_prompt('butt', mood='offended')
-    play = undress_stages.closeup_prompt('butt', mood='aroused')
-    assert 'from behind' in sulky and 'sulky pouty look' in sulky
-    assert 'sultry half-lidded look' in play and sulky.count('over her shoulder') == 1
-    chest = undress_stages.closeup_prompt('chest', mood='angry')
-    assert 'collarbones' in chest and mv.layer('angry', 'emotion') in chest
+def test_bad_mood_never_bends_her_neck():
+    bad = ('chin raised', 'torso pulled back', 'turned slightly away', 'hands on hips')
+    for m in ('offended', 'angry'):
+        for k in ('full_pose_and_emotion', 'undress_pose_and_emotion'):
+            t = mv.MOOD_VISUAL_MODIFIERS[m][k].lower()
+            assert not any(b in t for b in bad), (m, k)
+
+
+def test_closeup_keeps_the_angle_and_carries_only_the_face():
+    for m in ('offended', 'angry', 'aroused'):
+        for kind in ('butt', 'chest'):
+            p = undress_stages.closeup_prompt(kind, mood=m)
+            assert mv.face_only(m) in p and mv.ANATOMY_GUARD in p
+            for b in ('posture', 'body language', 'hands on hips', 'arms crossed', 'chin raised'):
+                assert b not in mv.face_only(m)
+    assert 'from behind' in undress_stages.closeup_prompt('butt', mood='offended')
+    assert 'collarbones' in undress_stages.closeup_prompt('chest', mood='angry')
+    assert mv.face_only('neutral') == 'calm composed facial expression, soft neutral gaze'
 
 
 def test_constructor_pose_stays_and_gets_emotion_only():

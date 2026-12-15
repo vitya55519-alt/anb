@@ -46,22 +46,23 @@ MOOD_VISUAL_MODIFIERS = {
     },
     'offended': {
         'full_pose_and_emotion': (
-            'closed-off defensive pose turned slightly away from camera, arms crossed over chest or waist, looking '
-            'aside avoiding eye contact, pouty lips, slightly furrowed brows, cold distant body language'),
+            'natural upright posture with clear neck and jawline, looking aside avoiding eye contact, pouty lips, '
+            'slightly furrowed brows, cold distant offended expression'),
         'undress_pose_and_emotion': (
-            'reluctant open pose without covering body, hands resting loosely at sides or on hips, sulking pouty '
-            'lips, slightly furrowed brows, looking sideways avoiding eye contact with an offended resentful '
-            'expression, subtle blush of irritation, unwilling exposed posture'),
+            'natural upright posture with clear neck and jawline, completely nude, bare breasts, arms relaxed at '
+            'sides without covering body, sulking pouty lips, slightly furrowed eyebrows, looking sideways with an '
+            'unamused offended expression, subtle blush of annoyance'),
         'emotion_only': (
             'offended pouty expression, furrowed brows, looking away to the side, closed-off guarded body language'),
     },
     'angry': {
         'full_pose_and_emotion': (
-            'tense annoyed stance, chin raised or torso pulled back, hands on hips or tightly crossed, stern '
-            'piercing glare directly at camera, pressed lips, frowning brows, irritated strict attitude'),
+            'natural upright posture with clear neck and jawline, stern piercing glare directly at camera, pressed '
+            'lips, frowning brows, irritated strict expression'),
         'undress_pose_and_emotion': (
-            'defiant reluctant open pose without covering body, hands on hips, chin raised, stern piercing glare '
-            'directly at camera, frowning brows, pressed irritated lips, grumpy annoyed attitude while exposed'),
+            'natural upright posture with clear neck and jawline, completely nude, bare breasts, arms at sides '
+            'without covering body, frowning eyebrows, stern irritated glare directly at camera, pressed unsmiling '
+            'lips, annoyed grumpy facial expression'),
         'emotion_only': (
             'angry irritated facial expression, frowning brows, stern piercing glare at camera, tense rigid posture'),
     },
@@ -69,8 +70,12 @@ MOOD_VISUAL_MODIFIERS = {
 
 LAYERS = {'full': 'full_pose_and_emotion', 'undress': 'undress_pose_and_emotion', 'emotion': 'emotion_only'}
 SULKY = ('offended', 'angry')
-# an undressed frame in a bad mood: she shows everything, she just is not happy about it
-NO_COVER = 'arms away from her body, nothing covering her breasts or body, no hands over chest'
+# V3.115.1: body/neck geometry stays natural; a bad mood changes only her face (the old torso/chin/hands tags
+# collapsed her neck in Seedream close-ups)
+NUDE_LEAD = 'completely nude, naked body, bare breasts, no bra, no lingerie, no clothes'
+ANATOMY_GUARD = ('merged head and chest, missing neck, chin hidden behind chest, head sunk into shoulders, '
+                 'cropped face, distorted anatomy')
+_BODY_PART = re.compile(r'\b(?:posture|body language|body tension|head tilt|stance|pose)\b', re.I)
 
 # «Попа» / «Грудь»: the camera angle stays, the look over her shoulder carries the mood
 CLOSEUP_GAZE = {
@@ -104,10 +109,12 @@ def norm(mood: str | None) -> str:
 
 
 def layer(mood: str | None, kind: str = 'full') -> str:
-    text = MOOD_VISUAL_MODIFIERS[norm(mood)][LAYERS.get(kind, kind)]
-    if kind == 'undress' and norm(mood) in SULKY:
-        text += ', ' + NO_COVER
-    return text
+    return MOOD_VISUAL_MODIFIERS[norm(mood)][LAYERS.get(kind, kind)]
+
+
+def face_only(mood: str | None) -> str:
+    """emotion_only without any posture/body words: for «Грудь» / «Попа», where the camera angle is fixed."""
+    return ', '.join(p.strip() for p in layer(mood, 'emotion').split(',') if not _BODY_PART.search(p))
 
 
 def strip_calm(prompt: str) -> str:
@@ -144,8 +151,9 @@ def mood_of(telegram_id: int, character_id: str) -> str:
 def photo_line(mood: str | None, *, pose_fixed: bool = False) -> str:
     """The line for a regular photo prompt: full pose, or only the face when he chose the pose."""
     if pose_fixed:
-        return f'HER MOOD (keep his chosen pose, change only the face): {layer(mood, "emotion")}.'
-    return f'POSE AND EMOTION (her current mood): {layer(mood, "full")}.'
+        return (f'HER MOOD (keep his chosen pose, change only the face): {layer(mood, "emotion")}. '
+                f'AVOID: {ANATOMY_GUARD}.')
+    return f'POSE AND EMOTION (her current mood): {layer(mood, "full")}. AVOID: {ANATOMY_GUARD}.'
 
 
 def gifts_markup():
