@@ -4,9 +4,9 @@ from services import char_voice as cv
 
 def test_sexy_voices_lead_the_list():
     ids = [o['id'] for o in cv.options()]
-    assert len(ids) == 56 and len(set(ids)) == 56   # V3.116.3: +10
-    assert ids[10:42] == ['v_' + k for k in cv.SEXY]
-    assert len({o['emoji'] for o in cv.options()}) == 56
+    assert len(ids) == 61 and len(set(ids)) == 61   # V3.116.3: +10, V3.116.4: +5 dirty
+    assert ids[15:47] == ['v_' + k for k in cv.SEXY]
+    assert len({o['emoji'] for o in cv.options()}) == 61
     for vid in cv.SEXY:
         assert '«Без цензуры»' in cv.VOICES[vid][3]
         assert cv.block(vid, 'Милана').startswith('ГОЛОС ХАРАКТЕРА — ' + cv.VOICES[vid][1])
@@ -21,7 +21,7 @@ def test_auto_voice_stays_in_the_old_fourteen():
 
 def test_vulgar_voices_come_first():
     ids = [o['id'] for o in cv.options()]
-    assert ids[:10] == ['v_' + k for k in cv.VULGAR]
+    assert ids[:15] == ['v_' + k for k in cv.VULGAR]
     assert len({o['emoji'] for o in cv.options()}) == len(ids)
     for vid in cv.VULGAR:
         assert '«Без цензуры»' in cv.VOICES[vid][3] and 'мат' in cv.VOICES[vid][3].split('«Без цензуры»')[1]

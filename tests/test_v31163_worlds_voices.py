@@ -43,3 +43,11 @@ def test_ten_new_voices():
     assert cv.VOICES['untouchable'][1] == 'Неприступная недотрога'
     assert len({v[1] for v in cv.VOICES.values()}) == len(cv.VOICES)
     assert cv.BASE[:14] == cv.BASE and 'untouchable' not in cv.BASE
+
+
+def test_five_dirty_voices_v31164():
+    ids = [o['id'] for o in cv.options()]
+    for vid in ('moaner', 'quickie', 'slave', 'toys', 'cheater'):
+        assert vid in cv.VULGAR and len(cv.PREFIX + vid) <= 16 and cv.PREFIX + vid in ids[:15]
+        assert 'мат' in cv.VOICES[vid][3].split('«Без цензуры»')[1]
+    assert 'стоп-слово' in cv.VOICES['slave'][3]
