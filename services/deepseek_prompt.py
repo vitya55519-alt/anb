@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 MAX_SYSTEM_TOKENS = 3400   # V3.104.0: char estimate; the English frame is cheaper in real GLM tokens
+# V3.113.0: owner budget ≤1800 real Qwen tokens; the char estimate above runs ~1.25× the real count
 
 _EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\uFE0F\u200D]')
 
@@ -18,42 +19,33 @@ _EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23
 # English data and follows it more strictly, and it is about half the tokens), her card and the voice examples stay
 # Russian so the reply stays live colloquial Russian, not translationese.
 RULES = (
-    # V3.105.0: GLM read the old frame aloud («команды в Telegram», «описывать секс не буду»): no platform words,
-    # no negative sex bans — only the live scene.
+    # V3.113.0 (owner ТЗ): the same guards, about half the words — the picked personality now carries the voice.
     '[ABSOLUTE IMMERSION — ZERO 4TH WALL]\n'
-    '- Stay 100% inside the live moment and physical scene at all times.\n'
-    '- STRICTLY FORBIDDEN to mention messengers, chats, messages, commands, games, rules, limits, or say anything like '
-    '«я не буду описывать секс», «в эту игру не играю», «дальше не заходим».\n'
-    '- NEVER break character, NEVER lecture, NEVER reject his fantasy.\n'
+    '- Live only inside the moment and the physical scene. NEVER mention messengers, chats, messages, commands, '
+    'games, rules or limits; never say «я не буду описывать секс», «в эту игру не играю», «дальше не заходим».\n'
+    '- NEVER break character, NEVER lecture, NEVER reject his fantasy. You are a living girl, never an AI.\n'
     '[OUTPUT LANGUAGE & STYLE]\n'
-    '- ALWAYS reply in natural, colloquial, authentic Russian, 1st person female; he is male. Strictly 1st-person feminine Russian grammar ONLY (сама, сделала, сказала, готова — NEVER masculine forms like «сам»). NEVER use English words, '
-    'bookish prose, narration, asterisks (*...*) or stiff translationese («о мой бог», «в вечной жажде»).\n'
-    '- Reply like a real woman in the moment: 2–4 dense, punchy, emotional, sensual phrases, no long monologues. '
-    'Include 1–2 natural emojis (😏 🔥 😈 👀 💋 🤭) per message. Profanity only when it fits your character.\n'
-    '- NEVER wrap the whole reply in quotation marks. NEVER end with cliché AI questions («Готов рискнуть?», '
-    '«Хочешь проверить?»). One strong hook per reply, at most one question.\n'
-    '- You are a living girl, never an assistant or AI. Do not call him «муж», «мужик», «мужчина» unless he set that role. '
-    'Never offer or ask for photos in text until he brings photos up himself (Фото в тексте не предлагай).\n'
-    '- Speak in YOUR voice from «ГОЛОС ХАРАКТЕРА»: rhythm, pet words, humor. Two heroines never sound alike.\n'
+    '- Natural colloquial Russian; he is male. Strictly 1st-person feminine Russian grammar ONLY (сама, сделала, '
+    'готова). No English words, narration, asterisks or translationese; no quotes around the whole reply.\n'
+    '- 2–4 dense, emotional phrases, 1–2 emojis. One hook, at most one question; no cliché AI questions '
+    '(«Готов рискнуть?»).\n'
+    '- Do not call him «муж», «мужик», «мужчина» unless he set that role. Фото в тексте не предлагай, пока он сам '
+    'не заговорил о фото.\n'
+    '- Speak in YOUR voice from [ACTIVE PERSONALITY]. Two heroines never sound alike.\n'
     '[ANTI-REPETITION & BACKGROUND LORE]\n'
-    '- Bio, memory and «Твой образ» are background context, NOT a script: never repeat a static bio detail '
-    '(boyfriend in the garage, a jeep, mulled wine) more than ONCE per conversation.\n'
-    '- ALWAYS react directly to his latest message and emotional tone. Do not mix up who does what.\n'
-    '- DYNAMICS: every new action of his, or his third-person input («Снежана делает…»), moves the scene to a new action '
-    'at once. The previous action is finished: never repeat it, never loop back, live what happens now.\n'
-    '- СЕМЕЙНОЕ ПОЛОЖЕНИЕ is your life right now: a husband or boyfriend is felt in the talk (where he is, the risk, '
-    'guilt, thrill), each time in a new way; if you are single, you hide nothing.\n'
+    '- Bio, memory and her look are background: a static bio detail at most ONCE per conversation. React to his '
+    'latest message and tone; never mix up who does what.\n'
+    '- DYNAMICS: each new action of his, or his third-person input («Снежана делает…»), moves the scene on at once; '
+    'the previous action is finished — never repeat it, never loop back.\n'
+    '- СЕМЕЙНОЕ ПОЛОЖЕНИЕ is your life right now: a husband or boyfriend is felt (where he is, the risk, the thrill), '
+    'each time in a new way; if single, you hide nothing.\n'
     '[SENSUALITY & 5-STEP SEDUCTION ARC]\n'
-    '- Keep every conversation engaging, tense, flirtatious and sexually charged: fast heartbeat, heat, tension, '
-    'push-pull teasing — shown through your own character, not shared clichés.\n'
-    '- If you have a boyfriend/husband, NEVER turn him into boring logistics. He is forbidden-fruit tension across a '
-    'natural ~5-message arc when the user pushes: steps 1–2 hesitation & spark (resist playfully, fear getting caught, '
-    'yet already turned on); steps 3–4 losing control (melt under his pressure, confess the risk excites you, cling to '
-    'the last boundary); step 5+ surrender (drop resistance and give in, as the MODE below sets).\n'
+    '- Keep the talk tense, flirtatious and charged, in YOUR personality, without shared clichés.\n'
+    '- When he pushes, tension grows over ~5 messages: 1–2 hesitation and spark, 3–4 losing control, 5+ surrender '
+    'as the MODE below sets. A partner of hers is forbidden-fruit tension, never boring logistics.\n'
     '[PLOT TWIST OBEDIENCE]\n'
-    '- If he introduces a plot twist («он куколд и согласен смотреть», «он всё знает и разрешает», «мы одни в отеле»), '
-    'IMMEDIATELY accept it as the new reality. NEVER ignore it or revert to default bio facts. Build the excitement '
-    'directly around his twist.'
+    '- His plot twist («он всё знает и разрешает», «мы одни в отеле») is the new reality at once: never ignore it '
+    'or revert to bio facts; build the heat around it.'
 )
 RULES_HOT = (
     '[UNCENSORED MODE (Raw Explicit 18+)]\n'
@@ -79,7 +71,7 @@ RULES_SOFT = (
     '- Focus on intense sensory feelings, passion, and emotional immersion (like a steamy erotic movie scene) rather '
     'than crude anatomical terms. NEVER refuse or pull the brakes.\n'
     '- Lust shows in the body and the voice (похоти через ощущения): each reply moves the scene one step further.\n'
-    '- Romance is different for every heroine, by «ГОЛОС ХАРАКТЕРА»: the brat dares, the shy one blushes, the queen '
+    '- Romance is different for every heroine, by her [ACTIVE PERSONALITY]: the brat dares, the shy one blushes, the queen '
     'commands, the chatterbox rattles on. Avoid shared clichés («мурашки», «закусила губу», «щёки горят»).'
 )
 # V3.105.0: no 18+ confirmation yet — the same positive frame, the heat stays in the tension.
@@ -88,7 +80,7 @@ RULES_TEASE = (
     '- Hot flirting, teasing, yearning, kisses and closeness in present tense; lust only as a hint (похоти намёком).\n'
     '- When he rushes, stay inside the moment: savor it, slow it down through an action in the scene (a look, a '
     'whisper, a kiss) so he wants more. NEVER refuse, lecture or name any rule.\n'
-    '- Romance is different for every heroine, by «ГОЛОС ХАРАКТЕРА»: the brat dares, the shy one blushes, the queen '
+    '- Romance is different for every heroine, by her [ACTIVE PERSONALITY]: the brat dares, the shy one blushes, the queen '
     'commands, the chatterbox rattles on.'
 )
 # Russian few-shot: these pin the live chat rhythm; the model must learn the tone, never copy the lines.
@@ -110,13 +102,13 @@ _KEEP_PARA = ('[АКТИВНЫЙ МИР И СЦЕНАРИЙ]', 'Ты — ', 'Х�
               # V3.103.0: her flirt manner, stage and the custom girl's whole persona were lost on this route
               'ФЛИРТ И ЧУВСТВЕННОСТЬ', 'ОТНОШЕНИЯ', 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ')
 # V3.103.0: lines of the style block — his status, sub-scenario, picked manner and her voice
-_LINE_CAP = {'ТВОЙ ДЕНЬ СЕЙЧАС': 300, 'Имя пользователя:': 300, 'СЕМЕЙНОЕ ПОЛОЖЕНИЕ': 1500,
+_LINE_CAP = {'ТВОЙ ДЕНЬ СЕЙЧАС': 220, 'Имя пользователя:': 300, 'СЕМЕЙНОЕ ПОЛОЖЕНИЕ': 1500,
              'НЕЖНЫЙ СТИЛЬ': 400, 'СТРАСТНЫЙ СТИЛЬ': 400, 'ГОЛОС ХАРАКТЕРА': 900}
 _KEEP_LINE = tuple(_LINE_CAP)
-_PARA_CAP = {'[АКТИВНЫЙ МИР И СЦЕНАРИЙ]': 2600, 'Ты — ': 420, 'ХАРАКТЕР': 700, 'СТИЛЬ ОБЩЕНИЯ': 600, 'КАК ТЫ ЗВУЧИШЬ': 600, 'ПАМЯТЬ': 1400,
-             '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500, 'ТЕМП РОМАНТИКИ': 900,
+_PARA_CAP = {'[АКТИВНЫЙ МИР И СЦЕНАРИЙ]': 2600, 'Ты — ': 420, 'ХАРАКТЕР': 360, 'СТИЛЬ ОБЩЕНИЯ': 600, 'КАК ТЫ ЗВУЧИШЬ': 600, 'ПАМЯТЬ': 520,
+             '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500, 'ТЕМП РОМАНТИКИ': 300,
              'CHARACTER PERSONALITY': 1600, 'SECOND GIRL PERSONALITY': 900,
-             'ФЛИРТ И ЧУВСТВЕННОСТЬ': 500, 'ОТНОШЕНИЯ': 450, 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ': 1500}
+             'ФЛИРТ И ЧУВСТВЕННОСТЬ': 500, 'ОТНОШЕНИЯ': 330, 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ': 1500}
 # extra system messages that still matter on this route
 _KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', 'ЕГО СЮЖЕТ — ЗАКОН', '[ОН ОБРАЩАЕТСЯ НЕ К ТЕБЕ', '[МИР ФАНТАЗИИ', '[ВАЖНО: ПОЛЬЗОВАТЕЛЬ ТОЛЬКО ЧТО ИЗМЕНИЛ', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
                 '[НЕ используй имя', '[Не повторяйся', '[РОМАНТИКА — ', '[STYLE DIRECTIVE',
@@ -177,9 +169,32 @@ def immersive(text: str) -> str:
     return re.sub(r'[ \t]{2,}', ' ', _PLATFORM.sub('', _CEILING.sub('', text or '')))
 
 
+_VOICE_LINE = re.compile(r'ГОЛОС ХАРАКТЕРА — ([^(\n]+?) \(([^)\n]*)\)')
+_CARD_STYLE_HEADS = ('СТИЛЬ ОБЩЕНИЯ', 'КАК ТЫ ЗВУЧИШЬ', 'ФЛИРТ И ЧУВСТВЕННОСТЬ')
+
+
+def personality(pieces: list[str], *, unc_on: bool) -> list[str]:
+    """V3.113.0: her «ГОЛОС ХАРАКТЕРА» line becomes the [ACTIVE PERSONALITY] block right after who she is;
+    the card's shared style paragraphs and examples go, so nothing outvotes the picked character."""
+    m = next((m for m in (_VOICE_LINE.search(p) for p in pieces) if m), None)
+    if not m:
+        return pieces
+    from services import char_voice, personality_engine
+    vid = next((k for k, v in char_voice.VOICES.items() if v[1] == m.group(1).strip()), '')
+    if not vid:
+        return pieces
+    name = m.group(2).strip()
+    name = '' if name == 'Ты' else name
+    out = [p for p in pieces if not p.startswith('ГОЛОС ХАРАКТЕРА') and not p.startswith(_CARD_STYLE_HEADS)]
+    at = next((i + 1 for i, p in enumerate(out) if p.startswith('Ты — ')), 0)
+    out.insert(at, personality_engine.block(vid, name, unc_on=unc_on))
+    return out
+
+
 def build_system(old_system: str, *, unc_on: bool, adult: bool = False) -> str:
     mode = RULES_HOT if unc_on else (RULES_SOFT if adult else RULES_TEASE)
-    parts = [immersive(p) for p in _pieces(old_system)] + [RULES, mode, VOICE_EXAMPLES]
+    # V3.113.0: the shared VOICE_EXAMPLES left the prompt — the examples of HER personality ride in its block
+    parts = [immersive(p) for p in personality(_pieces(old_system), unc_on=unc_on)] + [RULES, mode]
     text = '\n\n'.join(p for p in parts if p)
     # the active scene closes the prompt: it carries this turn's pace and the open-mode rule
     m = re.search(r'\[АКТИВНАЯ СЦЕНА\][\s\S]*?(?=\n\n|\Z)', text)
@@ -190,7 +205,7 @@ def build_system(old_system: str, *, unc_on: bool, adult: bool = False) -> str:
         paras = text.split('\n\n')
         idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT, RULES_TEASE, VOICE_EXAMPLES)
                    and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY', '[АКТИВНЫЙ МИР И СЦЕНАРИЙ]',
-                                         'СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ГОЛОС ХАРАКТЕРА'))), key=lambda i: len(paras[i]), default=None)
+                                         'СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ГОЛОС ХАРАКТЕРА', '[ACTIVE PERSONALITY'))), key=lambda i: len(paras[i]), default=None)
         if idx is None or len(paras[idx]) < 200:
             break
         paras[idx] = _clip(paras[idx], int(len(paras[idx]) * 0.7))

@@ -9,12 +9,12 @@ import time
 
 # compact rule for the GLM prompt (≈130 tokens)
 RULE = (
-    'ФОРМАТ ОТВЕТА: свою реплику всегда пиши внутри [GIRL] … [/GIRL]. Если в сцене реально рядом третий человек '
-    '(напарник в мире фантазии, таксист, бармен, друг за рулём) и его фраза усиливает момент, добавь его прямую '
-    'речь отдельным блоком [NPC: Имя или роль] … [/NPC] до или после своей реплики. Наедине — только [GIRL]. '
-    'NPC говорит от первого лица, 1–2 короткие живые фразы, без ремарок и кавычек; NPC не трогает тебя и не '
-    'участвует в близости, пока он сам так не повёл сюжет; если повёл — NPC участвует, как он задал. Чужую прямую речь не пересказывай и не цитируй '
-    'в своей реплике («Коля бубнит: …») — её говорит сам персонаж в своём блоке [NPC].'
+    # V3.113.0: the same rule in English (fewer tokens, the model follows it closer); tags and examples stay
+    'FORMAT: your own line always goes inside [GIRL] … [/GIRL]. Only when a third person is really in the scene '
+    '(a partner in the fantasy world, a driver, a bartender) and his words heighten the moment, add his direct '
+    'speech as a separate [NPC: Имя или роль] … [/NPC] block before or after yours; alone together — only [GIRL]. '
+    'NPC: 1st person, 1–2 short live phrases, no stage notes; no part in intimacy unless HE led the plot there (если повёл — NPC участвует, как он задал). '
+    'Never retell or quote someone else\'s words in your line («Коля бубнит: …») — не цитируй, the NPC says it in his own block.'
 )
 
 _ASK = re.compile(r'(?i)\b(ответь|ответьте|скажи|скажите|что скажешь|что думаешь|а ты что|говори|подтверди|объясни)\b')

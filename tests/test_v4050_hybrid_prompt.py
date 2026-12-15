@@ -21,7 +21,7 @@ def test_hybrid_rules_are_english_with_russian_examples():
     assert 'adults only' in dsp.RULES_HOT and 'NEVER refuse' in dsp.RULES_SOFT
     assert '[RUSSIAN VOICE EXAMPLES — FEW-SHOT]' in dsp.VOICE_EXAMPLES and 'сорвусь' in dsp.VOICE_EXAMPLES
     sys = dsp.build_system('Ты — Анна.\n\n[АКТИВНАЯ СЦЕНА] кухня', unc_on=False)
-    assert dsp.VOICE_EXAMPLES in sys and sys.rstrip().endswith('кухня') and dsp.tokens(sys) <= dsp.MAX_SYSTEM_TOKENS
+    assert dsp.VOICE_EXAMPLES not in sys and sys.rstrip().endswith('кухня') and dsp.tokens(sys) <= dsp.MAX_SYSTEM_TOKENS
     assert '\n\n' not in dsp.RULES
 
 

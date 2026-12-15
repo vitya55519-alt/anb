@@ -37,7 +37,7 @@ def test_testmode_key_is_saved_and_only_the_admin_is_routed(db):
     assert ar.enabled_for(ADMIN) and not ar.enabled_for(USER) and not ar.enabled_for(0)
     assert ar.toggle() is False and not ar.enabled_for(ADMIN)
     assert 'выключен' in ar.status_text()
-    assert ar.toggle() is True and 'GLM-4.6-Derestricted-v5' in ar.status_text()
+    assert ar.toggle() is True and ar.model() in ar.status_text()   # V3.113.0: the duo model of the turn
 
 
 def test_env_key_turns_it_on_by_default(db, monkeypatch):
@@ -120,6 +120,7 @@ def test_one_request_at_a_time_and_429_overflows(monkeypatch):
     monkeypatch.setattr(ar, 'api_key', lambda: 'k')
     monkeypatch.setattr(ar, 'RETRY_PAUSE', 0)
     monkeypatch.setattr(ar, '_lock', asyncio.Semaphore(1))
+    monkeypatch.setattr(ar, 'ARLI_DUO', False)   # V3.113.0: the single-model set (duo: tests/test_v4130_qwen_duo.py)
 
     async def both():
         return await asyncio.gather(ar.complete([{'role': 'user', 'content': 'a'}]),
@@ -143,7 +144,7 @@ def test_testmode_command_is_owner_only_and_hides_the_key():
 
 def test_the_same_chat_pipeline_rides_on_arli():
     # memory 40 / 9000, scene digest, passive background vs active scene, live speech, TTS clean-up
-    assert "os.getenv('LLM_HISTORY_TAIL_MESSAGES', '40')" in CHAT and "os.getenv('LLM_HISTORY_TAIL_CHARS', '9000')" in CHAT
+    assert "os.getenv('LLM_HISTORY_TAIL_MESSAGES', '16')" in CHAT and "os.getenv('LLM_HISTORY_TAIL_CHARS', '3500')" in CHAT   # V3.112.0
     for marker in ('scene_memory.block(', '_lp.active_scene(', 'RU_SPEECH_BLOCK', 'voice_clean(', 'strip_emoji',
                    'draft_service.trigger_directive('):
         assert marker in CHAT, marker
@@ -170,7 +171,8 @@ def test_status_and_ping_report_the_real_result(monkeypatch):
     assert "'status'" in body and "'ping'" in body and '_ar.last_text()' in body
 
 
-def test_testmode_model_switches_and_survives_a_redeploy(db):
+def test_testmode_model_switches_and_survives_a_redeploy(db, monkeypatch):
+    monkeypatch.setattr(ar, 'ARLI_DUO', False)   # V3.113.0: /testmode model rules the single-model route
     ar._set(ar.MODEL_SETTING, '')
     assert ar.model() == 'GLM-4.6-Derestricted-v5'
     assert ar.set_model('deepseek-v4.1-flash-1017') == 'DeepSeek-V4.1-Flash-1017'

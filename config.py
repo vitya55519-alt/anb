@@ -28,6 +28,10 @@ ARLIAI_API_KEY = os.getenv("ARLIAI_API_KEY", "").strip()
 ARLIAI_BASE_URL = os.getenv("ARLIAI_BASE_URL", "https://api.arliai.com/v1").strip() or "https://api.arliai.com/v1"
 # V3.78.4: GLM-4.6-Derestricted-v5 by default; /testmode model <name> switches it in the DB
 ARLIAI_MODEL = os.getenv("ARLIAI_MODEL", "GLM-4.6-Derestricted-v5").strip() or "GLM-4.6-Derestricted-v5"
+# V3.113.0 (owner ТЗ): two Qwen3.8 models — Romance and «Без цензуры»; ARLI_DUO=0 returns the single ARLIAI_MODEL
+ARLI_MODEL_ROMANCE = os.getenv("ARLI_MODEL_ROMANCE", "Qwen3.8-27B-Dark-Scarlett-v2.0").strip() or "Qwen3.8-27B-Dark-Scarlett-v2.0"
+ARLI_MODEL_UNCENSORED = os.getenv("ARLI_MODEL_UNCENSORED", "Qwen3.8-27B-DarkIdol-v1.1").strip() or "Qwen3.8-27B-DarkIdol-v1.1"
+ARLI_DUO = os.getenv("ARLI_DUO", "1").strip().lower() not in ("0", "false", "no", "off")
 MINIMAX_BASE_URL = os.getenv("MINIMAX_BASE_URL", "https://api.minimax.io/v1").strip().rstrip("/")
 MINIMAX_MODEL = os.getenv("MINIMAX_MODEL", "MiniMax-M3").strip()
 # V3.63.12: optional separate model for the chat itself (e.g. to try a role-play model); empty = MINIMAX_MODEL.

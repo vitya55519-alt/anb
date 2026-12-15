@@ -285,15 +285,23 @@ def picked(persona_style: str | None) -> str:
     return s[len(PREFIX):] if s.startswith(PREFIX) and s[len(PREFIX):] in VOICES else ''
 
 
-def pick_note(vid: str, name: str = '') -> str:
+def pick_note(vid: str, name: str = '', *, unc_on: bool = False) -> str:
     emoji, title, _kw, card = VOICES[vid]
     who = name or 'ты'
-    return (f'{PICK_HEAD}: {title}] Сейчас {who} говорит ТОЛЬКО так, с этой же реплики: {card} '
+    note = (f'{PICK_HEAD}: {title}] Сейчас {who} говорит ТОЛЬКО так, с этой же реплики: {card} '
             'Это сильнее анкеты, прежних примеров и того, как ты писала раньше в этом чате: старую манеру '
             'не продолжай. Словечки и ритм этого характера слышны в каждом ответе.')
+    # V3.113.0: the archetype matrix and its two voice examples ride with his pick
+    try:
+        from services import personality_engine
+        blk = personality_engine.block(vid, name, unc_on=unc_on).split('\n')
+        note += '\n' + '\n'.join(ln for ln in blk[1:] if not ln.startswith('- Her manner'))
+    except Exception:
+        pass
+    return note
 
 
-def apply_pick(messages: list[dict], vid: str, name: str = '') -> list[dict]:
+def apply_pick(messages: list[dict], vid: str, name: str = '', *, unc_on: bool = False) -> list[dict]:
     """Drop the card's own style paragraphs from the system prompt and put the pick before his message."""
     if not vid or vid not in VOICES or not messages:
         return messages
@@ -306,7 +314,7 @@ def apply_pick(messages: list[dict], vid: str, name: str = '') -> list[dict]:
             kept = []
             for p in paras:
                 lines = [ln for ln in p.split('\n') if not ln.startswith('ГОЛОС ХАРАКТЕРА — ')]
-                if lines and lines[0].startswith(_CARD_STYLE[:3]):
+                if lines and lines[0].startswith(_CARD_STYLE[:3] + ('[ACTIVE PERSONALITY',)):
                     continue
                 if lines:
                     kept.append('\n'.join(lines))
@@ -314,5 +322,5 @@ def apply_pick(messages: list[dict], vid: str, name: str = '') -> list[dict]:
         out.append(m)
     users = [i for i, m in enumerate(out) if m.get('role') == 'user']
     at = users[-1] if users else len(out)
-    out.insert(at, {'role': 'system', 'content': pick_note(vid, name)})
+    out.insert(at, {'role': 'system', 'content': pick_note(vid, name, unc_on=unc_on)})
     return out

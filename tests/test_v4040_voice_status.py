@@ -16,8 +16,10 @@ def test_compact_prompt_keeps_status_voice_and_manner():
            'СЕМЕЙНОЕ ПОЛОЖЕНИЕ (выбор пользователя): Ты замужем, мужа зовут Андрей.\n'
            + cv.block('brat', 'Анна') + '\n\nФЛИРТ И ЧУВСТВЕННОСТЬ (стиль)\nдерзко')
     sys = dsp.build_system(old, unc_on=False)
-    for k in ('мужа зовут Андрей', 'НЕЖНЫЙ СТИЛЬ', 'ГОЛОС ХАРАКТЕРА — Дерзкая хулиганка', 'ФЛИРТ И ЧУВСТВЕННОСТЬ'):
+    # V3.113.0: her voice is the [ACTIVE PERSONALITY] block now; the card's own ФЛИРТ paragraph gives way to it
+    for k in ('мужа зовут Андрей', 'НЕЖНЫЙ СТИЛЬ', '[ACTIVE PERSONALITY — STRICT OVERRIDE: Дерзкая хулиганка'):
         assert k in sys, k
+    assert 'ФЛИРТ И ЧУВСТВЕННОСТЬ' not in sys
     assert 'не вставляй биографию и мужа' not in dsp.RULES and 'СЕМЕЙНОЕ ПОЛОЖЕНИЕ is your life right now' in dsp.RULES
     msgs = [{'role': 'system', 'content': old}, {'role': 'system', 'content': 'Напоминание о роли: замужем'},
             {'role': 'system', 'content': 'ИСТОРИЯ «Измена», шаг 1'}, {'role': 'user', 'content': 'привет'}]

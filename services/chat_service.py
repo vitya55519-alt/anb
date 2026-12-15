@@ -1318,6 +1318,12 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
                                    persuasion_turns=_pturns, user_name=user_name, user_text=user_text)
     _unc_on = bool(_unc_block)
+    # V3.113.0: «Без цензуры» → Qwen3.8 DarkIdol, everything else → Dark-Scarlett (one Arli slot for both)
+    try:
+        from services import arliai_route as _arm
+        _arm.set_mode('uncensored' if _unc_on else 'romance')
+    except Exception:
+        pass
     # V3.81.0: «Романтика» keeps its borders by level; full 18+ stays in «Без цензуры».
     # Not for the owner's open mode and not for the girls who are open to everyone.
     from services import romance_bounds as _rb
@@ -1728,7 +1734,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     try:
         from services import char_voice as _cvp
         if _voice_pick and not duo_chat:
-            messages = _cvp.apply_pick(messages, _voice_pick, str((character or {}).get('name') or ''))
+            messages = _cvp.apply_pick(messages, _voice_pick, str((character or {}).get('name') or ''), unc_on=bool(_unc_on))
     except Exception:
         _logger.debug('voice pick failed user=%s', user_id, exc_info=True)
     # V3.111.0: [USER LONG-TERM MEMORY] — after the GLM rebuild so the block survives the compaction
@@ -1903,6 +1909,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # whole in «…» or "…" loses the outer quotes.
         from services.text_sanitizer import restore_sentence_dots, strip_outer_quotes
         answer = restore_sentence_dots(strip_outer_quotes(answer))   # V3.93.0: «знакомство Давай» -> «знакомство. Давай»
+        from services.output_sanitizer import cap_emoji
+        answer = cap_emoji(answer, 2)   # V3.113.0: 1–2 emojis in the bubble, none in the voice (voice_service)
     else:
         answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     if not behavior_kind.startswith('task'):
