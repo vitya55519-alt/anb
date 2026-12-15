@@ -48,6 +48,13 @@ def test_ten_new_voices():
 def test_five_dirty_voices_v31164():
     ids = [o['id'] for o in cv.options()]
     for vid in ('moaner', 'quickie', 'slave', 'toys', 'cheater'):
-        assert vid in cv.VULGAR and len(cv.PREFIX + vid) <= 16 and cv.PREFIX + vid in ids[:15]
+        assert vid in cv.VULGAR and len(cv.PREFIX + vid) <= 16 and cv.PREFIX + vid in ids[:len(cv.VULGAR)]
         assert 'мат' in cv.VOICES[vid][3].split('«Без цензуры»')[1]
     assert 'стоп-слово' in cv.VOICES['slave'][3]
+
+
+def test_stepmom_voice_v31165():
+    card = cv.VOICES['stepmom'][3]
+    assert cv.VOICES['stepmom'][1] == 'Развратная мачеха' and 'stepmom' in cv.VULGAR
+    assert 'взрослый мужчина' in card and 'по крови нет' in card and 'детство' in card
+    assert 'мат' in card.split('«Без цензуры»')[1]
