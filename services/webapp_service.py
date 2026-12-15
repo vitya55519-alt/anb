@@ -339,6 +339,9 @@ _FACE_REFERENCES = {
     'angelina_01': ('references', 'angelina', '00_angelina_canonical_face.png'),
     'sabina_01': ('references', 'sabina', '00_sabina_canonical_face.png'),
     'snezhana_01': ('references', 'snezhana', '00_snezhana_canonical_face.png'),
+    'esenia_01': ('references', 'esenia', '00_esenia_canonical_face.png'),
+    'dilara_01': ('references', 'dilara', '00_dilara_canonical_face.png'),
+    'olesya_01': ('references', 'olesya', '00_olesya_canonical_face.png'),
 }
 
 
@@ -856,6 +859,8 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
             # V3.40.0: the « 427k» view badge on the card corner.
             'views': views.get(card.character_id, 0),
             'girl_of_day': card.character_id == gday,
+            # V3.116.0: NEW heroines ride right under the girl of the day in the scrolling catalog
+            'new': card.character_id in NEW_HEROINE_IDS,
             # V3.39.0: the Come Closer character page opens with a photo strip
             # (face + look references), so the card page needs every shot.
             # V3.47.4: admin-set carousel visuals win — pure storefront art
@@ -893,6 +898,7 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
 
 from config import UNDRESS_ONE_ENABLED, UNDRESS_ONE_PRICE_RUB, UNDRESS_ONE_STARS  # V3.132.0
 from config import UNCENSORED_UNLOCK_RUB, UNCENSORED_UNLOCK_STARS  # V3.169
+from config import NEW_HEROINE_IDS  # V3.116.0
 
 
 def api_invoice_products(lang: str = 'ru') -> list[dict]:
