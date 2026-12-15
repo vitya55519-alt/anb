@@ -85,6 +85,7 @@ VOICE_ARCH: dict[str, str] = {
     'stewardess': 'playful', 'gamer': 'playful', 'boutique': 'playful',
     # V3.116.4: five dirty ones
     'moaner': 'playful', 'quickie': 'playful', 'slave': 'playful', 'toys': 'playful', 'cheater': 'playful',
+    'stepmom': 'dominant',
 }
 _CARD_HINTS = (('dominant', ('власт', 'приказ', 'госпож', 'контрол')), ('shy', ('стесн', 'красне', 'запина')),
                ('sassy', ('колк', 'подкол', 'дерз', 'фырка')), ('gentle', ('нежн', 'ласков', 'забот')))
