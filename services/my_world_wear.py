@@ -399,6 +399,10 @@ SCENES: dict[str, list[tuple]] = {
     ],
 }
 
+# V3.116.3: +10 outfits and +10 photo scenes per preset world (services/my_world_more.py)
+from services import my_world_more as _more  # noqa: E402
+_more.extend(WARDROBE, SCENES)
+
 # gifts in a world: (id, emoji, ru, en, price)
 WORLD_GIFTS = [
     ('w_wine', '🍷', 'Кубок вина', 'Goblet of wine', 50),

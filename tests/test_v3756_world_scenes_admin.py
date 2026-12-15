@@ -13,7 +13,7 @@ def test_every_world_has_8_plus_scenes_with_both_blocks():
         assert len(items) >= 8, wid
         assert any(i['private'] for i in items) and any(not i['private'] for i in items), wid
         assert len({i['id'] for i in items}) == len(items)
-    assert len(my_world_wear.scene_items({'world_id': 'medieval'})) == 10
+    assert len(my_world_wear.scene_items({'world_id': 'medieval'})) == 20   # V3.116.3: +10
 
 
 def test_custom_world_scenes_come_from_minimax_config():

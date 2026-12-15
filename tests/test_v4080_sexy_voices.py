@@ -4,9 +4,9 @@ from services import char_voice as cv
 
 def test_sexy_voices_lead_the_list():
     ids = [o['id'] for o in cv.options()]
-    assert len(ids) == 46 and len(set(ids)) == 46
-    assert ids[10:32] == ['v_' + k for k in cv.SEXY]
-    assert len({o['emoji'] for o in cv.options()}) == 46
+    assert len(ids) == 56 and len(set(ids)) == 56   # V3.116.3: +10
+    assert ids[10:42] == ['v_' + k for k in cv.SEXY]
+    assert len({o['emoji'] for o in cv.options()}) == 56
     for vid in cv.SEXY:
         assert '«Без цензуры»' in cv.VOICES[vid][3]
         assert cv.block(vid, 'Милана').startswith('ГОЛОС ХАРАКТЕРА — ' + cv.VOICES[vid][1])

@@ -5,8 +5,8 @@ from services.photo_service import parse_photo_request
 
 def test_three_worlds_have_20_outfits_8_hairstyles_10_scenes_and_roles():
     for wid in ('medieval', 'dark_fantasy', 'space'):
-        assert len(ww.WARDROBE[wid]) == 20 and len({x[1] for x in ww.WARDROBE[wid]}) == 20
-        assert len(ww.HAIRSTYLES[wid]) == 8 and len(ww.SCENES[wid]) == 10
+        assert len(ww.WARDROBE[wid]) == 30 and len({x[1] for x in ww.WARDROBE[wid]}) == 30   # V3.116.3: +10
+        assert len(ww.HAIRSTYLES[wid]) == 8 and len(ww.SCENES[wid]) == 20
         assert all(x[4].endswith('no coat, no bag') or 'no bag' in x[4] for x in ww.WARDROBE[wid])
         w = mw.WORLDS[wid]
         assert w['plot'].startswith('STORY OF THIS WORLD') and len(w['intros_ru']) == 5 and w['roles_ru']
