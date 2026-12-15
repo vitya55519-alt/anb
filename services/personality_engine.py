@@ -79,6 +79,10 @@ VOICE_ARCH: dict[str, str] = {
     'webcam': 'playful', 'secretary': 'playful', 'shrink': 'playful', 'nympho': 'playful',
     'insatiable': 'playful', 'slut': 'playful', 'dirty': 'playful', 'pornstar': 'playful', 'oral': 'playful',
     'group': 'playful', 'hotwife': 'playful', 'milf': 'playful',
+    # V3.116.3: ten more
+    'untouchable': 'sassy', 'cowgirl': 'sassy', 'bride': 'shy',
+    'librarian': 'dominant', 'cop': 'dominant', 'vampire': 'dominant', 'photographer': 'dominant',
+    'stewardess': 'playful', 'gamer': 'playful', 'boutique': 'playful',
 }
 _CARD_HINTS = (('dominant', ('власт', 'приказ', 'госпож', 'контрол')), ('shy', ('стесн', 'красне', 'запина')),
                ('sassy', ('колк', 'подкол', 'дерз', 'фырка')), ('gentle', ('нежн', 'ласков', 'забот')))
