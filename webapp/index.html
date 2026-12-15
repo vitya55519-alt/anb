@@ -914,8 +914,12 @@
     font-weight: 700; font-size: 14px; background: linear-gradient(90deg, #ff2d78, #b03cff); }
   .chat-offer .mchip { width: auto; }
   /* V3.116.6: six medieval places in the world bar — they wrap, the picked one is lit */
-  #worldQuick { flex-wrap: wrap; gap: 6px; }
-  #worldQuick .mchip { padding: 7px 11px; font-size: 13px; }
+  /* V3.116.7: one compact row that scrolls sideways — chips never squeeze their words letter by letter */
+  #worldQuick { flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin: 0; padding: 6px 8px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #worldQuick::-webkit-scrollbar { display: none; }
+  #worldQuick .mchip { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; padding: 5px 10px;
+    font-size: 12.5px; line-height: 1.2; border-radius: 999px; }
   .mchip.on { background: linear-gradient(90deg, #ff2d78, #b03cff); border-color: transparent; font-weight: 600; }
   /* V3.165.0 (#105): the cost rides inside the status chip itself — no separate
      «смена 500 🍑» caption and no confirmation dialog before the tap. */
