@@ -20,13 +20,14 @@ logger = logging.getLogger(__name__)
 WINDOW = 16            # V3.112.0: lines of working memory (8 pairs; was 40)
 UPDATE_EVERY = 8       # fold the digest when this many lines have left the window
 MAX_WORDS = 300
+MAX_CHARS = 800        # V3.116.10: story_memory — every 8 lines, at most 800 characters
 _INPUT_CHARS = 7000
 
 SUMMARY_PROMPT = (
     'Ты ведёшь краткую память сюжета переписки двух людей. Обнови выжимку: сохрани только опорные факты — '
     'кто участвует, ключевые события, обещания и условия, где они сейчас, на каком этапе отношения. '
     'Без цитат, оценок, пересказа каждой реплики и повторов. Пиши по-русски, нейтрально, в третьем лице, '
-    'коротким списком строк через дефис, не больше 250 слов. '
+    'коротким списком строк через дефис, не больше 800 символов. '
     'Последней строкой «- Сейчас: …» — одно текущее действие сцены; прошлые действия не копи списком, '
     'старое «Сейчас» заменяй новым. Выводи только выжимку.'
 )
@@ -49,6 +50,24 @@ def block(summary: str) -> str:
         return ''
     return ('[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА] Что было раньше, до последних реплик ниже. Это уже случилось: '
             'помни и не противоречь, но не пересказывай без повода.\n' + summary)
+
+
+def clip_chars(text: str, limit: int = MAX_CHARS) -> str:
+    """Whole lines first; the last line that does not fit is cut on a word with «…»."""
+    t = (text or '').strip()
+    if len(t) <= limit:
+        return t
+    lines = t.split('\n')
+    now = lines.pop() if len(lines) > 1 and 'Сейчас' in lines[-1] else ''   # the current action line stays
+    room = limit - (len(now) + 1 if now else 0)
+    out = ''
+    for line in lines:
+        if len(out) + len(line) + 1 > room:
+            if not out:
+                out = line[:max(1, room - 1)].rsplit(' ', 1)[0].rstrip(',;:—-') + '…'
+            break
+        out = (out + '\n' + line) if out else line
+    return ((out + '\n' + now) if out and now else (out or now))[:limit]
 
 
 def clip_words(text: str, limit: int = MAX_WORDS) -> str:
@@ -115,7 +134,7 @@ async def maybe_update(user_id: int, character_id: str) -> bool:
     except Exception:
         logger.warning('scene memory summary failed user=%s', user_id, exc_info=True)
         return False
-    text = clip_words(getattr(r, 'text', '') or '')
+    text = clip_chars(clip_words(getattr(r, 'text', '') or ''))
     if len(text) < 20:
         return False
     await asyncio.to_thread(_save, user_id, character_id, text, upto)

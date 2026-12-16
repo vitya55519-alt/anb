@@ -49,6 +49,10 @@ def is_on(user_row) -> bool:
             return True
         if int(getattr(user_row, 'telegram_id', 0) or 0) in ADMIN_TELEGRAM_IDS:
             return True
+        # V3.116.10: the 10-message «Тест-драйв 18+» counts as the mode being on
+        from services.uncensored_unlock import trial_left
+        if trial_left(user_row) > 0:
+            return True
         from sqlalchemy import func
         from models.app_models import Subscription
         now = datetime.now(timezone.utc).replace(tzinfo=None)

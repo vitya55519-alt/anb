@@ -160,6 +160,7 @@ def test_mode_reads_on_only_for_premium_unlock_or_admin():
     uid, tg = _user()
     with SessionLocal() as s:
         s.get(User, uid).spicy_mode = True
+        s.get(User, uid).uncensored_trial_used = 10   # V3.116.10: the 10-message test drive is used up
         s.commit()
         row = s.get(User, uid)
         assert em.is_on(row) is False

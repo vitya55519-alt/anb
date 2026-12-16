@@ -1045,6 +1045,29 @@
   .featmenu .fm-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
     font-size: 11px; opacity: .65; }
   .featmenu.folded .fm-arrow { transform: translateY(-50%) rotate(-90deg); }
+  .charmode { display: flex; gap: 6px; margin: 10px 16px 0; padding: 4px; border-radius: 14px; background: var(--card); }
+  .charmode button { flex: 1; font: inherit; font-size: 12.5px; font-weight: 700; padding: 9px 4px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--text); opacity: .7; }
+  .charmode button.on { background: var(--accent); color: #fff; opacity: 1; }
+  .chartiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 16px 4px; }
+  .chartiles button { font: inherit; font-size: 14px; font-weight: 700; padding: 18px 8px; border-radius: 16px; color: var(--text);
+    border: 1px solid rgba(255,255,255,.08); background: linear-gradient(180deg, rgba(255,255,255,.07), var(--card)); }
+  .cardsheet .box { max-height: 86vh; }
+  .cardsheet .charblock { margin: 8px 0; }
+  .intimlvl { font-size: 13.5px; margin: 4px 0 8px; opacity: .85; }
+  .memblk { margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--card); }
+  .memblk .mh { font-weight: 700; margin-bottom: 8px; }
+  .memrow { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; line-height: 1.35; }
+  .memrow span { flex: 1; } .memrow small { opacity: .55; margin-right: 4px; }
+  .memrow button { flex-shrink: 0; border: 0; background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; width: 28px; height: 28px; }
+  .memadd { display: flex; gap: 6px; margin-top: 10px; }
+  .memadd input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 9px 10px; border: 0; border-radius: 10px; background: rgba(255,255,255,.07); color: #fff; }
+  .memadd button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 0 10px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; }
+  .trialwall { margin: 10px 4px; padding: 14px; border-radius: 16px; background: linear-gradient(160deg, #3a1530, #1d1424);
+    border: 1px solid rgba(255,90,140,.35); display: flex; flex-direction: column; gap: 8px; }
+  .trialwall b { font-size: 15px; } .trialwall p { margin: 0; font-size: 13px; opacity: .85; line-height: 1.4; }
+  .trialwall button { font: inherit; font-weight: 700; font-size: 13.5px; padding: 11px; border: 0; border-radius: 12px; color: #fff; background: rgba(255,255,255,.08); }
+  .trialwall .tw-u { background: var(--accent); }
   .capsheet { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
   .capsheet .box { width: 100%; max-height: 86vh; overflow: auto; background: #1d1424; border-radius: 20px 20px 0 0;
     padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,120,180,.3); }
@@ -1903,6 +1926,18 @@
   <button class="st-opt" id="callUpNo" style="text-align:center"></button>
 </div></div>
 <!-- V3.72.8: «Настроение и подарки» -->
+<!-- V3.116.10: card sheets «🎭 Роль · 100 🍑», «📖 Миры и сюжеты», «❤️ Близость» (the blocks move in at start) -->
+<div class="capsheet cardsheet" id="roleSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="roleTitle"></div><div class="cap-sub" id="roleSub"></div><div id="roleSlot"></div>
+  <button class="cap-close" id="roleClose" type="button"></button></div></div>
+<div class="capsheet cardsheet" id="storySheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="storyTitle"></div><div id="storySlot"></div><div class="cap-sub" id="storyEmpty" style="display:none"></div>
+  <button class="cap-close" id="storyClose" type="button"></button></div></div>
+<div class="capsheet cardsheet" id="intimSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="intimTitle"></div><div class="intimlvl" id="intimLvl"></div><div id="intimSlot"></div>
+  <div class="memblk"><div class="mh" id="memTitle"></div><div id="memList"></div>
+    <div class="memadd"><input id="memInput" maxlength="160"><button type="button" id="memAdd"></button></div></div>
+  <button class="cap-close" id="intimClose" type="button"></button></div></div>
 <div class="capsheet" id="moodSheet" style="display:none"><div class="box" id="moodBox"></div></div>
 <!-- V3.73.0: tap on her mood in the header → the mood card with a vertical scale -->
 <div class="mm-back" id="moodModal" style="display:none"><div class="mm-card" id="moodModalCard"></div></div>
@@ -2088,6 +2123,12 @@
     <!-- V3.130.0: owner — «Начать чат» right under her name/age/«доступна»,
          the levels, gallery, marital status etc. go below (keep it simple) -->
     <button class="charcta" id="charStart"></button>
+    <!-- V3.116.10: compact first screen — the active mode + four tiles; the long settings live in sheets -->
+    <div class="charmode" id="charModeSw"><button type="button" data-m="0" id="charModeR"></button><button type="button" data-m="1" id="charModeU"></button></div>
+    <div class="chartiles" id="charTiles">
+      <button type="button" id="tileRole"></button><button type="button" id="tileStory"></button>
+      <button type="button" id="tileGallery"></button><button type="button" id="tileIntim"></button>
+    </div>
     <!-- V3.133.0: the 18+ showcase for this girl -->
     <button class="tunebtn" id="charHot18" style="display:none"></button>
     <button class="tunebtn" id="charStories" style="display:none"></button>
@@ -2600,16 +2641,16 @@ const L_EN = {
   // the server's cap — never a 30 typed a second time into the page. A cap of 0
   // means the owner switched the ceiling off, so that line says «unlimited».
   ms_title: 'How are we talking today?', ms_sub: 'You can change it on every entry',
-  ms_normal_t: 'Romance & flirting',
-  ms_normal_b: n => ['Light flirting, dates and long talks.',
-    'Win her heart and she feels the same.',
-    n ? n + ' messages a day (unlimited with Premium).' : 'Unlimited chat, forever.'],
+  ms_normal_t: 'Romance & Support',
+  ms_normal_b: n => ['Heartfelt talks, support and warm flirting',
+    'The one who always listens, understands and never judges',
+    n ? n + ' messages a day (unlimited with Premium)' : 'Unlimited chat, forever'],
   ms_spicy_t: 'Uncensored 18+',
-  ms_spicy_b: n => ['Any fantasy of yours, played out.',
-    'Explicit photos from your own scenarios.',
-    n ? n + ' messages a day (unlimited with Premium).' : 'Unlimited chat, forever.'],
-  ms_btn: 'Choose a heroine',
-  ms_note: 'Started chats are kept: the new mode takes over from her next reply after you re-open the app.',
+  ms_spicy_b: n => ['Any fantasy of yours, no limits',
+    'Explicit photos, voice notes and hot storylines',
+    'Test drive: 10 messages (then 50 ₽ or Premium)'],
+  ms_btn: 'Choose this mode', ms_btn_spicy: 'Choose 18+ mode',
+  ms_note: 'Started chats are kept: story and memory survive the switch',
   mn_prem: '⭐ Premium — no ceiling',
   // V3.43.7: the scene picker behind the app-chat photo button.
   photo_menu_title: '📸 Which photo?',
@@ -2960,16 +3001,17 @@ const L_RU = {
   // V3.165.0 (Задача 100): экран выбора режима — тап по карточке и есть выбор.
   // V3.166.2 (Блок 2): три буллита на карточку, цифра лимита приходит с сервера.
   ms_title: 'Как общаемся сегодня?', ms_sub: 'Менять можно при каждом входе',
-  ms_normal_t: 'Романтика и флирт',
-  ms_normal_b: n => ['Лёгкий флирт, свидания и долгие разговоры.',
-    'Покори её сердце, и она ответит взаимностью.',
-    n ? n + ' сообщений в день (с Premium — безлимит).' : 'Безлимитный чат навсегда.'],
+  // V3.116.10: «Романтика и Поддержка» / «Без цензуры 18+» с тест-драйвом на 10 сообщений
+  ms_normal_t: 'Романтика и Поддержка',
+  ms_normal_b: n => ['Душевное общение, поддержка и тёплый флирт',
+    'Та, кто всегда выслушает, поймёт и не осудит',
+    n ? n + ' сообщений в день (с Premium — безлимит)' : 'Безлимитный чат навсегда'],
   ms_spicy_t: 'Без цензуры 18+',
-  ms_spicy_b: n => ['Воплощение любых твоих фантазий.',
-    'Откровенные фото по твоим сценариям.',
-    n ? n + ' сообщений в день (с Premium — безлимит).' : 'Безлимитный чат навсегда.'],
-  ms_btn: 'Выбрать героиню',
-  ms_note: 'Начатые диалоги не пропадут: новый режим подхватится с её следующего ответа после перезахода в приложение.',
+  ms_spicy_b: n => ['Воплощение любых твоих фантазий без ограничений',
+    'Откровенные фото, голосовые и горячие сюжеты',
+    'Тест-драйв: 10 сообщений (далее 50 ₽ или Premium)'],
+  ms_btn: 'Выбрать этот режим', ms_btn_spicy: 'Выбрать 18+ режим',
+  ms_note: 'Начатые диалоги не пропадут: сюжет и память сохраняются при переключении',
   mn_prem: '⭐ Premium — без потолка',
   // V3.43.7: выбор сцены за кнопкой «📸 Фото» в чате приложения.
   photo_menu_title: '📸 Какое фото?',
@@ -5737,13 +5779,19 @@ async function loadVoice(c, pick) {
     const r = await fetch(u, pick === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: c.id, voice: pick }) });
     j = await r.json();
+    if (r.status === 402) { shopGate('peaches'); return false; }   // V3.116.10: «Роль · 100 🍑»
   } catch (e) { j = null; }
   if (!j || !j.ok || CHARPAGE !== c) return;
   box.innerHTML = (j.options || []).map(o => '<button class="mchip' + (o.id === j.current ? ' on' : '') + '" data-v="' + esc(o.id) + '">' +
     esc(o.emoji + ' ' + o.title) + (o.id === j.own ? ' <small>· её</small>' : '') + '</button>').join('');
   box.querySelectorAll('.mchip').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.v === j.current) return;
-    loadVoice(c, b.dataset.v === j.own ? '' : b.dataset.v).then(() => toast('Характер сменён — со следующего сообщения'));
+    const back = b.dataset.v === j.own;
+    loadVoice(c, back ? '' : b.dataset.v).then(ok => {
+      if (ok === false) return;
+      toast('Характер сменён — со следующего сообщения' + (!back && j.price ? ' · −' + peachNum(j.price) + ' 🍑' : ''));
+      if (!back && j.price) loadMe();
+    });
   }));
 }
 // V3.73.7: «завязки» — the situations under the current status; one tap saves it and the next reply plays it.
@@ -6136,6 +6184,22 @@ async function sendChat(retryText, eventAction, opts) {
         box.scrollTop = box.scrollHeight;
       }
       showLimitWall(() => { const i = document.getElementById('chatText'); if (i && !i.value) { i.value = text; sendChat(); } });
+      return;
+    }
+    if (r.status === 402) {
+      // V3.116.10: «Тест-драйв 18+» 10/10 — no reply, the paywall card in the chat; his text stays in the input
+      const pj = await r.json().catch(() => ({}));
+      if (pj.error === 'trial_over') {
+        if (here()) {
+          const mine = box.querySelectorAll('.msg.user'); const last = mine[mine.length - 1];
+          if (last && !opts.shown) last.remove();
+          const t = document.getElementById('chatTyping'); if (t) t.remove();
+          if (input && !input.value) { input.value = text; syncSendBtn(); }
+          showTrialOver(pj);
+        }
+        return;
+      }
+      toast(L.locked);
       return;
     }
     if (r.status === 403) {
@@ -8728,6 +8792,7 @@ function openCharPage(el) {
   showPanel('charCollectBar', false);
   loadCollection(c.id);
   document.getElementById('charStart').textContent = '💬 ' + L.start_chat;
+  cardTiles(c);   // V3.116.10
   document.getElementById('charBio').textContent = c.bio || '';
   // V3.78.0: her storylines right under «Начать чат»
   const plotsBox = document.getElementById('charPlots');
@@ -10096,7 +10161,7 @@ function modeCard(on) {
     '<span class="shade"></span>' +
     '<span class="info"><b>' + esc(on ? L.ms_spicy_t : L.ms_normal_t) + '</b>' +
     '<span class="d">' + bullets.map(t => '<span class="bl">• ' + esc(t) + '</span>').join('') + '</span>' +
-    '<span class="go">' + esc(L.ms_btn) + '</span></span></button>';
+    '<span class="go">' + esc(on ? (L.ms_btn_spicy || L.ms_btn) : L.ms_btn) + '</span></span></button>';
 }
 function openModeScreen() {
   document.getElementById('msTitle').textContent = L.ms_title;
@@ -10246,6 +10311,169 @@ async function postMode(on, adultConfirm) {
   const j = await r.json().catch(() => ({}));
   if (ME && typeof j.spicy_mode === 'boolean') ME.spicy_mode = j.spicy_mode;
   return 'ok';
+}
+// V3.116.10: compact heroine card — mode pills, 2×2 tiles and three sheets. The old blocks keep their ids
+// and code; they only move into the sheets once, at start.
+const CARD_SHEETS = { roleSlot: ['charMarital'], storySlot: ['charStories', 'charPlots', 'charWorld', 'charTrophies'],
+  intimSlot: ['charRelBar', 'charPathBar', 'charCollectBar'] };
+Object.keys(CARD_SHEETS).forEach(slot => {
+  const box = document.getElementById(slot);
+  CARD_SHEETS[slot].forEach(id => { const el = document.getElementById(id); if (box && el) box.appendChild(el); });
+});
+function cardSheet(id, on) { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; }
+function syncModePills() {
+  const on = !!(ME && ME.spicy_mode);
+  const r = document.getElementById('charModeR'), u = document.getElementById('charModeU');
+  if (!r || !u) return;
+  r.classList.toggle('on', !on); u.classList.toggle('on', on);
+}
+function cardTiles(c) {
+  const ru = LANG === 'ru';
+  const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  set('charModeR', ru ? '💬 Романтика и Поддержка' : '💬 Romance & Support');
+  const used = (ME && ME.uncensored_trial_used) || 0, max = (ME && ME.uncensored_trial_max) || 10;
+  set('charModeU', (ru ? '🔥 Без цензуры 18+' : '🔥 Uncensored 18+') + (ME && !ME.premium && used > 0 && used < max ? ' · ' + used + '/' + max : ''));
+  set('tileRole', ru ? '🎭 Роль · 100 🍑' : '🎭 Role · 100 🍑');
+  set('tileStory', ru ? '📖 Миры и сюжеты' : '📖 Worlds & stories');
+  set('tileGallery', ru ? '🖼️ Галерея' : '🖼️ Gallery');
+  set('tileIntim', ru ? '❤️ Близость' : '❤️ Intimacy');
+  syncModePills();
+}
+async function cardMode(on) {
+  if (!!(ME && ME.spicy_mode) === on) return;
+  let res = await postMode(on, false).catch(() => 'err');
+  if (res === 'adult' && await askAdult()) res = await postMode(on, true).catch(() => 'err');
+  if (res === 'locked') { await openUnlockSheet(UNLOCK_P, 'card'); }
+  syncModePills();
+  if (res === 'ok' && CHARPAGE) openCharPage({ dataset: { id: CHARPAGE.id } });
+}
+document.getElementById('charModeR').addEventListener('click', () => cardMode(false));
+document.getElementById('charModeU').addEventListener('click', () => cardMode(true));
+function openRoleSheet() {
+  const ru = LANG === 'ru';
+  document.getElementById('roleTitle').textContent = ru ? '🎭 Роль · 100 🍑' : '🎭 Role · 100 🍑';
+  document.getElementById('roleSub').textContent = ru
+    ? 'Характер общения, семейное положение, табу-сценарий и участие третьего лица. Смена характера или статуса — 100 🍑 (первая смена статуса бесплатно).'
+    : 'Her manner, relationship status, taboo scenario and a third person. A new manner or status costs 100 🍑 (the first status change is free).';
+  document.getElementById('roleClose').textContent = ru ? 'Готово' : 'Done';
+  const m = document.getElementById('charMarital');
+  if (m) m.classList.remove('fold');
+  const slot = document.getElementById('roleSlot');
+  if (m && m.style.display === 'none') slot.dataset.empty = '1';
+  cardSheet('roleSheet', true);
+}
+function openStorySheet() {
+  const ru = LANG === 'ru';
+  document.getElementById('storyTitle').textContent = ru ? '📖 Миры и сюжеты' : '📖 Worlds & stories';
+  document.getElementById('storyClose').textContent = ru ? 'Закрыть' : 'Close';
+  const any = CARD_SHEETS.storySlot.some(id => { const el = document.getElementById(id); return el && el.style.display !== 'none'; });
+  const e = document.getElementById('storyEmpty');
+  e.textContent = ru ? 'У неё пока нет сюжетов и миров — начни чат, и они появятся.' : 'No stories or worlds yet — start the chat.';
+  e.style.display = any ? 'none' : '';
+  cardSheet('storySheet', true);
+}
+async function loadMemory(c) {
+  const list = document.getElementById('memList');
+  if (!list || !c || !tg.initData) return;
+  const ru = LANG === 'ru';
+  let j = null;
+  try {
+    const r = await fetch('/webapp/api/characters/' + encodeURIComponent(c.id) + '/memory?init_data=' + encodeURIComponent(tg.initData), { cache: 'no-store' });
+    j = await r.json();
+  } catch (e) { j = null; }
+  renderMemory(c, j);
+}
+function renderMemory(c, j) {
+  const list = document.getElementById('memList');
+  const ru = LANG === 'ru';
+  const items = (j && j.ok && j.items) || [];
+  list.innerHTML = items.length ? items.map(it => '<div class="memrow"><span><small>' + (it.kind === 'user' ? '👤' : '📖') + '</small>' + esc(it.text) +
+      '</span><button type="button" data-mid="' + esc(it.id) + '" aria-label="✕">✕</button></div>').join('')
+    : '<div class="cap-sub">' + esc(ru ? 'Пока ничего — расскажи ей о себе.' : 'Nothing yet — tell her about yourself.') + '</div>';
+  list.querySelectorAll('[data-mid]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const r = await fetch('/webapp/api/memory/' + encodeURIComponent(b.dataset.mid) + '?character_id=' + encodeURIComponent(c.id) +
+        '&init_data=' + encodeURIComponent(tg.initData), { method: 'DELETE' });
+      renderMemory(c, await r.json());
+    } catch (e) { b.disabled = false; toast(L.reply_err); }
+  }));
+}
+async function addMemoryFact() {
+  const c = CHARPAGE, inp = document.getElementById('memInput');
+  const text = (inp.value || '').trim();
+  if (!c || !text) return;
+  const ru = LANG === 'ru';
+  try {
+    const r = await fetch('/webapp/api/characters/' + encodeURIComponent(c.id) + '/memory?init_data=' + encodeURIComponent(tg.initData), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) });
+    const j = await r.json();
+    if (!j.ok) { toast(j.error === 'full' ? (ru ? 'Память заполнена — удали лишнее' : 'Memory is full') : (ru ? 'Не получилось сохранить' : 'Could not save')); return; }
+    inp.value = '';
+    renderMemory(c, j);
+    toast(ru ? 'Она запомнила 💭' : 'She will remember 💭');
+  } catch (e) { toast(L.reply_err); }
+}
+function openIntimSheet() {
+  const c = CHARPAGE, ru = LANG === 'ru';
+  document.getElementById('intimTitle').textContent = ru ? '❤️ Близость' : '❤️ Intimacy';
+  document.getElementById('memTitle').textContent = ru ? '🧠 Что она помнит' : '🧠 What she remembers';
+  document.getElementById('memAdd').textContent = ru ? '✍️ Добавить факт о себе' : '✍️ Add a fact about me';
+  document.getElementById('memInput').placeholder = ru ? 'Например: я работаю пилотом' : 'E.g. I work as a pilot';
+  document.getElementById('intimClose').textContent = ru ? 'Закрыть' : 'Close';
+  const lvl = document.getElementById('charRelPct');
+  document.getElementById('intimLvl').textContent = (ru ? '💕 Уровень близости: ' : '💕 Bond level: ') + ((lvl && lvl.textContent) || (c && c.level ? c.level + '/10' : '—'));
+  CARD_SHEETS.intimSlot.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('fold'); });
+  document.getElementById('memList').innerHTML = '<div class="loading">…</div>';
+  cardSheet('intimSheet', true);
+  loadMemory(c);
+}
+document.getElementById('tileRole').addEventListener('click', openRoleSheet);
+document.getElementById('tileStory').addEventListener('click', openStorySheet);
+document.getElementById('tileGallery').addEventListener('click', () => openGallery());
+document.getElementById('tileIntim').addEventListener('click', openIntimSheet);
+document.getElementById('memAdd').addEventListener('click', addMemoryFact);
+['roleSheet', 'storySheet', 'intimSheet'].forEach(id => {
+  const sh = document.getElementById(id);
+  sh.addEventListener('click', e => { if (e.target === sh) cardSheet(id, false); });
+});
+document.getElementById('roleClose').addEventListener('click', () => cardSheet('roleSheet', false));
+document.getElementById('storyClose').addEventListener('click', () => cardSheet('storySheet', false));
+document.getElementById('intimClose').addEventListener('click', () => cardSheet('intimSheet', false));
+// a sheet opened from inside one of these (world, storylines, level) comes on top: close ours first
+document.getElementById('storySlot').addEventListener('click', e => {
+  if (e.target.closest('.foldhead') && e.target.closest('#charWorld')) cardSheet('storySheet', false);
+  if (e.target.closest('#charStories')) cardSheet('storySheet', false);
+});
+// V3.116.10: the paywall card after the 10th «Без цензуры 18+» message
+function showTrialOver(p) {
+  const box = document.getElementById('chatMsgs');
+  if (!box) return;
+  const old = box.querySelector('.trialwall'); if (old) old.remove();
+  const ru = LANG === 'ru';
+  const rub = (p && p.rub) || (ME && ME.uncensored_rub) || 50;
+  const c = (p && p.card) || {
+    title: ru ? 'Тест-драйв 18+ закончился (10/10) 🔥' : '18+ test drive is over (10/10) 🔥',
+    text: ru ? 'Сюжет и память сохранены. Чтобы продолжить с этого же места без ограничений, открой „Без цензуры“ за ' + rub + ' ₽ или оформи Premium.'
+             : 'Story and memory are saved. To go on from this very spot with no limits, unlock Uncensored or get Premium.',
+    unlock: ru ? '🔥 Открыть Без цензуры — ' + rub + ' ₽' : '🔥 Unlock Uncensored — ' + rub + ' ₽',
+    premium: ru ? '👑 Оформить Premium' : '👑 Get Premium',
+    romance: ru ? '💬 Вернуться в Романтику и Поддержку' : '💬 Back to Romance & Support' };
+  box.insertAdjacentHTML('beforeend', '<div class="trialwall"><b>' + esc(c.title) + '</b><p>' + esc(c.text) + '</p>' +
+    '<button type="button" class="tw-u">' + esc(c.unlock) + '</button>' +
+    '<button type="button" class="tw-p">' + esc(c.premium) + '</button>' +
+    '<button type="button" class="tw-r">' + esc(c.romance) + '</button></div>');
+  const w = box.lastElementChild;
+  w.querySelector('.tw-u').onclick = () => openUnlockSheet(p, 'trial');
+  w.querySelector('.tw-p').onclick = () => quickBuy('spicy');
+  w.querySelector('.tw-r').onclick = async () => {
+    try { await postMode(false, false); } catch (e) {}
+    if (ME) ME.spicy_mode = false;
+    w.remove();
+    toast(ru ? 'Романтика и Поддержка — она продолжит с того же места' : 'Romance & Support — she goes on from the same spot');
+    if (typeof syncModePills === 'function') syncModePills();
+  };
+  box.scrollTop = box.scrollHeight;
 }
 async function chooseMode(on) {
   const prev = !!(ME && ME.spicy_mode);

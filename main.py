@@ -16040,15 +16040,17 @@ async def _webapp_api_spicy(request: web.Request) -> web.Response:
             # V3.169: «Без цензуры» is Premium or a one-time unlock; «Романтика» is free.
             from services import uncensored_unlock
             if not uncensored_unlock.entitled_for(telegram_id):
-                uncensored_unlock.offer_payload(telegram_id, 'mode')
-                return 'locked'
+                # V3.116.10: «Тест-драйв 18+» — the first 10 messages need no payment
+                if uncensored_unlock.trial_left(user) <= 0:
+                    uncensored_unlock.offer_payload(telegram_id, 'mode')
+                    return 'locked'
         from services import explicit_mode
         return explicit_mode.set_mode(telegram_id, new)
 
     result = await asyncio.to_thread(_set)
     if result == 'locked':
         from services import uncensored_unlock
-        return web.json_response({'ok': False, 'error': 'uncensored_locked',
+        return web.json_response({'ok': False, 'error': 'uncensored_locked', 'trial_over': True,
                                   **uncensored_unlock.prices()}, status=402)
     if result == 'adult_confirm':
         return web.json_response({'ok': False, 'error': 'adult_confirm'}, status=403)
@@ -18007,6 +18009,10 @@ async def _webapp_api_chat_send(request: web.Request) -> web.Response:
     if gate is not None:
         return gate
     # V3.116.9: Fantasy buttons «🎬 Описать сцену» / «👁️ Кадр от 1-го лица (POV)» — flags for this turn
+    # V3.116.10: «Тест-драйв 18+» 10/10 — no generation, the paywall card in the chat
+    from services import uncensored_unlock as _uu_t
+    if await asyncio.to_thread(_uu_t.trial_over_for, telegram_id):
+        return web.json_response(_uu_t.trial_over_payload(), status=402)
     from services import scene_mode as _scm, pov_photo as _pvp
     _scm.FLAG.set(bool(body.get('scene_description')))
     _pvp.BUTTON.set(bool(body.get('pov_mode')))
@@ -18251,6 +18257,9 @@ async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
     gate = await asyncio.to_thread(_webapp_chat_gate, character_id, telegram_id)
     if gate is not None:
         return gate
+    from services import uncensored_unlock as _uu_t
+    if await asyncio.to_thread(_uu_t.trial_over_for, telegram_id):   # V3.116.10: test drive 10/10
+        return web.json_response(_uu_t.trial_over_payload(), status=402)
     try:
         data = base64.b64decode(audio_b64)
     except Exception:
@@ -19264,6 +19273,11 @@ async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
         with SessionLocal() as s:
             row = s.query(_R).filter_by(user_id=uid, character_id=character_id).first()
             if voice is not None:
+                # V3.116.10: «🎭 Роль · 100 🍑» — a new character costs ROLE_CHANGE_PEACHES (back to her own is free)
+                from config import ROLE_CHANGE_PEACHES as _rcp
+                if voice and voice != ((row.persona_style if row else None) or '') and _rcp \
+                        and telegram_id not in ADMIN_TELEGRAM_IDS and not spend_peaches(telegram_id, _rcp):
+                    return {'ok': False, 'error': 'peaches', 'price': _rcp, 'balance': get_photo_credits(telegram_id)}
                 if row is None:
                     row = _R(user_id=uid, character_id=character_id, path_axis=0.0)
                     s.add(row)
@@ -19277,8 +19291,11 @@ async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
             card = {}
         own = _cv.auto_voice(character_id, card)
         cur = _cv.voice_id(style, character_id, card)
-        return {'ok': True, 'options': _cv.options(), 'current': _cv.PREFIX + cur, 'own': _cv.PREFIX + own}
-    return web.json_response(await asyncio.to_thread(_do))
+        from config import ROLE_CHANGE_PEACHES as _rcp2
+        return {'ok': True, 'options': _cv.options(), 'current': _cv.PREFIX + cur, 'own': _cv.PREFIX + own,
+                'price': 0 if telegram_id in ADMIN_TELEGRAM_IDS else _rcp2}
+    _res = await asyncio.to_thread(_do)
+    return web.json_response(_res, status=402 if _res.get('error') == 'peaches' else 200)
 
 
 async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
@@ -19470,6 +19487,42 @@ async def _webapp_api_chat_subscenario(request: web.Request) -> web.Response:
     if err:
         return web.json_response({'ok': False, 'error': err}, status=403 if err == 'consent' else 400)
     return web.json_response({'ok': True, 'sub_scenario': sub_id})
+
+
+async def _webapp_api_character_memory(request: web.Request) -> web.Response:
+    """V3.116.10: «❤️ Близость» → «🧠 Что она помнит». GET — up to 8 items (his facts + story lines);
+    POST {text} — «✍️ Добавить факт о себе»; DELETE /webapp/api/memory/{item_id}?character_id= — remove one."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    from services import memory_panel
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+    character_id = str(request.match_info.get('character_id') or request.query.get('character_id')
+                       or body.get('character_id') or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+
+    def _do():
+        uid = ensure_user(telegram_id, '')
+        if request.method == 'DELETE':
+            ok = memory_panel.delete_item(uid, character_id, request.match_info.get('item_id', ''))
+            return ({'ok': True, 'items': memory_panel.items(uid, character_id)} if ok
+                    else {'ok': False, 'error': 'not_found'})
+        if request.method == 'POST':
+            res = memory_panel.add_fact(uid, character_id, str(body.get('text') or ''))
+            if isinstance(res, str):
+                return {'ok': False, 'error': res}
+            track_event(uid, 'memory_fact_added', metadata={'character_id': character_id})
+        return {'ok': True, 'items': memory_panel.items(uid, character_id)}
+    res = await asyncio.to_thread(_do)
+    status = 200 if res.get('ok') else (404 if res.get('error') == 'not_found' else 400)
+    return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
 
 
 async def _webapp_api_chat_npc_partner(request: web.Request) -> web.Response:
@@ -24281,6 +24334,9 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
     app.router.add_post('/webapp/api/chat/npc_partner', _webapp_api_chat_npc_partner)
+    app.router.add_get('/webapp/api/characters/{character_id}/memory', _webapp_api_character_memory)
+    app.router.add_post('/webapp/api/characters/{character_id}/memory', _webapp_api_character_memory)
+    app.router.add_delete('/webapp/api/memory/{item_id}', _webapp_api_character_memory)
     app.router.add_get('/webapp/api/pov', _webapp_api_pov)
     app.router.add_post('/webapp/api/pov', _webapp_api_pov)
     app.router.add_get('/webapp/api/admin/personality', _webapp_api_admin_personality)
