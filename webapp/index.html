@@ -1939,6 +1939,10 @@
       <button type="button" class="fb hot" data-wm="circle" id="wishCircle"></button>
       <button type="button" class="fb hot" data-wm="hotcircle" id="wishSecret"></button>
     </div>
+    <div class="fanrow2" id="wishSceneRow">
+      <button type="button" class="fb" id="wishScene"></button>
+      <button type="button" class="fb hot" id="wishPov"></button>
+    </div>
   </div>
   <div class="cap-pane" id="capPaneGifts" style="display:none"></div>
   <div class="cap-pane" id="capPaneMore" style="display:none">
@@ -6116,7 +6120,7 @@ async function sendChat(retryText, eventAction, opts) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(eventAction ? Object.assign({ character_id: chatId }, eventAction) :
-        { character_id: chatId, text: text }),
+        Object.assign({ character_id: chatId, text: text }, opts.flags || {})),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 429) {
@@ -10878,6 +10882,21 @@ document.getElementById('featUndress').addEventListener('click', () => {
 document.getElementById('featDuoPhoto').addEventListener('click', () => { closeCapSheet(); openFeature('photo', true); });
 document.getElementById('featDuoUndress').addEventListener('click', () => { closeCapSheet(); requestMedia('photo', 'lingerie', { joint: true }); });
 document.getElementById('featDuoVideo').addEventListener('click', () => { closeCapSheet(); requestMedia('hotcircle', '', { joint: true }); });
+// V3.116.9: «🎬 Описать сцену» → [DETAILED_SCENE_MODE]; «👁️ POV» → a photo through his eyes, she alone in the frame
+function sendSceneWish(kind) {
+  if (!CHAT || chatBusySet.has(CHAT.id)) return;
+  closeCapSheet();
+  const ru = LANG === 'ru';
+  if (kind === 'pov') {
+    sendChat(ru ? 'Покажи себя 👁️ — кадр от моего лица' : 'Show yourself 👁️ — a shot through my eyes', null,
+      { flags: { pov_mode: true } });
+  } else {
+    sendChat(ru ? '🎬 Опиши сцену — где мы и что происходит' : '🎬 Describe the scene — where we are and what is happening', null,
+      { flags: { scene_description: true } });
+  }
+}
+document.getElementById('wishScene').addEventListener('click', () => sendSceneWish('scene'));
+document.getElementById('wishPov').addEventListener('click', () => sendSceneWish('pov'));
 // V3.41.0: the app-chat feature buttons open the feature sheet
 // (apartment / date / daily quest). V3.44.17: the direct video/circle media
 // buttons are hidden from the strip — the photo pipeline (and the bot chat)
@@ -11045,6 +11064,8 @@ function capLabels() {
   g('wishPh').textContent = '📸 ' + (ru ? 'Фото' : 'Photo') + '\n250 🍑';
   g('wishCircle').textContent = '⭕ ' + (ru ? 'Кружочек' : 'Circle') + ' · ' + peachNum(PP('circle'));
   g('wishSecret').textContent = '🤫 ' + (ru ? 'Тайное видео' : 'Secret video') + ' · ' + peachNum(PP('hot_circle'));
+  g('wishScene').textContent = '🎬 ' + (ru ? 'Описать сцену' : 'Describe the scene');
+  g('wishPov').textContent = '👁️ ' + (ru ? 'Кадр от 1-го лица (POV)' : 'First-person shot (POV)');
   g('lbFeatLevel').textContent = '❤️ ' + (ru ? 'Уровень отношений' : 'Relationship level');
 }
 function capTabSet(tab) {

@@ -198,6 +198,19 @@ def finalize(prompt: str) -> str:
                 t = t.rstrip() + '\nLOOK (overrides earlier outfit and place): ' + _look + '.'
         except Exception:
             pass
+        try:
+            # V3.116.9: «👁️ Кадр от 1-го лица (POV)» — his eyes are the camera, one woman in the frame
+            from services import pov_photo
+            _pov = pov_photo.POV.get()
+            if _pov and not t.lstrip().startswith('EDIT THE REFERENCE') and 'TWO WOMEN IN FRAME' not in t:
+                # nude only behind the private 18+ gate (PRIVATE_SCENE) or when the frame is already nude
+                from services import my_world as _mw3
+                _nude_ok = bool(_mw3.PRIVATE_SCENE.get() or re.search(r'(?i)(?<!no )(?<!not )\b(?:nude|naked|topless)\b', t.split('\nAvoid')[0]))
+                t = pov_photo.apply(t, {**_pov, 'nude': bool(_pov.get('nude')) and _nude_ok},
+                                    world_place='WORLD PLACE' in t)
+                extra_neg = (extra_neg + ', ' if extra_neg else '') + pov_photo.POV_NEGATIVE
+        except Exception:
+            pass
         if 'contorted body' not in t:
             t = t.rstrip() + '\nAvoid: ' + UNIFIED_NEGATIVE + (', ' + extra_neg if extra_neg else '') + '.'
         elif extra_neg and extra_neg not in t:

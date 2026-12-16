@@ -1,0 +1,68 @@
+"""V3.116.9: «👁️ Кадр от 1-го лица (POV)» — an intimate photo through HIS eyes, one woman in the frame.
+
+Seedream keeps the reference face and one body well, but two people in close contact come out with merged
+limbs. So every intimate POV frame is solo: the camera is his eyes, he is never drawn.
+
+``POV`` is set for one photo turn (the Fantasy button, or a photo request typed in «Без цензуры»);
+``seedream_prompt.finalize`` calls ``build_pov_image_prompt`` and adds ``POV_NEGATIVE``.
+"""
+from __future__ import annotations
+
+import contextvars
+import re
+
+POV: contextvars.ContextVar[dict | None] = contextvars.ContextVar('pov_photo', default=None)
+# the Mini App sent pov_mode: true for this turn (the Fantasy button)
+BUTTON: contextvars.ContextVar[bool] = contextvars.ContextVar('pov_button', default=False)
+# frames that are private already (main.py marks these PRIVATE_SCENE); anything else becomes 'personal' in 18+
+PRIVATE_SCENES = frozenset({'personal', 'lingerie', 'private_fashion', 'nude', 'tease', 'topless', 'shower', 'bath',
+                            'bedroom_intimate', 'morning_nude', 'changing_room'})
+
+CAMERA = ("first-person POV shot from viewer's perspective looking down at her, intimate medium close-up, "
+          "looking straight up into the camera lens with intense eye contact, solo female subject only")
+NUDE = 'completely nude, bare breasts, flushed warm skin, glistening sweat, natural body proportions'
+DRESSED = ('wearing her current outfit or delicate lace lingerie, no full nudity, '
+           'flushed warm skin, natural body proportions')
+MOOD_FACE = {
+    'aroused': 'sultry half-lidded bedroom eyes, slightly parted lips, breathy aroused expression, '
+               'warm blush on cheeks and chest',
+    'happy': 'playful affectionate smile, biting lower lip, sparkling eyes looking up at camera',
+    'offended': 'reluctant pouty lips, furrowed eyebrows, annoyed glare up at camera, flushed cheeks, '
+                'arms relaxed, the body not covered by hands',
+    'angry': 'reluctant pouty lips, furrowed eyebrows, annoyed glare up at camera, flushed cheeks, '
+             'arms relaxed, the body not covered by hands',
+    'calm': 'soft warm gaze up at the camera, relaxed lips, a faint inviting smile',
+}
+NEUTRAL_PLACE = 'a neutral intimate bedroom interior with soft warm evening light, blurred background'
+POV_NEGATIVE = ('two people, man in frame, male body, male torso, extra hands, extra limbs, merged bodies, '
+                'distorted face, missing neck, chin hidden behind chest, cropped eyes')
+# lines that would put a second person, a full-body pose or a selfie arm into the frame
+_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'FULL-BODY FRAME', 'POSE:', 'SHOT TYPE:', 'FRAMING:')
+_WITH_HIM = re.compile(r'(?i)\b(?:with (?:him|her (?:boyfriend|husband|man))|couple|two people|his (?:hand|hands|body))\b')
+
+
+def wanted(flag: bool = False, *, uncensored: bool = False, photo_request: bool = False) -> bool:
+    """The button always; a typed photo request only in «Без цензуры»."""
+    return bool(flag or (uncensored and photo_request))
+
+
+def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = '', world_place: str = '') -> str:
+    """The POV head + the base prompt without its own camera / pose lines."""
+    face = MOOD_FACE.get((mood or '').strip().lower(), MOOD_FACE['calm'])
+    head = (f'POV CAMERA (overrides every pose, selfie and framing line): {CAMERA}.\n'
+            f'EXPRESSION: {face}.\n'
+            f'BODY: {NUDE if nude else DRESSED}.\n'
+            'NO MAN IN FRAME: the viewer is the camera; no male body, hands, torso or second person anywhere.')
+    if not world_place:
+        head += f'\nPLACE: {NEUTRAL_PLACE}.'
+    lines = [l for l in (base or '').split('\n') if not l.startswith(_DROP) and not _WITH_HIM.search(l)]
+    return head + ('\n' + '\n'.join(lines) if lines else '')
+
+
+def apply(prompt: str, ctx: dict, *, world_place: bool = False) -> str:
+    """finalize() step: the prompt gets the POV head; the negative is added by the caller."""
+    if not ctx or not prompt or prompt.lstrip().startswith(('EDIT THE REFERENCE', 'POV CAMERA')):
+        return prompt
+    pos, sep, avoid = prompt.partition('\nAvoid')
+    return build_pov_image_prompt(pos, nude=bool(ctx.get('nude')), mood=str(ctx.get('mood') or ''),
+                                  world_place=world_place) + (sep + avoid if sep else '')

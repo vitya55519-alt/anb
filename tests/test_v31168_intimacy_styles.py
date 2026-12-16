@@ -54,7 +54,7 @@ def test_block_goes_right_before_his_message_and_is_wired_for_uncensored_only():
     out = ist.inject(msgs, ist.block('shy'))
     assert out[-2]['content'].startswith('INTIMACY STYLE — SHY') and out[-1]['role'] == 'user'
     assert len(ist.inject(out, ist.block('dom'))) == len(out)                # never twice
-    assert 'if _unc_on:' in CHAT and '_ist.block(_voice_pick, novel_marital, _prev)' in CHAT
+    assert 'if _unc_on:' in CHAT and '_ist.block(_voice_pick, novel_marital, _prev' in CHAT
 
 
 def test_tts_prep_cleans_stars_tags_emoji_and_quotes():

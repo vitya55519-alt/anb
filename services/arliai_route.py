@@ -387,13 +387,24 @@ def _status_of(exc: Exception) -> int:
         return 0
 
 
+def _cap() -> int:
+    """V3.116.9: a «🎬 Описать сцену» turn may take 1000 tokens (2–3 paragraphs + closed tags)."""
+    try:
+        from services import scene_mode
+        if scene_mode.ACTIVE.get():
+            return scene_mode.SCENE_MAX_TOKENS
+    except Exception:
+        pass
+    return MAX_TOKENS_CAP
+
+
 async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: list[str] | None = None,
                    thinking_off: bool = True):
     """(text, finished, raw response). One request at a time; up to 3 attempts on 429 / 503."""
     key = api_key()
     if not key:
         raise RuntimeError('Arli AI: no key')
-    kwargs = {'model': model(), 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(MAX_TOKENS_CAP, int(max_tokens or 0))),
+    kwargs = {'model': model(), 'messages': messages, 'max_tokens': max(MAX_TOKENS, min(_cap(), int(max_tokens or 0))),
               **params()}
     if thinking_off:
         kwargs['extra_body'] = dict(EXTRA_BODY)
