@@ -98,7 +98,7 @@ NEW_WORLD_LOCATION_BACKGROUNDS: dict[str, tuple[str, str, str]] = {k: v[:3] for 
 DEFAULT_LOCATION = 'havana_tavern'
 OUTDOOR = frozenset(k for k, v in LOCATIONS.items() if v[3])
 NEGATIVE = ('modern clothes, modern ship, motorboat, yacht, sunglasses, plastic, electric light, modern furniture, '
-            'asphalt, concrete, wristwatch')
+            'asphalt, concrete, wristwatch, watch, smartwatch, watch on wrist')
 OUTDOOR_NEGATIVE = 'indoor room, bedroom, ceiling, walls'
 
 # where the story is now (chat prompt): place, region lore, who the [NPC] is on this shore

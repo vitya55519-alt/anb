@@ -373,6 +373,19 @@ SCENES: dict[str, list[tuple]] = {
         ('w_hammock', '🔥', 'В гамаке при фонаре (18+)', 'In the hammock by lantern (18+)', True, 'a rope hammock under a swaying ship lantern in a warm dim cabin'),
         ('w_chest', '💎', 'На сундуке с золотом (18+)', 'On the treasure chest (18+)', True, 'sitting on an open treasure chest full of gold coins in a lantern-lit cave'),
     ],
+    # V3.116.14: «🌎 Новый Свет» — its own photo places (without them the menu fell back to the modern car/bikini/gym set)
+    'new_world_colonies': [
+        ('w_nw_tavern', '🇪🇸', 'В таверне Гаваны', 'In a Havana tavern', False, 'a 16th century Spanish colonial tavern in Havana with dark mahogany beams, rough plaster walls, wrought-iron oil lanterns, rum barrels and an arched window over the moonlit harbor'),
+        ('w_nw_veranda', '🏛️', 'На веранде асьенды', 'On the hacienda veranda', False, 'the veranda of a 16th century Spanish colonial hacienda in Cuba with terracotta tiles, carved wooden columns, tropical palms and warm dusk light'),
+        ('w_nw_deck', '⛵', 'На палубе галеона', 'On the galleon deck', False, 'the wooden deck of a 16th century sailing galleon in the Caribbean Sea with hemp ropes, billowing canvas sails and a golden sunset'),
+        ('w_nw_tortuga', '🏴‍☠️', 'Ночью в бухте Тортуги', 'Night in Tortuga bay', False, 'the 16th century pirate port of Tortuga at night with wooden piers, anchored galleons with lanterns, beach bonfires and palm trees'),
+        ('w_nw_curacao', '🇳🇱', 'На набережной Кюрасао', 'On the Curacao quay', False, 'a 17th century Dutch colonial quay in Willemstad Curacao with colorful gabled merchant houses, a stone canal and wooden schooners at sunset'),
+        ('w_nw_fire', '🪶', 'У костра на берегу Флориды', 'By a fire on the Florida shore', False, 'a wild 16th century Florida lagoon shore at dusk with Spanish moss on live oaks, palmetto huts and glowing campfire embers'),
+        ('w_nw_cabin', '🗺️', 'В каюте капитана (18+)', "In the captain's cabin (18+)", True, 'a 16th century galleon captain cabin with stern windows over the moonlit ocean, parchment sea maps, a brass compass and a hanging oil lantern'),
+        ('w_nw_netbed', '🤍', 'Под москитной сеткой (18+)', 'Under the mosquito net (18+)', True, 'a carved four-poster bed with sheer white mosquito netting in a candlelit colonial hacienda bedroom, wearing only a thin linen chemise'),
+        ('w_nw_lagoon', '🌊', 'Купание в лагуне ночью (18+)', 'Night swim in the lagoon (18+)', True, 'a secluded Caribbean lagoon at night under the moon with white sand and palm trees'),
+        ('w_nw_chaise', '🇫🇷', 'На шезлонге французской усадьбы (18+)', 'On the French mansion chaise (18+)', True, 'a velvet chaise lounge on a 17th century French plantation mansion veranda at night with sheer silk curtains in the breeze and candlelight'),
+    ],
     'zombie': [
         ('w_barricade', '🏚', 'В забаррикадированном убежище', 'In the barricaded shelter', False, 'a barricaded window in an abandoned building'),
         ('w_mall', '🛒', 'В заброшенном ТЦ', 'In the abandoned mall', False, 'an abandoned shopping mall with fallen light'),
@@ -417,7 +430,12 @@ _MODERN_SUBS: list[tuple[re.Pattern, str]] = [
     (re.compile(r'\b(?:glossy\s+)?(?:black\s+)?(?:latex|vinyl|pvc)\b', re.I), 'fitted'),
     (re.compile(r'\b(?:skinny\s+|blue\s+)?(?:jeans|denim)\b', re.I), 'garment'),
     (re.compile(r'\b(?:hoodies?|jumpsuits?|sneakers|leggings|sweatpants|tracksuit|t-shirt|yoga pants|bikini|thong|lace bra|bralette|bra|lingerie|panties|pantyhose|nylon tights)\b', re.I), 'garment'),
-    (re.compile(r'\b(?:wrist\s?watch|smartphone)\b', re.I), ''),
+    # V3.116.14: any watch is an anachronism here («an elegant watch», «a watch with a leather strap», «her watch»)
+    (re.compile(r'\bthe watch or bracelet\b', re.I), 'the bracelet'),
+    (re.compile(r'\b(?:(?:an?|the|her)\s+(?:[\w-]+\s+){0,3}?(?:wrist\s?|smart\s?)?watch|(?:wrist|smart)\s?watch)\b(?:\s+(?:with|on)\s+[^,.;\n]*)?', re.I), ''),
+    (re.compile(r'\bsmartphone\b', re.I), ''),
+    (re.compile(r'(?:,\s*){2,}'), ', '),
+    (re.compile(r'(^|:)\s*,\s*'), r'\1 '),
 ]
 _DROP_LINES = ('WARDROBE:', 'HAIRSTYLE:', 'UNDER-CLOTHING REALISM:', 'STYLING DETAILS:',
                'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'Location:')

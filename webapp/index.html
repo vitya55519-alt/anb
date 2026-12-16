@@ -4246,6 +4246,10 @@ function renderWorldWardrobe() {
   });
 }
 function renderWardrobe() {
+  // V3.116.14: «🏠 Дом» (modern room styles) is hidden inside a world — the world has its own places
+  const _rt = document.getElementById('wdTabRoom');
+  if (_rt) _rt.style.display = worldOn() ? 'none' : '';
+  if (worldOn() && WD_TAB === 'room') WD_TAB = 'wear';
   if (WD_TAB === 'room') { renderHome(); return; }
   if (worldOn() && (WORLD.wardrobe || []).length) { renderWorldWardrobe(); return; }
   document.getElementById('wdMoodV').textContent = WD.mood_label + ' · ' + WD.mood;
@@ -4786,7 +4790,7 @@ async function unlockDraft(id, btn) {
   }
 }
 
-// V3.156.0: «📸 Открыть живое фото» — 400 🍑 и её кадр из той же локации.
+// V3.156.0: «📸 Открыть живое фото» — 200 🍑 (V3.116.14, было 400) и её кадр из той же локации.
 // Генерация идёт десятки секунд: тарелка ждёт, disabled-кнопка не даёт нажать
 // дважды, 402 открывает покупку персиков и повторяет тап.
 async function unlockLive(id, btn) {

@@ -957,9 +957,9 @@ def push_rail_on(name: str) -> bool:
 # V3.156.0: owner ТЗ (Фогель) — «Живые ситуации» + спон-фото. Her day keeps the
 # life-event rail, but now and then the moment ends on a photo she is about to
 # send from where she actually is. The picture is rendered ONLY after he pays:
-# 400 🍑 ≈ 40 ₽, the same unit as everywhere else (4 = 400 🍑). Owner override
+# V3.116.14: owner cut it to 200 🍑 (2 = 200 🍑); was 400 🍑. Earlier owner override
 # of the ТЗ figure (the paper said 100 🍑): «спон фото за 400 персиков».
-LIVE_SITUATION_PEACH_COST = max(1, int(float(os.getenv("LIVE_SITUATION_PEACH_COST", "4")) * PEACH_SCALE))
+LIVE_SITUATION_PEACH_COST = max(1, int(float(os.getenv("LIVE_SITUATION_PEACH_COST", "2")) * PEACH_SCALE))
 LIVE_SITUATIONS_ENABLED = os.getenv("LIVE_SITUATIONS_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
 # Teasers per pair per day, and the closeness from which she dares to offer a
 # live photo at all (below that he would get a striptease from a stranger).

@@ -115,10 +115,11 @@ def _message_row(message_id: int) -> Message:
 
 # ── цена и хранение ────────────────────────────────────────────────────────
 
-def test_the_owner_made_the_sponsor_photo_cost_400_peaches():
+def test_the_owner_made_the_sponsor_photo_cost_200_peaches():
+    # V3.116.14: владелец снизил цену живого фото 400 → 200 🍑.
     # ТЗ писал 100 🍑, владелец поправил: «спон фото за 400 персиков».
-    assert LIVE_SITUATION_PEACH_COST == 400
-    assert lss.price() == 400
+    assert LIVE_SITUATION_PEACH_COST == 200
+    assert lss.price() == 200
 
 
 def test_the_paid_scene_has_its_own_column_not_the_message_body():
@@ -240,14 +241,14 @@ def test_push_leaves_the_row_and_only_the_price_on_the_surface(monkeypatch):
     tid, uid = _pair()
     _fake_llm(monkeypatch)
     offer = asyncio.run(lss.push(tid, CID, 'day', uid=uid))
-    assert offer['price'] == 400 and offer['id']
+    assert offer['price'] == 200 and offer['id']
     row = _message_row(offer['id'])
     assert row.image_prompt.startswith('mall fitting room')
     # история приложения: только id, цена и «заплачено/нет»
     from services import webapp_service
     history = webapp_service.api_chat_history(uid, CID, 10)
     entry = [h for h in history if h['id'] == offer['id']][0]
-    assert entry['live'] == {'paid': False, 'price': 400}
+    assert entry['live'] == {'paid': False, 'price': 200}
     assert 'fitting room' not in json.dumps(history, ensure_ascii=False)
 
 
@@ -314,11 +315,11 @@ def test_the_picture_is_drawn_only_after_the_peaches_are_spent(monkeypatch):
     mid = _teaser_row(tid, uid, monkeypatch)
     render = _fake_render(monkeypatch)
     res = asyncio.run(lss.unlock_photo(tid, CID, mid, uid))
-    assert res['ok'] and res['price'] == 400
+    assert res['ok'] and res['price'] == 200
     assert res['photo_url'].startswith('/webapp/media/')
     assert render.calls and render.calls[0][0] == CID
     assert 'LOCATION LOCK' in render.calls[0][1]
-    assert res['left'] == 1000 - 400
+    assert res['left'] == 1000 - 200
     photo = [m for m in SessionLocal().query(Message).filter(
         Message.user_id == uid, Message.media_kind == 'photo').all()]
     assert photo[0].content == 'Только удали потом, ладно? 🤫'
@@ -338,7 +339,7 @@ def test_a_locked_plate_never_leaks_the_scene_into_the_history(monkeypatch):
 
 
 def test_two_taps_of_the_same_plate_pay_once(monkeypatch):
-    tid, uid = _pair(peaches=400)
+    tid, uid = _pair(peaches=200)
     mid = _teaser_row(tid, uid, monkeypatch)
     _fake_render(monkeypatch)
     first = asyncio.run(lss.unlock_photo(tid, CID, mid, uid))
@@ -349,15 +350,15 @@ def test_two_taps_of_the_same_plate_pay_once(monkeypatch):
 
 
 def test_without_bought_peaches_nothing_is_claimed(monkeypatch):
-    tid, uid = _pair(peaches=399)
+    tid, uid = _pair(peaches=199)
     monkeypatch.setattr(lss, 'ADMIN_TELEGRAM_IDS', set())
     mid = _teaser_row(tid, uid, monkeypatch)
     _fake_render(monkeypatch)
     res = asyncio.run(lss.unlock_photo(tid, CID, mid, uid))
-    assert res == {'ok': False, 'error': 'insufficient_peaches', 'cost': 400}
+    assert res == {'ok': False, 'error': 'insufficient_peaches', 'cost': 200}
     assert not _message_row(mid).image_unlocked
     from services.payments import get_paid_peaches
-    assert get_paid_peaches(tid) == 399
+    assert get_paid_peaches(tid) == 199
 
 
 def test_bonus_peaches_do_not_buy_a_real_render(monkeypatch):
@@ -378,7 +379,7 @@ def test_a_failed_frame_goes_back_and_refunds(monkeypatch):
     mid = _teaser_row(tid, uid, monkeypatch)
     _fake_render(monkeypatch, data=None)
     res = asyncio.run(lss.unlock_photo(tid, CID, mid, uid))
-    assert res == {'ok': False, 'error': 'render_failed', 'cost': 400}
+    assert res == {'ok': False, 'error': 'render_failed', 'cost': 200}
     assert get_paid_peaches(tid) == 1000          # деньги вернулись
     assert not _message_row(mid).image_unlocked   # тарелка осталась
     with SessionLocal() as s:

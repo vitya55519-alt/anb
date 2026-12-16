@@ -390,6 +390,14 @@ def can_fire(telegram_id: int, character_id: str, when: str) -> bool:
             return False
     except Exception:
         logger.debug('live situation level read failed user=%s', telegram_id)
+    # V3.116.14: в «Моём мире» (Новый Свет, Средневековье…) нет маршруток и лифтов —
+    # современная «живая ситуация» ломает эпоху, поэтому там она не стреляет.
+    try:
+        from services import my_world
+        if my_world.get_world(int(telegram_id), character_id):
+            return False
+    except Exception:
+        logger.debug('live situation world read failed user=%s', telegram_id)
     # Живая 18+ сцена: её нельзя перебивать рекламой фото из коридора.
     try:
         from services import fetish_mode
@@ -460,6 +468,12 @@ def directive_for(telegram_id: int, character_id: str) -> str:
     """Памятка промпту, пока её живая локация не остыла: фото должно быть из
     того же места, где она сказала, что стоит."""
     day_cut = _now() - dt.timedelta(hours=HOLD_HOURS)
+    try:   # V3.116.14: inside a world the modern «live» place must not leak into the chat
+        from services import my_world
+        if my_world.get_world(int(telegram_id), character_id):
+            return ''
+    except Exception:
+        pass
     try:
         from services.user_service import ensure_user
         uid = int(ensure_user(int(telegram_id), ''))
