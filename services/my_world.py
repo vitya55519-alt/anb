@@ -62,7 +62,9 @@ MEDIEVAL_LOCATION_BACKGROUNDS: dict[str, tuple[str, str, str]] = {
               'silver goblets on oak table, golden candelabrum light'),
 }
 MEDIEVAL_DEFAULT_LOCATION = 'tavern'
-OUTDOOR_LOCATIONS = frozenset({'forest_stream'})
+from services import new_world as _nw   # V3.116.11: «Новый Свет» — nine places, regional costumes
+OUTDOOR_LOCATIONS = frozenset({'forest_stream'}) | _nw.OUTDOOR
+NEW_WORLD_LOCATION_BACKGROUNDS = _nw.NEW_WORLD_LOCATION_BACKGROUNDS
 # where the chat story is (Russian, for the chat prompt)
 MEDIEVAL_LOCATION_STORY = {
     'tavern': 'the upper room of a roadside tavern: oak tables, ale, the hearth, travellers downstairs',
@@ -100,7 +102,7 @@ def medieval_outfit(level: int, private: bool) -> str:
     return MEDIEVAL_LEVEL_OUTFITS[medieval_outfit_step(level, private) - 1]
 
 
-_INDOOR_WORDS = re.compile(r'\b(?:indoors?|interior|bedroom|ceiling|in (?:the|her) (?:room|flat|apartment))\b,?\s*', re.I)
+_INDOOR_WORDS = re.compile(r'\b(?:indoors?|interior|bedroom|ceiling|walls|in (?:the|her) (?:room|flat|apartment)|room)\b,?\s*', re.I)
 
 
 def strip_indoor(prompt: str) -> str:
@@ -114,12 +116,24 @@ def strip_indoor(prompt: str) -> str:
     return '\n'.join(out)
 
 
+# world id -> (places, default place); V3.116.11: «Новый Свет» joins the medieval world
+PLACE_WORLDS: dict[str, tuple[dict, str]] = {
+    'medieval': (MEDIEVAL_LOCATION_BACKGROUNDS, MEDIEVAL_DEFAULT_LOCATION),
+    _nw.WORLD_ID: (_nw.NEW_WORLD_LOCATION_BACKGROUNDS, _nw.DEFAULT_LOCATION),
+}
+
+
+def is_place_key(key: str) -> bool:
+    return any(key in places for places, _d in PLACE_WORLDS.values())
+
+
 def location_key(world: dict | None) -> str:
-    """The saved place of a medieval world ('' elsewhere)."""
-    if not world or world.get('world_id') != 'medieval':
+    """The saved place of a world with fixed places (medieval, New World); '' elsewhere."""
+    if not world or world.get('world_id') not in PLACE_WORLDS:
         return ''
+    places, default = PLACE_WORLDS[world['world_id']]
     k = world.get('location_key') or ''
-    return k if k in MEDIEVAL_LOCATION_BACKGROUNDS else MEDIEVAL_DEFAULT_LOCATION
+    return k if k in places else default
 # V3.102.0: the Ottoman world photo look and its hard anti-modern filter
 OTTOMAN_POSITIVE = ('authentic Ottoman Empire 16th-century palace aesthetic, ornate gold headpiece (diadem) with emeralds and '
                     'rubies, layered gold necklaces, gold belly chains, intricate gold bracelets, kohl-rimmed eyes, rich silk '
@@ -293,6 +307,7 @@ WORLDS: dict[str, dict] = {
         'intro_ru': 'Масляные лампы дрожат за шёлковым балдахином, пахнет розовой водой. Я опускаю глаза и улыбаюсь: «Повелитель, ты наконец пришёл в мои покои…»',
         'intro_en': 'Oil lamps tremble behind the silk canopy, the air smells of rose water. I lower my eyes: "My sultan, you came to my chambers at last..."',
     },
+    _nw.WORLD_ID: _nw.WORLD,
     'custom': {
         'emoji': '✍️', 'ru': 'Свой мир', 'en': 'Custom World', 'historical': False, 'dark': False,
         'setting': '', 'outfits': [], 'locations': [], 'buttons': [],
@@ -311,6 +326,7 @@ CHAPTERS: dict[str, list[tuple]] = {
         (90, 'Блокпост', 'The Checkpoint', 'an empty military checkpoint, a map and the last bridge; he decides if they cross'),
         (125, 'Ферма', 'The Farm', 'a quiet farmhouse beyond the city, the first calm night, «а если мы останемся тут навсегда»'),
     ],
+    _nw.WORLD_ID: list(_nw.CHAPTERS),
 }
 
 
@@ -348,7 +364,8 @@ def chapter_line(world: dict) -> str:
     return line
 
 
-PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'ottoman', 'custom']
+PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie', 'japan', 'ottoman',
+                'custom']
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
     'ru': ['Викторианская эпоха', 'Османская империя', 'Открытие Америки', 'Древний Рим', 'Викинги'],
@@ -409,8 +426,9 @@ def _view(row) -> dict | None:
         'quick_buttons': list(cfg.get('quick_buttons') or []),
         'custom_scenes': list(cfg.get('custom_scenes') or []) if custom else [],
         'hairstyle': str(cfg.get('custom_hairstyle_en') or '') if custom else '',
-        'location_key': (str(cfg.get('current_location') or MEDIEVAL_DEFAULT_LOCATION)
-                         if row.world_id == 'medieval' else ''),
+        'location_key': (str(cfg.get('current_location') or PLACE_WORLDS[row.world_id][1])
+                         if row.world_id in PLACE_WORLDS else ''),
+        'unlocked_outfits': [str(x) for x in (cfg.get('unlocked_outfits') or [])][:20],
         'msg_count': int(row.msg_count or 0),
         'started_at': row.started_at,
     }
@@ -489,8 +507,9 @@ def intro_text(world_id: str, lang: str = 'ru') -> str:
 
 
 def set_location(telegram_id, character_ids, key: str) -> bool:
-    """V3.116.6: save the picked medieval place for the pair (a Duo's two girls share it)."""
-    if key not in MEDIEVAL_LOCATION_BACKGROUNDS:
+    """V3.116.6: save the picked place for the pair (a Duo's two girls share it). V3.116.11: in «Новый Свет» the first
+    visit to Curacao / the French mansion / Florida also opens that shore's costume for good."""
+    if not is_place_key(key):
         return False
     tg = str(int(telegram_id))
     ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
@@ -500,10 +519,13 @@ def set_location(telegram_id, character_ids, key: str) -> bool:
             for cid in ids:
                 row = s.execute(select(UserWorld).where(
                     UserWorld.telegram_id == tg, UserWorld.character_id == cid)).scalar_one_or_none()
-                if row is None or row.world_id != 'medieval':
+                if row is None or row.world_id not in PLACE_WORLDS or key not in PLACE_WORLDS[row.world_id][0]:
                     continue
                 cfg = _cfg(row)
                 cfg['current_location'] = key
+                _reg = _nw.regional_unlock(key) if row.world_id == _nw.WORLD_ID else ''
+                if _reg and _reg not in (cfg.get('unlocked_outfits') or []):
+                    cfg['unlocked_outfits'] = list(cfg.get('unlocked_outfits') or []) + [_reg]
                 row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
                 row.updated_at = datetime.utcnow()
                 done = True
@@ -514,12 +536,40 @@ def set_location(telegram_id, character_ids, key: str) -> bool:
     return done
 
 
+def unlock_outfit(telegram_id, character_ids, outfit_id: str) -> bool:
+    """V3.116.11: a bought «Новый Свет» look stays in the pair's collection for good (a Duo's two girls share it)."""
+    if outfit_id not in _nw.BY_ID:
+        return False
+    tg = str(int(telegram_id))
+    ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
+    done = False
+    try:
+        with SessionLocal() as s:
+            for cid in ids:
+                row = s.execute(select(UserWorld).where(
+                    UserWorld.telegram_id == tg, UserWorld.character_id == cid)).scalar_one_or_none()
+                if row is None or row.world_id != _nw.WORLD_ID:
+                    continue
+                cfg = _cfg(row)
+                have = list(cfg.get('unlocked_outfits') or [])
+                if outfit_id not in have:
+                    cfg['unlocked_outfits'] = have + [outfit_id]
+                    row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+                    row.updated_at = datetime.utcnow()
+                done = True
+            s.commit()
+    except Exception:
+        _log.warning('my_world unlock_outfit failed', exc_info=True)
+        return False
+    return done
+
+
 def location_buttons(world: dict, lang: str = 'ru') -> list[dict]:
     """2-3 quick location buttons: the preset's own, or the custom config's quick_buttons."""
-    if world.get('world_id') == 'medieval':   # V3.116.6: six fixed places, the saved one is marked
+    if world.get('world_id') in PLACE_WORLDS:   # V3.116.6: fixed places, the saved one is marked
         cur = location_key(world)
         return [{'key': k, 'label': ru if lang != 'en' else en, 'prompt': bg, 'active': k == cur}
-                for k, (ru, en, bg) in MEDIEVAL_LOCATION_BACKGROUNDS.items()]
+                for k, (ru, en, bg) in PLACE_WORLDS[world['world_id']][0].items()]
     if world['world_id'] == 'custom':
         locs = world.get('locations') or []
         out = []
@@ -555,7 +605,9 @@ def prompt_block(world: dict) -> str:
         parts.append(preset['safety'])
     if chapter_line(world):
         parts.append(chapter_line(world))
-    if location_key(world):
+    if world.get('world_id') == _nw.WORLD_ID:   # V3.116.11: the shore's lore and who the [NPC] is there
+        parts.append(_nw.prompt_lines(world))
+    elif location_key(world):
         parts.append(f'CURRENT PLACE (he picked it in the world bar): {MEDIEVAL_LOCATION_STORY[location_key(world)]}. '
                      'The scene happens here until he moves it; describe only this place and its era-true objects.')
     parts.append(WORLD_EXPLICIT_RULE)
@@ -741,6 +793,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
             outfit = ov['outfit']
         elif world['world_id'] == 'medieval':   # V3.116.6: five looks by level, nude only in a private frame
             outfit = medieval_outfit(world.get('level') or 1, bool(PRIVATE_SCENE.get()))
+        elif world['world_id'] == _nw.WORLD_ID:   # V3.116.11: owned looks by level, the shore's costume on its shore
+            outfit = _nw.photo_outfit(world, bool(PRIVATE_SCENE.get()))
         elif not PRIVATE_SCENE.get() and _w.OUTFIT_TIERS.get(world['world_id']):
             # dressed scene: the look follows the relationship level (3 tiers) and never repeats the last one
             outfit = _w.pick_tier_outfit(world['world_id'], world.get('level') or 1, world.get('_user_key'))
@@ -763,7 +817,7 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         if ov.get('location'):
             pos.append('LOCATION: ' + ov['location'] + '.')
         elif location_key(world):   # V3.116.6: the place he picked in the world bar is the background of every photo
-            pos.append('LOCATION: ' + MEDIEVAL_LOCATION_BACKGROUNDS[location_key(world)][2] + '.')
+            pos.append('LOCATION: ' + PLACE_WORLDS[world['world_id']][0][location_key(world)][2] + '.')
         elif world.get('locations') or _w.SCENES.get(world.get('world_id') or ''):
             # V3.107.0: the world's scene places join the pool, private ones only for a private frame
             _priv = bool(PRIVATE_SCENE.get())
@@ -781,6 +835,10 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         neg.append(MEDIEVAL_MODERN_NEGATIVE)
         if location_key(world) in OUTDOOR_LOCATIONS and not edit:
             neg.append('indoor room, bedroom, ceiling, walls')
+    if world.get('world_id') == _nw.WORLD_ID:
+        neg.append(_nw.NEGATIVE)
+        if location_key(world) in _nw.OUTDOOR and not edit:
+            neg.append(_nw.OUTDOOR_NEGATIVE)
     if world.get('dark'):
         neg.append(DARK_NEGATIVE)
     if world.get('world_id') == 'ottoman':

@@ -19063,20 +19063,31 @@ async def _webapp_api_world_outfit(request: web.Request) -> web.Response:
     item = next((x for x in my_world_wear.wardrobe_items(w) if x['id'] == outfit_id), None)
     if not item:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
-    if item.get('locked'):
+    if item.get('locked') and not item.get('buy'):
         return web.json_response({'ok': False, 'error': 'chapter_locked', 'chapter': item.get('chapter')}, status=403)
+    if item.get('private') and not item.get('buy'):   # V3.116.11: a nude look shows only in a private 18+ frame
+        return web.json_response({'ok': False, 'error': 'private_only'}, status=403)
     price = int(item['price'])
     admin = telegram_id in ADMIN_TELEGRAM_IDS
     if not admin and not await asyncio.to_thread(spend_peaches, telegram_id, price):
         return web.json_response({'ok': False, 'error': 'insufficient_peaches', 'cost': price}, status=402)
+    refund = price
+    if item.get('buy'):   # V3.116.11: «Новый Свет» — the look is bought for good; the try-on photo is a bonus
+        _ids = [character_id] + ([str(body.get('guest_id'))[:64]] if body.get('guest_id') else [])
+        await asyncio.to_thread(my_world.unlock_outfit, telegram_id, _ids, outfit_id)
+        refund = 0
+        if item.get('private'):   # the gold-and-lace look is nude: it is kept, the photo waits for a private 18+ frame
+            return web.json_response({'ok': True, 'unlocked': item['name'], 'photo_pending': False,
+                                      'wardrobe': my_world_wear.wardrobe_items(
+                                          await asyncio.to_thread(my_world.get_world, telegram_id, character_id))})
     uid = await asyncio.to_thread(ensure_user, telegram_id)
     try:
         track_event(uid, 'world_outfit_buy', character_id=character_id,
                     metadata={'world': w['world_id'], 'outfit': outfit_id, 'price': 0 if admin else price})
     except Exception:
         pass
-    _spawn_background(_deliver_world_outfit_photo(telegram_id, character_id, uid, item['name'], item['prompt'], price))
-    return web.json_response({'ok': True, 'photo_pending': True,
+    _spawn_background(_deliver_world_outfit_photo(telegram_id, character_id, uid, item['name'], item['prompt'], refund))
+    return web.json_response({'ok': True, 'photo_pending': True, 'unlocked': item['name'] if item.get('buy') else '',
                               'credits': await asyncio.to_thread(get_photo_credits, telegram_id)})
 
 
@@ -19114,12 +19125,18 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     if body.get('action') == 'location':   # V3.116.6: a place in the medieval world bar is saved for the pair
         key = str(body.get('location', ''))[:32]
         ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
-        if not character_id or key not in my_world.MEDIEVAL_LOCATION_BACKGROUNDS:
+        if not character_id or not my_world.is_place_key(key):
             return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+        _w0 = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+        _had = set((_w0 or {}).get('unlocked_outfits') or [])
         ok = await asyncio.to_thread(my_world.set_location, telegram_id, ids, key)
         w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id) if ok else None
+        # V3.116.11: «Новый Свет» — the first visit to a shore opens its costume; the app shows a toast
+        _new = [x for x in ((w or {}).get('unlocked_outfits') or []) if x not in _had]
+        _names = [r['name'] for r in my_world_wear.wardrobe_items(w, lang) if r['id'] in _new] if w else []
         return web.json_response({'ok': bool(ok), 'location': key,
-                                  'buttons': my_world.location_buttons(w, lang) if w else []})
+                                  'buttons': my_world.location_buttons(w, lang) if w else [],
+                                  'unlocked': _names, 'wardrobe': my_world_wear.wardrobe_items(w, lang) if w else []})
     world_id = str(body.get('world_id', '') or 'default')
     if not character_id or (world_id != 'default' and world_id not in my_world.WORLDS):
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)

@@ -4218,13 +4218,15 @@ function renderWorldWardrobe() {
   document.getElementById('wdTabRoom').classList.toggle('on', false);
   const items = WORLD.wardrobe || [];
   document.getElementById('wdList').innerHTML = '<div class="featlist">' + items.map(it => '<button type="button" class="plotitem" data-wo="' + esc(it.id) + '"' + (it.locked ? ' style="opacity:.5"' : '') + '>'
-    + '<span class="pe">' + (it.locked ? '\ud83d\udd12' : esc(it.emoji)) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + esc(String(it.price)) + ' \ud83c\udf51</div>'
+    + '<span class="pe">' + (it.locked ? '\ud83d\udd12' : esc(it.emoji)) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + (it.buy ? (LANG === 'ru' ? '\ud83d\udd13 открыть ' : '\ud83d\udd13 unlock ') : '') + esc(String(it.price)) + ' \ud83c\udf51</div>'
     + (it.locked && it.unlock ? '<div class="ps">' + esc(it.unlock) + '</div>' : '') + '</span></button>').join('') + '</div>';
   document.getElementById('wdAct').innerHTML = '<div class="cap-sub">' + esc(L.wd_pick) + '</div>';
   document.querySelectorAll('#wdList [data-wo]').forEach(b => b.onclick = async () => {
     const it = items.find(x => x.id === b.dataset.wo);
     if (!it || !CHAT) return;
-    if (it.locked) { toast(it.unlock || L.reply_err); return; }
+    if (it.locked && !it.buy) { toast(it.unlock || L.reply_err); return; }
+    // V3.116.11: a nude «Новый Свет» look she owns shows only in a private 18+ frame
+    if (it.owned && it.private) { toast(LANG === 'ru' ? 'Этот образ — только в приватных 18+ кадрах' : 'This look is for private 18+ frames only'); return; }
     document.querySelectorAll('#wdList [data-wo]').forEach(x => x.disabled = true);
     try {
       const r = await fetch('/webapp/api/world/outfit?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
@@ -4232,6 +4234,9 @@ function renderWorldWardrobe() {
       const j = await r.json().catch(() => ({}));
       if (r.status === 402) { toast(needPeaches(j.cost || it.price)); quickBuy('peaches'); return; }
       if (!j.ok) { toast(L.reply_err); return; }
+      if (j.wardrobe) WORLD.wardrobe = j.wardrobe;
+      if (j.unlocked) toast((LANG === 'ru' ? '\ud83d\udd13 Открыто навсегда: ' : '\ud83d\udd13 Yours for good: ') + j.unlocked);
+      if (j.photo_pending === false) { if (typeof loadMe === 'function') loadMe(); renderWorldWardrobe(); return; }
       document.getElementById('wdSheet').style.display = 'none';
       celebrate(['\ud83d\udc57', '\ud83d\udc97', '\u2728']);
       if (typeof loadMe === 'function') loadMe();
@@ -11194,9 +11199,16 @@ function applyWorldBar(w) {
       btns.forEach(x => { x.active = x.key === b.key; });
       q.querySelectorAll('[data-wq]').forEach(x => x.classList.toggle('on', !!btns[+x.dataset.wq].active));
       try {
-        await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const lr = await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'location', character_id: CHAT.id,
             guest_id: (CHAT.guest && CHAT.guest.id) ? CHAT.guest.id : '', location: b.key }) });
+        const lj = await lr.json().catch(() => ({}));
+        // V3.116.11: «Новый Свет» — the first visit to a shore opens its costume for good
+        if (lj.wardrobe && WORLD) WORLD.wardrobe = lj.wardrobe;
+        if (lj.unlocked && lj.unlocked.length) {
+          celebrate(['\ud83d\udc57', '\ud83c\udf34', '\u2728']);
+          toast((LANG === 'ru' ? '\ud83d\udc57 Новый наряд в гардеробе: ' : '\ud83d\udc57 New outfit in the wardrobe: ') + lj.unlocked.join(', '));
+        }
       } catch (e) {}
     }
     sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : 'Let us go: ') + b.label);

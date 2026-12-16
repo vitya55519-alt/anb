@@ -458,6 +458,9 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
         return []
     wid = world.get('world_id')
     rows = []
+    if wid == 'new_world_colonies':   # V3.116.11: 5 era looks + 3 shore costumes, owned for good
+        from services import new_world
+        return new_world.wardrobe_rows(world, lang)
     if wid == 'custom':
         for i, o in enumerate((world.get('outfits') or [])[:10]):
             rows.append({'id': f'w{i}', 'emoji': '👗', 'name': str(o)[:40].capitalize(), 'price': CUSTOM_PRICES[i], 'prompt': str(o)})
