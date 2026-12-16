@@ -6117,7 +6117,7 @@ async def handle_card_photo(message: types.Message):
     if not rel:
         await message.answer('❌ Внутренняя ошибка: персонаж не найден.')
         return
-    folder = ROOT / 'data' / rel[0] / rel[1]
+    folder = Path(__file__).resolve().parent / 'data' / rel[0] / rel[1]
     folder.mkdir(parents=True, exist_ok=True)
     # Get the largest photo resolution
     photo = message.photo[-1]
@@ -16304,7 +16304,7 @@ def _schedule_sleep_hook_push(telegram_id: int, uid: int, character_id: str, tex
             with SessionLocal() as s:
                 opened = s.scalar(_sel(_PE.id).where(
                     _PE.user_id == uid, _PE.event_name == 'webapp_opened',
-                    _PE.created_at > datetime.utcnow() - _td(minutes=10)).limit(1))
+                    _PE.created_at > dt.datetime.utcnow() - _td(minutes=10)).limit(1))
             if opened or not PUBLIC_BASE_URL:
                 return
             import httpx
