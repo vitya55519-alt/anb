@@ -3612,6 +3612,38 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         await message.answer('Озвучка в тестовом режиме ' + ('включена: голосовое приходит следом за текстом.'
                                                              if on else 'выключена: только текст.'))
         return
+    # V3.116.15: MiniMax in the Arli manner — its model, the style anchor and a side-by-side check
+    _sub = arg.lower().split()[0] if arg else ''
+    if _sub in ('mm', 'minimax', 'минимакс'):
+        from services import minimax_style as _mms
+        from config import MINIMAX_DIALOGUE_MODEL as _mm_cfg
+        name = arg.split(None, 1)[1].strip() if len(arg.split(None, 1)) > 1 else ''
+        if not name:
+            await message.answer(
+                f'Модель диалогов MiniMax: {_mms.dialogue_model() or _mm_cfg} '
+                f'({"выбрана тобой" if _mms.dialogue_model() else "из настроек"}).\n'
+                'Сменить: /testmode mm m3 | m4 | m4hs | flash | deepseek\nВернуть: /testmode mm reset\n'
+                'Сравнить все на твоём последнем ходе: /testmode compare')
+            return
+        try:
+            saved = await asyncio.to_thread(_mms.set_dialogue_model, name)
+        except ValueError:
+            await message.answer('Не знаю такую модель. Есть: ' + ', '.join(_mms.KNOWN_MODELS))
+            return
+        await message.answer(f'Диалоги MiniMax теперь на {saved or _mm_cfg}. Если модель не ответит, '
+                             f'повтор уйдёт на {_mm_cfg}.')
+        return
+    if _sub in ('style', 'стиль'):
+        from services import minimax_style as _mms
+        on = await asyncio.to_thread(_mms.toggle)
+        await message.answer('Образцы стиля Arli для MiniMax ' + ('включены.' if on else 'выключены.'))
+        return
+    if _sub in ('compare', 'сравни', 'сравнение'):
+        from services import minimax_style as _mms
+        await message.answer('Гоню твой последний ход через все модели, это займёт до минуты…')
+        for part in await _mms.compare(message.from_user.id):
+            await message.answer(part[:4000])
+        return
     if arg:
         await asyncio.to_thread(_ar.save_key, arg)
         try:

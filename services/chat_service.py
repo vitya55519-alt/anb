@@ -1861,6 +1861,24 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             token_budget = 320
     except Exception:
         _logger.warning('pov mode failed user=%s', user_id, exc_info=True)
+    # V3.116.15: MiniMax answers in the Arli manner — the turn's mode for the style anchor (llm_provider_service
+    # adds it on the MiniMax branch only); the owner's last prompt is kept for /testmode compare
+    try:
+        from services import minimax_style as _mms
+        from services.intimacy_style import TABOO_STATUSES as _taboo_st
+        if duo_chat or foreign or _as_girl or _scene_turn or behavior_kind.startswith('task'):
+            _mms_mode = ''
+        elif _unc_on:
+            _mms_mode = 'hot'
+        elif (_rb_adult and adaptation_level >= 3) or (not _romance and _adult_ok(user_id)):
+            _mms_mode = 'romance'
+        else:
+            _mms_mode = 'talk'
+        _mms.set_turn(_mms_mode, taboo=(novel_marital or '') in _taboo_st, world=bool(_world_on))
+        if _is_admin(user_id):
+            _mms.remember(user_id, messages, mode=_mms_mode, max_tokens=token_budget, stop=stops)
+    except Exception:
+        _logger.debug('minimax style turn failed user=%s', user_id, exc_info=True)
     prompt_budget.log_breakdown(messages, 'dialogue')
     r = await _gen(messages, max_tokens=token_budget, temperature=DIALOGUE_TEMPERATURE, purpose='dialogue', stop=stops)
     _npcs = []
