@@ -35,9 +35,18 @@ MOOD_FACE = {
 }
 NEUTRAL_PLACE = 'a neutral intimate bedroom interior with soft warm evening light, blurred background'
 POV_NEGATIVE = ('two people, man in frame, male body, male torso, extra hands, extra limbs, merged bodies, '
-                'distorted face, missing neck, chin hidden behind chest, cropped eyes')
+                'distorted face, missing neck, chin hidden behind chest, cropped eyes, '
+                # V3.116.14: the kneeling POV came out as a selfie — an arm stretched to the lens on top of two hands on the thighs
+                'selfie, selfie arm, arm extended toward the camera, outstretched arm reaching to the lens, holding a phone, '
+                'third arm, three arms, three hands')
+# V3.116.14: the viewer holds the camera — without this line the engine drew her own selfie arm as a third arm
+ARMS = ('ARMS: exactly two arms and two hands, both attached to her shoulders and placed only where the pose says; '
+        'NOT a selfie — neither arm reaches toward the camera, she holds nothing up to the lens, the viewer holds the camera.')
 # lines that would put a second person, a full-body pose or a selfie arm into the frame
-_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'FULL-BODY FRAME', 'POSE:', 'SHOT TYPE:', 'FRAMING:')
+_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'FULL-BODY FRAME', 'POSE:', 'SHOT TYPE:', 'FRAMING:',
+         # V3.116.14: a second hand gesture / a raised arm fights the POV pose and turns into a third arm
+         'POSE AND EMOTION', 'HANDS: both hands are fully inside the frame')
+_HAND_BUSY = re.compile(r'(?i)[;,]?\s*her hands are busy[^.\n]*')
 _WITH_HIM = re.compile(r'(?i)\b(?:with (?:him|her (?:boyfriend|husband|man))|couple|two people|his (?:hand|hands|body))\b')
 
 
@@ -62,10 +71,11 @@ def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = ''
     head = (f'POV CAMERA (overrides every pose, selfie and framing line): {camera}.\n'
             f'EXPRESSION: {face}.\n'
             f'BODY: {body}.\n'
-            'NO MAN IN FRAME: the viewer is the camera; no male body, hands, torso or second person anywhere.')
+            'NO MAN IN FRAME: the viewer is the camera; no male body, hands, torso or second person anywhere.\n'
+            + ARMS)
     if not world_place:
         head += f"\nPLACE: {scene.get('place') or NEUTRAL_PLACE}."
-    lines = [l for l in (base or '').split('\n') if not l.startswith(_DROP) and not _WITH_HIM.search(l)]
+    lines = [_HAND_BUSY.sub('', l) for l in (base or '').split('\n') if not l.startswith(_DROP) and not _WITH_HIM.search(l)]
     return head + ('\n' + '\n'.join(lines) if lines else '')
 
 
