@@ -48,6 +48,8 @@ class User(Base):
     streak_freeze_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # V3.169: «Без цензуры» bought once (Stars or Platega); Premium has it without this
     uncensored_unlocked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # V3.116.10: «Без цензуры 18+» test drive — messages spent in the mode without the unlock / Premium (max 10)
+    uncensored_trial_used: Mapped[int | None] = mapped_column(Integer, default=0, nullable=True)
     # V3.168 (блок 5/10): when her day first reached him (set once, by new_user_first_event)
     first_life_event_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     streak_reward_day: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

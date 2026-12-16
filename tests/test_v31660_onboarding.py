@@ -153,15 +153,15 @@ def test_vertical_cards_scenario_chips_and_standard_paid_flow():
     assert 'font-size: 14.5px' in css and 'line-height: 1.4' in css
     assert 'class="shade"' in INDEX and '<span class="bl">' in INDEX
     # V3.166.2 (Блок 2): the exact bullet copy, the ceiling number from the server
-    assert "ms_normal_b: n => ['Лёгкий флирт, свидания и долгие разговоры.'," in INDEX
-    assert "'Покори её сердце, и она ответит взаимностью.'," in INDEX
-    assert "ms_spicy_b: n => ['Воплощение любых твоих фантазий.'," in INDEX
-    assert "'Откровенные фото по твоим сценариям.'," in INDEX
-    assert "n + ' сообщений в день (с Premium — безлимит).'" in INDEX
+    assert "ms_normal_b: n => ['Душевное общение, поддержка и тёплый флирт'," in INDEX   # V3.116.10
+    assert "'Та, кто всегда выслушает, поймёт и не осудит'," in INDEX
+    assert "ms_spicy_b: n => ['Воплощение любых твоих фантазий без ограничений'," in INDEX
+    assert "'Откровенные фото, голосовые и горячие сюжеты'," in INDEX
+    assert "n + ' сообщений в день (с Premium — безлимит)'" in INDEX
     assert 'ME.chat_cap' in INDEX
-    assert "ms_normal_t: 'Романтика и флирт'" in INDEX
+    assert "ms_normal_t: 'Романтика и Поддержка'" in INDEX
     assert "ms_spicy_t: 'Без цензуры 18+'" in INDEX
-    assert "ms_normal_t: 'Romance & flirting'" in INDEX
+    assert "ms_normal_t: 'Romance & Support'" in INDEX
     assert "ms_spicy_t: 'Uncensored 18+'" in INDEX
     assert 'renderChatHints(data && data.chips, data && data.undress_price)' in INDEX
     assert "opener_undress: n => '🔥 Раздеться · ' + peachNum(n) + ' 🍑'" in INDEX

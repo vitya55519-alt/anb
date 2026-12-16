@@ -17,12 +17,12 @@ def test_price_is_a_pure_decision():
     from types import SimpleNamespace
     from config import MARITAL_CHANGE_PEACHES
     from services import webapp_service as ws
-    assert MARITAL_CHANGE_PEACHES == 500  # V3.65.0: ×100
+    assert MARITAL_CHANGE_PEACHES == 100  # V3.116.10: «Роль · 100 🍑»
     assert ws.marital_price(False) == 0  # the free change is still waiting
     assert ws.marital_price(True) == MARITAL_CHANGE_PEACHES
     assert ws.marital_price(None) == 0  # no user row yet = never changed
     assert ws.marital_price(SimpleNamespace(marital_change_free_used=False)) == 0
-    assert ws.marital_price(SimpleNamespace(marital_change_free_used=True)) == 500
+    assert ws.marital_price(SimpleNamespace(marital_change_free_used=True)) == 100  # V3.116.10
 
 
 def test_flag_column_boots_on_a_fresh_db():
@@ -53,7 +53,7 @@ def test_payload_carries_his_own_price():
         s.get(User, uid).marital_change_free_used = True
         s.commit()
     paid = ws.api_characters(9914601)
-    assert paid and all(c['marital_price'] == 500 for c in paid)
+    assert paid and all(c['marital_price'] == 100 for c in paid)
     # the constant no longer leaks into the character payload
     assert "'marital_price': MARITAL_CHANGE_PEACHES," not in WEBAPP_SVC
     assert "price_marital = marital_price(user)" in WEBAPP_SVC

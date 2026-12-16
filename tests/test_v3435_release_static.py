@@ -158,9 +158,9 @@ def test_language_chips_switch_the_whole_interface():
         assert lang in INDEX, lang
     assert "spicy_title:" not in INDEX
     assert "ms_title: 'Как общаемся сегодня?'" in INDEX
-    assert "ms_btn: 'Выбрать героиню'" in INDEX
+    assert "ms_btn: 'Выбрать этот режим'" in INDEX
     assert "ms_title: 'How are we talking today?'" in INDEX
-    assert "ms_btn: 'Choose a heroine'" in INDEX
+    assert "ms_btn: 'Choose this mode'" in INDEX
 
 
 # ── 5. the figure no longer drifts (Emily) ──────────────────────────────────

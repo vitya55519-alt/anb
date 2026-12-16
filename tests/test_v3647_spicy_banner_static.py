@@ -39,12 +39,12 @@ def test_entry_screen_is_the_only_mode_choice():
     # the tap is the choice: no «Продолжить» button, the card itself is the CTA
     # and it lands on the heroine roster.
     assert "showTab('characters');" in INDEX
-    assert "ms_btn: 'Выбрать героиню'" in INDEX
+    assert "ms_btn: 'Выбрать этот режим'" in INDEX
     # V3.166.2: full-bleed 3:4 cards one under another — the picture fills the
     # card, the bullets and the CTA sit on its bottom edge over the gradient.
     assert "modeCard(false) + modeCard(true)" in INDEX
     assert "ms_spicy_t: 'Без цензуры 18+'" in INDEX
-    assert "ms_normal_t: 'Романтика и флирт'" in INDEX
+    assert "ms_normal_t: 'Романтика и Поддержка'" in INDEX
     assert 'grid-template-columns: 1fr;' in INDEX
     assert '<span class="pic"><span class="ph">' in INDEX
     assert '<span class="shade"></span>' in INDEX

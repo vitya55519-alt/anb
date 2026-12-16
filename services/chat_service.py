@@ -1827,6 +1827,12 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # event must not claim an answer that he had already sent.
     user_message_id = save_message(db_user_id, character_id, 'user', user_text,
                                    origin='synthetic' if caller_scene else 'user_input')
+    if _unc_on and not caller_scene:
+        try:   # V3.116.10: one more «Тест-драйв 18+» message (no-op for Premium / the unlock / admins)
+            from services.uncensored_unlock import note_trial as _note_trial
+            _note_trial(user_id)
+        except Exception:
+            _logger.debug('trial count failed user=%s', user_id, exc_info=True)
     if life_context:
         life_context['user_message_id'] = user_message_id
         if life_context.get('complaint'):

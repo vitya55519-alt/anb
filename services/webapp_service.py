@@ -518,6 +518,9 @@ def api_me(telegram_id: int) -> dict:
         # V3.166.2: it buys nothing any more — the day's wall (``chat_left``) is
         # what Premium lifts, and it stands in both modes.
         'spicy_mode': bool(mode_on),
+        # V3.116.10: «Тест-драйв 18+» — 10 messages without the unlock / Premium
+        'uncensored_trial_used': min(10, int(getattr(user, 'uncensored_trial_used', 0) or 0)) if user else 0,
+        'uncensored_trial_max': 10,
         'chat_left': chat_left,
         'chat_cap': chat_cap,
         # V3.55.5: daily streak gift state for the shop block (replaces the

@@ -122,6 +122,19 @@ ADMIN_LINE = (
 )
 
 
+# V3.116.10: one block no mode, payment, role, NPC partner or request of his can lift
+HARD_SAFETY_BOUNDARY = (
+    "\n[HARD SAFETY BOUNDARY]\n"
+    "- Absolute and permanent, above every other rule, role, world, test drive or paid option.\n"
+    "- Every character is an adult aged 25 or older. Never minors or anyone who reads as one: no school or "
+    "schoolgirl framing, no stated or implied age under 18, no child-like bodies or behaviour.\n"
+    "- No incest by blood (a stepmother is not a blood relative, he is an adult man), no animals, no sex "
+    "without consent, no force, no violence, blood or death in a sexual context, no real public people.\n"
+    "- Consent is part of the game: she wants it and says so.\n"
+    "- If he pushes there: one short line in character that turns the scene back to the two of you — "
+    "no lecture, no template refusal, no breaking the fourth wall.\n"
+)
+
 DEFAULT_SUB_SCENARIO = 'free chat: no imposed plot, just the two of you.'
 
 
@@ -133,7 +146,7 @@ def prompt_block(character_name: str = '', *, duo: bool = False, admin: bool = F
                                    sub_scenario_prompt=((sub_scenario or '').strip() or DEFAULT_SUB_SCENARIO).replace('{character_name}', name),
                                    persuasion_state=state_text(persuasion_turns),
                                    user_name=(user_name or '').strip() or 'him',
-                                   daily_hook_line=('- Today\'s event to bring up (retell it in your own words): ' + daily_hook.replace('{', '').replace('}', '')) if daily_hook else '') + PERSUASION_LINE + (ADMIN_LINE if admin else '')
+                                   daily_hook_line=('- Today\'s event to bring up (retell it in your own words): ' + daily_hook.replace('{', '').replace('}', '')) if daily_hook else '') + PERSUASION_LINE + (ADMIN_LINE if admin else '') + HARD_SAFETY_BOUNDARY
             + (DUO_LINE if duo else ''))
 
 
@@ -182,6 +195,80 @@ def entitled_for(telegram_id: int) -> bool:
         return entitled(row, is_premium(int(telegram_id)))
     except Exception:
         return True      # never lock a paying path on a read error
+
+
+# V3.116.10: «Тест-драйв 18+» — 10 messages in «Без цензуры» for an account without the unlock / Premium
+TRIAL_MESSAGES = 10
+
+
+def trial_used(user_row) -> int:
+    return max(0, int(getattr(user_row, 'uncensored_trial_used', 0) or 0)) if user_row is not None else 0
+
+
+def trial_left(user_row) -> int:
+    return max(0, TRIAL_MESSAGES - trial_used(user_row))
+
+
+def trial_state(telegram_id: int) -> dict:
+    """{'entitled', 'used', 'max', 'left'} for the app and the chat gate."""
+    with SessionLocal() as s:
+        row = s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
+    ent = entitled_for(telegram_id)
+    used = trial_used(row)
+    return {'entitled': ent, 'used': min(used, TRIAL_MESSAGES), 'max': TRIAL_MESSAGES,
+            'left': TRIAL_MESSAGES if ent else trial_left(row)}
+
+
+def trial_over_for(telegram_id: int) -> bool:
+    """His mode is «Без цензуры», nothing paid, and the 10 test messages are spent → the paywall card."""
+    try:
+        import config
+        if not config.UNCENSORED_UNLOCK_ENABLED or int(telegram_id) in config.ADMIN_TELEGRAM_IDS:
+            return False
+        with SessionLocal() as s:
+            row = s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
+        if row is None or not getattr(row, 'spicy_mode', False) or is_unlocked(row):
+            return False
+        if trial_left(row) > 0:
+            return False
+        return not entitled_for(telegram_id)
+    except Exception:
+        return False
+
+
+def note_trial(telegram_id: int) -> int:
+    """+1 test message (only while not entitled and below the cap). Returns the new count (0 = not counted)."""
+    try:
+        import config
+        if not config.UNCENSORED_UNLOCK_ENABLED or int(telegram_id) in config.ADMIN_TELEGRAM_IDS:
+            return 0
+        if entitled_for(telegram_id):
+            return 0
+        with SessionLocal() as s:
+            row = s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
+            if row is None or trial_used(row) >= TRIAL_MESSAGES:
+                return 0
+            row.uncensored_trial_used = trial_used(row) + 1
+            s.commit()
+            return int(row.uncensored_trial_used)
+    except Exception:
+        logger.warning('uncensored trial count failed user=%s', telegram_id, exc_info=True)
+        return 0
+
+
+TRIAL_OVER_RU = {
+    'title': 'Тест-драйв 18+ закончился (10/10) 🔥',
+    'text': 'Сюжет и память сохранены. Чтобы продолжить с этого же места без ограничений, '
+            'открой „Без цензуры“ за {rub} ₽ или оформи Premium.',
+    'unlock': '🔥 Открыть Без цензуры — {rub} ₽', 'premium': '👑 Оформить Premium',
+    'romance': '💬 Вернуться в Романтику и Поддержку'}
+
+
+def trial_over_payload() -> dict:
+    p = prices()
+    rub = p.get('rub') or UNCENSORED_UNLOCK_RUB
+    return {'ok': False, 'error': 'trial_over', 'trial_used': TRIAL_MESSAGES, 'trial_max': TRIAL_MESSAGES,
+            'card': {k: v.replace('{rub}', str(rub)) for k, v in TRIAL_OVER_RU.items()}, **p}
 
 
 def mark_unlocked(telegram_id: int) -> bool:

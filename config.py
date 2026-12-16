@@ -983,7 +983,9 @@ CONSTRUCTOR_COST_STARS = max(1, int(os.getenv("CONSTRUCTOR_COST_STARS", "50")))
 CONSTRUCTOR_COST_PEACHES = _peach_env("CONSTRUCTOR_COST_PEACHES", 3)
 # V3.61.0: the owner dropped creation to 3 🍑 to grow the community catalogue.
 # V3.59.6: changing a girl's relationship status on her page (owner: «за персики»).
-MARITAL_CHANGE_PEACHES = _peach_env("MARITAL_CHANGE_PEACHES", 5, 0)
+# V3.116.10: «🎭 Роль · 100 🍑» — one price for a status or character change in the role sheet
+MARITAL_CHANGE_PEACHES = _peach_env("MARITAL_CHANGE_PEACHES", 1, 0)
+ROLE_CHANGE_PEACHES = MARITAL_CHANGE_PEACHES
 # V3.27.0: ruble side of the shop (FreeKassa): character constructor price,
 # token price/pack (1 token = TOKEN_PRICE_RUB) and the animation token cost.
 CONSTRUCTOR_COST_RUB = max(1, int(os.getenv("CONSTRUCTOR_COST_RUB", "200")))
