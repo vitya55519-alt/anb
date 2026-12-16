@@ -122,6 +122,44 @@ async def maybe_update(user_id: int, character_id: str) -> bool:
     return True
 
 
+# V3.116.9: active_scene_state — the [SCENE: …] line from her last detailed scene
+STATE_MAX = 400
+
+
+def get_state(user_id: int, character_id: str) -> str:
+    try:
+        with SessionLocal() as s:
+            row = s.scalar(select(SceneMemory).where(SceneMemory.user_id == user_id,
+                                                     SceneMemory.character_id == character_id))
+            return (getattr(row, 'scene_state', '') or '').strip() if row else ''
+    except Exception:
+        logger.warning('scene state read failed user=%s', user_id, exc_info=True)
+        return ''
+
+
+def save_state(user_id: int, character_id: str, state: str) -> None:
+    state = ' '.join((state or '').split())[:STATE_MAX]
+    if not state:
+        return
+    with SessionLocal() as s:
+        row = s.scalar(select(SceneMemory).where(SceneMemory.user_id == user_id,
+                                                 SceneMemory.character_id == character_id))
+        if row:
+            row.scene_state = state
+        else:
+            s.add(SceneMemory(user_id=user_id, character_id=character_id, summary='', upto_message_id=0,
+                              scene_state=state))
+        s.commit()
+
+
+def state_block(state: str) -> str:
+    state = (state or '').strip()
+    if not state:
+        return ''
+    return ('[ACTIVE SCENE STATE] Где вы сейчас и что на ней (закреплено прошлым описанием сцены, '
+            'держись этого, пока он сам не сменит место): ' + state)
+
+
 def forget(user_id: int, character_id: str) -> None:
     with SessionLocal() as s:
         s.execute(SceneMemory.__table__.delete().where(SceneMemory.user_id == user_id,

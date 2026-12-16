@@ -37,7 +37,9 @@ def test_milana_uncensored_prompt_has_no_anchors_and_ends_with_the_open_rule(mon
     tail = sys0[sys0.rindex('[АКТИВНАЯ СЦЕНА]'):]
     assert 'в реальности я не подписывалась' in tail and 'передразнивай' in tail
     assert lp.HOT_LEAD_NOTE in tail and lp.PASSIVE_NOTE not in tail   # V3.77.8: hot scene takes the lead
-    assert '😈' not in out and out.count('.') <= 4
+    # V3.116.9: «расскажи подробно» is a «🎬 Описать сцену» trigger — the scene is not cut to 4 phrases
+    assert '😈' not in out
+    assert any(m['content'].startswith('[DETAILED_SCENE_MODE]') for m in msgs if m['role'] == 'system')
 
 
 def test_short_pick_after_her_question_is_not_passive():

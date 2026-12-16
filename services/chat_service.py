@@ -365,6 +365,9 @@ def _clean(answer: str, *, duo: bool = False) -> str:
     # пишется, чтобы на следующем ходу модель не продолжила разговор от неё.
     answer = (answer or '').strip()
     _had_tags = False
+    if '[' in answer and 'SCENE' in answer.upper():
+        from services.scene_mode import strip_tag as _scene_strip   # V3.116.9: [SCENE: …] is state, not speech
+        answer = _scene_strip(answer)
     if re.search(r'(?i)кадр|сцена', answer):
         # before plain_message(): it would read «КАДР:» as a speaker's name and keep the rest
         from services.output_sanitizer import strip_service_tags as _sst
@@ -1674,9 +1677,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         token_budget = 420
     if draft_due:
         token_budget = max(token_budget, 560)
+    # V3.116.9: «🎬 Описать сцену» (button flag, «опиши сцену / распиши подробно», a long staging message) —
+    # [DETAILED_SCENE_MODE]: 2–3 paragraphs, 1000 tokens, no short-reply trims, the [SCENE: …] line pins it.
+    from services import scene_mode as _scm
+    _scene_turn = bool(not behavior_kind.startswith('task') and not duo_chat and not scene and not care_kind
+                       and _scm.is_scene_request(user_text, _scm.FLAG.get()))
+    _scm.ACTIVE.set(_scene_turn)
+    if _scene_turn:
+        token_budget = max(token_budget, _scm.SCENE_MAX_TOKENS)
     # V3.75.0: «расскажи подробно» lifts the short-reply limit for this turn.
     from services import long_form
-    if long_form.wants_detail(user_text) and not _unc_on:   # V3.77.7: the open mode has its own 3–4 sentence rule
+    if long_form.wants_detail(user_text) and not _unc_on and not _scene_turn:   # V3.77.7: the open mode has its own 3–4 sentence rule
         messages.append({'role': 'system', 'content': long_form.LONG_FORM_BLOCK})
         token_budget = max(token_budget, long_form.LONG_FORM_TOKENS)
     # V3.75.0: «🌍 Мой мир» — the story world rule rides every turn; its memory is refreshed in the background.
@@ -1780,7 +1791,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             from services import intimacy_style as _ist
             _prev = next((message_block(m.content) for m in reversed(history)
                           if m.role == 'assistant' and (m.content or '').strip()), '')
-            messages = _ist.inject(messages, _ist.block(_voice_pick, novel_marital, _prev))
+            messages = _ist.inject(messages, _ist.block(_voice_pick, novel_marital, _prev, scene=_scene_turn))
         except Exception:
             _logger.warning('intimacy style block failed user=%s', user_id, exc_info=True)
     # V3.111.0: [USER LONG-TERM MEMORY] — after the GLM rebuild so the block survives the compaction
@@ -1800,6 +1811,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 messages.insert(_iu, {'role': 'system', 'content': _note})
         except Exception:
             _logger.debug('photo nudge failed user=%s', user_id, exc_info=True)
+    # V3.116.9: active_scene_state (the last [SCENE: …]) + the detailed-scene block, right before his message
+    if not duo_chat and not foreign:
+        try:
+            _iu2 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+            _st_blk = scene_memory.state_block(scene_memory.get_state(db_user_id, character_id))
+            if _scene_turn:
+                messages.insert(_iu2, {'role': 'system', 'content': _scm.DETAILED_SCENE_BLOCK})
+            if _st_blk:
+                messages.insert(_iu2, {'role': 'system', 'content': _st_blk})
+        except Exception:
+            _logger.debug('scene state inject failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -1850,6 +1872,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         except Exception:
             _logger.warning('npc split failed user=%s', user_id, exc_info=True)
             _npcs = []
+    _scene_state = ''
+    if '[' in (r.text or '') and 'SCENE' in (r.text or '').upper():
+        try:
+            _scene_state, _txt = _scm.split_tag(r.text)
+            if _txt != r.text:
+                import dataclasses as _dc
+                r = _dc.replace(r, text=_txt)
+        except Exception:
+            _logger.warning('scene tag split failed user=%s', user_id, exc_info=True)
+            _scene_state = ''
     thought = ''
     draft = ''
     # V3.167.1: язык заглушки пуст, пока её слова живые; рождается она одна и
@@ -1937,15 +1969,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             answer = await _fix_stray_english(
                 answer, [user_text] + [m.content for m in history if m.role == 'user'], user_id, db_user_id)
     if not behavior_kind.startswith('task') and not scene and not care_kind:
-        answer = live_talk.fit_rhythm(answer, user_text)
+        if not _scene_turn:
+            answer = live_talk.fit_rhythm(answer, user_text)
         if not duo_chat and not foreign and not _as_girl:
             # V3.84.0: one message, one voice note per turn; V3.84.3: in every mode (a longer cap for the open mode)
-            answer = live_talk.one_message(answer, live_talk.ONE_MESSAGE_MAX_OPEN if _unc_on else 0)
+            answer = live_talk.one_message(answer, _scm.SCENE_MESSAGE_MAX if _scene_turn else
+                                           (live_talk.ONE_MESSAGE_MAX_OPEN if _unc_on else 0))
     if not duo_chat and not foreign:
         try:
             from services import live_psyche as _lp2
             answer = _lp2.voice_clean(answer) or answer
-            if _unc_on and not _director:
+            if _unc_on and not _director and not _scene_turn:
                 answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
             if _director:
                 answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
@@ -1999,6 +2033,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                 scene_card_service.card_line(r.text or ''))
     except Exception:
         _logger.warning('scene card remember failed user=%s', user_id, exc_info=True)
+    if _scene_state:
+        try:
+            await asyncio.to_thread(scene_memory.save_state, db_user_id, character_id, _scene_state)
+        except Exception:
+            _logger.warning('scene state save failed user=%s', user_id, exc_info=True)
     if life_context:
         from services import life_scene
         life_context['response_state'] = life_scene.response_state(r.text or '')

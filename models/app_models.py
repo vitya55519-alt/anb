@@ -461,6 +461,8 @@ class SceneMemory(Base):
     character_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
     summary: Mapped[str] = mapped_column(Text, default="")
     upto_message_id: Mapped[int] = mapped_column(Integer, default=0)
+    # V3.116.9: active_scene_state — the last [SCENE: …] the heroine wrote (where, who, what she wears)
+    scene_state: Mapped[str] = mapped_column(Text, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 

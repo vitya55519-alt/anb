@@ -117,11 +117,15 @@ def anti_repeat_line(prev_reply: str) -> str:
     return f'{ANTI_REPEAT} (your previous reply opened with «{opening}»).'
 
 
-def block(voice_id: str = '', marital_status: str = '', prev_reply: str = '') -> str:
-    """The whole 18+ expressiveness block for one turn of «Без цензуры»."""
+def block(voice_id: str = '', marital_status: str = '', prev_reply: str = '', *, scene: bool = False) -> str:
+    """The whole 18+ expressiveness block for one turn of «Без цензуры».
+    V3.116.9: on a «🎬 Описать сцену» turn the 6–12-word torn rhythm is off (the scene is 2–3 paragraphs)."""
     style = INTIMACY_ARCHETYPE_STYLES[style_for(voice_id, marital_status)]
+    rules = PROSODY_RULES
+    if scene:
+        rules = '\n'.join(l for l in rules.split('\n') if '6–12' not in l and 'emotional peaks' not in l)
     return (f'{style}\n\n{PACING_HEAD}\n- {PACING_RULE}\n- {ANTI_CLICHE_RULE}\n- {anti_repeat_line(prev_reply)}'
-            f'\n\n{PROSODY_HEAD}\n{PROSODY_RULES}')
+            f'\n\n{PROSODY_HEAD}\n{rules}')
 
 
 def inject(messages: list[dict], text: str) -> list[dict]:

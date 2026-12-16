@@ -16364,6 +16364,8 @@ def _tts_text(text: str) -> str:
     text = sanitize_for_output(text)   # V3.73.4: no КАДР:/СЦЕНА: is ever spoken
     from services.intimacy_style import tts_prep
     text = tts_prep(text)   # V3.116.8: no stars / tag scraps / double spaces; a stray emoji is a pause
+    from services.scene_mode import tts_short
+    text = tts_short(text)   # V3.116.9: a 600–900-char scene — first sentences + her «…» lines, the bubble keeps all
     if voice_humanize.ENABLED:
         return (text or '')[:600]
     return ''.join(ch for ch in (text or '') if ch.isalnum() or ch in ' .,!?:;-—…()«»\'\n')[:600]
@@ -17103,6 +17105,7 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
     # upsert, event track, stage/credit reads, message writes) — it runs in one
     # worker thread so a chat turn never blocks the loop the other users share.
     photo_req = None
+    pov_ctx = None
 
     def _prelude():
         uid = ensure_user(telegram_id, user_info.get('first_name') or '', language_code=user_info.get('language_code'))
@@ -17138,6 +17141,25 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             photo_request = parse_photo_request('пришли селфи')
         if photo_request and not direct_undress and _romance_restricted_photo(telegram_id, character_id, text):
             photo_request = None   # V3.81.0: she answers in character instead (borders of «Романтика»)
+        # V3.116.9: «👁️ Кадр от 1-го лица (POV)» — the button always, a typed photo request in «Без цензуры».
+        # One woman in the frame, his eyes are the camera. A nude POV is the private «личное» scene, so
+        # the 18+ gate and its price below apply exactly as for any private frame.
+        try:
+            from services import pov_photo as _pvp, explicit_mode as _xm
+            _pov_btn = bool(_pvp.BUTTON.get())
+            if _pov_btn and not photo_request:
+                photo_request = parse_photo_request('пришли селфи')
+            _unc_mode = bool(_xm.is_on_for(telegram_id) and is_adult_confirmed(telegram_id))
+            if photo_request and not direct_undress and _pvp.wanted(_pov_btn, uncensored=_unc_mode,
+                                                                    photo_request=True):
+                if _unc_mode and photo_request.scene not in _pvp.PRIVATE_SCENES:
+                    import dataclasses as _dcs
+                    photo_request = _dcs.replace(photo_request, scene='personal')
+                from services import mood_service as _mds
+                nonlocal pov_ctx
+                pov_ctx = {'nude': _unc_mode, 'mood': _mds.get(uid, character_id)['state']}
+        except Exception:
+            logger.warning('pov photo setup failed user=%s', telegram_id, exc_info=True)
         if not photo_request:
             return uid, None, None, None, False, False, RU
         nonlocal photo_req
@@ -17164,6 +17186,9 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
 
     uid, photo_scene, photo_block, photo_pay, direct_undress, photo_joint, user_language = \
         await asyncio.to_thread(_prelude)
+    if pov_ctx:
+        from services import pov_photo as _pvp2
+        _pvp2.POV.set(pov_ctx)   # the background render task copies this context
     # V3.60.3: a blocked or failed photo request used to fall through to the
     # model, which happily wrote «лови 😏» with nothing attached. Now she says
     # plainly what is in the way and offers the way forward.
@@ -17981,6 +18006,10 @@ async def _webapp_api_chat_send(request: web.Request) -> web.Response:
         return web.json_response(response, status=status)
     if gate is not None:
         return gate
+    # V3.116.9: Fantasy buttons «🎬 Описать сцену» / «👁️ Кадр от 1-го лица (POV)» — flags for this turn
+    from services import scene_mode as _scm, pov_photo as _pvp
+    _scm.FLAG.set(bool(body.get('scene_description')))
+    _pvp.BUTTON.set(bool(body.get('pov_mode')))
     return await _webapp_chat_turn(telegram_id, user_info, character_id, text,
                                    extra=await _app_chat_missions(telegram_id, text=text))
 
