@@ -113,6 +113,11 @@ _MINIMAX_HEADROOM_BY_PURPOSE = {'life_event': 1200, 'proactive': 1200}
 _MINIMAX_HEADROOM_BY_PURPOSE['dialogue'] = max(0, int(os.getenv('MINIMAX_DIALOGUE_HEADROOM', '1024')))
 MINIMAX_EMPTY_RETRY_HEADROOM = max(512, int(os.getenv('MINIMAX_EMPTY_RETRY_HEADROOM', '2400')))
 RETRY_EMPTY_PURPOSES = frozenset({'dialogue'})
+# V3.116.15: MiniMax API models (docs 12.2026) — who can switch the thinking off, who only lowers its effort,
+# and who takes no top_p / frequency_penalty at all
+_THINKING_OFF_MODELS = frozenset({'MiniMax-M3', 'DeepSeek-Flash'})
+_EFFORT_MODELS = frozenset({'MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M4-Highspeed'})
+_FIXED_SAMPLING_MODELS = frozenset({'MiniMax-M4', 'MiniMax-M4-Highspeed', 'DeepSeek-Flash'})
 # M3.1-Flash не поддерживает отключение thinking, только глубину reasoning_effort.
 MINIMAX_RETRY_EFFORT = os.getenv('MINIMAX_RETRY_EFFORT', 'low').strip()
 MINIMAX_DIALOGUE_EFFORT = os.getenv('MINIMAX_DIALOGUE_EFFORT', 'low').strip()
@@ -275,13 +280,24 @@ async def generate_text(
             arliai_route.note(False, f'{errors[-1]} (через {time.monotonic() - _started:.1f} с)', purpose)
 
     mm_model = MINIMAX_DIALOGUE_MODEL if purpose == 'dialogue' else MINIMAX_MODEL
+    mm_base = mm_model
+    if purpose == 'dialogue' and purpose not in VISION_PURPOSES:
+        # V3.116.15: the owner's /testmode mm model (M4, DeepSeek-Flash…) and the Arli-manner style anchor —
+        # only on this MiniMax branch, so Arli's own replies above stay untouched
+        try:
+            from services import minimax_style as _mms
+            mm_model = _mms.dialogue_model() or mm_model
+            messages = _mms.apply(messages)
+        except Exception:
+            logger.warning('minimax style setup failed', exc_info=True)
     minimax_empty = False
     # ── 1. MiniMax — единственный, кто ей отвечает текстом ────────────
     # V3.96.0: на присланное фото нужны глаза, а чат-модели MiniMax читают только
     # текст, поэтому vision-вызовы идут мимо этой ветки в Gemini.
-    if _minimax and purpose not in VISION_PURPOSES:
-        thinking_disabled = mm_model == 'MiniMax-M3'
-        effort_supported = mm_model == 'MiniMax-M3.1-Flash'
+    def _mm_setup(model: str):
+        # V3.116.15: DeepSeek-Flash switches its thinking off like M3; M4 / M4-Highspeed think always, like Flash
+        thinking_disabled = model in _THINKING_OFF_MODELS
+        effort_supported = model in _EFFORT_MODELS
         mm_kwargs = {}
         if thinking_disabled:
             mm_kwargs['extra_body'] = {'thinking': {'type': 'disabled'}}
@@ -317,6 +333,21 @@ async def generate_text(
             retry_headroom = MINIMAX_EMPTY_RETRY_HEADROOM
             if effort_supported and MINIMAX_RETRY_EFFORT:
                 retry_kwargs['reasoning_effort'] = MINIMAX_RETRY_EFFORT
+        if model in _FIXED_SAMPLING_MODELS:
+            # V3.116.15: M4 / DeepSeek-Flash (docs: top_p fixed) get no sampler fields they do not take
+            for kw in (mm_kwargs, retry_kwargs):
+                kw.pop('top_p', None)
+                kw.pop('frequency_penalty', None)
+        return mm_kwargs, headroom, retry_kwargs, retry_headroom
+
+    if _minimax and purpose not in VISION_PURPOSES:
+        mm_kwargs, headroom, retry_kwargs, retry_headroom = _mm_setup(mm_model)
+        attempts = [('ask', mm_model, mm_kwargs, headroom), ('retry', mm_model, retry_kwargs, retry_headroom)]
+        if mm_model != mm_base:
+            # V3.116.15: a model the key does not have (or one that failed) never kills the turn —
+            # the retry goes to the proven config model
+            _b = _mm_setup(mm_base)
+            attempts[1] = ('retry', mm_base, _b[2], _b[3])
         # V3.167.4: размер отправленного запроса в причинах — «M3 молчит» и
         # «M3 молчит под промптом в 40 тыс. знаков» для владельца выглядят
         # одинаково, пока не запишешь эту цифру.
@@ -326,16 +357,13 @@ async def generate_text(
         _chars = sum(len(str(m.get('content') or '')) for m in messages)
         _sent = (f'{_chars / 1000:.1f}k знаков ≈{int(_chars / _CHARS_PER_TOKEN / 1000)}k токенов'
                  if _chars >= 2400 else f'{_chars} знаков')
-        for attempt, (tag, kwargs, room) in enumerate((
-            ('ask', mm_kwargs, headroom),
-            ('retry', retry_kwargs, retry_headroom),
-        )[:MINIMAX_ATTEMPTS]):
+        for attempt, (tag, a_model, kwargs, room) in enumerate(attempts[:MINIMAX_ATTEMPTS]):
             if attempt:
                 # V3.167.1 (владелец): авто-повтор MiniMax через паузу — та же
                 # модель и тот же запрос. Третьей попытки нет: после глухого
                 # повтора ход отдаёт нейтральную заглушку про связь.
                 if _left() <= MIN_PROVIDER_SLICE_SECONDS:
-                    errors.append(f'MiniMax({mm_model}): the turn budget ran out')
+                    errors.append(f'MiniMax({a_model}): the turn budget ran out')
                     break
                 await asyncio.sleep(LLM_RETRY_PAUSE_SECONDS)
             # V3.167.3: в причину всегда попадает, сколько её ждали — «молчит» и
@@ -361,7 +389,7 @@ async def generate_text(
             try:
                 r = await asyncio.wait_for(
                     _minimax.chat.completions.create(
-                        model=mm_model,
+                        model=a_model,
                         messages=messages,
                         temperature=temperature,
                         max_tokens=max_tokens + room,
@@ -372,23 +400,30 @@ async def generate_text(
                 )
             except Exception as exc:
                 waited = time.monotonic() - _started
-                detail = (f'MiniMax({mm_model}) {tag}: {type(exc).__name__}: {_safe(str(exc))} '
+                detail = (f'MiniMax({a_model}) {tag}: {type(exc).__name__}: {_safe(str(exc))} '
                           f'[waited {waited:.1f}s of {slice_seconds:g}s, sent {_sent}]')
                 errors.append(detail)
                 logger.warning('MiniMax FAILED purpose=%s %s', purpose, detail)
                 continue
             waited = time.monotonic() - _started
             text = _strip_thinking((r.choices[0].message.content or '').strip())
-            _record_usage(purpose, 'minimax', mm_model, r)
+            _record_usage(purpose, 'minimax', a_model, r)
+            if text and purpose == 'dialogue':
+                try:   # V3.116.15: the stock assistant sentences that slipped through the style anchor
+                    from services import minimax_style as _mms
+                    if _mms.turn() and _mms.enabled():
+                        text = _mms.clean(text)
+                except Exception:
+                    logger.debug('minimax style clean failed', exc_info=True)
             if text:
                 logger.info('LLM ok provider=minimax model=%s purpose=%s attempt=%s len=%d %.1fs sent=%s',
-                            mm_model, purpose, tag, len(text), waited, _sent)
-                return LLMResult(text, 'minimax', mm_model, _complete(r))
+                            a_model, purpose, tag, len(text), waited, _sent)
+                return LLMResult(text, 'minimax', a_model, _complete(r))
             # «finish=length» на пустом тексте и есть признак того, что thinking
             # съел весь ответ; без этой строки два молчания в журнале не отличить.
             finish = getattr(r.choices[0], 'finish_reason', '?') if getattr(r, 'choices', None) else '?'
             minimax_empty = True
-            errors.append(f'MiniMax({mm_model}) {tag}: empty text (finish={finish}) '
+            errors.append(f'MiniMax({a_model}) {tag}: empty text (finish={finish}) '
                           f'[waited {waited:.1f}s of {slice_seconds:g}s, sent {_sent}]')
             logger.warning('MiniMax EMPTY purpose=%s attempt=%s finish=%s waited=%.1fs',
                            purpose, tag, finish, waited)
@@ -440,6 +475,42 @@ async def generate_text(
     summary = _summary()
     logger.error('LLM SILENT purpose=%s errors=[%s]', purpose, summary)
     raise RuntimeError(f'LLM unavailable: {summary}')
+
+
+async def minimax_probe(messages: list[dict], model: str, *, max_tokens: int = 320, temperature: float = 0.8,
+                        stop: list[str] | None = None, timeout: float = 60.0) -> dict:
+    """V3.116.15: /testmode compare — one bare call to a MiniMax-API model (no retry, no fallback).
+    Returns {'model', 'text', 'seconds', 'in', 'out', 'think'} or {'model', 'error', 'seconds'}."""
+    if not _minimax:
+        return {'model': model, 'error': 'no MiniMax key'}
+    from services import minimax_style as _mms
+    kw, thinking_off = _mms.model_kwargs(model, effort=MINIMAX_DIALOGUE_EFFORT or 'low')
+    if model not in _FIXED_SAMPLING_MODELS:
+        kw['top_p'] = 0.92
+        if DIALOGUE_FREQUENCY_PENALTY:      # the first dialogue attempt in production sends it too
+            kw['frequency_penalty'] = DIALOGUE_FREQUENCY_PENALTY
+    stop = [s for s in (str(x).strip() for x in (stop or [])) if s][:STOP_MAX]
+    if stop:
+        kw['stop'] = stop
+    room = 0 if thinking_off else _MINIMAX_HEADROOM_BY_PURPOSE.get('dialogue', MINIMAX_REASONING_HEADROOM)
+    started = time.monotonic()
+    try:
+        r = await asyncio.wait_for(
+            _minimax.chat.completions.create(model=model, messages=messages, temperature=temperature,
+                                             max_tokens=int(max_tokens) + room, timeout=timeout, **kw),
+            timeout=timeout + LLM_SLICE_GUARD_SECONDS)
+    except Exception as exc:
+        return {'model': model, 'error': f'{type(exc).__name__}: {_safe(str(exc))[:300]}',
+                'seconds': time.monotonic() - started}
+    seconds = time.monotonic() - started
+    _record_usage('probe', 'minimax', model, r)
+    text = _strip_thinking((r.choices[0].message.content or '').strip()) if getattr(r, 'choices', None) else ''
+    usage = getattr(r, 'usage', None)
+    details = getattr(usage, 'completion_tokens_details', None) if usage else None
+    return {'model': model, 'text': text, 'seconds': seconds,
+            'in': int(getattr(usage, 'prompt_tokens', 0) or 0) if usage else 0,
+            'out': int(getattr(usage, 'completion_tokens', 0) or 0) if usage else 0,
+            'think': int(getattr(details, 'reasoning_tokens', 0) or 0) if details else 0}
 
 
 def provider_status() -> dict:
