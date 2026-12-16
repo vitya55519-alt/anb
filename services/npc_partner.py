@@ -131,12 +131,15 @@ _MEDIEVAL_WHERE = {
 
 
 def relationship_adapter(world: dict | None, status: str | None, sub_id: str | None) -> str:
-    """'' unless the medieval world meets a status with a third person."""
-    if not world or world.get('world_id') != 'medieval':
+    """'' unless the medieval / New World world meets a status with a third person."""
+    if not world or world.get('world_id') not in ('medieval', 'new_world_colonies'):
         return ''
     c = config_for(status, sub_id)
     if not c:
         return ''
+    if world.get('world_id') == 'new_world_colonies':   # V3.116.11: the [NPC] is a man of the current shore
+        from services import new_world
+        return new_world.npc_adapter(world, c['tag'], stepmom=(status == 'mar_married' and sub_id == 'stepmom'))
     try:
         from services import my_world
         loc = my_world.location_key(world)
