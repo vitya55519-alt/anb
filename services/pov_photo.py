@@ -46,15 +46,25 @@ def wanted(flag: bool = False, *, uncensored: bool = False, photo_request: bool 
     return bool(flag or (uncensored and photo_request))
 
 
-def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = '', world_place: str = '') -> str:
-    """The POV head + the base prompt without its own camera / pose lines."""
+def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = '', world_place: str = '',
+                           scene: dict | None = None) -> str:
+    """The POV head + the base prompt without its own camera / pose lines.
+
+    V3.116.12: ``scene`` (services/scene_photo.build_dynamic_scene_image_prompt) puts the pose, clothing and
+    place happening in the chat right now in place of the static camera / body / place lines."""
     face = MOOD_FACE.get((mood or '').strip().lower(), MOOD_FACE['calm'])
-    head = (f'POV CAMERA (overrides every pose, selfie and framing line): {CAMERA}.\n'
+    scene = scene or {}
+    camera = (f"{scene['pose']}, solo female subject only" if scene.get('pose') else CAMERA)
+    if scene:
+        body = scene.get('body') if nude else (scene.get('dressed') or DRESSED)
+    else:
+        body = NUDE if nude else DRESSED
+    head = (f'POV CAMERA (overrides every pose, selfie and framing line): {camera}.\n'
             f'EXPRESSION: {face}.\n'
-            f'BODY: {NUDE if nude else DRESSED}.\n'
+            f'BODY: {body}.\n'
             'NO MAN IN FRAME: the viewer is the camera; no male body, hands, torso or second person anywhere.')
     if not world_place:
-        head += f'\nPLACE: {NEUTRAL_PLACE}.'
+        head += f"\nPLACE: {scene.get('place') or NEUTRAL_PLACE}."
     lines = [l for l in (base or '').split('\n') if not l.startswith(_DROP) and not _WITH_HIM.search(l)]
     return head + ('\n' + '\n'.join(lines) if lines else '')
 
@@ -65,4 +75,4 @@ def apply(prompt: str, ctx: dict, *, world_place: bool = False) -> str:
         return prompt
     pos, sep, avoid = prompt.partition('\nAvoid')
     return build_pov_image_prompt(pos, nude=bool(ctx.get('nude')), mood=str(ctx.get('mood') or ''),
-                                  world_place=world_place) + (sep + avoid if sep else '')
+                                  world_place=world_place, scene=ctx.get('scene')) + (sep + avoid if sep else '')
