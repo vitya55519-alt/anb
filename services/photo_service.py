@@ -4485,6 +4485,13 @@ async def _seedream_request(
         'max_images': num_images,
         'enable_safety_checker': not allow_adult,
     }
+    try:
+        # V3.116.12: a live scene / POV frame gets its own random seed — no two takes alike
+        from services import scene_photo as _scp
+        if _scp.SCENE_SEED.get():
+            payload['seed'] = int(_scp.SCENE_SEED.get())
+    except Exception:
+        pass
     if image_urls:
         # V3.43.1: the edit endpoint rejects an empty image_urls sequence
         # with HTTP 422, so reference-free calls omit the field entirely.

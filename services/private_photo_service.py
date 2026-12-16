@@ -1116,8 +1116,16 @@ _spicy_pending_keys: Dict[str, str] = {}
 
 def _idempotency_key(model: str, input_block: Dict[str, Any]) -> str:
     import hashlib, json as _json
+    # V3.116.12: a live scene / POV frame carries its random seed in the key, so the same prompt starts a NEW
+    # task instead of returning the previous picture (a retry of the same frame keeps the same seed and key)
+    try:
+        from services import scene_photo as _scp
+        _seed = _scp.SCENE_SEED.get()
+    except Exception:
+        _seed = 0
     digest = hashlib.sha256(_json.dumps(
-        [model, input_block, spend_service._spend_user.get()], sort_keys=True, default=str).encode()).hexdigest()
+        [model, input_block, spend_service._spend_user.get()] + ([_seed] if _seed else []),
+        sort_keys=True, default=str).encode()).hexdigest()
     if len(_spicy_pending_keys) > 500:
         _spicy_pending_keys.clear()
     return _spicy_pending_keys.setdefault(digest, str(uuid.uuid4()))
@@ -1240,6 +1248,13 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
                 _spicy_note_error('qwen_needs_image')
                 return (None, None) if return_url else None
             input_block = {'prompt': input_block['prompt'], 'image_url': image_urls[0]}
+        try:
+            # V3.116.12: no documented seed field (an unknown field is a 400) — only behind SPICYAPI_SEND_SEED
+            from services import scene_photo as _scp
+            if _scp.SCENE_SEED.get() and _scp.spicy_seed_enabled() and not _is_qwen_edit(model):
+                input_block['seed'] = int(_scp.SCENE_SEED.get())
+        except Exception:
+            pass
         if _spicy_thinking_override.get(model) is not None and not _is_qwen_edit(model):
             input_block["enable_thinking"] = _spicy_thinking_override[model]
         logger.info(f"SpicyAPI: creating task, source={spend_service.current_spend_source()} "

@@ -17152,6 +17152,10 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             if _pov_btn and not photo_request:
                 photo_request = parse_photo_request('пришли селфи')
             _unc_mode = bool(_xm.is_on_for(telegram_id) and is_adult_confirmed(telegram_id))
+            # V3.116.12: «покажи / скинь фото / хочу увидеть / сфоткай» in «Без цензуры 18+» — a frame of this very scene
+            from services import scene_photo as _scp0
+            if not photo_request and _scp0.triggered(text, uncensored=_unc_mode):
+                photo_request = parse_photo_request('пришли селфи')
             if photo_request and not direct_undress and _pvp.wanted(_pov_btn, uncensored=_unc_mode,
                                                                     photo_request=True):
                 if _unc_mode and photo_request.scene not in _pvp.PRIVATE_SCENES:
@@ -17159,7 +17163,7 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                     photo_request = _dcs.replace(photo_request, scene='personal')
                 from services import mood_service as _mds
                 nonlocal pov_ctx
-                pov_ctx = {'nude': _unc_mode, 'mood': _mds.get(uid, character_id)['state']}
+                pov_ctx = {'nude': _unc_mode, 'mood': _mds.get(uid, character_id)['state'], 'unc': _unc_mode}
         except Exception:
             logger.warning('pov photo setup failed user=%s', telegram_id, exc_info=True)
         if not photo_request:
@@ -17190,6 +17194,14 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         await asyncio.to_thread(_prelude)
     if pov_ctx:
         from services import pov_photo as _pvp2
+        # V3.116.12: the pose / clothing / place of the scene in the chat right now + a fresh seed (no cache, no pool)
+        try:
+            from services import scene_photo as _scp
+            pov_ctx['scene'] = await _scp.prepare(uid, telegram_id, character_id, text,
+                                                  uncensored=bool(pov_ctx.get('unc')),
+                                                  mood=str(pov_ctx.get('mood') or ''))
+        except Exception:
+            logger.warning('scene photo prompt failed user=%s', telegram_id, exc_info=True)
         _pvp2.POV.set(pov_ctx)   # the background render task copies this context
     # V3.60.3: a blocked or failed photo request used to fall through to the
     # model, which happily wrote «лови 😏» with nothing attached. Now she says
@@ -17231,8 +17243,9 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                     'chat_free' if _fcl(uid, premium=is_premium(telegram_id)) > 0 else 'chat_paid')
         except Exception:
             logger.debug('spend source mark failed', exc_info=True)
+        from services import scene_photo as _scp_pt
         pooled = None if (pay in ('undress_credit', 'undress_peaches', 'explicit_peaches')
-                          or guest_id) else await asyncio.to_thread(
+                          or guest_id or _scp_pt.active()) else await asyncio.to_thread(
             _free_photo_from_pool, telegram_id, uid, character_id)
         try:
             if pooled:
@@ -20450,7 +20463,9 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
         prompt = duo_head_lock(character_id, duo_guest) + '\n' + prompt
     prompt = _with_marital_ring(prompt, telegram_id, character_id)
     # Check cache
-    cached = None if series else cache_get(prompt, character_id)
+    from services import scene_photo as _scp_hot
+    _live_scene = _scp_hot.active()   # V3.116.12: a live scene / POV frame never comes from the cache or the pool
+    cached = None if (series or _live_scene) else cache_get(prompt, character_id)
     if cached:
         if not free_used:
             spend_peaches(telegram_id, peach_cost, paid_only=True)
@@ -20466,7 +20481,7 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     # V3.167.27: a wish frame never takes the stockpile either — the pooled
     # shot was rendered for someone else's words, and his fantasy must match
     # HIS words.
-    pooled = None if (series or wish or pose_id or angle_id or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(character_id, cat_id, req.type_id)
+    pooled = None if (series or wish or pose_id or angle_id or _live_scene or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(character_id, cat_id, req.type_id)
     if pooled:
         if not free_used:
             spend_peaches(telegram_id, peach_cost, paid_only=True)
