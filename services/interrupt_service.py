@@ -188,12 +188,16 @@ def status_group(telegram_id: int, character_id: str) -> str:
     try:
         from sqlalchemy import select
         from models.relationship_models import UserCharacterRelationship
+        from models.app_models import User
         from services.db import SessionLocal
         status = None
         with SessionLocal() as s:
+            # the relationship row is keyed by the internal users.id, not the Telegram id
+            # (passing the Telegram id overflowed INTEGER on Postgres, or matched a stranger's row)
             row = s.execute(
                 select(UserCharacterRelationship.marital_status)
-                .where(UserCharacterRelationship.user_id == int(telegram_id),
+                .join(User, User.id == UserCharacterRelationship.user_id)
+                .where(User.telegram_id == str(telegram_id),
                        UserCharacterRelationship.character_id == str(character_id))
             ).scalar_one_or_none()
             status = row
