@@ -1774,6 +1774,15 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             messages = _cvp.apply_pick(messages, _voice_pick, str((character or {}).get('name') or ''), unc_on=bool(_unc_on))
     except Exception:
         _logger.debug('voice pick failed user=%s', user_id, exc_info=True)
+    # V3.116.8: «Без цензуры» — passion in HER character's style, pacing, no stock phrases, speech for the TTS
+    if _unc_on:
+        try:
+            from services import intimacy_style as _ist
+            _prev = next((message_block(m.content) for m in reversed(history)
+                          if m.role == 'assistant' and (m.content or '').strip()), '')
+            messages = _ist.inject(messages, _ist.block(_voice_pick, novel_marital, _prev))
+        except Exception:
+            _logger.warning('intimacy style block failed user=%s', user_id, exc_info=True)
     # V3.111.0: [USER LONG-TERM MEMORY] — after the GLM rebuild so the block survives the compaction
     if not duo_chat:
         try:

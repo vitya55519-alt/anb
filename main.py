@@ -16362,6 +16362,8 @@ def _tts_text(text: str) -> str:
     from services import voice_humanize
     from services.output_sanitizer import sanitize_for_output
     text = sanitize_for_output(text)   # V3.73.4: no КАДР:/СЦЕНА: is ever spoken
+    from services.intimacy_style import tts_prep
+    text = tts_prep(text)   # V3.116.8: no stars / tag scraps / double spaces; a stray emoji is a pause
     if voice_humanize.ENABLED:
         return (text or '')[:600]
     return ''.join(ch for ch in (text or '') if ch.isalnum() or ch in ' .,!?:;-—…()«»\'\n')[:600]

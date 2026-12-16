@@ -55,7 +55,7 @@ def test_romance_and_uncensored_pick_their_model_and_share_one_slot(monkeypatch)
     r, u = sent['a'], sent['b']
     assert r['model'] == 'Qwen3.8-27B-Dark-Scarlett-v2.0' and u['model'] == 'Qwen3.8-27B-DarkIdol-v1.1'
     assert (r['temperature'], r['top_p'], r['frequency_penalty'], r['presence_penalty']) == (0.80, 0.90, 0.08, 0.15)
-    assert (u['temperature'], u['top_p'], u['frequency_penalty'], u['presence_penalty']) == (0.78, 0.88, 0.05, 0.15)
+    assert (u['temperature'], u['top_p'], u['frequency_penalty'], u['presence_penalty']) == (0.82, 0.90, 0.30, 0.15)   # V3.116.8
     assert r['max_tokens'] == 550 and r['extra_body']['chat_template_kwargs']['enable_thinking'] is False
     assert all('<think>' not in o[0] for o in out)           # think block cut before [GIRL] parsing
     her, npcs = npc_lines.split(out[0][0])
