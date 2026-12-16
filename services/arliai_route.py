@@ -57,8 +57,11 @@ import contextvars as _cv
 _MODE: _cv.ContextVar[str] = _cv.ContextVar('arli_mode', default='romance')
 MODE_PARAMS = {
     'romance': {'temperature': 0.80, 'top_p': 0.90, 'frequency_penalty': 0.08, 'presence_penalty': 0.15},
-    'uncensored': {'temperature': 0.78, 'top_p': 0.88, 'frequency_penalty': 0.05, 'presence_penalty': 0.15},
+    # V3.116.8 (owner ТЗ): DarkIdol opens its vocabulary without sliding into nonsense
+    'uncensored': {'temperature': 0.82, 'top_p': 0.90, 'frequency_penalty': 0.30, 'presence_penalty': 0.15},
 }
+# vLLM-only samplers: the OpenAI client takes them through extra_body
+MODE_EXTRA = {'uncensored': {'min_p': 0.06, 'repetition_penalty': 1.10}}
 # a model Arli does not know (404 / 400 «model») is remembered for this long; the turn retries on ARLIAI_MODEL
 BAD_MODEL_TTL = 600.0
 _bad_models: dict[str, float] = {}
@@ -251,6 +254,13 @@ def params() -> dict:
             'presence_penalty': PRESENCE_PENALTY}
 
 
+def extra_params() -> dict:
+    """V3.116.8: min_p / repetition_penalty of the duo mode (only when its own model answers)."""
+    if ARLI_DUO and model() == _duo_model(mode()):
+        return dict(MODE_EXTRA.get(mode(), {}))
+    return {}
+
+
 def set_model(name: str) -> str:
     """Save the model name; a known name is matched case-insensitively to its exact spelling."""
     name = (name or '').strip()
@@ -387,6 +397,9 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
               **params()}
     if thinking_off:
         kwargs['extra_body'] = dict(EXTRA_BODY)
+    _extra = extra_params()
+    if _extra:
+        kwargs['extra_body'] = {**kwargs.get('extra_body', {}), **_extra}
     if stop:
         kwargs['stop'] = list(stop)[:4]
     last: Exception | None = None

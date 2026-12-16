@@ -52,7 +52,7 @@ def test_chat_prompt_drops_husband_and_everyday_inside_a_world():
 
 
 def test_uncensored_is_cooler_and_keeps_his_words():
-    assert ar.MODE_PARAMS['uncensored']['temperature'] == 0.78 and ar.MODE_PARAMS['uncensored']['top_p'] == 0.88
+    assert ar.MODE_PARAMS['uncensored']['temperature'] == 0.82 and ar.MODE_PARAMS['uncensored']['top_p'] == 0.90   # V3.116.8
     assert "Do not distort, misspell, or garble the user's Russian words." in dsp.RULES
 
 
