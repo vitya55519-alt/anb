@@ -259,7 +259,9 @@ async def generate_text(
     if purpose not in VISION_PURPOSES:
         try:
             from services import arliai_route
-            _arli = purpose in arliai_route.PURPOSES and arliai_route.enabled_for(spend_service.spend_user())
+            # V3.116.16: engine 'minimax' — the compact prompt stays, the reply comes from MiniMax
+            _arli = (purpose in arliai_route.PURPOSES and arliai_route.enabled_for(spend_service.spend_user())
+                     and arliai_route.calls_arli())
         except Exception:
             _arli = False
         if _arli:

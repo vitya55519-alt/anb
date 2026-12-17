@@ -3633,6 +3633,24 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         await message.answer(f'Диалоги MiniMax теперь на {saved or _mm_cfg}. Если модель не ответит, '
                              f'повтор уйдёт на {_mm_cfg}.')
         return
+    if _sub in ('engine', 'движок'):
+        # V3.116.16: who writes her replies — Arli (MiniMax on overflow) or MiniMax straight away, same prompt
+        name = arg.split(None, 1)[1].strip() if len(arg.split(None, 1)) > 1 else ''
+        if not name:
+            await message.answer(f'Движок диалогов: {_ar.engine()}.\n'
+                                 'Сменить: /testmode engine minimax | arli\nВернуть из настроек: /testmode engine reset')
+            return
+        try:
+            saved = await asyncio.to_thread(_ar.set_engine, name)
+        except ValueError:
+            await message.answer('Движки: minimax, arli')
+            return
+        from services import minimax_style as _mms
+        from config import MINIMAX_DIALOGUE_MODEL as _mm_cfg
+        await message.answer('Диалоги теперь пишет MiniMax ' + (_mms.dialogue_model() or _mm_cfg)
+                             + ' (короткий промпт Arli-маршрута, Arli не вызывается).' if saved == 'minimax'
+                             else f'Диалоги снова на Arli ({_ar.model()}), MiniMax подхватывает при очереди.')
+        return
     if _sub in ('style', 'стиль'):
         from services import minimax_style as _mms
         on = await asyncio.to_thread(_mms.toggle)

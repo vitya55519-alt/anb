@@ -14,7 +14,7 @@ import re
 import time
 
 from config import (ADMIN_TELEGRAM_IDS, ARLI_DUO, ARLI_MODEL_ROMANCE, ARLI_MODEL_UNCENSORED, ARLIAI_API_KEY,
-                    ARLIAI_BASE_URL, ARLIAI_MODEL)
+                    ARLIAI_BASE_URL, ARLIAI_MODEL, DIALOGUE_ENGINE)
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +23,9 @@ FLAG_SETTING = 'arliai_enabled'
 # V3.93.0: every user's live dialogue goes to Arli (GLM); /testmode prod off sends them back to MiniMax
 PROD_SETTING = 'arliai_prod'
 MODEL_SETTING = 'arliai_model'   # V3.78.4: /testmode model <name>
+# V3.116.16: 'minimax' keeps the compact Arli-route prompt (NPC partner, roles, style) but skips the Arli call
+ENGINE_SETTING = 'dialogue_engine'
+ENGINES = ('arli', 'minimax')
 KNOWN_MODELS = ('GLM-4.6-Derestricted-v5', 'DeepSeek-V4.1-Flash-1017')
 # Text calls of a chat turn; aux helpers (memory, scene digest) stay on prod so they never queue behind the reply.
 # V3.78.0: only his live dialogue — background jobs never take the single Arli slot
@@ -223,6 +226,33 @@ def toggle_prod() -> bool:
     return new
 
 
+def engine() -> str:
+    """V3.116.16: 'arli' (Arli first, MiniMax on overflow) or 'minimax' (compact prompt straight to MiniMax).
+    The owner's /testmode engine (DB) beats DIALOGUE_ENGINE from the environment."""
+    raw = (_get(ENGINE_SETTING) or '').strip().lower() or DIALOGUE_ENGINE
+    return 'minimax' if raw in ('minimax', 'mm', 'минимакс') else 'arli'
+
+
+def set_engine(name: str) -> str:
+    n = (name or '').strip().lower()
+    if n in ('reset', 'default', 'сброс', ''):
+        _set(ENGINE_SETTING, '')
+        return engine()
+    if n in ('mm', 'минимакс'):
+        n = 'minimax'
+    if n in ('арли',):
+        n = 'arli'
+    if n not in ENGINES:
+        raise ValueError(name)
+    _set(ENGINE_SETTING, n)
+    return n
+
+
+def calls_arli() -> bool:
+    """Does a routed turn actually call Arli? False = the compact prompt goes straight to MiniMax."""
+    return engine() == 'arli'
+
+
 def enabled_for(telegram_id: int | None) -> bool:
     """Is this user's live dialogue routed to Arli? The owner keeps his own /testmode switch."""
     try:
@@ -309,6 +339,8 @@ def tts_allowed_for(telegram_id) -> bool:
 def status_text() -> str:
     prod = (f'\nПрод: все пользователи на Arli ({model()}), перелив в MiniMax при очереди > {QUEUE_TIMEOUT:.1f} с, '
             f'слотов {CONCURRENCY}.' if prod_on() else '\nПрод: пользователи на MiniMax (/testmode prod — включить Arli).')
+    if not calls_arli():
+        prod += '\nДвижок диалогов: MiniMax (Arli не вызывается; /testmode engine arli — вернуть).'
     if enabled():
         return f'Тестовый режим: Arli AI ({model()}) включён для админа.' + prod
     tail = '' if api_key() else ' Ключа нет: /testmode <API_KEY>.'
