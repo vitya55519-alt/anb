@@ -50,9 +50,54 @@ TIMEOUT_SECONDS = max(5.0, min(30.0, float(os.getenv('ARLIAI_TIMEOUT', '15') or 
 # goes to the fallback provider at once, so nobody sits in the queue at the evening peak.
 CONCURRENCY = max(1, int(os.getenv('ARLIAI_CONCURRENCY', '1') or 1))
 QUEUE_TIMEOUT = max(0.5, float(os.getenv('ARLIAI_QUEUE_TIMEOUT', '3.5') or 3.5))
+# V3.116.19 (owner: «Qwen one request at a time — what about the others?»): a turn waits for the Qwen slot
+# while the expected wait is short (one reply ahead ≈ 8 s), and overflows to MiniMax at once when it is long —
+# instead of always giving up after 3.5 s. ARLIAI_CONCURRENCY follows the Arli plan (Pro 2, Max 6).
+MAX_WAIT = max(0.0, min(25.0, float(os.getenv('ARLIAI_MAX_WAIT', '12') or 12)))
+AVG_INIT = 9.0
 _CACHE_TTL = 30.0
 
 _lock = asyncio.Semaphore(CONCURRENCY)
+_inflight: dict[int, float] = {}     # request -> monotonic start
+_queue = [0]                         # turns waiting for a slot
+_avg = [AVG_INIT]                    # running Qwen reply time, seconds
+STATS: dict = {'day': ''}
+
+
+def _stat(key: str) -> None:
+    import datetime as _dt
+    day = _dt.datetime.now(_dt.timezone.utc).strftime('%Y-%m-%d')
+    if STATS.get('day') != day:
+        STATS.clear()
+        STATS.update(day=day, ok=0, waited=0, busy=0, error=0)
+    STATS[key] = STATS.get(key, 0) + 1
+
+
+def expected_wait(now: float | None = None) -> float:
+    """Seconds a new turn would wait for a free Qwen slot: replies in flight finish at about the running
+    average, every turn already queued takes the earliest slot for one more average reply."""
+    import heapq
+    if len(_inflight) < CONCURRENCY and not _queue[0]:
+        return 0.0
+    now = time.monotonic() if now is None else now
+    avg = _avg[0]
+    slots = [max(1.0, avg - (now - t)) for t in _inflight.values()]
+    slots += [0.0] * max(0, CONCURRENCY - len(slots))
+    heapq.heapify(slots)
+    for _ in range(_queue[0]):
+        heapq.heapreplace(slots, slots[0] + avg)
+    return round(slots[0], 1)
+
+
+def note_latency(seconds: float) -> None:
+    _avg[0] = max(2.0, min(30.0, 0.7 * _avg[0] + 0.3 * float(seconds)))
+
+
+def queue_line() -> str:
+    s = STATS if STATS.get('day') else {}
+    return (f"Сегодня: Qwen ответил {s.get('ok', 0)} раз (ждали в очереди {s.get('waited', 0)}), "
+            f"в MiniMax ушло: очередь {s.get('busy', 0)}, ошибка/таймаут {s.get('error', 0)}. "
+            f'Средний ответ Qwen {_avg[0]:.1f} с.')
 
 # V3.113.0 (owner ТЗ): two Qwen3.8 models through the SAME slot above. chat_service marks the turn
 # 'uncensored' when «Без цензуры» is on; everything else is 'romance'. Each model has its own sampling.
@@ -337,8 +382,8 @@ def tts_allowed_for(telegram_id) -> bool:
 
 
 def status_text() -> str:
-    prod = (f'\nПрод: все пользователи на Arli ({model()}), перелив в MiniMax при очереди > {QUEUE_TIMEOUT:.1f} с, '
-            f'слотов {CONCURRENCY}.' if prod_on() else '\nПрод: пользователи на MiniMax (/testmode prod — включить Arli).')
+    prod = (f'\nПрод: все пользователи на Arli ({model()}), слотов {CONCURRENCY}: ждут Qwen, если очередь '
+            f'до {MAX_WAIT:.0f} с, иначе сразу MiniMax.\n' + queue_line() if prod_on() else '\nПрод: пользователи на MiniMax (/testmode prod — включить Arli).')
     if not calls_arli():
         prod += '\nДвижок диалогов: MiniMax (Arli не вызывается; /testmode engine arli — вернуть).'
     if enabled():
@@ -432,7 +477,8 @@ def _cap() -> int:
 
 async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: list[str] | None = None,
                    thinking_off: bool = True):
-    """(text, finished, raw response). One request at a time; up to 3 attempts on 429 / 503."""
+    """(text, finished, raw response). CONCURRENCY requests at a time; a turn waits for a slot only while the
+    expected wait is within MAX_WAIT (V3.116.19), otherwise ArliBusy at once and the turn goes to MiniMax."""
     key = api_key()
     if not key:
         raise RuntimeError('Arli AI: no key')
@@ -445,40 +491,66 @@ async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: 
         kwargs['extra_body'] = {**kwargs.get('extra_body', {}), **_extra}
     if stop:
         kwargs['stop'] = list(stop)[:4]
-    last: Exception | None = None
+    wait = expected_wait()
+    if wait > MAX_WAIT:
+        _stat('busy')
+        raise ArliBusy(f'Arli AI queue ~{wait:.0f}s > {MAX_WAIT:.0f}s')
+    _queue[0] += 1
+    queued = time.monotonic()
     try:
-        await asyncio.wait_for(_lock.acquire(), QUEUE_TIMEOUT)
+        await asyncio.wait_for(_lock.acquire(), wait + QUEUE_TIMEOUT)
     except asyncio.TimeoutError:
-        raise ArliBusy(f'Arli AI queue > {QUEUE_TIMEOUT:.1f}s') from None
-    try:
-        for attempt in range(ATTEMPTS):
-            if attempt:
-                await asyncio.sleep(RETRY_PAUSE)
-            try:
-                r = await _client(key).chat.completions.create(**kwargs)
-            except Exception as exc:
-                last = exc
-                if _unknown_model(exc) and kwargs['model'] != ARLIAI_MODEL:
-                    # V3.113.0: the duo model is not on this Arli plan — remember it, answer on ARLIAI_MODEL now
-                    logger.warning('Arli AI model %s rejected (%s), falling back to %s', kwargs['model'],
-                                   _status_of(exc), ARLIAI_MODEL)
-                    _bad_models[kwargs['model']] = time.monotonic()
-                    kwargs.update(model=ARLIAI_MODEL, temperature=TEMPERATURE, top_p=TOP_P,
-                                  frequency_penalty=FREQUENCY_PENALTY, presence_penalty=PRESENCE_PENALTY)
-                    try:
-                        r = await _client(key).chat.completions.create(**kwargs)
-                    except Exception as exc2:
-                        last = exc2
-                        raise
-                    text = strip_think((r.choices[0].message.content or '').strip())
-                    return text, (getattr(r.choices[0], 'finish_reason', None) or 'stop') != 'length', r
-                if _status_of(exc) in RETRY_STATUSES:
-                    logger.warning('Arli AI busy (%s), attempt %d', _status_of(exc), attempt + 1)
-                    continue
-                raise
-            text = strip_think((r.choices[0].message.content or '').strip())
-            finished = (getattr(r.choices[0], 'finish_reason', None) or 'stop') != 'length'
-            return text, finished, r
+        _stat('busy')
+        raise ArliBusy(f'Arli AI queue > {wait + QUEUE_TIMEOUT:.1f}s') from None
     finally:
+        _queue[0] -= 1
+    if time.monotonic() - queued > 0.5:
+        _stat('waited')
+        logger.info('Arli AI slot after %.1fs in the queue', time.monotonic() - queued)
+    started = time.monotonic()
+    _inflight[id(kwargs)] = started
+    try:
+        out = await _request(key, kwargs)
+    except Exception:
+        _stat('error')
+        raise
+    finally:
+        _inflight.pop(id(kwargs), None)
         _lock.release()
+    note_latency(time.monotonic() - started)
+    _stat('ok')
+    return out
+
+
+async def _request(key: str, kwargs: dict):
+    """The Arli call inside the slot (V3.93.0: a 429 / 503 overflows at once, no retry)."""
+    last: Exception | None = None
+    for attempt in range(ATTEMPTS):
+        if attempt:
+            await asyncio.sleep(RETRY_PAUSE)
+        try:
+            r = await _client(key).chat.completions.create(**kwargs)
+        except Exception as exc:
+            last = exc
+            if _unknown_model(exc) and kwargs['model'] != ARLIAI_MODEL:
+                # V3.113.0: the duo model is not on this Arli plan — remember it, answer on ARLIAI_MODEL now
+                logger.warning('Arli AI model %s rejected (%s), falling back to %s', kwargs['model'],
+                               _status_of(exc), ARLIAI_MODEL)
+                _bad_models[kwargs['model']] = time.monotonic()
+                kwargs.update(model=ARLIAI_MODEL, temperature=TEMPERATURE, top_p=TOP_P,
+                              frequency_penalty=FREQUENCY_PENALTY, presence_penalty=PRESENCE_PENALTY)
+                try:
+                    r = await _client(key).chat.completions.create(**kwargs)
+                except Exception as exc2:
+                    last = exc2
+                    raise
+                text = strip_think((r.choices[0].message.content or '').strip())
+                return text, (getattr(r.choices[0], 'finish_reason', None) or 'stop') != 'length', r
+            if _status_of(exc) in RETRY_STATUSES:
+                logger.warning('Arli AI busy (%s), attempt %d', _status_of(exc), attempt + 1)
+                continue
+            raise
+        text = strip_think((r.choices[0].message.content or '').strip())
+        finished = (getattr(r.choices[0], 'finish_reason', None) or 'stop') != 'length'
+        return text, finished, r
     raise ArliBusy(f'Arli AI busy after {ATTEMPTS} attempts: {type(last).__name__}')
