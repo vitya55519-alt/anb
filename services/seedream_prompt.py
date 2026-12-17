@@ -165,6 +165,7 @@ def finalize(prompt: str) -> str:
                     t = '\n'.join(l for l in t.split('\n') if not l.startswith(WORLD_PLACE_DROP))
                     t = (f'WORLD PLACE (the only background of this photo, overrides every other place or season line): '
                          f'{_loc.group(1)}\n') + t
+                    t = my_world.scrub_home(t)   # V3.116.17: no «her room», ring or bedroom framing in a world photo
                     if my_world.location_key(_w) in my_world.OUTDOOR_LOCATIONS and not (my_world.OVERRIDE.get() or {}).get('location'):
                         t = my_world.strip_indoor(t)   # V3.116.6: forest stream — no room / ceiling words
         except Exception:

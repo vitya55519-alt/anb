@@ -17,7 +17,8 @@ def test_content_is_rich():
     assert len(z['intros_ru']) >= 5 and mw.intro_text('zombie') in z['intros_ru']
     assert len(ww.HAIRSTYLES['zombie']) >= 6 and len(ww.scene_items(_w())) >= 12
     btns = mw.location_buttons(_w())
-    assert len(btns) == 3 and btns[0]['label'] == '🏚 Баррикада'
+    # V3.116.17: zombie keeps fixed places (services/world_places.py), the saved one is active
+    assert len(btns) == 8 and btns[0]['label'] == '🏚 Баррикада' and btns[0]['key'] == 'zb_barricade'
 
 
 def test_chapters_follow_messages():

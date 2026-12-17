@@ -116,11 +116,38 @@ def strip_indoor(prompt: str) -> str:
     return '\n'.join(out)
 
 
+# V3.116.17: home leftovers that must not reach a world photo — her furnished room, the wedding ring, his shirt
+_HOME_DETAIL = re.compile(r"(?i)\b(?:her room|wedding ring|engagement ring|her husband|boyfriend'?s|a man'?s shirt|his (?:shirt|t-shirt|hoodie)|his watch)\b")
+_BEDROOM_SETTING = re.compile(r'(?i)\b(?:natural |cozy |her )?(?:bedroom|home|apartment|flat|hotel room) setting\b')
+
+
+def scrub_home(prompt: str) -> str:
+    """V3.116.17 (barrel bug): inside a world photo the STORY DETAIL keeps only world bits (no «her room: …», no
+    ring), the private framing is set in the world place, the lighting is the place's own."""
+    out = []
+    for line in (prompt or '').split('\n'):
+        if line.startswith('STORY DETAIL:'):
+            body = line[len('STORY DETAIL:'):].split('. Keep it small', 1)
+            bits = [b.strip() for b in body[0].split(';') if b.strip() and not _HOME_DETAIL.search(b)]
+            if not bits:
+                continue
+            line = 'STORY DETAIL: ' + '; '.join(bits) + ('. Keep it small' + body[1] if len(body) > 1 else '')
+        elif line.startswith('PRIVATE SCENE FRAMING:'):
+            line = _BEDROOM_SETTING.sub('set in the WORLD PLACE above', line)
+        line = line.replace('realistic indoor lighting', 'the natural light of the WORLD PLACE')
+        out.append(line)
+    return '\n'.join(out)
+
+
 # world id -> (places, default place); V3.116.11: «Новый Свет» joins the medieval world
 PLACE_WORLDS: dict[str, tuple[dict, str]] = {
     'medieval': (MEDIEVAL_LOCATION_BACKGROUNDS, MEDIEVAL_DEFAULT_LOCATION),
     _nw.WORLD_ID: (_nw.NEW_WORLD_LOCATION_BACKGROUNDS, _nw.DEFAULT_LOCATION),
 }
+# V3.116.17: the other seven preset worlds keep the picked place too (services/world_places.py)
+from services import world_places as _wp
+PLACE_WORLDS.update({wid: (_wp.backgrounds(wid), _wp.DEFAULT[wid]) for wid in _wp.PLACES})
+OUTDOOR_LOCATIONS = OUTDOOR_LOCATIONS | _wp.OUTDOOR
 
 
 def is_place_key(key: str) -> bool:
@@ -605,10 +632,13 @@ def prompt_block(world: dict) -> str:
         parts.append(preset['safety'])
     if chapter_line(world):
         parts.append(chapter_line(world))
+    if _wp.hot_start_line(world):   # V3.116.17: a hot moment already in the first chapter
+        parts.append(_wp.hot_start_line(world))
     if world.get('world_id') == _nw.WORLD_ID:   # V3.116.11: the shore's lore and who the [NPC] is there
         parts.append(_nw.prompt_lines(world))
     elif location_key(world):
-        parts.append(f'CURRENT PLACE (he picked it in the world bar): {MEDIEVAL_LOCATION_STORY[location_key(world)]}. '
+        _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
+        parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
                      'The scene happens here until he moves it; describe only this place and its era-true objects.')
     parts.append(WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
@@ -731,6 +761,8 @@ def top_block(world: dict) -> str:
         parts.append(preset['safety'])
     if chapter_line(world):
         parts.append(chapter_line(world))
+    if _wp.hot_start_line(world):   # V3.116.17: a hot moment already in the first chapter
+        parts.append(_wp.hot_start_line(world))
     return ' '.join(parts)
 
 
@@ -835,6 +867,8 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         neg.append(MEDIEVAL_MODERN_NEGATIVE)
         if location_key(world) in OUTDOOR_LOCATIONS and not edit:
             neg.append('indoor room, bedroom, ceiling, walls')
+    if world.get('world_id') in _wp.PLACES and location_key(world) in _wp.OUTDOOR and not edit:
+        neg.append(_wp.OUTDOOR_NEGATIVE)   # V3.116.17: an outdoor place of the other worlds — no room around her
     if world.get('world_id') == _nw.WORLD_ID:
         neg.append(_nw.NEGATIVE)
         if location_key(world) in _nw.OUTDOOR and not edit:

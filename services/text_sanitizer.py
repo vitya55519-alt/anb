@@ -54,6 +54,58 @@ def feminize(text: str) -> str:
 _SAM = re.compile(r'((?:\b[Яя]\s+|(?<![а-яё])[а-яё]{3,}(?:у|ю)\s+))(сам|Сам)(?![а-яёА-ЯЁ])')
 
 
+# V3.116.17 (owner screenshot «стонет мой член»): she is a woman — the cock, the hard-on and the balls are HIS.
+# A first-person male anatomy phrase in her own lines becomes «твой …»; [NPC: …] lines (the husband) stay.
+_MY_TO_YOUR = {'мой': 'твой', 'моего': 'твоего', 'моему': 'твоему', 'моим': 'твоим', 'моём': 'твоём', 'моем': 'твоем',
+               'мои': 'твои', 'моих': 'твоих', 'моими': 'твоими'}
+_MALE_PART = (r'(?:член(?:а|у|ом|е)?|хуй|хуя|хую|хуем|хуе|стояк(?:а|у|ом|е)?|яйца|яиц|яйцам|яйцами|яйцах|'
+              r'пенис(?:а|у|ом|е)?)')
+_ADJ = r'(?:[а-яё]{3,}(?:ый|ий|ой|ого|его|ему|ому|ым|им|ом|ем|ые|ие|ых|их|ыми|ими)\s+)?'
+_MY_PART = re.compile(rf'(?<![а-яё])({"|".join(_MY_TO_YOUR)})(\s+{_ADJ}){_MALE_PART}(?![а-яё])', re.I)
+# «у меня встал», «у меня стоит колом» — never «встал ком в горле»
+_I_HARD = re.compile(r'(?<![а-яё])(у\s+)(меня)(\s+(?:(?:так|уже|снова|опять|аж)\s+)?)'
+                     r'(встал(?!\s+ком)(?![а-яё])|стоит\s+колом|стоит(?=\s+(?:от|на)\s+тебя))'
+                     r'(\s+(?:от|на)\s+тебя(?![а-яё]))?', re.I)
+_NPC_SEG = re.compile(r'\[\s*[NН][PР][CС]\b[^\]\n]*\][\s\S]*?(?:\[\s*/\s*[NН][PР][CС]\s*\]|'
+                      r'(?=\[\s*/?\s*(?:[GГ][IІ]RL|[NН][PР][CС])\b)|\Z)', re.I)
+
+
+def _her_part(text: str) -> tuple[str, int]:
+    n = 0
+
+    def _my(m: re.Match) -> str:
+        nonlocal n
+        n += 1
+        return _keep_case(m.group(1), _MY_TO_YOUR[m.group(1).lower()]) + m.group(0)[len(m.group(1)):]
+
+    def _hard(m: re.Match) -> str:
+        nonlocal n
+        n += 1
+        return (m.group(1) + _keep_case(m.group(2), 'тебя') + m.group(3) + m.group(4)
+                + (' на меня' if m.group(5) else ''))
+
+    out = _MY_PART.sub(_my, text)
+    out = _I_HARD.sub(_hard, out)
+    return out, n
+
+
+def fix_her_anatomy(text: str) -> tuple[str, int]:
+    """(text, swaps): «мой член» / «у меня встал» in HER lines -> «твой член» / «у тебя встал».
+    [NPC: …] blocks are a man speaking and are left as they are."""
+    if not text:
+        return text, 0
+    out, pos, total = [], 0, 0
+    for m in _NPC_SEG.finditer(text):
+        part, n = _her_part(text[pos:m.start()])
+        out.append(part)
+        out.append(m.group(0))
+        total += n
+        pos = m.end()
+    part, n = _her_part(text[pos:])
+    out.append(part)
+    return ''.join(out), total + n
+
+
 def _name_re(name: str) -> str:
     return re.escape((name or '').strip())
 

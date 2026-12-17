@@ -19156,7 +19156,7 @@ async def _webapp_api_world_outfit(request: web.Request) -> web.Response:
 
 async def _webapp_api_world(request: web.Request) -> web.Response:
     """V3.75.0: «🌍 Мой мир» — GET state + presets; POST start / exit (one world for a Duo's two girls)."""
-    from services import my_world, my_world_wear
+    from services import my_world, my_world_wear, world_places
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
     if not pairs:
         return web.json_response({'ok': False, 'error': 'auth'}, status=401)
@@ -19173,6 +19173,7 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
             'ok': True, 'lang': lang,
             'world': ({'id': w['world_id'], 'name': my_world.world_name(w['world_id'], lang),
                        'buttons': my_world.location_buttons(w, lang), 'chapter': my_world.chapter_info(w, lang),
+                       'actions': world_places.world_actions(w, lang),
                        'new_chapter': await asyncio.to_thread(my_world.take_new_chapter, telegram_id, character_id)} if w else
                       {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
             'wardrobe': my_world_wear.wardrobe_items(w, lang), 'scenes': my_world_wear.scene_items(w, lang),
@@ -19227,7 +19228,8 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
     return web.json_response({'ok': True, 'intro': intro, 'world': {
         'id': world_id, 'name': my_world.world_name(world_id, lang),
-        'buttons': my_world.location_buttons(w, lang) if w else []}})
+        'buttons': my_world.location_buttons(w, lang) if w else [],
+        'actions': world_places.world_actions(w, lang) if w else []}})
 
 
 

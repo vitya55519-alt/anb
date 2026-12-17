@@ -3580,12 +3580,25 @@ def marital_photo_detail(telegram_id: int, character_id: str, *, allow_sometimes
     return '; '.join(bits)
 
 
+def _world_active() -> bool:
+    """V3.116.17: a «Мой мир» world is active for this photo request (WORLD_CTX set by my_world.activate)."""
+    try:
+        from services import my_world as _mw
+        _w = _mw.WORLD_CTX.get()
+        return bool(_w and (_w.get('world_id') or '') not in ('', 'default'))
+    except Exception:
+        return False
+
+
 def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: str = CHARACTER_ID) -> PhotoRequest:
     state = ensure_life_state(telegram_id, character_id=character_id)
     season = request.season or _default_season()
     # V3.114.0: «👗 Гардероб» — what he gave her: today's garment, jewellery, room things.
     wd, gf = {}, {}
-    if not request.with_guest:
+    # V3.116.17 (owner: «выбираю фото у бочки — присылает из новой комнаты»): inside a world her home wardrobe
+    # (room things, today's modern garment, jewels) and the marital detail (wedding ring, his shirt) stay home
+    in_world = _world_active()
+    if not request.with_guest and not in_world:
         try:
             from services.wardrobe_service import photo_overrides
             wd = photo_overrides(telegram_id, character_id, request.scene, SCENE_GROUP.get(request.scene, 'day_casual'))
@@ -3806,7 +3819,7 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
                    accessory=accessory, time_of_day=time_of_day,
                    underwear_color=underwear_color, underwear_style=underwear_style,
                    expression_rotation=expression_rotation, pose_rotation=pose_rotation,
-                   story_detail='; '.join(x for x in (request.story_detail or marital_photo_detail(telegram_id, character_id), wd.get('room', '')) if x))
+                   story_detail='; '.join(x for x in (request.story_detail or ('' if in_world else marital_photo_detail(telegram_id, character_id)), wd.get('room', '')) if x))
 
 
 _BEDDING = re.compile(r'\b(pillows?|cushions?|blankets?|throw|duvet|sheets?|bed|bedding|mattress)\b', re.I)

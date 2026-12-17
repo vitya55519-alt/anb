@@ -11194,8 +11194,16 @@ function applyWorldBar(w) {
   const btns = w.buttons || [];
   // V3.116.6: medieval places carry a key; the picked one is saved and lit, and becomes the photo background
   const _keyed = btns.some(b => b.key);
-  q.innerHTML = btns.map((b, i) => '<button type="button" class="mchip' + (!_keyed || b.active ? ' on' : '') + '" data-wq="' + i + '">' + esc(b.label) + '</button>').join('');
-  q.style.display = btns.length ? '' : 'none';
+  q.innerHTML = btns.map((b, i) => '<button type="button" class="mchip' + (!_keyed || b.active ? ' on' : '') + '" data-wq="' + i + '">' + esc(b.label) + '</button>').join('')
+    // V3.116.17: «💆 Массаж» and «📸 Фото отсюда» (a photo at the saved place) in every world
+    + (w.actions || []).map((a, i) => '<button type="button" class="mchip on" data-wa="' + i + '">' + esc(a.label) + '</button>').join('');
+  q.style.display = (btns.length || (w.actions || []).length) ? '' : 'none';
+  q.querySelectorAll('[data-wa]').forEach(el => el.onclick = () => {
+    const a = (w.actions || [])[+el.dataset.wa];
+    if (!a || !CHAT) return;
+    if (a.id === 'photo_here') { requestMedia('photo', 'selfie', {}); return; }
+    if (a.text) sendChat(a.text);
+  });
   q.querySelectorAll('[data-wq]').forEach(el => el.onclick = async () => {
     const b = btns[+el.dataset.wq];
     if (b.key && CHAT) {
