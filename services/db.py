@@ -375,6 +375,27 @@ def _drop_personal_greetings() -> None:
         logger.exception('personal greeting stubs removal skipped (will retry on next boot)')
 
 
+def _grant_legacy_outfits() -> None:
+    """V3.116.25: every wardrobe outfit became paid; whatever she wears right now stays his for good
+    (source 'legacy', 0 peaches), so nobody loses the look he already put on. Marker-first, once."""
+    name = 'wardrobe_legacy_grant_v311625'
+    try:
+        with engine.begin() as conn:
+            if conn.execute(text('SELECT 1 FROM app_migrations WHERE name = :n'), {'n': name}).first():
+                return
+            conn.execute(text('INSERT INTO app_migrations (name) VALUES (:n)'), {'n': name})
+            n = conn.execute(text(
+                "INSERT INTO user_unlocked_outfits (telegram_id, outfit_id, character_id, source, paid_amount, created_at) "
+                "SELECT ws.telegram_id, ws.current_outfit_id, MIN(ws.character_id), 'legacy', 0, CURRENT_TIMESTAMP "
+                "FROM wardrobe_state ws WHERE ws.current_outfit_id IS NOT NULL AND ws.current_outfit_id <> '' "
+                "AND NOT EXISTS (SELECT 1 FROM user_unlocked_outfits u WHERE u.telegram_id = ws.telegram_id "
+                "AND u.outfit_id = ws.current_outfit_id) "
+                "GROUP BY ws.telegram_id, ws.current_outfit_id")).rowcount
+        logger.warning('wardrobe legacy outfits granted=%s', n)
+    except Exception:
+        logger.exception('wardrobe legacy grant skipped (will retry on next boot)')
+
+
 def _repair_character_cards() -> None:
     """V3.167.1 (владелец, Q6): карточка Лай снята с витрины и убрана из напарниц
     — её собирал другой аккаунт, и в общем каталоге она только путала. Лизина
@@ -496,5 +517,7 @@ def init_db():
     _drop_personal_greetings()
     # V3.167.1: снятая карточка Лай и оборванное био Лизы, по точным id.
     _repair_character_cards()
+    # V3.116.25: the outfit she wears now stays his when the wardrobe turns paid.
+    _grant_legacy_outfits()
 
 init_db()

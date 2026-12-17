@@ -21496,7 +21496,8 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         _bunc = bool(await asyncio.to_thread(scenes_open_in_explicit_mode, telegram_id))
         _bcustom = _builder.get('custom') if (telegram_id in ADMIN_TELEGRAM_IDS and isinstance(_builder.get('custom'), dict)) else None
         _pb_spec = _pbm.compose(_bw, character_id, _blv, _bunc, str(_builder.get('location') or ''),
-                                str(_builder.get('outfit') or ''), str(_builder.get('pose') or 'random'), _bcustom)
+                                str(_builder.get('outfit') or ''), str(_builder.get('pose') or 'random'), _bcustom,
+                                hair_id=str(_builder.get('hair') or '')[:24])
         if _pb_spec.get('error'):
             return web.json_response({'ok': False, 'error': 'builder_' + _pb_spec['error'],
                                       'note': _pb_spec.get('note', '')})
@@ -21516,6 +21517,11 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
                                   adult_ok=_sadult, world=_sw))
         if _pb_spec.get('error'):
             return web.json_response({'ok': False, 'error': 'scene_' + _pb_spec['error']})
+        try:   # V3.116.25: «💇 Причёска» on a scene frame too
+            from services import photo_builder as _pbh
+            _pb_spec['hair'] = _pbh._HAIR.get(str(_scene_pick.get('hair') or '')[:24], '')
+        except Exception:
+            pass
         logger.info('scene photo pick user=%s character=%s scene=%s gate=%s mode=%s outfit=%s',
                     telegram_id, character_id, _pb_spec['scene_id'], _pb_spec['scene'], _pb_spec['mode'],
                     _pb_spec['label'])
@@ -23299,7 +23305,8 @@ async def _webapp_api_wardrobe2_buy(request: web.Request) -> web.Response:
     cid = str(body.get('character_id', '') or '')[:64]
     oid = str(body.get('outfit_id', '') or '')[:32]
     from services import wardrobe180
-    res = await asyncio.to_thread(wardrobe180.buy, telegram_id, cid, oid)
+    res = await asyncio.to_thread(lambda: wardrobe180.buy(telegram_id, cid, oid,
+                                                          adult_ok=bool(is_adult_confirmed(telegram_id))))
     logger.info('wardrobe2 buy user=%s character=%s outfit=%s status=%s', telegram_id, cid, oid, res.get('status'))
     if res.get('status') == 'bought':
         try:
@@ -23342,6 +23349,175 @@ async def _webapp_api_wardrobe2_mode(request: web.Request) -> web.Response:
     from services import wardrobe180
     ok = await asyncio.to_thread(wardrobe180.set_mode, telegram_id, cid, str(body.get('mode', '') or ''))
     return web.json_response({'ok': bool(ok), 'photo_outfit_mode': str(body.get('mode', ''))}, status=200 if ok else 400)
+
+
+# ── V3.116.25: «🛍 Магазин», «🎒 Инвентарь / Рюкзак», «✨ Фигура» and «🔦 Вылазка» ─────────────────────────────────────
+
+def _inv_clothes(telegram_id: int, cid: str) -> list[dict]:
+    """His outfits for the «🎒 → Одежда» tab (bought or opened for good), the one she wears first."""
+    from services import wardrobe180
+    from data import wardrobe_catalog as WC
+    have = wardrobe180.unlocked_ids(telegram_id)
+    cur = wardrobe180.state(telegram_id, cid)['current']
+    rows = [{'id': o, 'label': WC.WARDROBE_CATALOG[o]['button_label'], 'equipped': o == cur,
+             'adult': WC.WARDROBE_CATALOG[o]['category'] == 'lingerie'}
+            for o in WC.WARDROBE_CATALOG if o in have]
+    rows.sort(key=lambda r: not r['equipped'])
+    return rows
+
+
+def _inv_gifts(telegram_id: int, cid: str) -> list[dict]:
+    from services import gift_shop_service as gs
+    out = []
+    for gid in gs.owned_ids(telegram_id, cid):
+        g = gs.get(gid)
+        if g:
+            out.append({'id': g.id, 'emoji': g.emoji, 'name': g.ru})
+    return out
+
+
+def _inv_count(telegram_id: int) -> int:
+    from services import body_fx, wardrobe180
+    return int(body_fx.count(telegram_id)) + len(wardrobe180.unlocked_ids(telegram_id))
+
+
+async def _webapp_api_backpack(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+
+    def _load():
+        from services import body_fx, my_world
+        from services.payments import peach_wallet
+        cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
+        world = my_world.get_world(telegram_id, cid)
+        fig = body_fx.backpack_view(telegram_id, cid, world)
+        w = peach_wallet(telegram_id)
+        clothes = _inv_clothes(telegram_id, cid)
+        return {'ok': True, 'character_id': cid, 'world_id': fig['world_id'], 'bag': fig['bag'],
+                'figure': fig, 'clothes': clothes, 'gifts': _inv_gifts(telegram_id, cid),
+                'count': int(body_fx.count(telegram_id)) + len(clothes),
+                'paid_peaches_balance': int(w['paid']), 'bonus_peaches_balance': int(w['bonus'])}
+    try:
+        return web.json_response(await asyncio.to_thread(_load))
+    except Exception:
+        logger.exception('webapp backpack load failed user=%s', telegram_id)
+        return web.json_response({'ok': False, 'error': 'temporarily_unavailable'})
+
+
+async def _webapp_api_backpack_count(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+
+    def _load():
+        from services import body_fx, my_world
+        cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
+        world = my_world.get_world(telegram_id, cid)
+        return {'ok': True, 'count': _inv_count(telegram_id), 'bag': body_fx.pack(world)['bag'],
+                'raid_ready': body_fx.raid_ready(telegram_id, cid, world)}
+    try:
+        return web.json_response(await asyncio.to_thread(_load))
+    except Exception:
+        logger.exception('webapp backpack count failed user=%s', telegram_id)
+        return web.json_response({'ok': False, 'count': 0})
+
+
+async def _webapp_api_shop(request: web.Request) -> web.Response:
+    """«🛍 Магазин → ✨ Фигура»: the ordinary list or this world's trader (clothes come from /wardrobe2)."""
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+
+    def _load():
+        from services import body_fx, my_world
+        from services.payments import peach_wallet
+        cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
+        world = my_world.get_world(telegram_id, cid)
+        w = peach_wallet(telegram_id)
+        return dict(body_fx.shop_view(telegram_id, world), ok=True, character_id=cid,
+                    bag=body_fx.pack(world)['bag'], paid_peaches_balance=int(w['paid']),
+                    bonus_peaches_balance=int(w['bonus']))
+    try:
+        return web.json_response(await asyncio.to_thread(_load))
+    except Exception:
+        logger.exception('webapp shop load failed user=%s', telegram_id)
+        return web.json_response({'ok': False, 'error': 'temporarily_unavailable'})
+
+
+async def _webapp_api_body_buy(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+    iid = str(body.get('item_id', '') or '')[:32]
+
+    def _do():
+        from services import body_fx, my_world
+        return body_fx.buy(telegram_id, iid, my_world.get_world(telegram_id, cid))
+    res = await asyncio.to_thread(_do)
+    logger.info('body buy user=%s character=%s item=%s status=%s', telegram_id, cid, iid, res.get('status'))
+    if res.get('status') == 'bought':
+        try:
+            await asyncio.to_thread(lambda: track_event(ensure_user(telegram_id), 'body_item_buy',
+                                                        metadata={'item_id': iid, 'cost': res.get('cost'),
+                                                                  'character_id': cid}))
+        except Exception:
+            pass
+    http = int(res.pop('http', 200) or 200)
+    return web.json_response(res, status=http)
+
+
+async def _webapp_api_body_use(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+    iid = str(body.get('item_id', '') or '')[:32]
+
+    def _do():
+        from services import body_fx, my_world
+        return body_fx.use(telegram_id, cid, iid, my_world.get_world(telegram_id, cid))
+    res = await asyncio.to_thread(_do)
+    logger.info('body use user=%s character=%s item=%s status=%s', telegram_id, cid, iid, res.get('status'))
+    return web.json_response(res, status=200 if res.get('ok') else 400)
+
+
+async def _webapp_api_body_revert(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+    iid = str(body.get('item_id', '') or '')[:32]
+    from services import body_fx
+    ok = await asyncio.to_thread(body_fx.revert, telegram_id, cid, iid)
+    logger.info('body revert user=%s character=%s item=%s ok=%s', telegram_id, cid, iid, ok)
+    return web.json_response({'ok': bool(ok)}, status=200 if ok else 400)
+
+
+async def _webapp_api_body_raid(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+
+    def _do():
+        from services import body_fx, my_world
+        return body_fx.raid(telegram_id, cid, my_world.get_world(telegram_id, cid))
+    res = await asyncio.to_thread(_do)
+    logger.info('body raid user=%s character=%s status=%s', telegram_id, cid, res.get('status'))
+    return web.json_response(res, status=200 if res.get('ok') else 400)
 
 
 async def _webapp_api_photo_scenes(request: web.Request) -> web.Response:
@@ -24537,6 +24713,13 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/wardrobe2/buy', _webapp_api_wardrobe2_buy)
     app.router.add_post('/webapp/api/wardrobe2/equip', _webapp_api_wardrobe2_equip)
     app.router.add_post('/webapp/api/wardrobe2/mode', _webapp_api_wardrobe2_mode)
+    app.router.add_get('/webapp/api/backpack', _webapp_api_backpack)  # V3.116.25: 🎒 + ✨ Фигура
+    app.router.add_get('/webapp/api/backpack/count', _webapp_api_backpack_count)
+    app.router.add_get('/webapp/api/shop', _webapp_api_shop)
+    app.router.add_post('/webapp/api/body/buy', _webapp_api_body_buy)
+    app.router.add_post('/webapp/api/body/use', _webapp_api_body_use)
+    app.router.add_post('/webapp/api/body/revert', _webapp_api_body_revert)
+    app.router.add_post('/webapp/api/body/raid', _webapp_api_body_raid)
     app.router.add_get('/webapp/api/photo/scenes', _webapp_api_photo_scenes)
     app.router.add_post('/webapp/api/wardrobe/buy', _webapp_api_wardrobe_buy)
     app.router.add_post('/webapp/api/wardrobe/wear', _webapp_api_wardrobe_wear)

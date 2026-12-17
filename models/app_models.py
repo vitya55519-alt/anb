@@ -946,6 +946,44 @@ class UserUnlockedOutfit(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class UserBodyItem(Base):
+    """V3.116.25: «🎒 Рюкзак / ✨ Фигура» — body items he owns (global per user, like the wardrobe).
+    Consumables keep a count; underwear/clinic/course items are bought once. The PK is the
+    double-charge guard for one-time items. Auto-created."""
+    __tablename__ = "user_body_items"
+    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    item_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    qty: Mapped[int] = mapped_column(Integer, default=0)
+    paid_total: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class BodyEffect(Base):
+    """V3.116.25: an effect on her figure, per (user, girl): worn underwear, a 24h world item, a 7-day
+    course, a salon visit or a clinic change. Auto-created."""
+    __tablename__ = "body_effects"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    item_id: Mapped[str] = mapped_column(String(32))
+    world_id: Mapped[str] = mapped_column(String(32), default='')
+    kind: Mapped[str] = mapped_column(String(12), default='temp')   # worn | temp | course | salon | perm
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class BodyRaid(Base):
+    """V3.116.25: «🔦 Вылазка» — the free daily search in a world (one per MSK day) and the chapters
+    whose guaranteed find was already given, per (user, girl, world). Auto-created."""
+    __tablename__ = "body_raids"
+    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    world_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    last_day: Mapped[str] = mapped_column(String(10), default='')
+    chapters: Mapped[str] = mapped_column(String(64), default='')
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
 class GiftOwned(Base):
     """V3.153.0: owner ТЗ (Фогель, Модуль 4) — «🎁 Подарки». One row per gift he
     bought this girl. Like the wardrobe she keeps it forever, but the four gift

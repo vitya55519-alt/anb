@@ -184,33 +184,25 @@ def unlock_place(telegram_id: int, character_id: str, place_key: str) -> list[st
 
 
 def is_allowed(outfit_id: str, unlocked: set[str], active_world: str | None) -> bool:
-    """May she wear it? base/lingerie — always; shop — bought; world — in its own world (story worlds: opened),
-    or anywhere once it is his for good."""
-    it = WC.get(outfit_id)
-    if not it:
-        return False
-    if outfit_id in unlocked:
-        return True
-    if it['category'] in ('base', 'lingerie'):
-        return True
-    if it['category'] == 'world':
-        return it['world_id'] == active_world and it['world_id'] not in STORY_WORLDS
-    return False
+    """May she wear it? V3.116.25: only what is his — bought, a New World story grant or a legacy look."""
+    return bool(WC.get(outfit_id)) and outfit_id in unlocked
 
 
 # ── money ─────────────────────────────────────────────────────────────────
 
-def buy(telegram_id: int, character_id: str, outfit_id: str) -> dict:
-    """Buy a shop outfit for PAID peaches only. One transaction: the ownership row (the PK refuses a duplicate)
+def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool = True) -> dict:
+    """Buy an outfit for PAID peaches only. One transaction: the ownership row (the PK refuses a duplicate)
     and a conditional UPDATE of ``photo_credits``; either both land or neither.
 
     Returns {'ok', 'status', 'paid_peaches_balance', 'http'} with status
-    'bought' | 'already_owned' | 'no_paid' | 'not_for_sale' | 'unknown' | 'error'."""
+    'bought' | 'already_owned' | 'no_paid' | 'not_for_sale' | 'adult' | 'unknown' | 'error'."""
     it = WC.get(outfit_id)
     if not it:
         return {'ok': False, 'status': 'unknown', 'http': 400}
-    if it['category'] != 'shop' or not it['paid_only']:
+    if not it['paid_only'] or int(it['price_peaches']) <= 0:
         return {'ok': False, 'status': 'not_for_sale', 'http': 400}
+    if it['category'] == 'lingerie' and not adult_ok:
+        return {'ok': False, 'status': 'adult', 'http': 403}
     price = int(it['price_peaches'])
     tid = int(telegram_id)
     paid = func.coalesce(User.photo_credits, 0)
@@ -250,7 +242,7 @@ def _paid(s, tid: int) -> int:
 
 def equip(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool, world: dict | None = None) -> str:
     """Put an outfit on her ('' takes it off). Returns 'ok' | 'unknown' | 'locked' | 'adult' | 'error'.
-    A free world look worn inside its world becomes his for good."""
+    V3.116.25: only an outfit that is his (bought / story / legacy)."""
     oid = str(outfit_id or '')
     if oid and oid not in WC.WARDROBE_CATALOG:
         return 'unknown'
@@ -258,12 +250,8 @@ def equip(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool
         it = WC.WARDROBE_CATALOG[oid]
         if it['category'] == 'lingerie' and not adult_ok:
             return 'adult'
-        cw = catalog_world(world)
-        have = unlocked_ids(telegram_id)
-        if not is_allowed(oid, have, cw):
+        if not is_allowed(oid, unlocked_ids(telegram_id), catalog_world(world)):
             return 'locked'
-        if it['category'] == 'world' and oid not in have:
-            grant(telegram_id, [oid], character_id, 'location')
     try:
         with SessionLocal() as s:
             st = _state(s, telegram_id, character_id, create=True)
@@ -300,20 +288,18 @@ def current_label(telegram_id: int, character_id: str) -> str:
 # ── what the Mini App shows ───────────────────────────────────────────────
 
 def _lock_note(it: dict) -> str:
-    if it['category'] == 'shop':
-        return f'💎 {it["price_peaches"]} 🍑'
+    price = f'💎 {it["price_peaches"]} 🍑'
     if it['world_id'] == 'new_world_colonies':
         for place, ids in WC.NEW_WORLD_PLACE_UNLOCKS.items():
             if it['id'] in ids:
                 try:
                     from services import new_world as _nw
-                    return f'Откроется в локации «{_nw.LOCATIONS[place][0]}»'
+                    return f'{price} · или откроется в локации «{_nw.LOCATIONS[place][0]}»'
                 except Exception:
-                    return 'Откроется по сюжету'
+                    return f'{price} · или откроется по сюжету'
         if it['id'] in WC.NEW_WORLD_FINAL_UNLOCK:
-            return f'Откроется в главе {WC.NEW_WORLD_FINAL_CHAPTER}/6'
-        return 'Откроется по сюжету'
-    return ''
+            return f'{price} · или откроется в главе {WC.NEW_WORLD_FINAL_CHAPTER}/6'
+    return price
 
 
 def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None, *, paid: int = 0,
@@ -457,6 +443,9 @@ def prompt_head(spec: dict) -> str:
         head += ' Outdoors, open sky light.'
     if spec.get('historical'):
         head += ' Period-correct setting: no modern objects anywhere in the frame.'
+    if spec.get('hair'):   # V3.116.25: «💇 Причёска»
+        from services.photo_builder import hair_clause
+        head += hair_clause(spec['hair'])
     return head
 
 

@@ -1,16 +1,19 @@
 """V3.116.23: the single wardrobe catalog — 180 outfits, 20 per group.
 
-Groups:
-  * ``base``      — everyday clothes, free;
-  * ``lingerie``  — underwear sets, free;
-  * ``shop``      — the clothes shop, sold ONLY for paid peaches (150..500);
-  * ``world``     — 6 worlds x 20 modest-sensual period/setting looks, free
-                    inside their world (some unlock through the story).
+Groups (V3.116.25: every outfit is bought with PAID peaches at a fixed price 150..500;
+the scene auto-looks of «📸 Фото → Сцены» and the New World story grants stay free):
+  * ``base``      — everyday clothes;
+  * ``lingerie``  — underwear sets (18+);
+  * ``shop``      — the clothes shop;
+  * ``world``     — 6 worlds x 20 modest-sensual period/setting looks, sold
+                    inside their world (some also unlock through the story).
 
 Every ``prompt_en`` describes the clothes and fabric only — never walls,
 ceilings or furniture — so the scene/location layer owns the background.
 """
 from __future__ import annotations
+
+import zlib
 
 WORLD_IDS = (
     'medieval',
@@ -250,14 +253,20 @@ _WORLD_ROWS = {
 }
 
 
+def _price(oid: str) -> int:
+    """V3.116.25 (owner: «все 180 платные, от 150 до 500»): a FIXED price per outfit, varied but stable across
+    deploys (crc32, not hash()) — 150, 160 … 500."""
+    return 150 + (zlib.crc32(oid.encode()) % 36) * 10
+
+
 def _item(oid, category, label, prompt, *, price=0, world_id=None):
     return {
         'id': oid,
         'category': category,
         'world_id': world_id,
         'button_label': label,
-        'price_peaches': int(price),
-        'paid_only': category == 'shop',
+        'price_peaches': int(price or _price(oid)),
+        'paid_only': True,   # V3.116.25: every outfit is bought with paid peaches (scene auto-looks stay free)
         'modest_sensual': category == 'world',
         'prompt_en': prompt,
     }

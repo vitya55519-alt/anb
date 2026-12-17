@@ -1242,6 +1242,44 @@
   /* V3.165.0 (#105): owner — «Возможности» keeps nine rows. The retired ones stay
      wired (their sheets still open from a deep link), only the list is shorter. */
   .capsheet .chat-media button.gone { display: none; }
+  /* V3.116.25: 📸 Фото tile, 🛍 Магазин, 🎒 Инвентарь, Пульт мира */
+  .capsheet .phtile { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; margin-bottom: 8px; padding: 11px 13px;
+    border-radius: 14px; border: 1px solid rgba(255,140,190,.45); color: #fff; font: inherit;
+    background: linear-gradient(135deg, rgba(232,68,127,.35), rgba(162,75,255,.32)); cursor: pointer; }
+  .capsheet .phtile b { font-size: 14.5px; } .capsheet .phtile span { font-size: 11.5px; opacity: .8; }
+  #fanBlock { margin-bottom: 8px; }
+  .capsheet #photoList { margin-top: 4px; }
+  .capsheet .duobanner.allgirls { margin-bottom: 8px; }
+  .chat-head .allbtn.inv { position: relative; font-size: 17px; padding: 0 10px; }
+  .chat-head .allbtn.inv .dot { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+    background: var(--accent); color: #fff; font-size: 10.5px; line-height: 17px; text-align: center; }
+  .shopwal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); margin: 0 2px 8px; }
+  .shopwal b { color: var(--text); }
+  .shopwal button { border: 0; border-radius: 10px; padding: 5px 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; }
+  .shopchips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+  .shopchips button { flex: none; border: 1px solid rgba(255,140,190,.3); background: var(--card); color: var(--text); border-radius: 14px; padding: 6px 10px; font: inherit; font-size: 12.5px; }
+  .shopchips button.on { background: var(--accent); color: #fff; border-color: transparent; }
+  .wd2-it .fx { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .wd2-it.ask { outline: 2px solid var(--premium); }
+  .shopnote { font-size: 11.5px; color: var(--muted); text-align: center; margin: 10px 4px 0; }
+  .invrow { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--card); margin-bottom: 8px; }
+  .invrow .ic { font-size: 22px; flex: none; width: 28px; text-align: center; }
+  .invrow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .invrow .tx b { font-size: 13.5px; } .invrow .tx span { font-size: 11.5px; color: var(--muted); }
+  .invrow .tx span.on { color: var(--ok); font-weight: 700; }
+  .invrow button { flex: none; border: 0; border-radius: 10px; padding: 7px 11px; background: var(--accent); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; }
+  .invrow button.sec { background: rgba(255,255,255,.1); }
+  .invfig { font-size: 12.5px; padding: 8px 10px; border-radius: 12px; background: rgba(90,200,140,.12); color: var(--ok); margin-bottom: 8px; }
+  .invraid { width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,200,90,.45); background: rgba(255,170,40,.16); color: #fff; font: inherit; font-weight: 700; margin-bottom: 8px; text-align: left; }
+  .invraid small { display: block; font-weight: 500; opacity: .75; margin-top: 2px; }
+  .invraid:disabled { opacity: .55; }
+  .invlink { width: 100%; padding: 11px; border-radius: 12px; border: 1px dashed rgba(255,140,190,.4); background: transparent; color: var(--text); font: inherit; margin-top: 4px; }
+  #worldBar { cursor: pointer; }
+  .pultsec { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 2px 6px; }
+  .pultgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pultgrid button { border: 1px solid rgba(255,140,190,.3); background: var(--card); color: var(--text); border-radius: 14px; padding: 8px 11px; font: inherit; font-size: 13px; }
+  .pultgrid button.on { border-color: var(--accent); box-shadow: 0 0 8px rgba(232,68,127,.35); }
+  .pultexit { width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px; border: 1px solid rgba(255,90,110,.45); background: rgba(120,20,40,.25); color: #ff8a98; font: inherit; font-weight: 600; }
   /* V3.78.0: «🎬 Сюжеты» cards — locked ones show the Premium badge */
   .plotlist { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   .plotitem { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--card); border: 1px solid rgba(255,140,190,.18); color: var(--text); border-radius: 14px; padding: 11px 13px; cursor: pointer; font: inherit; }
@@ -1963,6 +2001,14 @@
     <div class="memadd"><input id="memInput" maxlength="160"><button type="button" id="memAdd"></button></div></div>
   <button class="cap-close" id="intimClose" type="button"></button></div></div>
 <div class="capsheet" id="moodSheet" style="display:none"><div class="box" id="moodBox"></div></div>
+<!-- V3.116.25: «🎒 Инвентарь / Рюкзак» from the header and the world «Пульт мира» from the world bar -->
+<div class="capsheet" id="invSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="invTitle"></div><div class="cap-sub" id="invSub"></div>
+  <div class="captabs" id="invTabs"></div><div id="invBody"></div>
+  <button class="cap-close" id="invClose" type="button">✕</button></div></div>
+<div class="capsheet" id="pultSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="pultTitle"></div><div class="cap-sub" id="pultSub"></div><div id="pultBody"></div>
+  <button class="cap-close" id="pultClose" type="button">✕</button></div></div>
 <!-- V3.73.0: tap on her mood in the header → the mood card with a vertical scale -->
 <div class="mm-back" id="moodModal" style="display:none"><div class="mm-card" id="moodModalCard"></div></div>
 <!-- V3.64.0: «✨ Возможности» — every chat feature with what it does -->
@@ -1976,6 +2022,9 @@
     <button type="button" data-ctab="more" id="capTabMore"></button>
   </div>
   <div class="cap-pane" id="capPaneFantasy">
+    <!-- V3.116.25: «📸 Фото» — ✨ Фантазия first (the tile folds it), then the ready scenes, «Собрать своё», Наедине 18+, Косплей -->
+    <button type="button" class="phtile" id="phFantasyTile"><b id="lbPhFantasy"></b><span id="dsPhFantasy"></span></button>
+    <div id="fanBlock">
     <div id="wishPanel" class="wishpanel">
       <button id="wishHead" class="wp-head" type="button">
         <span class="wp-t" id="lbWishTitle"></span>
@@ -2002,6 +2051,13 @@
       <button type="button" class="fb" id="wishScene"></button>
       <button type="button" class="fb hot" id="wishPov"></button>
     </div>
+    </div>
+    <div class="chat-media" id="photoList">
+      <button id="phScenes" class="hot full"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbPhScenes"></span><span class="ds" id="dsPhScenes"></span></span></button>
+      <button id="phBuild" class="hot full"><span class="ic">🧩</span><span class="tx"><span class="lb" id="lbPhBuild"></span><span class="ds" id="dsPhBuild"></span></span></button>
+      <button id="phHot" class="hot"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbPhHot"></span><span class="ds" id="dsPhHot"></span></span></button>
+      <button id="phCosplay" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbPhCosplay"></span><span class="ds" id="dsPhCosplay"></span></span></button>
+    </div>
   </div>
   <div class="cap-pane" id="capPaneGifts" style="display:none"></div>
   <div class="cap-pane" id="capPaneMore" style="display:none">
@@ -2010,6 +2066,8 @@
   <!-- V3.139.0: owner ТЗ (Задача 4) — «Свидание втроем» is the first thing on
        this screen, above the photo row. renderGuest() flips it to «leave us
        alone» while the second girl is already in the chat. -->
+  <!-- V3.116.25: «👥 Все девушки» moved here from the header (the header has 🎒 now) -->
+  <button class="duobanner allgirls" id="featAll" type="button"><span class="tx"><span id="lbFeatAll"></span><small id="dsFeatAll"></small></span></button>
   <button class="duobanner" id="featDuo" type="button" style="display:none"><span class="tx"><span id="lbFeatDuo"></span><small id="dsFeatDuo"></small></span></button>
   <div class="chat-media">
     <!-- V3.139.1: owner — «в чате их 2, а возможности как для одной». While a
@@ -2022,19 +2080,21 @@
     <!-- V3.166.11 (владелец, «в 18+ добавь кнопку фото, как в обычном режиме»):
          «📸 Фото» вернулась в список и стоит первой — тап открывает тот же
          выбор сцены, что и в обычном режиме. -->
-    <button id="mediaPhoto" class="hot full"><span class="ic">📸</span><span class="tx"><span class="lb" id="lbMediaPhoto"></span><span class="ds" id="dsMediaPhoto"></span></span></button>
+    <!-- V3.116.25: «📸 Фото», «Раздеть», «Косплей», «Наедине» moved to the «📸 Фото» sheet («🔥 Раздеть» stays under her photos);
+         «Гардероб» and both «Подарки» live in «🛍 Магазин» and «🎒». The rows stay wired, just not listed. -->
+    <button id="mediaPhoto" class="hot full gone"><span class="ic">📸</span><span class="tx"><span class="lb" id="lbMediaPhoto"></span><span class="ds" id="dsMediaPhoto"></span></span></button>
     <button id="featWorld" class="hot full"><span class="ic">🌍</span><span class="tx"><span class="lb" id="lbFeatWorld"></span><span class="ds" id="dsFeatWorld"></span></span></button>
-    <button id="featUndress" class="hot"><span class="ic">🔥</span><span class="tx"><span class="lb" id="lbFeatUndress"></span><span class="ds" id="dsFeatUndress"></span></span></button>
+    <button id="featUndress" class="hot gone"><span class="ic">🔥</span><span class="tx"><span class="lb" id="lbFeatUndress"></span><span class="ds" id="dsFeatUndress"></span></span></button>
     <button id="featPlots" class="hot"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbFeatPlots"></span><span class="ds" id="dsFeatPlots"></span></span></button>
-    <button id="featCosplay" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatCosplay"></span><span class="ds" id="dsFeatCosplay"></span></span></button>
-    <button id="featWardrobe" class="hot"><span class="ic">👗</span><span class="tx"><span class="lb" id="lbFeatWardrobe"></span><span class="ds" id="dsFeatWardrobe"></span></span></button>
+    <button id="featCosplay" class="hot gone"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatCosplay"></span><span class="ds" id="dsFeatCosplay"></span></span></button>
+    <button id="featWardrobe" class="hot gone"><span class="ic">👗</span><span class="tx"><span class="lb" id="lbFeatWardrobe"></span><span class="ds" id="dsFeatWardrobe"></span></span></button>
     <!-- V3.153.0 (Фогель, Модуль 4): «🎁 Подарки» — the cheap tier next to the
          wardrobe: what he gives her stays on her in every later photo. -->
-    <button id="featGifts" class="hot"><span class="ic">🎁</span><span class="tx"><span class="lb" id="lbFeatGifts"></span><span class="ds" id="dsFeatGifts"></span></span></button>
+    <button id="featGifts" class="hot gone"><span class="ic">🎁</span><span class="tx"><span class="lb" id="lbFeatGifts"></span><span class="ds" id="dsFeatGifts"></span></span></button>
     <!-- V3.72.8: «🎁 Подарить подарок» — five micro-gifts that move her mood. -->
-    <button id="featMoodGift" class="hot"><span class="ic">🎁</span><span class="tx"><span class="lb">🎁 Подарить подарок</span><span class="ds">кофе, цветы, вино — меняют её настроение</span></span></button>
+    <button id="featMoodGift" class="hot gone"><span class="ic">🎁</span><span class="tx"><span class="lb">🎁 Подарить подарок</span><span class="ds">кофе, цветы, вино — меняют её настроение</span></span></button>
     <button id="featFetish" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbFeatFetish"></span><span class="ds" id="dsFeatFetish"></span></span></button>
-    <button id="featHot" class="hot"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbFeatHot"></span><span class="ds" id="dsFeatHot"></span></span></button>
+    <button id="featHot" class="hot gone"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbFeatHot"></span><span class="ds" id="dsFeatHot"></span></span></button>
     <button id="featHotCircle" class="gone"><span class="ic">🤫</span><span class="tx"><span class="lb" id="lbFeatHotCircle"></span><span class="ds" id="dsFeatHotCircle"></span></span></button>
     <!-- V3.165.0 (#105): owner — the retired rows stay wired (a deep link or her
          18+ page still opens them), just not listed. V3.166.11 put «📸 Фото» back. -->
@@ -4272,7 +4332,7 @@ function renderWardrobe2() {
     document.getElementById('wdMoodV').textContent = WD.mood_label + ' · ' + WD.mood;
     document.getElementById('wdMoodBar').style.width = Math.max(4, Math.min(100, WD.mood)) + '%';
   }
-  document.getElementById('wdSub').textContent = ru ? 'Выбери образ — сегодня она в нём и в чате, и на фото' : 'Pick a look — today she wears it in chat and in photos';
+  document.getElementById('wdSub').textContent = ru ? 'Купленное — надень, остальное покупается навсегда за 🍑 · сегодня она в нём и в чате, и на фото' : 'Wear what you own, buy the rest for good with 🍑';
   const tab = WD2.tabs.find(t => t.key === WD_TAB) || WD2.tabs[0];
   let h = '<div class="wd2-now">' + esc((ru ? 'Сейчас на ней: ' : 'She wears: ') + (WD2.current_label || (ru ? 'её обычная одежда' : 'her own clothes'))) + '</div>';
   if (tab.key === 'shop') h += '<div class="cap-sub">' + esc((ru ? 'Только за платные персики 💎🍑 · доступно: ' : 'Paid peaches only 💎🍑 · you have: ') + WD2.paid_peaches_balance) + '</div>';
@@ -7792,7 +7852,7 @@ function renderSceneSheet() {
 }
 async function pbOpenBuilder(oldMenu) {
   const box = pbBox();
-  PB_SEL = { location: '', outfit: '', pose: '', cat: '' };
+  PB_SEL = { location: '', outfit: '', pose: '', cat: '', hair: '' };
   box.innerHTML = '<div class="featlist"><div class="featgroup">Загружаю…</div></div>';
   try {
     const r = await fetch('/webapp/api/photo-builder?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(CHAT.id));
@@ -7801,8 +7861,10 @@ async function pbOpenBuilder(oldMenu) {
   if (!PB || !PB.ok) { PB_OLD = true; renderPhotoScenes(oldMenu); PB_OLD = false; return; }
   pbStep1(oldMenu);
 }
+// V3.116.25: «💇 Причёска» between the outfit and the pose (4 steps; 3 if the server has no hairstyles)
+function pbSteps() { return (PB && (PB.hairstyles || []).length) ? 4 : 3; }
 function pbStep1(oldMenu) {
-  let h = '<div class="featlist"><div class="featgroup">Шаг 1 из 3 · Где снимаем?</div>';
+  let h = '<div class="featlist"><div class="featgroup">Шаг 1 из ' + pbSteps() + ' · Где снимаем?</div>';
   PB.locations.forEach(l => { h += '<button class="featitem" data-pbloc="' + esc(l.id) + '">' + esc(l.title) + '</button>'; });
   h += '<button class="featitem" data-pbold="1" style="opacity:.75">Готовые сцены</button>';
   if (PB.admin) h += '<button class="featitem" data-pbadmin="1">🛠 Конструктор одежды</button>';
@@ -7819,7 +7881,7 @@ function pbStep1(oldMenu) {
 function pbStep2() {
   const cats = PB.categories.filter(c => c.items.length);
   if (!PB_SEL.cat || !cats.find(c => c.id === PB_SEL.cat)) PB_SEL.cat = (cats[0] || {}).id || '';
-  let h = '<div class="featlist"><div class="featgroup">Шаг 2 из 3 · Что надеть? (у вас ' + PB.level + ' ур.)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
+  let h = '<div class="featlist"><div class="featgroup">Шаг 2 из ' + pbSteps() + ' · Что надеть? (у вас ' + PB.level + ' ур.)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
   cats.forEach(c => { h += '<button class="featitem" style="width:auto;margin:0;padding:8px 12px;' + (c.id === PB_SEL.cat ? 'border-color:var(--accent,#ff4f8b)' : '') + '" data-pbcat="' + esc(c.id) + '">' + esc(c.title) + '</button>'; });
   h += '</div>';
   const cat = cats.find(c => c.id === PB_SEL.cat);
@@ -7832,21 +7894,31 @@ function pbStep2() {
   box.querySelectorAll('[data-pbout]').forEach(b => b.onclick = () => {
     const it = cat.items.find(x => x.id === b.dataset.pbout);
     if (it.locked) { toast(it.note); return; }
-    PB_SEL.outfit = it.id; pbStep3();
+    PB_SEL.outfit = it.id; if (pbSteps() === 4) pbStepHair(); else pbStep3();
   });
   box.querySelector('[data-pbback]').onclick = () => pbStep1();
 }
+function pbStepHair() {
+  let h = '<div class="featlist"><div class="featgroup">Шаг 3 из 4 · 💇 Причёска</div>'
+    + '<div class="cap-sub" style="margin:0 2px 8px">цвет и длина волос остаются её — меняется только укладка</div>';
+  (PB.hairstyles || []).forEach(x => { h += '<button class="featitem" data-pbhair="' + esc(x.id) + '"' + (x.id === (PB_SEL.hair || 'own') ? ' style="border-color:var(--accent,#ff4f8b)"' : '') + '>' + esc(x.title) + '</button>'; });
+  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  const box = pbBox(); box.innerHTML = h;
+  box.querySelectorAll('[data-pbhair]').forEach(b => b.onclick = () => { PB_SEL.hair = b.dataset.pbhair === 'own' ? '' : b.dataset.pbhair; pbStep3(); });
+  box.querySelector('[data-pbback]').onclick = () => pbStep2();
+}
 function pbStep3() {
-  let h = '<div class="featlist"><div class="featgroup">Шаг 3 из 3 · Поза</div>';
+  const _n = pbSteps();
+  let h = '<div class="featlist"><div class="featgroup">Шаг ' + _n + ' из ' + _n + ' · Поза</div>';
   PB.poses.forEach(p => { h += '<button class="featitem" data-pbpose="' + esc(p.id) + '">' + esc(p.title) + '</button>'; });
   h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-pbpose]').forEach(b => b.onclick = () => {
     PB_SEL.pose = b.dataset.pbpose;
     closeFeature();
-    requestMedia('photo', 'outfit', { builder: { location: PB_SEL.location, outfit: PB_SEL.outfit, pose: PB_SEL.pose } });
+    requestMedia('photo', 'outfit', { builder: { location: PB_SEL.location, outfit: PB_SEL.outfit, pose: PB_SEL.pose, hair: PB_SEL.hair || '' } });
   });
-  box.querySelector('[data-pbback]').onclick = () => pbStep2();
+  box.querySelector('[data-pbback]').onclick = () => (pbSteps() === 4 ? pbStepHair() : pbStep2());
 }
 function pbAdmin() {
   const A = PB.admin, cats = PB.categories;
@@ -11219,12 +11291,10 @@ async function deleteCreatorCharacter(id) {
     toast(L.invoice_err);
   }
 }
-// V3.71.7: the full catalogue is one tap away from any dialog.
-document.getElementById('chatAll').textContent = '👥 50';
-document.getElementById('chatAll').addEventListener('click', () => {
-  document.getElementById('chatBack').click();
-  showTab('characters');
-});
+// V3.116.25: the header shows 🎒 with a counter («👥 Все девушки · 50» moved to «⚡ Ещё»).
+document.getElementById('chatAll').textContent = '🎒';
+document.getElementById('chatAll').classList.add('inv');
+document.getElementById('chatAll').addEventListener('click', () => openInv());
 document.getElementById('chatBack').addEventListener('click', () => {
   document.getElementById('chatview').classList.remove('open');
   const _pb = document.getElementById('personaBanner');
@@ -11364,28 +11434,38 @@ async function loadWorld(cid, open) {
     return j && j.ok ? j : null;
   } catch (e) { return null; }
 }
+function worldBarLine(w) {
+  const ch = w.chapter;
+  const _act = (w.buttons || []).find(b => b.key && b.active);
+  document.getElementById('worldBarText').textContent = w.name
+    + (ch ? (LANG === 'ru' ? ' \u00b7 Гл. ' : ' \u00b7 Ch. ') + ch.n : '')
+    + (_act ? ' \u00b7 \ud83d\udccd ' + _act.label.replace(/^[^\wА-Яа-яЁё]+/u, '').trim() : '');
+}
 function applyWorldBar(w) {
   WORLD = w || { id: 'default' };
   const bar = document.getElementById('worldBar'), q = document.getElementById('worldQuick');
   if (!bar) return;
   if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; return; }
   const ch = w.chapter;
-  document.getElementById('worldBarText').textContent = L.world_in + ': ' + w.name
-    + (ch ? (LANG === 'ru' ? ' \u00b7 Глава ' : ' \u00b7 Chapter ') + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : '');
+  // V3.116.25 «Пульт мира» (variant A): one line «Мир · Гл. 3 · 📍 место  [Мир ▾]»; a tap opens the pult
+  worldBarLine(w);
+  document.getElementById('worldBarText').title = ch ? (LANG === 'ru' ? 'Глава ' : 'Chapter ') + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : '';
   if (ch && w.new_chapter) {
     celebrate(['\ud83d\udcd6', '\ud83d\udc57', '\u2728']);
     toast(LANG === 'ru' ? 'Новая глава: \u00ab' + ch.title + '\u00bb. В гардеробе открылась новая одежда'
       : 'New chapter: \u00ab' + ch.title + '\u00bb. New clothes unlocked in the wardrobe');
   }
-  document.getElementById('worldBarExit').textContent = L.world_back;
+  document.getElementById('worldBarExit').textContent = LANG === 'ru' ? 'Мир \u25be' : 'World \u25be';
   bar.style.display = '';
+  bar.onclick = (e) => { if (e.target && e.target.id === 'worldBarExit') return; openPult(); };
   const btns = w.buttons || [];
   // V3.116.6: medieval places carry a key; the picked one is saved and lit, and becomes the photo background
   const _keyed = btns.some(b => b.key);
   q.innerHTML = btns.map((b, i) => '<button type="button" class="mchip' + (!_keyed || b.active ? ' on' : '') + '" data-wq="' + i + '">' + esc(b.label) + '</button>').join('')
     // V3.116.17: «💆 Массаж» and «📸 Фото отсюда» (a photo at the saved place) in every world
     + (w.actions || []).map((a, i) => '<button type="button" class="mchip on" data-wa="' + i + '">' + esc(a.label) + '</button>').join('');
-  q.style.display = (btns.length || (w.actions || []).length) ? '' : 'none';
+  // V3.116.25: the chips row stays as the pult's backing store but is not shown under the bar any more
+  q.style.display = 'none';
   q.querySelectorAll('[data-wa]').forEach(el => el.onclick = () => {
     const a = (w.actions || [])[+el.dataset.wa];
     if (!a || !CHAT) return;
@@ -11413,8 +11493,10 @@ function applyWorldBar(w) {
     }
     sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : 'Let us go: ') + b.label);
   });
-  document.getElementById('worldBarExit').onclick = async () => {
+  document.getElementById('worldBarExit').onclick = (e) => { if (e) e.stopPropagation(); openPult(); };
+  WORLD_EXIT = async () => {
     if (!CHAT) return;
+    document.getElementById('pultSheet').style.display = 'none';
     const guest = (CHAT.guest && CHAT.guest.id) ? CHAT.guest.id : '';
     try {
       await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -11429,6 +11511,45 @@ async function refreshWorldBar(cid) {
   const j = await loadWorld(cid, false);
   if (!CHAT || CHAT.id !== cid) return;
   applyWorldBar(j ? Object.assign({}, j.world, { wardrobe: j.wardrobe || [], scenes: j.scenes || [], gifts: j.gifts || [] }) : null);
+  invBadge(cid);
+}
+// ── V3.116.25: «Пульт мира» — places, actions, 🔦 Вылазка, the world's bag, exit ──
+let WORLD_EXIT = null, PULT_RAID = null;
+async function openPult() {
+  if (!CHAT || !worldOn()) return;
+  document.getElementById('pultSheet').style.display = 'flex';
+  pultRender();
+  try {
+    const j = await fetch(apiQ('/webapp/api/backpack/count'), { cache: 'no-store' }).then(r => r.json());
+    PULT_RAID = j && j.ok ? j : null;
+    if (document.getElementById('pultSheet').style.display !== 'none') pultRender();
+  } catch (e) {}
+}
+function pultRender() {
+  const w = WORLD || {};
+  const ru = LANG === 'ru';
+  const ch = w.chapter;
+  document.getElementById('pultTitle').textContent = w.name || '';
+  document.getElementById('pultSub').textContent = ch ? (ru ? 'Глава ' : 'Chapter ') + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : (ru ? 'ты в этом мире вместе с ней' : 'you are in this world with her');
+  const btns = w.buttons || [], acts = w.actions || [];
+  let h = '';
+  if (btns.length) h += '<div class="pultsec">\ud83d\udccd ' + esc(ru ? 'Места' : 'Places') + '</div><div class="pultgrid">'
+    + btns.map((b, i) => '<button type="button" class="' + (b.key && b.active ? 'on' : '') + '" data-pq="' + i + '">' + esc(b.label) + '</button>').join('') + '</div>';
+  h += '<div class="pultsec">\u26a1 ' + esc(ru ? 'Действия' : 'Actions') + '</div><div class="pultgrid">'
+    + acts.map((a, i) => '<button type="button" data-pa="' + i + '">' + esc(a.label) + '</button>').join('');
+  const raid = PULT_RAID;
+  h += '<button type="button" data-praid="1"' + (raid && raid.raid_ready === false ? ' disabled style="opacity:.55"' : '') + '>\ud83d\udd26 ' + esc(ru ? 'Вылазка' : 'Search') + (raid && raid.raid_ready === false ? ' \u00b7 ' + esc(ru ? 'завтра' : 'tomorrow') : '') + '</button>';
+  h += '<button type="button" data-pbag="1">' + esc((raid && raid.bag) || '\ud83c\udf92 ' + (ru ? 'Рюкзак' : 'Bag')) + (raid && raid.count ? ' \u00b7 ' + raid.count : '') + '</button></div>';
+  h += '<button type="button" class="pultexit" data-pexit="1">\ud83d\udeaa ' + esc(ru ? 'Выйти в наш мир' : 'Back to our world') + '</button>';
+  const box = document.getElementById('pultBody');
+  box.innerHTML = h;
+  const q = document.getElementById('worldQuick');
+  const close = () => { document.getElementById('pultSheet').style.display = 'none'; };
+  box.querySelectorAll('[data-pq]').forEach(el => el.onclick = () => { const src = q.querySelector('[data-wq="' + el.dataset.pq + '"]'); close(); if (src) src.click(); setTimeout(() => { if (worldOn()) worldBarLine(WORLD); }, 50); });
+  box.querySelectorAll('[data-pa]').forEach(el => el.onclick = () => { const src = q.querySelector('[data-wa="' + el.dataset.pa + '"]'); close(); if (src) src.click(); });
+  const rb = box.querySelector('[data-praid]'); if (rb) rb.onclick = () => worldRaid();
+  box.querySelector('[data-pbag]').onclick = () => { close(); openInv('fig'); };
+  box.querySelector('[data-pexit]').onclick = () => { if (WORLD_EXIT) WORLD_EXIT(); };
 }
 async function loadWorldRow(c) {
   const row = document.getElementById('charWorld');
@@ -11494,12 +11615,25 @@ let CAP_TAB = 'fantasy';
 function capLabels() {
   const ru = LANG === 'ru';
   const g = id => document.getElementById(id);
-  g('chipFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
-  g('chipGifts').textContent = '🎁 ' + (ru ? 'Подарок' : 'Gift');
+  // V3.116.25: «📸 Фото · 🛍 Магазин · ⚡ Ещё»
+  g('chipFantasy').textContent = '📸 ' + (ru ? 'Фото' : 'Photo');
+  g('chipGifts').textContent = '🛍 ' + (ru ? 'Магазин' : 'Shop');
   g('chipMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
-  g('capTabFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
-  g('capTabGifts').textContent = '🎁 ' + (ru ? 'Подарки' : 'Gifts');
+  g('capTabFantasy').textContent = '📸 ' + (ru ? 'Фото' : 'Photo');
+  g('capTabGifts').textContent = '🛍 ' + (ru ? 'Магазин' : 'Shop');
   g('capTabMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
+  g('lbPhFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
+  g('dsPhFantasy').textContent = ru ? 'Напиши словами, что хочешь увидеть: фото 250🍑 · видео 400🍑' : 'Describe what you want to see: photo 250🍑 · video 400🍑';
+  g('lbPhScenes').textContent = ru ? 'Готовые сцены' : 'Ready scenes';
+  g('dsPhScenes').textContent = ru ? '20 сцен: душ, спортзал, кровать… она оденется под сцену' : '20 scenes: shower, gym, bed… she dresses for the scene';
+  g('lbPhBuild').textContent = ru ? 'Собрать своё' : 'Build your own';
+  g('dsPhBuild').textContent = ru ? 'место → одежда → 💇 причёска → поза' : 'place → outfit → 💇 hair → pose';
+  g('lbPhHot').textContent = ru ? 'Наедине 18+' : 'Private 18+';
+  g('dsPhHot').textContent = (ru ? 'откровенные фото · ' : 'explicit photos · ') + peachNum(PP('private')) + ' 🍑';
+  g('lbPhCosplay').textContent = ru ? 'Косплей' : 'Cosplay';
+  g('dsPhCosplay').textContent = (ru ? 'в образе персонажа · ' : 'in character · ') + peachNum(PP('cosplay')) + ' 🍑';
+  g('lbFeatAll').textContent = '👥 ' + (ru ? 'Все девушки · 50' : 'All girls · 50');
+  g('dsFeatAll').textContent = ru ? 'перейти к другой героине' : 'switch to another heroine';
   g('wishV5').textContent = '🎬 ' + (ru ? 'Видео 5с' : 'Video 5s') + '\n400 🍑';
   g('wishV10').textContent = '🎞 10' + (ru ? 'с' : 's') + '\n800 🍑';
   g('wishPh').textContent = '📸 ' + (ru ? 'Фото' : 'Photo') + '\n250 🍑';
@@ -11516,10 +11650,11 @@ function capTabSet(tab) {
     if (pane) pane.style.display = t === tab ? '' : 'none';
   });
   document.querySelectorAll('#capTabs [data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === tab));
-  if (tab === 'gifts') capGiftsRender();
+  // fresh data every time: the heroine, the world and the balance may have changed since the last visit
+  if (tab === 'gifts') { SHOP_W2 = null; SHOP_FIG = null; SHOP_ASK = ''; shopRender(); }
 }
-function capGiftsRender() {
-  const bx = document.getElementById('capPaneGifts');
+function capGiftsRender(boxId) {
+  const bx = document.getElementById(boxId || 'capPaneGifts');
   if (!bx || !CHAT) return;
   const m = (MOOD && MOOD.mood) || { emoji: '😌', label: 'спокойна' };
   const gifts = (MOOD && MOOD.gifts) || [];
@@ -11536,20 +11671,26 @@ function capGiftsRender() {
     });
     h += '</div>';
   }
+  // V3.116.25: the gifts that stay on her (dress, ring…) open from here too
+  h += '<button type="button" class="invlink" data-giftshop="1">' + esc('💝 Подарки, которые остаются на ней →') + '</button>';
   bx.innerHTML = h;
   const id = CHAT.id;
+  const _gsb = bx.querySelector('[data-giftshop]');
+  if (_gsb) _gsb.addEventListener('click', () => { const fg = document.getElementById('featGifts'); if (fg) fg.click(); });
   bx.querySelectorAll('[data-gift]').forEach(b => b.addEventListener('click', () => { closeCapSheet(); moodSendGift(b.dataset.gift, id); }));
   bx.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', async () => {
     const { j } = await moodPost('/webapp/api/mood', { character_id: id, action: 'set', state: b.dataset.set });
-    if (j.ok) { MOOD = Object.assign(MOOD || {}, j); moodApply(j.mood); moodReconcileBtn(!!j.reconcile, id); capGiftsRender(); }
+    if (j.ok) { MOOD = Object.assign(MOOD || {}, j); moodApply(j.mood); moodReconcileBtn(!!j.reconcile, id); capGiftsRender(boxId); }
   }));
-  if (!MOOD) moodRefresh(id).then(() => { if (CAP_TAB === 'gifts' && MOOD) capGiftsRender(); });
+  if (!MOOD) moodRefresh(id).then(() => { if (CAP_TAB === 'gifts' && SHOP_TAB === 'gifts' && MOOD) capGiftsRender(boxId); });
 }
 function openCapSheet(tab, from) {
   if (!CHAT) return;
   tab = (tab === 'gifts' || tab === 'more') ? tab : 'fantasy';
   capLabels();
   duoRowRender();
+  // V3.116.25: the «📸 Фото» chip opens the list with ✨ Фантазия folded; the ✨ round button opens it unfolded
+  if (tab === 'fantasy') document.getElementById('fanBlock').style.display = (from === 'chip') ? 'none' : '';
   capTabSet(tab);
   const sh = document.getElementById('capSheet');
   sh.style.display = 'flex';
@@ -11562,6 +11703,267 @@ function openCapSheet(tab, from) {
   }
 }
 function closeCapSheet() { document.getElementById('capSheet').style.display = 'none'; }
+// ── V3.116.25: «📸 Фото» list ──
+document.getElementById('phFantasyTile').addEventListener('click', () => {
+  const fb = document.getElementById('fanBlock');
+  fb.style.display = fb.style.display === 'none' ? '' : 'none';
+  if (fb.style.display === '') { const t = document.getElementById('wishText'); if (t) setTimeout(() => t.focus(), 60); }
+});
+document.getElementById('phScenes').addEventListener('click', () => { closeCapSheet(); openFeature('photo'); });
+document.getElementById('phBuild').addEventListener('click', () => {
+  if (!CHAT) return;
+  if (!tg.initData) { toast(L.auth_short); return; }
+  closeCapSheet();
+  featJoint = false;
+  document.getElementById('featTitle').textContent = L.photo_menu_title;
+  document.getElementById('featBody').innerHTML = '<div class="loading">' + esc(L.loading) + '</div>';
+  document.getElementById('featview').classList.add('open');
+  PS = null;
+  pbOpenBuilder(PHOTO_MENU_CACHE[CHAT.id] || null);
+});
+document.getElementById('phHot').addEventListener('click', () => { closeCapSheet(); openFeature('hot'); });
+document.getElementById('phCosplay').addEventListener('click', () => { closeCapSheet(); openFeature('cosplay'); });
+document.getElementById('featAll').addEventListener('click', () => {
+  closeCapSheet();
+  document.getElementById('chatBack').click();
+  showTab('characters');
+});
+
+// ── V3.116.25: «🛍 Магазин» — 👗 Одежда · ✨ Фигура · 🎁 Подарки · 🍑 (bought peaches only) ──
+let SHOP_TAB = 'clothes', SHOP_W2 = null, SHOP_W2_TAB = '', SHOP_FIG = null, SHOP_ASK = '';
+function apiQ(path, extra) {
+  return path + '?init_data=' + encodeURIComponent(tg.initData || '') + (CHAT ? '&character_id=' + encodeURIComponent(CHAT.id) : '') + (extra || '');
+}
+async function apiPost(path, payload) {
+  const r = await fetch(path + '?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ character_id: CHAT ? CHAT.id : '' }, payload || {})) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, j: j };
+}
+function figTabLabel(wid) {
+  const m = { stalker: '☢️ Артефакты', zombie: '💊 Припасы', cyberpunk: '🔩 Импланты', space: '🧬 Медкейс',
+              medieval: '🧪 Зелья', dark_fantasy: '🧪 Зелья', custom: '🧪 Эликсиры', arctic: '❄️ Находки',
+              heatwave: '🌶 Находки', pirates: '🧰 Находки', new_world_colonies: '🌿 Находки', japan: '🌸 Находки', ottoman: '💎 Находки' };
+  return (wid && m[wid]) || '✨ Фигура';
+}
+async function shopRender(reload) {
+  const bx = document.getElementById('capPaneGifts');
+  if (!bx || !CHAT) return;
+  const ru = LANG === 'ru';
+  const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : 'Clothes')], ['fig', figTabLabel(SHOP_FIG ? SHOP_FIG.world_id : (WORLD && WORLD.id !== 'default' ? WORLD.id : ''))],
+                ['gifts', '🎁 ' + (ru ? 'Подарки' : 'Gifts')], ['peach', '🍑']];
+  bx.innerHTML = '<div class="shopchips" id="shopTabs">' + tabs.map(t => '<button type="button" data-stab="' + t[0] + '" class="' + (SHOP_TAB === t[0] ? 'on' : '') + '">' + esc(t[1]) + '</button>').join('') + '</div>'
+    + '<div id="shopBody"><div class="loading">' + esc(L.loading) + '</div></div>';
+  bx.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { SHOP_TAB = b.dataset.stab; SHOP_ASK = ''; shopRender(); });
+  const body = document.getElementById('shopBody');
+  const wal = (paid, bonus) => '<div class="shopwal"><span><b>🍑 ' + peachNum(paid || 0) + '</b> ' + esc(ru ? 'купленных' : 'bought') + (bonus ? ' · 🎁 ' + peachNum(bonus) + ' ' + esc(ru ? 'бонусных' : 'bonus') : '') + '</span><button type="button" data-topup="1">＋</button></div>';
+  const note = '<div class="shopnote">' + esc(ru ? 'Купленное сразу попадает в 🎒 · списываются только купленные 🍑' : 'Bought items go straight to 🎒 · only bought 🍑 are spent') + '</div>';
+  const wire = () => { body.querySelectorAll('[data-topup]').forEach(t => t.onclick = () => quickBuy('peaches')); };
+  if (SHOP_TAB === 'gifts') { capGiftsRender('shopBody'); return; }
+  if (SHOP_TAB === 'peach') {
+    body.innerHTML = '<div class="cap-sub">' + esc(ru ? 'В Магазине, на фото и видео тратятся только купленные персики. Бонусные — на чат и мелочи.' : 'The shop, photos and videos spend bought peaches only.') + '</div>'
+      + '<button type="button" class="invraid" data-topup="1">🍑 ' + esc(ru ? 'Пополнить персики' : 'Top up peaches') + '<small>' + esc(ru ? 'звёзды ⭐ или карта' : 'Stars ⭐ or card') + '</small></button>';
+    wire(); return;
+  }
+  if (SHOP_TAB === 'clothes') {
+    if (reload || !SHOP_W2) { try { SHOP_W2 = await fetch(apiQ('/webapp/api/wardrobe2'), { cache: 'no-store' }).then(r => r.json()); } catch (e) { SHOP_W2 = null; } }
+    if (SHOP_TAB !== 'clothes' || document.getElementById('shopBody') !== body) return;
+    if (!SHOP_W2 || !SHOP_W2.ok) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
+    const tlist = (SHOP_W2.tabs || []).filter(t => (t.items || []).length);
+    if (!SHOP_W2_TAB || !tlist.find(t => t.key === SHOP_W2_TAB)) SHOP_W2_TAB = (tlist.find(t => t.key === (SHOP_W2.world_id ? 'world' : 'base')) || tlist[0] || {}).key || '';
+    const tab = tlist.find(t => t.key === SHOP_W2_TAB);
+    let b = wal(SHOP_W2.paid_peaches_balance, SHOP_W2.bonus_peaches_balance)
+      + '<div class="shopchips">' + tlist.map(t => '<button type="button" data-w2t="' + esc(t.key) + '" class="' + (t.key === SHOP_W2_TAB ? 'on' : '') + '">' + esc(t.key === 'world' && t.world_title ? t.world_title : t.title) + '</button>').join('') + '</div>';
+    if (tab && tab.key === 'lingerie' && !SHOP_W2.adult_confirmed) b += '<div class="cap-sub">' + esc(L.adult_confirm_needed) + '</div>';
+    b += '<div class="wd2-grid">' + (tab ? tab.items : []).map(it => {
+      const own = !!it.owned;
+      const ask = SHOP_ASK === 'w:' + it.id;
+      const badge = own ? '✓ ' + (ru ? 'в 🎒' : 'in 🎒') : (ask ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑');
+      return '<button type="button" class="wd2-it' + (own ? ' own' : ' shop') + (ask ? ' ask' : '') + '" data-w2buy="' + esc(it.id) + '"><b>' + esc(it.label) + '</b><span>' + esc(badge) + '</span></button>';
+    }).join('') + '</div>' + note;
+    body.innerHTML = b; wire();
+    body.querySelectorAll('[data-w2t]').forEach(x => x.onclick = () => { SHOP_W2_TAB = x.dataset.w2t; SHOP_ASK = ''; shopRender(); });
+    body.querySelectorAll('[data-w2buy]').forEach(x => x.onclick = async () => {
+      const it = (tab ? tab.items : []).find(i => i.id === x.dataset.w2buy);
+      if (!it) return;
+      if (it.owned) { toast(ru ? 'Уже в 🎒 — надеть можно в рюкзаке' : 'Already in 🎒'); return; }
+      if (SHOP_ASK !== 'w:' + it.id) { SHOP_ASK = 'w:' + it.id; shopRender(); return; }
+      SHOP_ASK = '';
+      const { status, j } = await wd2Post('buy', { outfit_id: it.id });
+      if (status === 401) { toast(L.auth_short); return; }
+      if (status === 402) { toast(j.message || needPeaches(it.price)); if (j.show_topup !== false) quickBuy('peaches'); shopRender(); return; }
+      if (status === 403) { toast(L.adult_confirm_needed); shopRender(); return; }
+      if (!j.ok) { toast(L.reply_err); shopRender(); return; }
+      celebrate(['👗', '💎', '✨']);
+      toast(ru ? 'Куплено навсегда — лежит в 🎒' : 'Yours for good — it is in 🎒');
+      if (typeof loadMe === 'function') loadMe();
+      invBadge();
+      shopRender(true);
+    });
+    return;
+  }
+  // ✨ Фигура — the ordinary list, or this world's trader
+  if (reload || !SHOP_FIG) { try { SHOP_FIG = await fetch(apiQ('/webapp/api/shop'), { cache: 'no-store' }).then(r => r.json()); } catch (e) { SHOP_FIG = null; } }
+  if (SHOP_TAB !== 'fig' || document.getElementById('shopBody') !== body) return;
+  if (!SHOP_FIG || !SHOP_FIG.ok) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
+  const ft = document.querySelector('#shopTabs [data-stab="fig"]'); if (ft) ft.textContent = figTabLabel(SHOP_FIG.world_id);
+  let b = wal(SHOP_FIG.paid_peaches_balance, SHOP_FIG.bonus_peaches_balance);
+  if (SHOP_FIG.trader) b += '<div class="cap-sub">' + esc('🛒 ' + SHOP_FIG.trader + (SHOP_FIG.where ? ' · ' + SHOP_FIG.where : '') + (ru ? ' · или найди в «🔦 Вылазке» бесплатно' : '')) + '</div>';
+  else b += '<div class="cap-sub">' + esc(ru ? 'Фигура меняется аккуратно и одинаково на всех фото; бельё под одеждой не видно' : 'Her figure changes gently and the same on every photo') + '</div>';
+  b += '<div class="wd2-grid">' + (SHOP_FIG.items || []).map(it => {
+    const ask = SHOP_ASK === 'f:' + it.id;
+    let badge = it.owned ? '✓ ' + (ru ? 'в 🎒' : 'in 🎒') : (ask ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑');
+    if (it.locked) badge = '🔒 ' + (ru ? 'с главы ' : 'from chapter ') + it.min_chapter;
+    else if (!it.owned && it.qty > 0) badge += ' · ' + (ru ? 'в 🎒: ' : 'in 🎒: ') + it.qty;
+    return '<button type="button" class="wd2-it' + (it.owned ? ' own' : ' shop') + (it.locked ? ' lock' : '') + (ask ? ' ask' : '') + '" data-fbuy="' + esc(it.id) + '"><b>' + esc(it.emoji + ' ' + it.name) + '</b><span class="fx">' + esc(it.fx + (it.note ? ' · ' + it.note : '')) + '</span><span>' + esc(badge) + '</span></button>';
+  }).join('') + '</div>' + note;
+  body.innerHTML = b; wire();
+  body.querySelectorAll('[data-fbuy]').forEach(x => x.onclick = async () => {
+    const it = (SHOP_FIG.items || []).find(i => i.id === x.dataset.fbuy);
+    if (!it) return;
+    if (it.locked) { toast((ru ? 'Откроется с главы ' : 'Opens at chapter ') + it.min_chapter); return; }
+    if (it.owned) { toast(ru ? 'Уже в 🎒' : 'Already in 🎒'); return; }
+    if (SHOP_ASK !== 'f:' + it.id) { SHOP_ASK = 'f:' + it.id; shopRender(); return; }
+    SHOP_ASK = '';
+    const { status, j } = await apiPost('/webapp/api/body/buy', { item_id: it.id });
+    if (status === 401) { toast(L.auth_short); return; }
+    if (status === 402) { toast(j.message || needPeaches(it.price)); quickBuy('peaches'); shopRender(); return; }
+    if (!j.ok) { toast(j.status === 'not_here' ? (ru ? 'Это продаётся в другом мире' : 'Sold in another world') : L.reply_err); shopRender(true); return; }
+    if (j.status === 'already_owned') toast(ru ? 'Уже в 🎒' : 'Already in 🎒');
+    else { celebrate(['✨', '🎒', it.emoji]); toast((ru ? 'В 🎒: ' : 'In 🎒: ') + it.name + (ru ? ' — открой рюкзак, чтобы применить' : ' — open the bag to use it')); }
+    if (typeof loadMe === 'function') loadMe();
+    invBadge();
+    shopRender(true);
+  });
+}
+
+// ── V3.116.25: «🎒» in the header — 👗 Одежда · ✨ Фигура (in a world: its bag) · 🎁 Подарки ──
+let INV = null, INV_TAB = 'fig', INV_BUSY = false;
+async function invBadge(cid) {
+  const btn = document.getElementById('chatAll');
+  cid = cid || (CHAT && CHAT.id);
+  if (!btn || !cid || !tg.initData) return;
+  try {
+    const j = await fetch('/webapp/api/backpack/count?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(cid), { cache: 'no-store' }).then(r => r.json());
+    if (!CHAT || CHAT.id !== cid) return;
+    const n = (j && j.count) || 0;
+    btn.innerHTML = '🎒' + (n ? '<span class="dot">' + (n > 99 ? '99+' : n) + '</span>' : '');
+    btn.title = (j && j.bag) || '';
+  } catch (e) {}
+}
+function closeInv() { document.getElementById('invSheet').style.display = 'none'; }
+async function openInv(tab) {
+  if (!CHAT) return;
+  if (!tg.initData) { toast(L.auth_short); return; }
+  closeCapSheet();
+  if (tab) INV_TAB = tab;
+  document.getElementById('invSheet').style.display = 'flex';
+  document.getElementById('invBody').innerHTML = '<div class="loading">' + esc(L.loading) + '</div>';
+  await invLoad();
+}
+async function invLoad() {
+  try { INV = await fetch(apiQ('/webapp/api/backpack'), { cache: 'no-store' }).then(r => r.json()); } catch (e) { INV = null; }
+  invRender();
+}
+const INV_MSG = {
+  too_many: 'Уже действуют 2 эффекта — дождись конца или дай ей антидот',
+  active: 'Это уже действует', not_here: 'Это работает только в своём мире', none: 'В рюкзаке этого больше нет',
+  locked: 'Откроется позже по сюжету', off: 'Сняла — фигура снова как обычно', cleared: 'Эффекты мира сняты',
+  capped: 'Больше уже некуда — так и оставим 😉',
+};
+function invRender() {
+  const ru = LANG === 'ru';
+  const body = document.getElementById('invBody');
+  if (!INV || !INV.ok) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
+  const inWorld = !!INV.world_id;
+  document.getElementById('invTitle').textContent = INV.bag || '🎒 Инвентарь';
+  document.getElementById('invSub').textContent = ru ? 'всё, что ты ей купил или нашёл' : 'everything you bought or found for her';
+  const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : 'Clothes')], ['fig', figTabLabel(INV.world_id)], ['gifts', '🎁 ' + (ru ? 'Подарки' : 'Gifts')]];
+  const tb = document.getElementById('invTabs');
+  tb.innerHTML = tabs.map(t => '<button type="button" data-itab="' + t[0] + '" class="' + (INV_TAB === t[0] ? 'on' : '') + '">' + esc(t[1]) + '</button>').join('');
+  tb.querySelectorAll('[data-itab]').forEach(b => b.onclick = () => { INV_TAB = b.dataset.itab; invRender(); });
+  let h = '';
+  if (INV_TAB === 'clothes') {
+    h += (INV.clothes || []).map(c => '<div class="invrow"><div class="ic">👗</div><div class="tx"><b>' + esc(c.label) + '</b>'
+      + (c.equipped ? '<span class="on">' + esc(ru ? 'надето · видно в чате и на фото' : 'wearing · in chat and photos') + '</span>' : '<span>' + esc(ru ? 'твоё навсегда' : 'yours for good') + '</span>')
+      + '</div><button type="button" class="' + (c.equipped ? 'sec' : '') + '" data-wear2="' + esc(c.equipped ? '' : c.id) + '">' + esc(c.equipped ? (ru ? 'Снять' : 'Take off') : (ru ? 'Надеть' : 'Wear')) + '</button></div>').join('');
+    if (!(INV.clothes || []).length) h += '<div class="cap-sub">' + esc(ru ? 'Пока пусто — одежда покупается в 🛍 Магазине' : 'Empty — clothes are in 🛍 Shop') + '</div>';
+  } else if (INV_TAB === 'gifts') {
+    h += (INV.gifts || []).map(g => '<div class="invrow"><div class="ic">' + esc(g.emoji) + '</div><div class="tx"><b>' + esc(g.name) + '</b><span>' + esc(ru ? 'подарено · она помнит' : 'given · she remembers') + '</span></div></div>').join('');
+    if (!(INV.gifts || []).length) h += '<div class="cap-sub">' + esc(ru ? 'Пока ничего не дарил' : 'Nothing given yet') + '</div>';
+  } else {
+    const F = INV.figure || {};
+    if ((F.figure || []).length) h += '<div class="invfig">' + esc((ru ? 'Сейчас: ' : 'Now: ') + F.figure.map(x => x.text).join(', ')) + '</div>';
+    if (F.raid) h += '<button type="button" class="invraid" data-raid="1"' + (F.raid.ready ? '' : ' disabled') + '>🔦 ' + esc(ru ? 'Вылазка' : 'Search') + (F.raid.ready ? ' · ' + esc(ru ? 'бесплатно' : 'free') : '')
+      + '<small>' + esc(F.raid.ready ? (F.raid.where || '') + (ru ? ' · раз в день, иногда находит что-то для фигуры' : '') : (ru ? 'сегодня уже были — завтра снова' : 'done today — again tomorrow')) + '</small></button>';
+    const lbl = { wear: ru ? 'Надеть' : 'Wear', off: ru ? 'Снять' : 'Take off', give: ru ? 'Дать ей' : 'Give', start: ru ? 'Начать' : 'Start',
+                  gift: ru ? 'Подарить' : 'Gift', clinic: ru ? 'Предложить' : 'Offer', antidote: ru ? 'Дать' : 'Give', revert: ru ? 'Вернуть как было' : 'Undo' };
+    h += (F.items || []).map(it => {
+      const sub = it.active ? '<span class="on">' + esc((it.left ? it.left + ' · ' : '') + it.fx) + '</span>' : '<span>' + esc([it.fx, it.qty > 1 ? '×' + it.qty : '', it.note].filter(Boolean).join(' · ')) + '</span>';
+      return '<div class="invrow"><div class="ic">' + esc(it.emoji) + '</div><div class="tx"><b>' + esc(it.name) + '</b>' + sub + '</div>'
+        + (it.action ? '<button type="button" class="' + (it.action === 'off' || it.action === 'revert' ? 'sec' : '') + '" data-iuse="' + esc(it.id) + '" data-act="' + esc(it.action) + '">' + esc(lbl[it.action] || '•') + '</button>' : '') + '</div>';
+    }).join('');
+    if (!(F.items || []).filter(i => i.kind !== 'antidote').length) h += '<div class="cap-sub">' + esc(inWorld ? (ru ? 'Пока пусто — купи у торговца в 🛍 Магазине или найди в «🔦 Вылазке»' : 'Empty — buy from the trader or find it on a search') : (ru ? 'Пока пусто — пуш-ап, корсет, фитнес и салон в 🛍 Магазине' : 'Empty — see 🛍 Shop')) + '</div>';
+  }
+  h += '<button type="button" class="invlink" data-toshop="1">🛍 ' + esc(ru ? 'В магазин' : 'To the shop') + '</button>';
+  body.innerHTML = h;
+  body.querySelector('[data-toshop]').onclick = () => { closeInv(); SHOP_TAB = INV_TAB; SHOP_FIG = null; SHOP_W2 = null; SHOP_ASK = ''; openCapSheet('gifts', 'inventory'); };
+  body.querySelectorAll('[data-wear2]').forEach(b => b.onclick = async () => {
+    if (INV_BUSY) return; INV_BUSY = true;
+    try {
+      const { status, j } = await wd2Post('equip', { outfit_id: b.dataset.wear2 });
+      if (status === 401) { toast(L.auth_short); return; }
+      if (!j.ok) { toast(j.error === 'adult' ? L.adult_confirm_needed : L.reply_err); return; }
+      toast(b.dataset.wear2 ? (ru ? 'Надето ✓ Сегодня она в этом — в чате и на фото' : 'Wearing ✓') : (ru ? 'Сняла — снова в своём' : 'Back in her own clothes'));
+      await invLoad();
+    } catch (e) { toast(L.reply_err); } finally { INV_BUSY = false; }
+  });
+  const rb = body.querySelector('[data-raid]');
+  if (rb) rb.onclick = () => worldRaid();
+  body.querySelectorAll('[data-iuse]').forEach(b => b.onclick = async () => {
+    if (INV_BUSY) return;
+    const act = b.dataset.act, iid = b.dataset.iuse;
+    if (act === 'clinic' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = ru ? 'Точно? Это надолго' : 'Sure? It stays'; return; }
+    INV_BUSY = true;
+    try {
+      const { status, j } = await apiPost(act === 'revert' ? '/webapp/api/body/revert' : '/webapp/api/body/use', { item_id: iid });
+      if (status === 401) { toast(L.auth_short); return; }
+      if (!j.ok) { toast(INV_MSG[j.status] || L.reply_err); return; }
+      if (act === 'revert') toast(ru ? 'Вернули как было' : 'Undone');
+      else if (INV_MSG[j.status]) toast(INV_MSG[j.status]);
+      else celebrate(['✨', '🍑', '💋']);
+      invBadge();
+      if (j.say) { closeInv(); sendChat(j.say); return; }
+      await invLoad();
+    } catch (e) { toast(L.reply_err); } finally { INV_BUSY = false; }
+  });
+}
+async function worldRaid() {
+  if (!CHAT || INV_BUSY) return;
+  const ru = LANG === 'ru';
+  INV_BUSY = true;
+  try {
+    const { status, j } = await apiPost('/webapp/api/body/raid', {});
+    if (status === 401) { toast(L.auth_short); return; }
+    if (j.status === 'done_today') { toast(ru ? 'Сегодня уже были на вылазке — завтра снова' : 'Already searched today'); return; }
+    if (!j.ok) { toast(L.reply_err); return; }
+    if (j.status === 'found' && j.item) {
+      celebrate(['🔦', j.item.emoji, '✨']);
+      toast((ru ? 'Нашли: ' : 'Found: ') + j.item.emoji + ' ' + j.item.name + (ru ? ' — в 🎒' : ' — in 🎒'));
+      invBadge();
+      closeInv(); document.getElementById('pultSheet').style.display = 'none';
+      if (j.say) sendChat(j.say);
+      return;
+    }
+    toast(ru ? '🔦 ' + (j.where ? j.where + ': ' : '') + 'сегодня пусто. Завтра попробуем снова' : '🔦 Nothing today. Try tomorrow');
+    if (document.getElementById('invSheet').style.display !== 'none') await invLoad();
+    if (document.getElementById('pultSheet').style.display !== 'none') pultRender();
+  } catch (e) { toast(L.reply_err); } finally { INV_BUSY = false; }
+}
+document.getElementById('invClose').addEventListener('click', closeInv);
+document.getElementById('invSheet').addEventListener('click', (e) => { if (e.target.id === 'invSheet') closeInv(); });
+document.getElementById('pultClose').addEventListener('click', () => { document.getElementById('pultSheet').style.display = 'none'; });
+document.getElementById('pultSheet').addEventListener('click', (e) => { if (e.target.id === 'pultSheet') e.target.style.display = 'none'; });
 capLabels();
 // Tabs, chips, the ✨ round button and the header block all open the same sheet.
 document.querySelectorAll('#capTabs [data-ctab]').forEach(b => b.addEventListener('click', () => capTabSet(b.dataset.ctab)));
