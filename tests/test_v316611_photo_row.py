@@ -31,11 +31,20 @@ def _ids(lines: list[str]) -> list[str]:
     return [re.search(r'id="([^"]+)"', l).group(1) for l in lines]
 
 
+# V3.116.25: «📸 Фото», «Раздеть», «Косплей», «Гардероб», оба «Подарка» и «Наедине» ушли из «⚡ Ещё»
+# (фото — в лист «📸 Фото», одежда и подарки — в «🛍 Магазин» и «🎒»); строки остались, но class="… gone".
+MOVED = ('mediaPhoto', 'featUndress', 'featCosplay', 'featWardrobe', 'featGifts', 'featMoodGift', 'featHot')
+
+
 def test_the_photo_row_is_back_in_the_sheet():
     rows = [l for l in _sheet().splitlines() if '<button id=' in l]
     assert _ids([l for l in rows if 'class="gone"' not in l]) == [*GUEST, *VISIBLE]
     assert len([l for l in rows if 'id="mediaPhoto"' in l]) == 1     # один раз, не дубль
-    assert 'class="hot full"' in [l for l in rows if 'id="mediaPhoto"' in l][0]
+    moved = [l for l in rows if re.search(r'class="[^"]*\bgone\b', l) and 'class="gone"' not in l]
+    assert _ids(moved) == list(MOVED)
+    assert 'class="hot full gone"' in [l for l in rows if 'id="mediaPhoto"' in l][0]
+    photo = INDEX.split('id="photoList"', 1)[1].split('</div>', 1)[0]
+    assert _ids([l for l in photo.splitlines() if '<button id=' in l]) == ['phScenes', 'phBuild', 'phHot', 'phCosplay']
 
 
 def test_it_leads_the_single_girl_rows_and_stays_after_the_guest_ones():

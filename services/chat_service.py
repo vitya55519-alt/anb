@@ -1237,6 +1237,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 style_line = (style_line + '\n' if style_line else '') + _gs
         except Exception:
             pass
+        try:   # V3.116.25: «✨ Фигура» — what acts on her figure right now
+            from services import body_fx as _bfx
+            _bl = _bfx.chat_line(user_id, character_id)
+            if _bl:
+                style_line = (style_line + '\n' if style_line else '') + _bl
+        except Exception:
+            pass
         # V3.60.0: a confirmed adult deep enough into the story gets explicit
         # sexting instead of «детальные сцены — это не моё»: the old blanket
         # «без графического секса» now holds only below that line.

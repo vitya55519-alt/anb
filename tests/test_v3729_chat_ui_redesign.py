@@ -36,7 +36,7 @@ def test_header_is_one_line_without_old_strip_and_dress():
     assert 'id="guestBar"' not in HTML and 'id="chatInvite"' not in HTML
     assert 'class="duocol"' not in HTML
     assert "'👗 50" not in HTML
-    assert "textContent = '👥 50'" in HTML
+    assert "getElementById('chatAll').textContent = '🎒'" in HTML   # V3.116.25: «👥 50» -> «⚡ Ещё»
     assert 'id="chatPhoto2"' in HTML and 'id="hdMain"' in HTML
     assert 'height: 38px; width: 38px' in HTML and 'width: 36px; height: 36px; border: 2px solid' in HTML
     assert 'function chatSubText' in HTML and "' ур.'" in HTML

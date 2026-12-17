@@ -42,6 +42,38 @@ POSES = [
 ]
 
 CATEGORIES = [('casual', 'Повседневка'), ('evening', 'Вечернее и флирт'), ('lingerie', 'Бельё'), ('nude', 'Ню (18+)')]
+
+# V3.116.25 (owner: «куда добавить новую одежду, причёски»): «💇 Причёска» step — the STYLING only; her hair colour and
+# length are her identity and never change (the photo passport keeps them). Free, like the rest of the builder.
+HAIRSTYLES = [
+    ('own', '✨ Как обычно', ''),
+    ('loose', 'Распущенные', 'hair worn loose and natural, falling over her shoulders'),
+    ('waves', 'Лёгкие волны', 'soft glossy loose waves'),
+    ('hollywood', 'Голливудская волна', 'glamorous Hollywood waves swept to one side'),
+    ('sleek', 'Гладко и прямо', 'sleek, straight, glossy hair'),
+    ('wet', 'Эффект мокрых волос', 'a wet-look hairstyle slicked back from the face'),
+    ('pony_high', 'Высокий хвост', 'a high sleek ponytail'),
+    ('pony_low', 'Низкий хвост', 'a low elegant ponytail'),
+    ('messy_bun', 'Небрежный пучок', 'a messy bun with a few loose strands framing her face'),
+    ('chignon', 'Вечерний пучок', 'an elegant low chignon'),
+    ('half_up', 'Полураспущенные', 'a half-up, half-down hairstyle'),
+    ('braid', 'Коса на плечо', 'one loose braid over her shoulder'),
+    ('fishtail', 'Коса «рыбий хвост»', 'a soft fishtail braid'),
+    ('two_braids', 'Две косы', 'two loose braids'),
+    ('side_part', 'Косой пробор', 'a deep side part with volume'),
+    ('tucked', 'За ухо', 'hair tucked behind one ear'),
+    ('tousled', 'Взъерошенные «с постели»', 'tousled just-out-of-bed hair'),
+    ('volume', 'Пышная укладка', 'a voluminous blow-out'),
+    ('clip', 'Заколка-краб', 'hair twisted up with a claw clip'),
+    ('scarf', 'Платок на волосах', 'a silk scarf tied in her hair'),
+]
+_HAIR = {i: p for i, _t, p in HAIRSTYLES}
+
+
+def hair_clause(p: str | None) -> str:
+    """The prompt clause for a chosen styling ('' = her usual hair)."""
+    return (f' HAIR STYLING: {p} — the same hair colour and the same hair length as in her references, '
+            'only the styling changes.') if p else ''
 OTTOMAN_CATEGORIES = [('harem', 'Повседневка гарема'), ('evening', 'Вечерний образ'), ('dance', 'Восточное бельё / танец'),
                       ('hammam', 'Хаммам'), ('nude', 'Ню гарема')]
 # the gate scene each category rides on: every existing check (level, Premium, adult, price) stays the same
@@ -177,7 +209,8 @@ def menu(world: dict | None, character_id: str, level: int, unc_on: bool, admin:
                          'custom': bool(o.get('custom'))})
         cats.append({'id': cid, 'title': title, 'items': rows})
     out = {'level': level, 'world': _world_id(world), 'locations': [{'id': x['id'], 'title': x['title']} for x in locations(world)],
-           'categories': cats, 'poses': [{'id': i, 'title': t} for i, t, _ in POSES]}
+           'categories': cats, 'poses': [{'id': i, 'title': t} for i, t, _ in POSES],
+           'hairstyles': [{'id': i, 'title': t} for i, t, _ in HAIRSTYLES]}
     if admin:
         out['admin'] = {'tops': TOP_PRESETS, 'bottoms': BOTTOM_PRESETS,
                         'mine': [{'id': o['id'], 'title': o['title'], 'cat': o['cat'], 'level': o['level']}
@@ -201,7 +234,7 @@ def outfit_prompt(prompt: str, level: int, underwear: bool | None = None) -> str
 
 
 def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc_id: str, outfit_id: str,
-            pose_id: str, custom: dict | None = None) -> dict:
+            pose_id: str, custom: dict | None = None, hair_id: str = '') -> dict:
     """{'scene', 'location', 'outfit', 'pose', 'nude'} or {'error': ...}."""
     loc = next((x for x in locations(world) if x['id'] == loc_id), None)
     if not loc:
@@ -228,7 +261,7 @@ def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc
     nude = o['cat'] == 'nude' and o['level'] >= 4 and not o['underwear']
     return {'scene': BASE_SCENE.get(o['cat'], 'outfit'), 'location': loc['prompt'],
             'outfit': outfit_prompt(o['prompt'], o['level'], o['underwear']), 'pose': pose, 'nude': nude,
-            'ottoman': _is_ottoman(world), 'pose_fixed': pose_fixed}
+            'ottoman': _is_ottoman(world), 'pose_fixed': pose_fixed, 'hair': _HAIR.get(str(hair_id or ''), '')}
 
 
 def prompt_head(spec: dict) -> str:
@@ -247,6 +280,7 @@ def prompt_head(spec: dict) -> str:
         pass
     head = (f"PHOTO BUILDER (overrides every other place, clothing and pose line): LOCATION: {spec['location']}. "
             f"OUTFIT: she wears exactly {spec['outfit']}. POSE: {pose}.")
+    head += hair_clause(spec.get('hair'))
     if spec.get('ottoman'):
         from services.my_world import OTTOMAN_POSITIVE, OTTOMAN_NEGATIVE
         head += f' ERA STYLE: {OTTOMAN_POSITIVE}. STRICTLY: {OTTOMAN_NEGATIVE}.'

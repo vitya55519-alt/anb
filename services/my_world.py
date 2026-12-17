@@ -827,6 +827,11 @@ def activate(telegram_id, character_id: str) -> dict | None:
             w['level'] = 1
         w['_user_key'] = (str(telegram_id), character_id)
     WORLD_CTX.set(w)
+    try:   # V3.116.25: her figure today (✨ Фигура / 🎒) — finalize writes it into the photo prompt
+        from services import body_fx
+        body_fx.activate(telegram_id, character_id, w)
+    except Exception:
+        pass
     return w
 
 

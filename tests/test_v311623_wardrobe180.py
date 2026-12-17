@@ -73,11 +73,9 @@ def test_catalog_has_180_unique_items_20_per_group():
 
 
 def test_shop_is_paid_only_150_500_and_worlds_modest():
+    # V3.116.25: all 180 are sold for paid peaches, 150–500
     for it in WC.WARDROBE_CATALOG.values():
-        if it['category'] == 'shop':
-            assert it['paid_only'] is True and 150 <= it['price_peaches'] <= 500
-        else:
-            assert it['paid_only'] is False and it['price_peaches'] == 0
+        assert it['paid_only'] is True and 150 <= it['price_peaches'] <= 500
         assert it['modest_sensual'] is (it['category'] == 'world')
         if it['category'] == 'world':
             assert not re.search(r'(?i)\b(nude|naked|topless|nipples?)\b', it['prompt_en']), it['id']
@@ -120,23 +118,30 @@ def test_buy_short_by_one_paid_peach_fails(env):
 
 def test_free_and_unknown_items_are_not_for_sale(env):
     from services import wardrobe180 as W
-    assert W.buy(TG, CID, 'base_01')['status'] == 'not_for_sale'
+    assert W.buy(TG, CID, 'base_01')['status'] == 'no_paid'          # V3.116.25: base looks are sold too
     assert W.buy(TG, CID, 'nope')['status'] == 'unknown'
+
+
+def _own(sessions, *ids):
+    with sessions() as s:
+        for oid in ids:
+            s.add(UserUnlockedOutfit(telegram_id=TG, outfit_id=oid, source='test'))
+        s.commit()
 
 
 # ── equip ────────────────────────────────────────────────────────────────
 
 def test_equip_rules(env):
     from services import wardrobe180 as W
+    assert W.equip(TG, CID, 'base_03', adult_ok=False) == 'locked'                     # V3.116.25: buy first
+    _own(env, 'base_03', 'lingerie_02', 'med_04')
     assert W.equip(TG, CID, 'base_03', adult_ok=False) == 'ok'
     assert W.state(TG, CID)['current'] == 'base_03' and W.state(TG, CID)['current_today']
     assert W.equip(TG, CID, 'lingerie_02', adult_ok=False) == 'adult'
     assert W.equip(TG, CID, 'lingerie_02', adult_ok=True) == 'ok'
     assert W.equip(TG, CID, 'shop_01', adult_ok=True) == 'locked'
-    assert W.equip(TG, CID, 'med_04', adult_ok=True) == 'locked'                       # outside its world
-    assert W.equip(TG, CID, 'med_04', adult_ok=True, world={'world_id': 'medieval'}) == 'ok'
-    assert 'med_04' in W.unlocked_ids(TG)                                            # his for good
-    assert W.equip(TG, CID, 'med_04', adult_ok=True) == 'ok'                          # now wearable anywhere
+    assert W.equip(TG, CID, 'med_05', adult_ok=True, world={'world_id': 'medieval'}) == 'locked'  # no auto-grant
+    assert W.equip(TG, CID, 'med_04', adult_ok=True) == 'ok'                          # bought = wearable anywhere
     assert W.equip(TG, CID, 'nw_12', adult_ok=True,
                    world={'world_id': 'new_world_colonies', 'msg_count': 0}) == 'locked'  # story world
     assert W.equip(TG, CID, '', adult_ok=True) == 'ok' and W.state(TG, CID)['current'] == ''
@@ -147,6 +152,7 @@ def test_equip_clears_old_gift_worn_item(env):
     with env() as s:
         s.add(WardrobeState(telegram_id=TG, character_id=CID, worn_item='x', worn_day='2026-12-17'))
         s.commit()
+    _own(env, 'base_01')
     W.equip(TG, CID, 'base_01', adult_ok=False)
     with env() as s:
         st = s.get(WardrobeState, (TG, CID))
@@ -208,7 +214,7 @@ def test_resolve_priority():
     # force nude beats everything, wet suffix on water scenes
     assert 'nude' in r('shower_steam', 'uncensored_18', 'keep_current', 'base_01', None, set(), True)[0]
     # keep current (free) + wet
-    out, label, _ = r('pool_day', 'romance', 'keep_current', 'base_01', None, set())
+    out, label, _ = r('pool_day', 'romance', 'keep_current', 'base_01', None, {'base_01'})
     assert out.startswith(WC.WARDROBE_CATALOG['base_01']['prompt_en']) and out != WC.WARDROBE_CATALOG['base_01']['prompt_en']
     # an unbought shop item falls back to the scene outfit
     out, _, _ = r('gym_workout', 'romance', 'keep_current', 'shop_02', None, set())
@@ -264,6 +270,7 @@ def test_compose_outdoor_seed_and_keep_current(env):
     b = W.compose(TG, CID, 'beach_sunset')
     assert a['outdoor'] and a['seed'] != b['seed'] and 1 <= a['seed'] <= 2_147_483_647
     assert not W.compose(TG, CID, 'home_sofa')['outdoor']
+    _own(env, 'base_07', 'lingerie_05')
     W.equip(TG, CID, 'base_07', adult_ok=False)
     s = W.compose(TG, CID, 'restaurant_date', outfit_mode='keep_current')
     assert s['outfit'] == WC.WARDROBE_CATALOG['base_07']['prompt_en'] and s['mode'] == 'keep_current'
@@ -288,6 +295,7 @@ def test_seedream_strips_indoor_words_for_outdoor_scene(env):
 def test_chat_line_and_ordinary_photo_follow_todays_outfit(env):
     from services import wardrobe180 as W, wardrobe_service as ws
     assert ws.chat_line(TG, CID) == ''
+    _own(env, 'base_02', 'lingerie_03')
     W.equip(TG, CID, 'base_02', adult_ok=False)
     line = ws.chat_line(TG, CID)
     assert line.startswith('СЕЙЧАС НА ТЕБЕ: ' + WC.label_ru('base_02'))
@@ -310,7 +318,7 @@ def test_wardrobe_view_tabs(env):
                                     'msg_count': 0})
     items = {i['id']: i for i in nw['tabs'][3]['items']}
     assert len(items) == 20 and items['nw_01']['unlocked'] and not items['nw_05']['unlocked']
-    assert 'Тортуга' in items['nw_05']['note'] or 'Откроется' in items['nw_05']['note']
+    assert items['nw_05']['note'].startswith('💎 ') and 'откроется' in items['nw_05']['note']
 
 
 def test_routes_and_scene_pick_are_wired():

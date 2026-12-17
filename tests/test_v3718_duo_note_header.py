@@ -47,6 +47,8 @@ def test_system_message_cannot_be_voiced():
 
 
 def test_header_css_and_labels():
-    assert "textContent = '👥 50'" in SPA   # V3.72.9: no dress icon
+    # V3.116.25: the header pill is 🎒 (backpack); «👥 Все девушки · 50» moved to «⚡ Ещё»
+    assert "getElementById('chatAll').textContent = '🎒'" in SPA
+    assert "'Все девушки · 50'" in SPA
     assert '.chat-head .lvlchip.strk:empty { display: none !important; }' in SPA
     assert '.chat-head .allpill { max-width: none; overflow: visible;' in SPA

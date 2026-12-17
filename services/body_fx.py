@@ -1,0 +1,703 @@
+"""V3.116.25: «✨ Фигура» and «🎒 Рюкзак» — body items, the effects they put on her figure and the free daily
+«🔦 Вылазка» inside a world.
+
+Rules (owner, 17.12):
+  * every item is sold at a FIXED price for PAID peaches only (``users.photo_credits``); bonus peaches never pay;
+  * random finds are FREE only (one «🔦 Вылазка» a day per world, ~40 %, plus one guaranteed find per new chapter);
+    nothing random is ever sold;
+  * the figure never floats: an effect is a STEP (+1 / +2) of one body part (bust, butt, waist, lips); every step has
+    one fixed English phrase, word for word, and the sum per part is capped at +2 whatever he buys;
+  * the photo prompt never names the push-up bra, the corset or the shaping shorts — it describes the RESULT on her
+    body and forbids visible straps / corset / underwear lines / see-through fabric (``apply_prompt``);
+  * ordinary-world underwear and the salon act only in the ordinary world; the fitness result and the clinic are her
+    body and act everywhere; a world's items act only inside that world.
+
+Kinds: ``worn`` (underwear: on while «надето»), ``temp`` (a world item, 24 h), ``course`` (7 days, then for good),
+``salon`` (7 days), ``perm`` (clinic, until «вернуть как было»), ``antidote`` (free, clears the world's 24 h effects).
+"""
+from __future__ import annotations
+
+import contextvars
+import logging
+import random
+import re
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.exc import IntegrityError
+
+from models.app_models import BodyEffect, BodyRaid, User, UserBodyItem, utcnow
+from services.db import SessionLocal
+
+logger = logging.getLogger(__name__)
+
+MSK = timezone(timedelta(hours=3))
+PARTS = ('bust', 'butt', 'waist', 'lips')
+CAP = 2                 # max step per body part, whatever he buys
+MAX_TEMP = 2            # world items active at once
+TEMP_HOURS = 24
+SALON_DAYS = 7
+COURSE_DAYS = 7
+RAID_CHANCE = 0.4
+ONE_TIME_KINDS = ('worn', 'course', 'perm')
+
+# One fixed phrase per step — the same words every photo, so the figure never floats.
+STEP_EN = {
+    'bust': {1: 'her bust looks noticeably fuller and higher than usual, with a deeper natural cleavage',
+             2: 'her bust looks much fuller, round and lifted, with a deep natural cleavage'},
+    'butt': {1: 'her bottom looks rounder and more lifted than usual, with curvier hips',
+             2: 'her bottom looks much rounder, full and lifted, with wide curvy hips'},
+    'waist': {1: 'her waist looks noticeably narrower, a smoother hourglass silhouette',
+              2: 'a very narrow, defined waist and a pronounced natural hourglass silhouette'},
+    'lips': {1: 'fuller, plumper lips', 2: 'very full, plump, glossy lips'},
+}
+STEP_RU = {
+    'bust': {1: 'грудь пышнее и выше', 2: 'грудь заметно пышнее, высокая и округлая'},
+    'butt': {1: 'попа круглее и выше', 2: 'попа заметно круглее, бёдра шире'},
+    'waist': {1: 'талия тоньше', 2: 'очень тонкая талия, фигура «песочные часы»'},
+    'lips': {1: 'губы пухлее', 2: 'губы заметно пухлее'},
+}
+PART_SHORT = {'bust': 'грудь', 'butt': 'попа', 'waist': 'талия', 'lips': 'губы'}
+
+NATURAL_LINE = ('Natural, believable and proportionate to her frame — never cartoonish, inflated or exaggerated; '
+                'the same face, height, skin and everything else.')
+PROPORTION_NEGATIVE = ('balloon breasts, cartoonish proportions, inflated buttocks, exaggerated lips, duck lips, '
+                       'unrealistic body')
+_UNDER_NEG = {
+    'bust': 'visible bra under clothing, bra straps showing, bra outline, padded bra visible',
+    'waist': 'corset over the outfit, visible corset, visible shapewear, waist trainer',
+    'butt': 'visible shapewear shorts, underwear lines, panty lines',
+}
+# Positive wording only: the prompt never names what is under the clothes (image models ignore «no …» and
+# draw the noun) — the nouns live in the negatives above.
+_UNDER_POS = {
+    'bust': 'the top lies smoothly over her chest — one clean layer of fabric, no seams, edges or lines beneath it',
+    'waist': 'the slimmer waist is her own silhouette inside the outfit — one smooth layer at the waist, nothing on top of the outfit',
+    'butt': 'the fabric lies smoothly over her hips and bottom with clean, seamless lines',
+}
+
+FX_CTX: contextvars.ContextVar = contextvars.ContextVar('body_fx', default=None)
+
+
+def _it(iid, world, emoji, name, price, kind, fx, *, find=True, min_ch=0, extra_en='', extra_ru='', note=''):
+    return {'id': iid, 'world': world, 'emoji': emoji, 'name': name, 'price': int(price), 'kind': kind,
+            'fx': dict(fx), 'find': bool(find) and kind == 'temp', 'min_ch': int(min_ch),
+            'extra_en': extra_en, 'extra_ru': extra_ru, 'note': note}
+
+
+ORDINARY = [
+    _it('push_bra', '', '👙', 'Пуш-ап бра', 250, 'worn', {'bust': 1}, note='под одеждой · бретелек не видно'),
+    _it('corset', '', '⏳', 'Корсет под одежду', 300, 'worn', {'waist': 1}, note='под одеждой · не видно'),
+    _it('push_shorts', '', '🍑', 'Моделирующие шортики', 200, 'worn', {'butt': 1}, note='под любой одеждой · не видно'),
+    _it('fitness', '', '🏋️', 'Фитнес-марафон 7 дней', 400, 'course', {'butt': 1, 'waist': 1},
+        note='результат на 7-й день · навсегда'),
+    _it('salon', '', '💄', 'Салон: губы и ресницы', 200, 'salon', {'lips': 1},
+        extra_en='long full lashes and a light golden tan', extra_ru='ресницы и лёгкий загар', note='7 дней'),
+    _it('clinic_lips', '', '💋', 'Клиника: губы', 800, 'perm', {'lips': 1}, note='её решение · навсегда, можно вернуть'),
+    _it('clinic_butt', '', '🏥', 'Клиника: попа', 1500, 'perm', {'butt': 1}, note='её решение · навсегда, можно вернуть'),
+]
+
+# world id -> bag, trader, antidote, raid text, 4+ items (prefix keeps ids <= 32 chars)
+_W = {
+    'medieval': ('md', '👝 Сумка', 'Травница Агата', 'лавка на рыночной площади', ('💧', 'Святая вода'),
+                 'она сходит на рынок и в лес за травами',
+                 [('venus', '🧪', 'Зелье Венеры', 200, {'bust': 1}), ('honey', '🍯', 'Медовый эликсир', 200, {'butt': 1}),
+                  ('rose', '🌹', 'Настой розы', 150, {'lips': 1}), ('wasp', '🪢', 'Зелье осиной талии', 200, {'waist': 1})]),
+    'dark_fantasy': ('df', '🪄 Шкатулка', 'Ведьма Морра', 'хижина на болотах', ('🌿', 'Полынь'),
+                     'она обыщет руины и болота',
+                     [('moon', '🌙', 'Лунное зелье', 200, {'bust': 1}), ('black', '🖤', 'Чёрный эликсир', 200, {'butt': 1}),
+                      ('crimson', '💋', 'Багровая помада', 150, {'lips': 1}), ('candle', '🕯', 'Свеча песочных часов', 250, {'waist': 1})]),
+    'space': ('sp', '🧳 Медкейс', 'Интендант Рокс', 'склад на нижней палубе', ('💊', 'Детокс-капсула'),
+              'она проверит грузовой отсек и медотсек',
+              [('nanogel', '💉', 'Нано-гель B', 200, {'bust': 1}), ('genmod', '🧬', 'Генмод G', 200, {'butt': 1}),
+               ('filler', '💠', 'Микро-филлер', 150, {'lips': 1}), ('grav', '🛰', 'Грави-тренажёр', 250, {'waist': 1})]),
+    'cyberpunk': ('cp', '💾 Имплант-кейс', 'Риппердок Сэм', 'клиника под эстакадой', ('🔄', 'Перезагрузка'),
+                  'она пройдётся по ночному рынку и свалке',
+                  [('aphro', '🔩', 'Имплант «Афродита»', 250, {'bust': 1}), ('peach', '⚙️', 'Имплант «Персик»', 250, {'butt': 1}),
+                   ('nanolip', '💋', 'Нанопомада', 150, {'lips': 1}), ('chip', '🧷', 'Чип «Талия»', 200, {'waist': 1})]),
+    'pirates': ('pr', '🧰 Сундучок', 'Боцман Флинт', 'трюм у причала', ('💧', 'Пресная вода'),
+                'она обшарит трюм и берег',
+                [('coconut', '🥥', 'Кокосовое молоко с Ямайки', 200, {'bust': 1}), ('rum', '🥃', 'Ром с пряностями', 200, {'butt': 1}),
+                 ('pearl', '🐚', 'Жемчужный бальзам', 150, {'lips': 1}), ('siren', '🧜‍♀️', 'Эликсир сирены', 250, {'waist': 1})]),
+    'new_world_colonies': ('nw', '👜 Котомка', 'Торговка с рынка Гаваны', 'рынок у порта', ('🥥', 'Кокосовая вода'),
+                           'она пройдётся по рынку и берегу',
+                           [('cocoa', '🍫', 'Какао ацтеков', 200, {'bust': 1}), ('mango', '🥭', 'Манго из Кюрасао', 200, {'butt': 1}),
+                            ('hibiscus', '🌺', 'Бальзам гибискуса', 150, {'lips': 1}), ('shaman', '🌿', 'Отвар шамана', 250, {'waist': 1})]),
+    'zombie': ('zb', '🎒 Рюкзак', 'Палыч', 'старик-меняла с тележкой, с главы «Дорога» — лавка в метро', ('💧', 'Вода и уголь'),
+               'она обшарит аптеку, ТЦ и заправку',
+               [('peach', '🍑', 'Банка персиков', 200, {'butt': 1}), ('venus', '💊', 'Бад «Венера»', 200, {'bust': 1}),
+                ('makeup', '💄', 'Косметичка из ТЦ', 150, {'lips': 1}),
+                ('phoenix', '💉', 'Сыворотка «Феникс»', 250, {'bust': 1, 'waist': 1}, 3)]),
+    'stalker': ('st', '🎒 Рюкзак', 'Сыч', 'бар «Сотка»', ('🧪', 'Антирад'),
+                'она пройдётся по аномалиям у Кордона',
+                [('liquor', '🍈', 'Наливка', 200, {'bust': 1}), ('peach', '🍑', 'Персик', 200, {'butt': 1}),
+                 ('hourglass', '⏳', 'Песочные часы', 250, {'waist': 1}), ('firefly', '✨', 'Светлячок', 150, {'lips': 1})]),
+    'arctic': ('ar', '🎒 Рюкзак', 'Завхоз Михалыч', 'склад станции', ('🍵', 'Горячий чай'),
+               'она проверит склад и старый ангар',
+               [('milk', '🥛', 'Сгущёнка', 200, {'bust': 1}), ('cloud', '🫐', 'Морошка', 200, {'butt': 1}),
+                ('balm', '🧴', 'Бальзам «Полярный»', 150, {'lips': 1}), ('ice', '❄️', 'Ледяная купель', 250, {'waist': 1})]),
+    'heatwave': ('hw', '🎒 Рюкзак', 'Тётя Зара', 'ночной рынок', ('🚿', 'Холодный душ'),
+                 'она сходит на ночной рынок',
+                 [('melon', '🍉', 'Арбуз со льдом', 200, {'bust': 1}), ('lassi', '🥭', 'Манго-ласси', 200, {'butt': 1}),
+                  ('icelip', '🧊', 'Лёд для губ', 150, {'lips': 1}), ('chai', '🌶', 'Острый чай', 200, {'waist': 1})]),
+    'japan': ('jp', '👘 Мешочек', 'Травник из Киото', 'лавка у храма', ('♨️', 'Онсэн'),
+              'она пройдётся по рынку у храма',
+              [('sakura', '🍵', 'Чай сакуры', 200, {'bust': 1}), ('mochi', '🍡', 'Моти с бобами', 200, {'butt': 1}),
+               ('geisha', '🌸', 'Помада гейши', 150, {'lips': 1}), ('bamboo', '🎋', 'Отвар бамбука', 200, {'waist': 1})]),
+    'ottoman': ('ot', '💎 Ларец', 'Лавка на Гранд-базаре', 'Гранд-базар', ('🍹', 'Шербет'),
+                'она пройдётся по базару',
+                [('roseoil', '🌹', 'Розовое масло', 200, {'bust': 1}), ('lokum', '🍯', 'Лукум с мёдом', 200, {'butt': 1}),
+                 ('carmine', '💄', 'Кармин из Дамаска', 150, {'lips': 1}), ('healer', '🪔', 'Эликсир лекаря', 250, {'waist': 1})]),
+    'custom': ('cu', '🎒 Сумка', 'Торговец', 'лавка этого мира', ('💧', 'Чистый лист'),
+               'она осмотрится вокруг',
+               [('lush', '🧪', 'Эликсир «Пышность»', 200, {'bust': 1}), ('curve', '🍑', 'Эликсир «Изгиб»', 200, {'butt': 1}),
+                ('kiss', '💋', 'Эликсир «Поцелуй»', 150, {'lips': 1}), ('hour', '⏳', 'Эликсир «Песочные часы»', 200, {'waist': 1})]),
+}
+
+PACKS: dict[str, dict] = {}
+ITEMS: dict[str, dict] = {it['id']: it for it in ORDINARY}
+for _wid, (_px, _bag, _trader, _where, _anti, _raid, _rows) in _W.items():
+    _items = []
+    for _row in _rows:
+        _sfx, _em, _nm, _pr, _fx = _row[:5]
+        _items.append(_it(f'{_px}_{_sfx}', _wid, _em, _nm, _pr, 'temp', _fx, min_ch=(_row[5] if len(_row) > 5 else 0),
+                          note=f'{TEMP_HOURS} ч'))
+    if _wid == 'zombie':   # the world's own «фитнес»: survival training on the roof, for good inside this world
+        _items.append(_it('zb_roof', _wid, '🏋️', 'Тренировки на крыше, 7 дней', 300, 'course', {'butt': 1, 'waist': 1},
+                          note='результат на 7-й день · навсегда в этом мире'))
+    _items.append(_it(f'{_px}_antidote', _wid, _anti[0], _anti[1], 0, 'antidote', {}, find=False,
+                      note='снимает все эффекты мира · бесплатно'))
+    PACKS[_wid] = {'bag': _bag, 'trader': _trader, 'where': _where, 'raid': _raid,
+                   'items': [i['id'] for i in _items], 'antidote': f'{_px}_antidote'}
+    for _i in _items:
+        ITEMS[_i['id']] = _i
+
+DEFAULT_PACK = {'bag': '🎒 Инвентарь', 'trader': '', 'where': '', 'raid': '', 'items': [i['id'] for i in ORDINARY],
+                'antidote': ''}
+
+
+# ── helpers ───────────────────────────────────────────────────────────────
+
+def world_key(world: dict | str | None) -> str:
+    """'' for the ordinary world, else the world id ('custom' for a custom world)."""
+    wid = world.get('world_id') if isinstance(world, dict) else world
+    wid = str(wid or '')
+    return '' if wid in ('', 'default') else wid
+
+
+def pack(world: dict | str | None) -> dict:
+    return PACKS.get(world_key(world), DEFAULT_PACK) if world_key(world) else DEFAULT_PACK
+
+
+def item(iid: str | None) -> dict | None:
+    return ITEMS.get(str(iid or ''))
+
+
+def _chapter(world: dict | None) -> int:
+    try:
+        from services import my_world as _mw
+        ch = _mw.chapter_info(world, 'ru') if isinstance(world, dict) else None
+        return int(ch['n']) if ch else 0
+    except Exception:
+        return 0
+
+
+def _today() -> str:
+    return datetime.now(MSK).date().isoformat()
+
+
+def _now() -> datetime:
+    return utcnow()   # naive UTC, like every DateTime column here
+
+
+def _paid(s, tid: int) -> int:
+    v = s.scalar(select(User.photo_credits).where(User.telegram_id == str(int(tid))))
+    return int(v or 0)
+
+
+def fx_text(it: dict) -> str:
+    parts = [('талия тоньше' if p == 'waist' else f'{PART_SHORT[p]} +{n}') for p, n in it['fx'].items()]
+    if it.get('extra_ru'):
+        parts.append(it['extra_ru'])
+    return ', '.join(parts)
+
+
+def _course_day(e: BodyEffect, now: datetime) -> int:
+    return min(COURSE_DAYS, int((now - e.started_at).total_seconds() // 86400) + 1)
+
+
+def _live(e: BodyEffect, now: datetime) -> bool:
+    return e.expires_at is None or e.expires_at > now
+
+
+def _applies(e: BodyEffect, wk: str, now: datetime) -> bool:
+    """Does this effect shape her figure in world ``wk`` right now?"""
+    if not _live(e, now):
+        return False
+    if e.kind == 'course' and _course_day(e, now) < COURSE_DAYS:
+        return False
+    if not e.world_id:   # ordinary items
+        return e.kind in ('course', 'perm') or wk == ''
+    return e.world_id == wk
+
+
+def _effects(telegram_id: int, character_id: str) -> list[BodyEffect]:
+    try:
+        with SessionLocal() as s:
+            rows = s.scalars(select(BodyEffect).where(BodyEffect.telegram_id == int(telegram_id),
+                                                      BodyEffect.character_id == str(character_id))).all()
+            s.expunge_all()
+            return list(rows)
+    except Exception:
+        logger.exception('body_fx effects read failed user=%s', telegram_id)
+        return []
+
+
+def steps_of(effects, wk: str, now: datetime | None = None) -> tuple[dict, list[str], set[str]]:
+    """(part -> capped step, extra phrases, parts whose change comes from worn underwear)."""
+    now = now or _now()
+    raw = {p: 0 for p in PARTS}
+    extra: list[str] = []
+    worn_parts: set[str] = set()
+    for e in effects:
+        it = item(e.item_id)
+        if not it or not _applies(e, wk, now):
+            continue
+        for p, n in it['fx'].items():
+            raw[p] += int(n)
+            if e.kind == 'worn':
+                worn_parts.add(p)
+        if it.get('extra_en') and it['extra_en'] not in extra:
+            extra.append(it['extra_en'])
+    return {p: min(CAP, v) for p, v in raw.items() if v > 0}, extra, worn_parts
+
+
+def current(telegram_id: int, character_id: str, world: dict | str | None = None) -> dict:
+    steps, extra, worn = steps_of(_effects(telegram_id, character_id), world_key(world))
+    return {'steps': steps, 'extra': extra, 'worn_parts': worn}
+
+
+# ── money ─────────────────────────────────────────────────────────────────
+
+def buy(telegram_id: int, item_id: str, world: dict | None = None) -> dict:
+    """Buy one item for PAID peaches only — one transaction: the inventory row and a conditional UPDATE of
+    ``photo_credits``. One-time items (underwear, course, clinic) refuse a second purchase via the PK.
+    status: bought | already_owned | no_paid | not_here | locked | unknown | error"""
+    it = item(item_id)
+    if not it or it['kind'] == 'antidote' or it['price'] <= 0:
+        return {'ok': False, 'status': 'unknown', 'http': 400}
+    if it['world'] != world_key(world):
+        return {'ok': False, 'status': 'not_here', 'http': 400}
+    if it['min_ch'] and _chapter(world) < it['min_ch']:
+        return {'ok': False, 'status': 'locked', 'http': 400, 'min_chapter': it['min_ch']}
+    price, tid = it['price'], int(telegram_id)
+    paid = func.coalesce(User.photo_credits, 0)
+    try:
+        with SessionLocal() as s:
+            row = s.get(UserBodyItem, (tid, it['id']))
+            if it['kind'] in ONE_TIME_KINDS:
+                if row is not None:
+                    return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
+                s.add(UserBodyItem(telegram_id=tid, item_id=it['id'], qty=1, paid_total=price))
+                try:
+                    s.flush()
+                except IntegrityError:
+                    s.rollback()
+                    return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
+            elif row is None:
+                s.add(UserBodyItem(telegram_id=tid, item_id=it['id'], qty=1, paid_total=price))
+                s.flush()
+            else:
+                row.qty = int(row.qty or 0) + 1
+                row.paid_total = int(row.paid_total or 0) + price
+            res = s.execute(update(User).where(User.telegram_id == str(tid), paid >= price)
+                            .values(photo_credits=paid - price).execution_options(synchronize_session=False))
+            if res.rowcount != 1:
+                s.rollback()
+                n = _paid(s, tid)
+                return {'ok': False, 'status': 'no_paid', 'http': 402, 'paid_peaches_balance': n, 'cost': price,
+                        'show_topup': True,
+                        'message': f'Покупается только за купленные персики 🍑. Сейчас доступно: {n}'}
+            s.commit()
+            return {'ok': True, 'status': 'bought', 'http': 200, 'paid_peaches_balance': _paid(s, tid), 'cost': price}
+    except IntegrityError:
+        return {'ok': True, 'status': 'already_owned', 'http': 200}
+    except Exception:
+        logger.exception('body_fx buy failed user=%s item=%s', telegram_id, item_id)
+        return {'ok': False, 'status': 'error', 'http': 500}
+
+
+def _take(s, tid: int, iid: str) -> bool:
+    res = s.execute(update(UserBodyItem).where(UserBodyItem.telegram_id == tid, UserBodyItem.item_id == iid,
+                                               UserBodyItem.qty >= 1)
+                    .values(qty=UserBodyItem.qty - 1).execution_options(synchronize_session=False))
+    return res.rowcount == 1
+
+
+def give(telegram_id: int, item_id: str, qty: int = 1) -> None:
+    """A free find (Вылазка) lands in the bag."""
+    tid = int(telegram_id)
+    try:
+        with SessionLocal() as s:
+            row = s.get(UserBodyItem, (tid, item_id))
+            if row is None:
+                s.add(UserBodyItem(telegram_id=tid, item_id=item_id, qty=int(qty), paid_total=0))
+            else:
+                row.qty = int(row.qty or 0) + int(qty)
+            s.commit()
+    except IntegrityError:
+        give(telegram_id, item_id, qty)
+    except Exception:
+        logger.exception('body_fx give failed user=%s item=%s', telegram_id, item_id)
+
+
+# ── using ─────────────────────────────────────────────────────────────────
+
+def use(telegram_id: int, character_id: str, item_id: str, world: dict | None = None) -> dict:
+    """«Надеть / Снять», «Дать ей», «Начать», «Подарить», «🧪 антидот».
+    status: on | off | given | started | cleared | none | not_here | busy | active | too_many | locked | unknown | error
+    ``say`` is his line for the chat (she answers it in character)."""
+    it = item(item_id)
+    if not it:
+        return {'ok': False, 'status': 'unknown'}
+    tid, cid, wk = int(telegram_id), str(character_id), world_key(world)
+    now = _now()
+    try:
+        with SessionLocal() as s:
+            mine = s.scalars(select(BodyEffect).where(BodyEffect.telegram_id == tid,
+                                                      BodyEffect.character_id == cid)).all()
+            live = [e for e in mine if _live(e, now)]
+            for e in mine:   # tidy expired rows
+                if not _live(e, now):
+                    s.delete(e)
+            kind = it['kind']
+            if kind == 'antidote':
+                if it['world'] != wk:
+                    return {'ok': False, 'status': 'not_here'}
+                gone = [e for e in live if e.world_id == wk and e.kind == 'temp']
+                for e in gone:
+                    s.delete(e)
+                s.commit()
+                return {'ok': True, 'status': 'cleared' if gone else 'none', 'cleared': len(gone),
+                        'say': f'{it["emoji"]} Держи {it["name"]} — снимем все эффекты' if gone else ''}
+            if kind == 'worn':
+                on = next((e for e in live if e.item_id == it['id'] and e.kind == 'worn'), None)
+                if on:
+                    s.delete(on)
+                    s.commit()
+                    return {'ok': True, 'status': 'off', 'say': ''}
+                if wk:
+                    return {'ok': False, 'status': 'not_here'}
+                row = s.get(UserBodyItem, (tid, it['id']))
+                if not row or int(row.qty or 0) < 1:
+                    return {'ok': False, 'status': 'none'}
+                s.add(BodyEffect(telegram_id=tid, character_id=cid, item_id=it['id'], world_id='', kind='worn',
+                                 started_at=now))
+                s.commit()
+                return {'ok': True, 'status': 'on', 'say': f'{it["emoji"]} Надень сегодня {it["name"].lower()} — для меня 😉'}
+            if it['world'] != wk:
+                return {'ok': False, 'status': 'not_here'}
+            if it['min_ch'] and _chapter(world) < it['min_ch']:
+                return {'ok': False, 'status': 'locked', 'min_chapter': it['min_ch']}
+            if kind == 'temp':
+                if any(e.item_id == it['id'] for e in live):
+                    return {'ok': False, 'status': 'active'}
+                if sum(1 for e in live if e.kind == 'temp' and e.world_id == wk) >= MAX_TEMP:
+                    return {'ok': False, 'status': 'too_many'}
+                exp = now + timedelta(hours=TEMP_HOURS)
+                say = f'{it["emoji"]} Держи: {it["name"]}'
+            elif kind == 'course':
+                if any(e.item_id == it['id'] for e in live):
+                    return {'ok': False, 'status': 'active'}
+                exp = None
+                say = f'{it["emoji"]} Я записал тебя: {it["name"]}'
+            elif kind == 'salon':
+                for e in live:
+                    if e.item_id == it['id']:
+                        s.delete(e)
+                exp = now + timedelta(days=SALON_DAYS)
+                say = f'{it["emoji"]} Дарю тебе сертификат: {it["name"]}'
+            elif kind == 'perm':
+                if any(e.item_id == it['id'] for e in live):
+                    return {'ok': False, 'status': 'active'}
+                exp = None
+                say = f'{it["emoji"]} Если ты правда хочешь — {it["name"]}, я оплачу'
+            else:
+                return {'ok': False, 'status': 'unknown'}
+            if not _take(s, tid, it['id']):
+                s.rollback()
+                return {'ok': False, 'status': 'none'}
+            s.add(BodyEffect(telegram_id=tid, character_id=cid, item_id=it['id'], world_id=it['world'], kind=kind,
+                             started_at=now, expires_at=exp))
+            s.commit()
+            return {'ok': True, 'status': 'started' if kind == 'course' else 'given', 'say': say}
+    except Exception:
+        logger.exception('body_fx use failed user=%s item=%s', telegram_id, item_id)
+        return {'ok': False, 'status': 'error'}
+
+
+def revert(telegram_id: int, character_id: str, item_id: str) -> bool:
+    """«Вернуть как было» — a clinic change or a finished course goes away (free)."""
+    try:
+        with SessionLocal() as s:
+            res = s.execute(delete(BodyEffect).where(BodyEffect.telegram_id == int(telegram_id),
+                                                     BodyEffect.character_id == str(character_id),
+                                                     BodyEffect.item_id == str(item_id),
+                                                     BodyEffect.kind.in_(('perm', 'course'))))
+            s.commit()
+            return bool(res.rowcount)
+    except Exception:
+        logger.exception('body_fx revert failed user=%s item=%s', telegram_id, item_id)
+        return False
+
+
+# ── «🔦 Вылазка» ──────────────────────────────────────────────────────────
+
+def raid(telegram_id: int, character_id: str, world: dict | None, rng: random.Random | None = None) -> dict:
+    """The free daily search inside a world. status: found | empty | done_today | no_world | error.
+    The first search in a world and the first one in every new chapter always find something."""
+    wk = world_key(world)
+    if not wk or wk not in PACKS:
+        return {'ok': False, 'status': 'no_world'}
+    r = rng or random
+    tid, cid = int(telegram_id), str(character_id)
+    chapter = _chapter(world)
+    try:
+        with SessionLocal() as s:
+            st = s.get(BodyRaid, (tid, cid, wk))
+            if st is None:
+                st = BodyRaid(telegram_id=tid, character_id=cid, world_id=wk, last_day='', chapters='')
+                s.add(st)
+            if st.last_day == _today():
+                return {'ok': False, 'status': 'done_today'}
+            got = [c for c in (st.chapters or '').split(',') if c]
+            key = str(chapter or 0)
+            guaranteed = key not in got
+            st.last_day = _today()
+            if guaranteed:
+                st.chapters = ','.join(got + [key])[:64]
+            s.commit()
+    except Exception:
+        logger.exception('body_fx raid failed user=%s world=%s', telegram_id, wk)
+        return {'ok': False, 'status': 'error'}
+    if not guaranteed and r.random() >= RAID_CHANCE:
+        return {'ok': True, 'status': 'empty', 'where': PACKS[wk]['raid']}
+    pool = [ITEMS[i] for i in PACKS[wk]['items'] if ITEMS[i]['find'] and chapter >= ITEMS[i]['min_ch']]
+    if not pool:
+        return {'ok': True, 'status': 'empty', 'where': PACKS[wk]['raid']}
+    it = r.choice(pool)
+    give(tid, it['id'])
+    return {'ok': True, 'status': 'found', 'item': _item_row(it), 'guaranteed': guaranteed,
+            'say': f'🔦 Вернулись с вылазки — нашли {it["emoji"]} {it["name"]}'}
+
+
+def raid_ready(telegram_id: int, character_id: str, world: dict | None) -> bool:
+    wk = world_key(world)
+    if not wk or wk not in PACKS:
+        return False
+    try:
+        with SessionLocal() as s:
+            st = s.get(BodyRaid, (int(telegram_id), str(character_id), wk))
+            return not st or st.last_day != _today()
+    except Exception:
+        return False
+
+
+# ── what the Mini App shows ───────────────────────────────────────────────
+
+def _item_row(it: dict) -> dict:
+    return {'id': it['id'], 'emoji': it['emoji'], 'name': it['name'], 'price': it['price'], 'kind': it['kind'],
+            'fx': fx_text(it), 'note': it['note'], 'min_chapter': it['min_ch']}
+
+
+def owned(telegram_id: int) -> dict[str, int]:
+    try:
+        with SessionLocal() as s:
+            rows = s.execute(select(UserBodyItem.item_id, UserBodyItem.qty).where(
+                UserBodyItem.telegram_id == int(telegram_id))).all()
+        return {iid: int(q or 0) for iid, q in rows if iid in ITEMS}
+    except Exception:
+        logger.exception('body_fx owned read failed user=%s', telegram_id)
+        return {}
+
+
+def count(telegram_id: int) -> int:
+    """Badge on the header 🎒: items in the bag."""
+    return sum(q for q in owned(telegram_id).values() if q > 0)
+
+
+def shop_view(telegram_id: int, world: dict | None = None) -> dict:
+    """The «🛍 Магазин → ✨ Фигура» tab: the ordinary list, or this world's trader."""
+    wk, pk, have = world_key(world), pack(world), owned(telegram_id)
+    chapter = _chapter(world)
+    rows = []
+    for iid in pk['items']:
+        it = ITEMS[iid]
+        if it['kind'] == 'antidote':
+            continue
+        row = _item_row(it)
+        row['owned'] = (iid in have) if it['kind'] in ONE_TIME_KINDS else False
+        row['qty'] = have.get(iid, 0)
+        row['locked'] = bool(it['min_ch'] and chapter < it['min_ch'])
+        rows.append(row)
+    return {'world_id': wk, 'trader': pk['trader'], 'where': pk['where'], 'items': rows}
+
+
+def _left(e: BodyEffect, now: datetime) -> str:
+    if e.kind == 'course':
+        d = _course_day(e, now)
+        return 'результат есть · навсегда' if d >= COURSE_DAYS else f'день {d} из {COURSE_DAYS}'
+    if e.expires_at is None:
+        return 'надето' if e.kind == 'worn' else 'навсегда'
+    secs = max(0, int((e.expires_at - now).total_seconds()))
+    if secs >= 86400:
+        return f'ещё {secs // 86400} д'
+    return f'ещё {max(1, secs // 3600)} ч'
+
+
+def backpack_view(telegram_id: int, character_id: str, world: dict | None = None) -> dict:
+    """The «🎒» sheet's figure tab: what is in the bag for this world and what acts on her now."""
+    wk, pk = world_key(world), pack(world)
+    have = owned(telegram_id)
+    now = _now()
+    effs = [e for e in _effects(telegram_id, character_id) if _live(e, now)]
+    by_item = {e.item_id: e for e in effs}
+    rows = []
+    # ordinary underwear/salon/clinic/course show in the ordinary world; a world shows its own pack + her body
+    ids = list(pk['items']) + ([i['id'] for i in ORDINARY if i['kind'] in ('course', 'perm')] if wk else [])
+    for iid in ids:
+        it = ITEMS[iid]
+        e = by_item.get(iid)
+        q = have.get(iid, 0)
+        if it['kind'] != 'antidote' and q <= 0 and e is None:
+            continue
+        row = _item_row(it)
+        row['qty'] = q
+        row['active'] = bool(e)
+        row['left'] = _left(e, now) if e else ''
+        if it['kind'] == 'worn':
+            row['action'] = 'off' if e else 'wear'
+        elif it['kind'] == 'antidote':
+            row['action'] = 'antidote'
+        elif it['kind'] in ('perm', 'course') and e:
+            row['action'] = 'revert' if (it['kind'] == 'perm' or _course_day(e, now) >= COURSE_DAYS) else ''
+        elif e and it['kind'] != 'salon':
+            row['action'] = ''
+        else:
+            row['action'] = {'temp': 'give', 'course': 'start', 'salon': 'gift', 'perm': 'clinic'}.get(it['kind'], '')
+        if it['world'] and it['world'] != wk:
+            row['action'] = ''
+        rows.append(row)
+    steps, _extra, _w = steps_of(effs, wk, now)
+    return {
+        'world_id': wk, 'bag': pk['bag'], 'trader': pk['trader'], 'items': rows,
+        'figure': [{'part': p, 'step': n, 'text': STEP_RU[p][n]} for p, n in steps.items()],
+        'raid': ({'ready': raid_ready(telegram_id, character_id, world), 'where': pk['raid']} if wk in PACKS else None),
+        'max_temp': MAX_TEMP, 'cap': CAP,
+    }
+
+
+# ── prompts ───────────────────────────────────────────────────────────────
+
+def activate(telegram_id, character_id: str, world: dict | None = None) -> dict | None:
+    """Pin her figure for the photo this request renders (``seedream_prompt.finalize`` reads it)."""
+    try:
+        fx = current(int(telegram_id), str(character_id), world) if telegram_id and character_id else None
+        fx = fx if fx and (fx['steps'] or fx['extra']) else None
+    except Exception:
+        fx = None
+    FX_CTX.set(fx)
+    return fx
+
+
+def photo_line(fx: dict) -> str:
+    bits = [STEP_EN[p][n] for p, n in fx.get('steps', {}).items()] + list(fx.get('extra') or ())
+    if not bits:
+        return ''
+    return ('BODY CHANGE (now part of her BODY IDENTITY; it OVERRIDES the declared bust, waist, hips and lips wherever '
+            'they differ, and the reference images too): ' + '; '.join(bits) + '. ' + NATURAL_LINE)
+
+
+# «nude» is nudity only on its own: «nude-pink lips», «nude heels», «nude satin dress» are colours
+# (Жанна's passport has «nude-pink lips» — the old regex skipped the under-clause for her).
+_NUDE = (r'nude\b(?![- ]?(?:pink|beige|peach|rose|brown|tone[ds]?|colou?r(?:ed)?|shade[ds]?|heels?|pumps|shoes|'
+         r'sandals|mules|lips?|lipstick|gloss|makeup|make-up|manicure|nails?|polish|stockings|tights|hosiery|satin|'
+         r'silk|knit|mesh|dress|top|blouse|skirt|bodysuit|slip|gown|palette|eyeshadow))')
+_NOT = r'(?<!no )(?<!not )(?<!never )(?<!without )'
+_SHOWN_RE = {
+    'bust': re.compile(r'(?i)' + _NOT + r'(?<!sports )\b(?:bra|bralette|lingerie|bikini|' + _NUDE + r'|naked|topless|bare breasts)\b'),
+    'waist': re.compile(r'(?i)' + _NOT + r'\b(?:corset|bodice|bustier|corsetry|lingerie|' + _NUDE + r'|naked)\b'),
+    'butt': re.compile(r'(?i)' + _NOT + r'\b(?:panties|thong|briefs|lingerie|bikini|' + _NUDE + r'|naked|bottomless)\b'),
+}
+
+
+def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
+    """(prompt with the body change, extra negative) for ``seedream_prompt.finalize``. Idempotent."""
+    fx = fx if fx is not None else FX_CTX.get()
+    if not fx or 'BODY CHANGE (' in t:
+        return t, ''
+    line = photo_line(fx)
+    if not line:
+        return t, ''
+    head = t.split('\nAvoid')[0]
+    neg = [PROPORTION_NEGATIVE]
+    hidden = []
+    for p in sorted(fx.get('worn_parts') or ()):
+        if p in _UNDER_POS and not _SHOWN_RE[p].search(head):
+            hidden.append(_UNDER_POS[p])
+            neg.append(_UNDER_NEG[p])
+    if hidden:
+        line += (' The change comes from her own body under the clothes: ' + '; '.join(hidden)
+                 + '; opaque fabric; the outfit fits smoothly on this figure.')
+    steps = fx.get('steps') or {}
+    if 'bust' in steps:
+        t = t.replace('never flatten, reduce or enlarge the bust', 'never flatten or reduce the bust')
+        t = t.replace('neither larger nor smaller', 'exactly as the BODY CHANGE line states')
+    lines = t.split('\n')
+    at = next((i for i, l in enumerate(lines) if 'BODY IDENTITY:' in l), None)
+    if at is None:
+        at = next((i for i, l in enumerate(lines) if l.startswith('Avoid')), len(lines)) - 1
+    lines.insert(at + 1, line)
+    return '\n'.join(lines), ', '.join(neg)
+
+
+def chat_line(telegram_id: int, character_id: str, world: dict | None = None) -> str:
+    """Her system prompt: what acts on her figure right now (she may mention it, naturally)."""
+    try:
+        if world is None:
+            from services import my_world as _mw
+            world = _mw.get_world(telegram_id, character_id)
+        wk = world_key(world)
+        now = _now()
+        effs = [e for e in _effects(telegram_id, character_id) if _live(e, now)]
+        if not effs:
+            return ''
+        bits = []
+        for e in effs:
+            it = item(e.item_id)
+            if not it:
+                continue
+            if e.kind == 'course' and _course_day(e, now) < COURSE_DAYS:
+                if not e.world_id or e.world_id == wk:
+                    bits.append(f'{it["name"]}: день {_course_day(e, now)} из {COURSE_DAYS} — ты стараешься, '
+                                'иногда упоминаешь тренировку и что уже чуть-чуть видно результат')
+                continue
+            if not _applies(e, wk, now):
+                continue
+            what = ', '.join(STEP_RU[p][1] for p in it['fx']) + (f', {it["extra_ru"]}' if it.get('extra_ru') else '')
+            if e.kind == 'worn':
+                bits.append(f'на тебе {it["name"].lower()} — {what}; он выбрал это для тебя')
+            elif e.kind == 'temp':
+                bits.append(f'действует «{it["name"]}» ({_left(e, now)}): {what}')
+            elif e.kind == 'salon':
+                bits.append(f'ты была в салоне: {what}')
+            elif e.kind == 'perm':
+                bits.append(f'ты сделала это сама, давно хотела: {what}')
+            else:
+                bits.append(f'результат «{it["name"]}»: {what}')
+        if not bits:
+            return ''
+        return ('ТВОЯ ФИГУРА СЕЙЧАС: ' + '; '.join(bits) + '. Ты это чувствуешь и тебе нравится; упоминай изредка и '
+                'естественно (как сидит одежда, как он смотрит), без анатомических подробностей.')
+    except Exception:
+        return ''

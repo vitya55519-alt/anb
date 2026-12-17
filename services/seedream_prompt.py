@@ -179,7 +179,8 @@ def finalize(prompt: str) -> str:
             from services import photo_builder as _pb
             _spec = _pb.BUILDER_CTX.get()
             if _spec and 'PHOTO BUILDER' not in t and 'PHOTO SCENE (' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
-                t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT')))
+                t = '\n'.join(l for l in t.split('\n') if not l.startswith(
+                    TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT') + (('HAIRSTYLE:',) if _spec.get('hair') else ())))
                 t = _pb.prompt_head(_spec) + '\n' + t
                 if _spec.get('kind') == 'scene':
                     # V3.116.23: a scene frame — outdoor loses the room words, solo / era / modest negatives
@@ -216,6 +217,15 @@ def finalize(prompt: str) -> str:
                 t = pov_photo.apply(t, {**_pov, 'nude': bool(_pov.get('nude')) and _nude_ok},
                                     world_place='WORLD PLACE' in t)
                 extra_neg = (extra_neg + ', ' if extra_neg else '') + pov_photo.POV_NEGATIVE
+        except Exception:
+            pass
+        try:
+            # V3.116.25: «✨ Фигура» — her figure today (underwear effect, world item, course, salon, clinic):
+            # one fixed phrase per step right under BODY IDENTITY; the underwear itself is never named
+            from services import body_fx
+            t, _fx_neg = body_fx.apply_prompt(t)
+            if _fx_neg:
+                extra_neg = (extra_neg + ', ' if extra_neg else '') + _fx_neg
         except Exception:
             pass
         if 'contorted body' not in t:
