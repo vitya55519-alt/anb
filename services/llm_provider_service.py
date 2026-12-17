@@ -254,6 +254,32 @@ async def generate_text(
         logger.warning('LLM aux skipped by daily budget purpose=%s', purpose)
         return LLMResult('', 'budget', 'skipped', error='daily budget')
 
+    # V3.116.20: «одна подписка, одна модель» — engine 'nanogpt': every text call (her reply, the helpers, the eyes on
+    # his photo) goes to NanoGPT. Arli / MiniMax / Gemini below answer only with NANOGPT_PROD_FALLBACK=1.
+    try:
+        from services import nanogpt_route
+        _nano = nanogpt_route.active()
+    except Exception:
+        _nano = False
+    if _nano:
+        _started = time.monotonic()
+        try:
+            n_text, n_done, n_raw, n_model = await nanogpt_route.complete(
+                messages, purpose=purpose, max_tokens=max_tokens, temperature=temperature, top_p=top_p,
+                stop=stop, budget=_left())
+            nanogpt_route.record(purpose, n_model, n_raw)
+            logger.info('LLM ok provider=nanogpt model=%s purpose=%s len=%d %.1fs', n_model, purpose,
+                        len(n_text), time.monotonic() - _started)
+            return LLMResult(n_text, 'nanogpt', n_model, n_done)
+        except Exception as exc:
+            errors.append(f'NanoGPT: {type(exc).__name__}: {_safe(str(exc))}')
+            logger.warning('NanoGPT FAILED purpose=%s %s', purpose, errors[-1])
+        if not nanogpt_route.PROD_FALLBACK:
+            if purpose in VISION_PURPOSES:
+                return LLMResult('', 'nanogpt', nanogpt_route.MODEL, True, _summary())
+            logger.error('LLM SILENT purpose=%s errors=[%s]', purpose, _summary())
+            raise RuntimeError(f'LLM unavailable: {_summary()}')
+
     # V3.77.9: the owner's /testmode — his chat turns go to Arli AI (DeepSeek); everybody else never enters here.
     # Any Arli failure falls through to the production chain below.
     if purpose not in VISION_PURPOSES:

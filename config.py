@@ -42,6 +42,20 @@ DIALOGUE_ENGINE = os.getenv("DIALOGUE_ENGINE", "arli").strip().lower()
 # the MiniMax dialogue model picked without a code change ('' = MINIMAX_DIALOGUE_MODEL, which stays the retry model);
 # /testmode mm beats it from the DB
 MINIMAX_DIALOGUE_PREFERRED = os.getenv("MINIMAX_DIALOGUE_PREFERRED", "").strip()
+# V3.116.20 (owner: «одна подписка, одна модель»): DIALOGUE_ENGINE=nanogpt sends EVERY text call (her replies, helpers,
+# photo eyes) to NanoGPT. Subscription limits: 16 requests at once, 60 a minute; the subscription costs nothing per call.
+NANOGPT_API_KEY = os.getenv("NANOGPT_API_KEY", "").strip()
+NANOGPT_BASE_URL = os.getenv("NANOGPT_BASE_URL", "https://api.nano-gpt.com/api/v1").strip()
+NANOGPT_MODEL = os.getenv("NANOGPT_MODEL", "deepseek/deepseek-v4.1-flash-1214-uncensored").strip()
+NANOGPT_FALLBACK_MODEL = os.getenv("NANOGPT_FALLBACK_MODEL", "qwen/qwen3.8-27b-queen").strip()
+NANOGPT_CONCURRENCY = max(1, int(os.getenv("NANOGPT_CONCURRENCY", "16") or 16))
+NANOGPT_RPM = max(1, int(os.getenv("NANOGPT_RPM", "60") or 60))
+NANOGPT_TIMEOUT = max(5.0, min(60.0, float(os.getenv("NANOGPT_TIMEOUT", "25") or 25)))
+NANOGPT_QUEUE_WAIT = max(0.5, min(60.0, float(os.getenv("NANOGPT_QUEUE_WAIT", "15") or 15)))
+# 1 = when NanoGPT fails, the old chain (Arli/MiniMax/Gemini) still answers; 0 (owner: «остальное убери») = no.
+NANOGPT_PROD_FALLBACK = os.getenv("NANOGPT_PROD_FALLBACK", "0").strip().lower() in ("1", "true", "yes", "on")
+NANOGPT_USD_PER_M_INPUT = float(os.getenv("NANOGPT_USD_PER_M_INPUT", "0") or 0)
+NANOGPT_USD_PER_M_OUTPUT = float(os.getenv("NANOGPT_USD_PER_M_OUTPUT", "0") or 0)
 
 # ── SpicyAPI (V3.45: uncensored Seedream для фото «наедине» и «косплей») ──
 SPICYAPI_KEY = os.getenv("SPICYAPI_KEY", "").strip()
@@ -1298,5 +1312,5 @@ UNCENSORED_OTO_PHOTOS = int(os.getenv("UNCENSORED_OTO_PHOTOS", "5"))
 UNCENSORED_OTO_MINUTES = int(os.getenv("UNCENSORED_OTO_MINUTES", "15"))
 # V3.114.0: offended/angry no longer refuses hot frames — she does it with a grumpy face (owner ТЗ). 1 = old refusal.
 MOOD_BLOCKS_PHOTOS = os.getenv("MOOD_BLOCKS_PHOTOS", "0").strip().lower() in ("1", "true", "yes", "on")
-# V3.116.0: heroines tagged NEW in the catalog (shown first under the girl of the day)
-NEW_HEROINE_IDS = frozenset(x.strip() for x in os.getenv("NEW_HEROINE_IDS", "esenia_01,dilara_01,olesya_01").split(",") if x.strip())
+# V3.116.0: heroines tagged NEW in the catalog (shown first under the girl of the day); V3.116.20: + Жанна
+NEW_HEROINE_IDS = frozenset(x.strip() for x in os.getenv("NEW_HEROINE_IDS", "zhanna_01,esenia_01,dilara_01,olesya_01").split(",") if x.strip())

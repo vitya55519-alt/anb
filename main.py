@@ -3638,12 +3638,20 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         name = arg.split(None, 1)[1].strip() if len(arg.split(None, 1)) > 1 else ''
         if not name:
             await message.answer(f'Движок диалогов: {_ar.engine()}.\n'
-                                 'Сменить: /testmode engine minimax | arli\nВернуть из настроек: /testmode engine reset')
+                                 'Сменить: /testmode engine nanogpt | minimax | arli\n'
+                                 'Вернуть из настроек: /testmode engine reset'
+                                 + (('\n' + __import__('services.nanogpt_route', fromlist=['x']).status_line())
+                                    if _ar.engine() == 'nanogpt' else ''))
             return
         try:
             saved = await asyncio.to_thread(_ar.set_engine, name)
         except ValueError:
-            await message.answer('Движки: minimax, arli')
+            await message.answer('Движки: nanogpt, minimax, arli')
+            return
+        if saved == 'nanogpt':
+            from services import nanogpt_route as _ng
+            await message.answer(f'Весь текст теперь на NanoGPT ({_ng.MODEL}): её ответы, память и глаза на фото. '
+                                 + ('' if _ng.api_key() else '⚠️ Ключа NANOGPT_API_KEY нет — пока отвечает старая цепочка.'))
             return
         from services import minimax_style as _mms
         from config import MINIMAX_DIALOGUE_MODEL as _mm_cfg
