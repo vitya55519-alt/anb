@@ -120,7 +120,8 @@ def test_gemini38_is_first_voice_with_its_own_tags():
     assert t == 'я скучала <sigh> очень' and style == 'empathetic'
     src = open(vh.__file__.replace('voice_humanize', 'voice_service'), encoding='utf-8').read()
     assert src.index('_tts_spicy_gemini(spoken or text') < src.index('_tts_grok(spoken or text')
-    assert "'voice_id': gemini_voice_for(character_id)" in src and 'tempo=1.0' in src
+    # V3.116.18: her own voice unless he picked a «🎭 Роль» (services/role_voice.py)
+    assert "voice_id = gemini_voice_for(character_id)" in src and "'voice_id': voice_id" in src and 'tempo=1.0' in src
     from config import SPICY_GEMINI_TTS_MODEL
     assert SPICY_GEMINI_TTS_MODEL == 'google/gemini-3.8-flash-tts/text-to-speech'
 

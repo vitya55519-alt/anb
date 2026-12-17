@@ -524,13 +524,24 @@ async def _tts_spicy_gemini(spoken: str, character_id: str | None = None, mood: 
     text, style = voice_humanize.for_gemini(spoken)
     lang = 'ru' if detect_voice_language(text).startswith('ru') else 'en'
     manner = GEMINI_TTS_MANNER.get(character_id or '', '').strip(' ,')
+    voice_id = gemini_voice_for(character_id)
+    # V3.116.18: «🎭 Роль» he picked for her — that character's soft voice and manner
+    role = ''
+    try:
+        from services import role_voice
+        role = await asyncio.to_thread(role_voice.current, character_id)
+        _rp = role_voice.profile(role) if role else None
+        if _rp:
+            voice_id, manner = _rp
+    except Exception:
+        logger.debug('role voice failed', exc_info=True)
     instructions = (_SPICY_GEMINI_BASE[lang] + _SPICY_GEMINI_MOOD.get(mood or '', {}).get(lang, '')
                     + (f'Her manner: {manner}.' if manner else ''))
     # V3.117.0: a Bengali / Spanish / Japanese line is spoken by a native speaker
     native = _native_lang(text)
     if native:
         instructions = f'She speaks {native} natively, with a natural accent of her language. ' + instructions
-    block = {'text': text[:3000], 'voice_id': gemini_voice_for(character_id),
+    block = {'text': text[:3000], 'voice_id': voice_id,
              'instructions': instructions[:1000]}
     if style:
         block['style'] = style
@@ -541,8 +552,8 @@ async def _tts_spicy_gemini(spoken: str, character_id: str | None = None, mood: 
     finally:
         est = cost or SPICY_GEMINI_TTS_COST_PER_SEC_USD * max(2.0, len(block['text']) / 14)
         spend_service.record_image_spend('spicyapi_tts', 'voice', est, billed=ok, success=ok, source='voice')
-    logger.info('tts ok provider=gemini38 voice=%s style=%s chars=%s', block['voice_id'], style or '-',
-                len(block['text']))
+    logger.info('tts ok provider=gemini38 voice=%s style=%s chars=%s role=%s', block['voice_id'], style or '-',
+                len(block['text']), role or '-')
     try:
         return await _convert_wav_to_opus(wav, tempo=1.0)
     except Exception:
