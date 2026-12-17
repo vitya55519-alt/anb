@@ -19380,6 +19380,31 @@ async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
     return web.json_response(_res, status=402 if _res.get('error') == 'peaches' else 200)
 
 
+_ROLE_SAMPLE_LOCK = asyncio.Lock()
+
+
+async def _webapp_api_chat_voice_sample(request: web.Request) -> web.Response:
+    """V3.116.18: «▶» next to a character in «🎭 Роль» — a short sample of the voice she will have in it
+    (SpicyAPI Gemini 3.8, soft family voices; cached per family and language, one synthesis at a time)."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    from services import char_voice as _cv, role_voice as _rv
+    vid = str(request.query.get('vid') or '')[:40]
+    vid = vid[len(_cv.PREFIX):] if vid.startswith(_cv.PREFIX) else vid
+    if vid not in _cv.VOICES or not _rv.family(vid):
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    lang = _world_lang(telegram_id)
+    try:
+        async with _ROLE_SAMPLE_LOCK:
+            audio = await asyncio.wait_for(_rv.sample(vid, lang), timeout=75)
+    except Exception:
+        logger.warning('role voice sample failed vid=%s', vid, exc_info=True)
+        return web.json_response({'ok': False, 'error': 'failed'}, status=502)
+    return web.Response(body=audio, content_type='audio/ogg', headers={'Cache-Control': 'private, max-age=86400'})
+
+
 async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
     # V3.59.5: the user picks her relationship status (замужем / есть парень /
     # в разводе / …) on her page — any girl, built-in or custom. Stored per
@@ -24414,6 +24439,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/persona', _webapp_api_chat_persona)
     app.router.add_post('/webapp/api/chat/marital', _webapp_api_chat_marital)
     app.router.add_get('/webapp/api/chat/voice', _webapp_api_chat_voice)
+    app.router.add_get('/webapp/api/chat/voice_sample', _webapp_api_chat_voice_sample)
     app.router.add_post('/webapp/api/chat/voice', _webapp_api_chat_voice)
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)

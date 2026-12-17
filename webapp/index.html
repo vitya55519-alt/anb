@@ -902,6 +902,8 @@
   .msub small { display: block; opacity: .65; margin-top: 2px; font-size: 12px; }
   .msub.on { border-color: var(--accent, #ff5d8f); background: rgba(255,93,143,.14); }
   .mchip { width: 100%; box-sizing: border-box; text-align: left; background: var(--card2); border: 1px solid rgba(255,255,255,.12); color: var(--text); font-size: 14px; padding: 10px 14px; border-radius: 14px; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
+  /* V3.116.18: «🔊» role voice sample inside a character chip */
+  .mchip .vsmp { float: right; margin-left: 8px; padding: 0 4px; opacity: .75; cursor: pointer; }
   .chat-offer { margin: 4px 0 10px; display: flex; }
   /* V3.125.0: «это фото — 300 🍑 · осталось …» under a photo paid with peaches */
   .chat-offer .paidnote { font-size: 12px; opacity: .7; align-self: center; margin-right: 8px; }
@@ -5792,7 +5794,16 @@ async function loadVoice(c, pick) {
   } catch (e) { j = null; }
   if (!j || !j.ok || CHARPAGE !== c) return;
   box.innerHTML = (j.options || []).map(o => '<button class="mchip' + (o.id === j.current ? ' on' : '') + '" data-v="' + esc(o.id) + '">' +
-    esc(o.emoji + ' ' + o.title) + (o.id === j.own ? ' <small>· её</small>' : '') + '</button>').join('');
+    esc(o.emoji + ' ' + o.title) + (o.id === j.own ? ' <small>· её</small>' : '') + ' <span class="vsmp" data-s="' + esc(o.id) + '">🔊</span></button>').join('');
+  // V3.116.18: «🔊» — hear the soft voice she will have in this role (SpicyAPI sample, cached on the server)
+  box.querySelectorAll('.vsmp').forEach(sp => sp.addEventListener('click', ev => {
+    ev.stopPropagation();
+    try { if (window._roleSample) window._roleSample.pause(); } catch (e) {}
+    toast(LANG === 'ru' ? '🔊 Слушаем голос…' : '🔊 Loading the voice…');
+    const a = new Audio('/webapp/api/chat/voice_sample?init_data=' + encodeURIComponent(tg.initData) + '&vid=' + encodeURIComponent(sp.dataset.s));
+    window._roleSample = a;
+    a.play().catch(() => toast(LANG === 'ru' ? 'Не удалось включить голос' : 'Could not play the voice'));
+  }));
   box.querySelectorAll('.mchip').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.v === j.current) return;
     const back = b.dataset.v === j.own;
