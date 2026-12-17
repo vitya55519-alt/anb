@@ -2019,6 +2019,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         answer = restore_sentence_dots(strip_outer_quotes(answer))   # V3.93.0: «знакомство Давай» -> «знакомство. Давай»
         from services.output_sanitizer import cap_emoji
         answer = cap_emoji(answer, 2)   # V3.113.0: 1–2 emojis in the bubble, none in the voice (voice_service)
+        # V3.116.17: MiniMax-M4 on this route closed every reply with the same «😈🔥» — a repeated emoji
+        # becomes another of the same mood (the count stays)
+        answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     else:
         answer = diversify_emoji(answer, [m.content for m in history if m.role == 'assistant'][-4:])
     if not behavior_kind.startswith('task'):
@@ -2031,6 +2034,19 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             answer = _ts3.trim_name(answer, user_name, [m.content for m in history if m.role == 'assistant'])
         except Exception:
             _logger.warning('text sanitizer failed user=%s', user_id, exc_info=True)
+    if not foreign and not _as_girl:
+        # V3.116.17: «стонет мой член» — male anatomy in her own lines (and in a duo girl's) is his («твой …»),
+        # also in the erased draft; [NPC: …] lines of a man stay as written
+        try:
+            from services import text_sanitizer as _ts4
+            answer, _flips = _ts4.fix_her_anatomy(answer)
+            if draft:
+                draft, _dflips = _ts4.fix_her_anatomy(draft)
+                _flips += _dflips
+            if _flips:
+                _logger.info('gender guard user=%s character=%s swaps=%d', user_id, character_id, _flips)
+        except Exception:
+            _logger.warning('gender guard failed user=%s', user_id, exc_info=True)
     # V3.140.0: the [INVITE_FRIEND] tag never reaches history or the user — it
     # is stripped here, and when he agreed the chat flips to duo right now.
     from services import invite_funnel

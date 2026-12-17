@@ -252,7 +252,70 @@ def repeat_note(prev_answers) -> str:
     stamped = sum(1 for a in prev if _TAIL_STAMP.search(_last_sentence(a)))
     if stamped >= 2:
         parts.append('концовки уже дважды были про мужа или шаги: теперь закончи другим, не про это')
+    # V3.116.17 (owner screenshots, MiniMax-M4): «мой корсар…» twice, «😈🔥» on every reply, «рассвет… открытое
+    # море» and «ром и соль» again — the same pet name, phrase or closing emoji never comes back a third time
+    pets = _repeated(prev, _pet_names)
+    if pets:
+        parts.append('обращение ' + ', '.join(f'«{x}»' for x in pets[:2]) + ' уже было: назови его иначе или никак')
+    phrases = [x for x in _repeated(prev, _phrases) if not any(x in p_ or p_ in x for p_ in pets)]
+    if phrases:
+        parts.append('уже было: ' + ', '.join(f'«{x}»' for x in phrases[:3]) + ' — не повторяй эти слова и образы')
+    tails = [_tail_emoji(a) for a in prev[-2:]]
+    if len(tails) == 2 and tails[0] and tails[0] == tails[1]:
+        parts.append(f'не заканчивай снова на «{tails[0]}»')
     return ('[Не повторяйся: ' + '; '.join(parts) + '.]') if parts else ''
+
+
+_PET = re.compile(r'(?<![а-яё])(мой|моя)\s+([а-яё]{3,})(?![а-яё])', re.I)
+_PET_SKIP = frozenset({'член', 'тело', 'грудь', 'губы', 'рука', 'руки', 'муж', 'мужа', 'парень', 'бывший', 'день',
+                       'голос', 'взгляд', 'жизнь', 'мир', 'дом', 'сердце', 'кожа', 'попка', 'шея', 'спина'})
+_WORD = re.compile(r'[а-яё]+', re.I)
+_STOP = frozenset('''тебя тебе меня мне себя себе хочу очень только когда потом сейчас здесь пока этого этот эти этих
+твой твоя твои твоих твоим моих мой моя мои свой своё свою будет буду будешь даже просто совсем ещё уже чтобы если
+так как что это всё все вот там тут где или его её ему ней нему них они она оно мы вы ты он не ни да нет же ли бы
+только тоже очень нас вас мной тобой моей твоей моё твоё может можно надо давай'''.split())
+_EMO = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2764\uFE0F\u200D]+\s*$')
+
+
+def _pet_names(text: str) -> dict[str, str]:
+    return {f'{m.group(1).lower()} {m.group(2).lower()}': f'{m.group(1).lower()} {m.group(2).lower()}'
+            for m in _PET.finditer(text or '') if m.group(2).lower() not in _PET_SKIP}
+
+
+def _stem(w: str) -> str:
+    """Crude Russian stem so «открытое/открытом море», «ром и соль/ромом и солью» meet."""
+    return w[:3] if len(w) <= 5 else w[:5]
+
+
+def _phrases(text: str) -> dict[str, str]:
+    words = [w.lower() for w in _WORD.findall(text or '')]
+    out: dict[str, str] = {}
+    for i in range(len(words) - 1):
+        a, b = words[i], words[i + 1]
+        if b == 'и' and i + 2 < len(words) and len(a) >= 3 and len(words[i + 2]) >= 3 \
+                and a not in _STOP and words[i + 2] not in _STOP:
+            out[f'{_stem(a)} и {_stem(words[i + 2])}'] = f'{a} и {words[i + 2]}'
+        elif len(a) >= 4 and len(b) >= 4 and a not in _STOP and b not in _STOP:
+            out[f'{_stem(a)} {_stem(b)}'] = f'{a} {b}'
+    return out
+
+
+def _repeated(prev: list[str], fn) -> list[str]:
+    """Surface forms (from the newest reply) of items found in at least two of her last replies."""
+    seen: dict[str, int] = {}
+    surface: dict[str, str] = {}
+    for a in prev:
+        for key, form in fn(a).items():
+            seen[key] = seen.get(key, 0) + 1
+            surface[key] = form
+    last = fn(prev[-1]) if prev else {}
+    keys = sorted((k for k, n in seen.items() if n >= 2), key=lambda k: (k not in last, k))
+    return [surface[k] for k in keys]
+
+
+def _tail_emoji(text: str) -> str:
+    m = _EMO.search((text or '').rstrip())
+    return re.sub(r'\s+', '', m.group(0)) if m else ''
 
 
 # --- adaptive pull and passive-background guard -------------------------------------------------

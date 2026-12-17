@@ -38,7 +38,7 @@ def test_location_is_saved_per_pair_and_defaults_to_tavern():
         assert 'hayloft above the stable' in mw.prompt_block(w)
     assert not mw.set_location(tg, ['m_01'], 'spaceship')
     assert mw.set_world(tg, ['m_03'], 'zombie') and not mw.set_location(tg, ['m_03'], 'tavern')
-    assert mw.get_world(tg, 'm_03')['location_key'] == ''
+    assert mw.get_world(tg, 'm_03')['location_key'] == 'zb_barricade'   # V3.116.17: zombie has its own places
     assert "body.get('action') == 'location'" in MAIN and "action: 'location'" in HTML
 
 
