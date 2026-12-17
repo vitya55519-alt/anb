@@ -3234,7 +3234,9 @@ def _ordinary_hairstyle(character_id: str, style: dict) -> str:
     # V3.167.22 (владелец): причёска меняется каждые 3 дня — у большинства
     # героинь в карточке всего 3 варианта, так что цикл повторялся за 9 дней.
     # Общий пул расширяет его (длинные укладки не попадают к коротким стрижкам).
-    if pool:
+    # V3.116.21: `hairstyles_exclusive` (Жанна — «одежда молодёжная на милфу») keeps only her own hair list,
+    # no playful ponytails / space buns from the shared pool
+    if pool and not style.get('hairstyles_exclusive'):
         for option in HAIRSTYLE_POOL:
             if short_hair and re.search(r'\b(long|ponytail|braid\w*|plaits?|bun|chignon|buns)\b', option, re.I):
                 continue
@@ -3661,7 +3663,8 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
         if state.hairstyle:
             recent_hair.add(state.hairstyle.strip().lower())
         char_hairstyles = style.get('hairstyles', [])
-        base_hair_pool = list(char_hairstyles or []) + [x for x in HAIRSTYLE_POOL if x not in (char_hairstyles or [])]
+        base_hair_pool = list(char_hairstyles or []) + ([] if (char_hairstyles and style.get('hairstyles_exclusive'))
+                                                         else [x for x in HAIRSTYLE_POOL if x not in (char_hairstyles or [])])
         hair_pool = [x for x in base_hair_pool if x.strip().lower() not in recent_hair] or list(base_hair_pool)
         # V3.167.14: причёска привязана к дате — меняется раз в 3 дня для каждой модели.
         # Это создаёт ощущение "жизни": сегодня 18 ноября — одна причёска, 22 ноября — другая.

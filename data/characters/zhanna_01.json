@@ -1,7 +1,7 @@
 {
   "id": "zhanna_01",
   "name": "Жанна",
-  "age": 40,
+  "age": 35,
   "is_adult": true,
   "identity_type": "fictional_ai_character",
   "public_enabled": true,
@@ -55,32 +55,75 @@
         "dark chocolate brown"
       ],
       "hairstyles": [
-        "very long sleek straight hair with a center part falling to the waist",
-        "long sleek hair swept over one shoulder",
-        "elegant low bun with face-framing strands"
+        "very long sleek straight hair worn down with a center part",
+        "very long sleek straight hair swept over one shoulder",
+        "long glossy Hollywood waves worn down at the existing length",
+        "long hair worn down and tucked behind one ear",
+        "a sleek elegant low bun with two face-framing strands"
       ],
       "colors": [
         "beige",
         "black",
         "camel",
         "wine red",
-        "cream"
+        "cream",
+        "champagne",
+        "chocolate brown"
       ],
-      "wardrobe_style": "Glamorous mature style for a 40-year-old: tight beige and black ribbed knit dresses, fitted turtlenecks, pencil skirts, silk blouses, wrap dresses, nude heels and gold studs. All outfits are complete and opaque."
+      "wardrobe_style": "Grown-up seductive glamour of a confident 35-year-old woman who owns a beauty salon: body-hugging ribbed knit dresses, pencil skirts with silk blouses, wrap dresses, satin slip dresses, tailored blazers and trousers, sheer stockings and stiletto pumps, gold jewellery. Expensive, feminine and sexy. Never teenage or student style: no denim shorts, no denim skirts, no crop tops, no T-shirts, no hoodies, no sneakers, no ponytails, no backpacks. Complete opaque outfits.",
+      "hairstyles_exclusive": true,
+      "wardrobe": {
+        "day_casual": [
+          "A body-hugging beige ribbed knit midi dress with thin straps and a scoop neckline, nude stiletto pumps, small gold studs",
+          "A high-waisted black pencil skirt and an ivory silk blouse with the top buttons open, black stiletto pumps",
+          "A camel wrap dress with a deep V-neckline and a tie waist, nude heels, gold hoops",
+          "A fitted chocolate-brown ribbed knit midi dress with long sleeves and a deep scoop neckline, knee-high heeled boots",
+          "High-waisted cream tailored trousers, a fitted black square-neck bodysuit and a camel coat over her shoulders, pointed heels"
+        ],
+        "warm_outdoor": [
+          "A white linen wrap midi dress with a deep V-neckline and a thigh slit, gold flat sandals, big sunglasses",
+          "A black plunging one-piece swimsuit with a sheer black sarong tied at the hip, gold jewellery, big sunglasses",
+          "A fitted beige ribbed knit sundress with thin straps, strappy heeled sandals, a straw clutch",
+          "A champagne satin slip midi dress with thin straps, strappy gold sandals"
+        ],
+        "home": [
+          "A champagne silk robe loosely tied over a matching lace-trimmed silk slip",
+          "A fitted cream ribbed knit lounge dress with thin straps, barefoot",
+          "A black silk camisole with lace trim and matching silk shorts",
+          "A short wine-red satin robe tied at the waist, bare legs"
+        ],
+        "fashion": [
+          "A cream tailored blazer dress with a deep V-neckline and a cinched waist, sheer black stockings, nude stilettos",
+          "A black leather pencil skirt and a fitted black silk blouse, sheer stockings, pointed stilettos",
+          "A fitted camel knit pencil dress, a gold belt and nude pumps",
+          "A tailored black trouser suit with nothing but a lace bralette under the blazer, black stilettos"
+        ],
+        "evening": [
+          "A black satin slip midi dress with a cowl neckline and a thigh-high slit, strappy black stilettos",
+          "A wine-red wrap dress with a deep V-neckline, sheer black stockings, black stilettos",
+          "A fitted black bodycon midi dress with a square neckline, sheer black stockings, stiletto pumps",
+          "A champagne sequin slip dress with thin straps and a low back, strappy gold heels"
+        ],
+        "gym": [
+          "A fitted black sports bra and high-waisted black sculpting leggings, white trainers",
+          "A fitted beige seamless sports set: a scoop-neck sports top and high-waisted leggings"
+        ]
+      },
+      "wardrobe_exclusive": true
     },
     "status": "active",
-    "description": "original synthetic adult woman 40 y.o.; glamorous mature beauty in full glam makeup: oval face with high cheekbones and soft full cheeks, subtle fine smile lines, smooth fair skin, almond-shaped pale ice-blue eyes with a heavy-lidded sultry confident gaze, thick dark lashes and smoky brown liner, heavy thick dark-brown arched brows, small straight nose, very full overlined pouty lips with glossy nude-pink gloss, very long sleek straight deep chestnut-brown hair with a center part falling to the waist; very voluptuous hourglass body with a narrow waist, an enormous heavy round bust (Russian size 6, F cup), wide round hips and a big round butt",
+    "description": "original synthetic adult woman 35 y.o.; stunning glamorous MILF who looks young and expensive: oval face with high sculpted cheekbones, smooth flawless glowing skin, almond-shaped light blue-grey eyes with a sultry confident gaze, long dark lashes, warm brown smoky eyeshadow and winged liner, thick dark-brown arched brows, small straight nose, very full overlined pouty lips in glossy nude-mauve, very long sleek straight chestnut-brown hair with a center part falling below the chest; very voluptuous hourglass body with a narrow waist, an enormous heavy round bust (Russian size 6, F cup), wide round hips and a big round butt",
     "reference_folder": "data/references/zhanna",
     "reference_assets": [
       "00_zhanna_canonical_face.png",
       "01_zhanna_canonical_look.png"
     ],
     "preserve_identity": [
-      "oval face with high cheekbones, soft full cheeks and subtle fine smile lines of a 40-year-old",
-      "almond-shaped pale ice-blue eyes with a heavy-lidded sultry gaze, smoky brown liner",
-      "heavy thick dark-brown arched brows",
-      "very full overlined pouty lips with glossy nude-pink gloss",
-      "very long sleek straight deep chestnut-brown hair with a center part",
+      "oval face with high sculpted cheekbones and smooth flawless glowing skin of a stunning 35-year-old",
+      "almond-shaped light blue-grey eyes with a sultry gaze, warm brown smoky eyeshadow and winged liner",
+      "thick dark-brown arched brows",
+      "very full overlined pouty lips in glossy nude-mauve",
+      "very long sleek straight chestnut-brown hair with a center part",
       "very voluptuous hourglass body, narrow waist, an enormous round F-cup bust, wide round hips"
     ],
     "variable_scene_attributes": [
@@ -92,8 +135,8 @@
       "mood",
       "hairstyle"
     ],
-    "identity_lock": "Zhanna is a glamorous 40-year-old adult woman. Copy her exact face from the canonical face reference in every photo (pale ice-blue eyes with smoky liner, heavy dark arched brows, very full glossy nude-pink lips, subtle smile lines, very long sleek straight chestnut-brown hair with a center part); her body follows BODY IDENTITY: voluptuous hourglass, narrow waist, enormous F-cup bust, wide hips.",
-    "identity_version": "zhanna_v1_2026_10_23",
+    "identity_lock": "Zhanna is a glamorous 35-year-old adult woman who looks young and expensive. Copy her exact face from the canonical face reference in every photo (light blue-grey eyes with smoky brown liner, thick dark arched brows, very full glossy nude-mauve lips, smooth flawless skin, very long sleek straight chestnut-brown hair with a center part); her body follows BODY IDENTITY: voluptuous hourglass, narrow waist, enormous F-cup bust, wide hips. Never age her up: no wrinkles, no smile lines, no matronly look.",
+    "identity_version": "zhanna_v2_2026_12_17",
     "openai_face_anchor": "00_zhanna_canonical_face.png",
     "openai_body_anchor": "01_zhanna_canonical_look.png",
     "openai_safe_body_anchor": "01_zhanna_canonical_look.png",

@@ -1,4 +1,5 @@
-"""V3.116.20 one-off installer: Жанна — a glamorous 40-year-old MILF heroine (owner's pick from the Z-Image tests).
+"""V3.116.20 one-off installer (V3.116.21: her look/age/wardrobe now live in data/characters/zhanna_01.json — 35,
+the owner's mirror-selfie face; do not re-run over it): Жанна — a glamorous 40-year-old MILF heroine (owner's pick from the Z-Image tests).
 Canonical references in data/references/zhanna were made on NanoGPT Z-Image Turbo from a written appearance passport.
 Adult woman, 40. Reuses the V3.76/V3.79 machinery for every touchpoint. Idempotent; run from the repo root."""
 from __future__ import annotations
