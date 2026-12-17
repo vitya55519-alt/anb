@@ -186,8 +186,12 @@ def normalize_model(name: str) -> str:
 
 
 def dialogue_model() -> str:
-    """The owner's /testmode mm choice ('' = the config model)."""
-    return normalize_model(_setting(MODEL_SETTING) or '')
+    """The owner's /testmode mm choice; never set = MINIMAX_DIALOGUE_PREFERRED (V3.116.16); '' = the config model."""
+    raw = _setting(MODEL_SETTING)
+    if raw is None:
+        from config import MINIMAX_DIALOGUE_PREFERRED
+        raw = MINIMAX_DIALOGUE_PREFERRED
+    return normalize_model(raw or '')
 
 
 def set_dialogue_model(name: str) -> str:

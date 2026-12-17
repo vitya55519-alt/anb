@@ -36,6 +36,12 @@ MINIMAX_BASE_URL = os.getenv("MINIMAX_BASE_URL", "https://api.minimax.io/v1").st
 MINIMAX_MODEL = os.getenv("MINIMAX_MODEL", "MiniMax-M3").strip()
 # V3.63.12: optional separate model for the chat itself (e.g. to try a role-play model); empty = MINIMAX_MODEL.
 MINIMAX_DIALOGUE_MODEL = os.getenv("MINIMAX_DIALOGUE_MODEL", "").strip() or MINIMAX_MODEL
+# V3.116.16 (owner: «пусть общается минимакс м4»): who writes her live replies. 'arli' = Arli first, MiniMax on
+# overflow; 'minimax' = the same compact chat prompt goes straight to MiniMax. /testmode engine beats it from the DB.
+DIALOGUE_ENGINE = os.getenv("DIALOGUE_ENGINE", "arli").strip().lower()
+# the MiniMax dialogue model picked without a code change ('' = MINIMAX_DIALOGUE_MODEL, which stays the retry model);
+# /testmode mm beats it from the DB
+MINIMAX_DIALOGUE_PREFERRED = os.getenv("MINIMAX_DIALOGUE_PREFERRED", "").strip()
 
 # ── SpicyAPI (V3.45: uncensored Seedream для фото «наедине» и «косплей») ──
 SPICYAPI_KEY = os.getenv("SPICYAPI_KEY", "").strip()
