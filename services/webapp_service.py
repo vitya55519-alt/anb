@@ -342,6 +342,7 @@ _FACE_REFERENCES = {
     'esenia_01': ('references', 'esenia', '00_esenia_canonical_face.png'),
     'dilara_01': ('references', 'dilara', '00_dilara_canonical_face.png'),
     'olesya_01': ('references', 'olesya', '00_olesya_canonical_face.png'),
+    'zhanna_01': ('references', 'zhanna', '00_zhanna_canonical_face.png'),
 }
 
 

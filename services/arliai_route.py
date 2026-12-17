@@ -25,7 +25,7 @@ PROD_SETTING = 'arliai_prod'
 MODEL_SETTING = 'arliai_model'   # V3.78.4: /testmode model <name>
 # V3.116.16: 'minimax' keeps the compact Arli-route prompt (NPC partner, roles, style) but skips the Arli call
 ENGINE_SETTING = 'dialogue_engine'
-ENGINES = ('arli', 'minimax')
+ENGINES = ('arli', 'minimax', 'nanogpt')   # V3.116.20: + nanogpt (every text call on the NanoGPT subscription)
 KNOWN_MODELS = ('GLM-4.6-Derestricted-v5', 'DeepSeek-V4.1-Flash-1017')
 # Text calls of a chat turn; aux helpers (memory, scene digest) stay on prod so they never queue behind the reply.
 # V3.78.0: only his live dialogue — background jobs never take the single Arli slot
@@ -275,7 +275,12 @@ def engine() -> str:
     """V3.116.16: 'arli' (Arli first, MiniMax on overflow) or 'minimax' (compact prompt straight to MiniMax).
     The owner's /testmode engine (DB) beats DIALOGUE_ENGINE from the environment."""
     raw = (_get(ENGINE_SETTING) or '').strip().lower() or DIALOGUE_ENGINE
+    if raw in _NANO_NAMES:
+        return 'nanogpt'
     return 'minimax' if raw in ('minimax', 'mm', 'минимакс') else 'arli'
+
+
+_NANO_NAMES = ('nanogpt', 'nano', 'deepseek', 'дипсик', 'нано')
 
 
 def set_engine(name: str) -> str:
@@ -287,6 +292,8 @@ def set_engine(name: str) -> str:
         n = 'minimax'
     if n in ('арли',):
         n = 'arli'
+    if n in _NANO_NAMES:
+        n = 'nanogpt'
     if n not in ENGINES:
         raise ValueError(name)
     _set(ENGINE_SETTING, n)
@@ -306,6 +313,12 @@ def enabled_for(telegram_id: int | None) -> bool:
         return False
     if not tid:
         return False
+    try:   # V3.116.20: engine 'nanogpt' — everyone gets the short clean chat prompt, NanoGPT answers it
+        from services import nanogpt_route
+        if nanogpt_route.active():
+            return True
+    except Exception:
+        pass
     if tid in ADMIN_TELEGRAM_IDS:
         return enabled()
     return prod_on()
@@ -478,7 +491,17 @@ def _cap() -> int:
 async def complete(messages: list[dict], *, max_tokens: int = MAX_TOKENS, stop: list[str] | None = None,
                    thinking_off: bool = True):
     """(text, finished, raw response). CONCURRENCY requests at a time; a turn waits for a slot only while the
-    expected wait is within MAX_WAIT (V3.116.19), otherwise ArliBusy at once and the turn goes to MiniMax."""
+    expected wait is within MAX_WAIT (V3.116.19), otherwise ArliBusy at once and the turn goes to MiniMax.
+    V3.116.20: engine 'nanogpt' — the direct callers (long memory, world captions, /testmode compare) go to NanoGPT."""
+    try:
+        from services import nanogpt_route
+        if nanogpt_route.active():
+            text, done, raw, n_model = await nanogpt_route.complete(messages, purpose='arli_direct',
+                                                                    max_tokens=max_tokens, stop=stop)
+            nanogpt_route.record('arli_direct', n_model, raw)
+            return text, done, raw
+    except ImportError:
+        pass
     key = api_key()
     if not key:
         raise RuntimeError('Arli AI: no key')

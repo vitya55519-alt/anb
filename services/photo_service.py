@@ -1502,6 +1502,7 @@ BODY_SPECS = {
     'esenia_01': 'a curvy slim build with a narrow waist, a large, heavy, round natural bust (Russian size 6, F cup), curvy hips and a round lifted butt',
     'dilara_01': 'a tall dramatic hourglass build with a narrow waist, a huge, heavy, round natural bust (Russian size 9, I cup), wide hips and a big, round, lifted butt',
     'olesya_01': 'a curvy, fit build with a soft toned tummy, a huge, heavy, round natural bust (Russian size 9, I cup), wide hips and a big, round butt',
+    'zhanna_01': 'a very voluptuous mature hourglass build with a narrow waist, an enormous, heavy, round bust (Russian size 6, F cup), wide round hips and a big, round butt',
 }
 DEFAULT_FEMALE_BODY_SPEC = (
     'a curvy feminine hourglass build with a wasp waist, round lifted hips '
