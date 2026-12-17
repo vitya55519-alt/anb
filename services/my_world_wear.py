@@ -416,6 +416,13 @@ SCENES: dict[str, list[tuple]] = {
 from services import my_world_more as _more  # noqa: E402
 _more.extend(WARDROBE, SCENES)
 
+# V3.116.24: «Сталкер», «Зимовка», «Пекло +52» — the same wardrobe / chapter outfits / tiers / scenes as the zombie world
+from services import extra_worlds as _xw  # noqa: E402
+for _src, _dst in ((_xw.HAIRSTYLES, HAIRSTYLES), (_xw.WARDROBE, WARDROBE), (_xw.CHAPTER_WARDROBE, CHAPTER_WARDROBE),
+                   (_xw.OUTFIT_TIERS, OUTFIT_TIERS), (_xw.SCENES, SCENES)):
+    for _wid, _rows in _src.items():
+        _dst.setdefault(_wid, list(_rows))
+
 # gifts in a world: (id, emoji, ru, en, price)
 WORLD_GIFTS = [
     ('w_wine', '🍷', 'Кубок вина', 'Goblet of wine', 50),

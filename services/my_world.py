@@ -36,7 +36,10 @@ WORLD_LORE_RULE = ('WORLD LORE ISOLATION: ignore her everyday life from the mode
                    'name, temperament and manner, and the role this world gives her.')
 NO_MODERN_LIFE_RULE = ('NO modern daily life: NO laptops, NO money or cash, NO normal jobs, NO husband working in the next room. '
                        'Civilization has collapsed.')
-NO_CIVILIZATION_WORLDS = ('zombie', 'ottoman')
+from services import extra_worlds as _xw   # V3.116.24: «Сталкер», «Зимовка», «Пекло +52»
+NO_CIVILIZATION_WORLDS = ('zombie', 'ottoman') + _xw.NO_CIVILIZATION
+# modern worlds whose own clothes (jeans, sweaters, swimsuits) survive the photo prompt scrubber
+KEEP_OUTFIT_WORLDS = ('zombie',) + _xw.MODERN_OUTFIT
 
 # V3.116.6 (owner ТЗ «Средневековье»): six down-to-earth places in the world bar; the picked one is saved per pair
 # (custom_config_json['current_location']), goes into the chat prompt and is the background of every world photo.
@@ -335,6 +338,7 @@ WORLDS: dict[str, dict] = {
         'intro_en': 'Oil lamps tremble behind the silk canopy, the air smells of rose water. I lower my eyes: "My sultan, you came to my chambers at last..."',
     },
     _nw.WORLD_ID: _nw.WORLD,
+    **_xw.WORLDS,   # V3.116.24
     'custom': {
         'emoji': '✍️', 'ru': 'Свой мир', 'en': 'Custom World', 'historical': False, 'dark': False,
         'setting': '', 'outfits': [], 'locations': [], 'buttons': [],
@@ -354,6 +358,7 @@ CHAPTERS: dict[str, list[tuple]] = {
         (125, 'Ферма', 'The Farm', 'a quiet farmhouse beyond the city, the first calm night, «а если мы останемся тут навсегда»'),
     ],
     _nw.WORLD_ID: list(_nw.CHAPTERS),
+    **_xw.CHAPTERS,   # V3.116.24
 }
 
 
@@ -391,8 +396,9 @@ def chapter_line(world: dict) -> str:
     return line
 
 
-PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie', 'japan', 'ottoman',
-                'custom']
+PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
+                'stalker', 'arctic', 'heatwave', 'japan', 'ottoman', 'custom']
+NEW_WORLD_IDS = frozenset(_xw.NEW_IDS)   # V3.116.24: a «NEW» badge in the world list
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
     'ru': ['Викторианская эпоха', 'Османская империя', 'Открытие Америки', 'Древний Рим', 'Викинги'],
@@ -417,7 +423,8 @@ def catalog(lang: str = 'ru') -> list[dict]:
             out.append({'id': wid, 'emoji': '🏙', 'name': DEFAULT_NAMES['en' if lang == 'en' else 'ru']})
         else:
             w = WORLDS[wid]
-            out.append({'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru']})
+            out.append({'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru'],
+                        'new': wid in NEW_WORLD_IDS})
     return out
 
 

@@ -201,6 +201,10 @@ PLACES: dict[str, dict[str, tuple[str, str, str, str, bool]]] = {
     },
 }
 
+# V3.116.24: «Сталкер», «Зимовка», «Пекло +52» (services/extra_worlds.py)
+from services import extra_worlds as _xw  # noqa: E402
+PLACES.update(_xw.PLACES)
+
 DEFAULT = {wid: next(iter(places)) for wid, places in PLACES.items()}
 OUTDOOR = frozenset(k for places in PLACES.values() for k, v in places.items() if v[4])
 STORY = {k: v[3] for places in PLACES.values() for k, v in places.items()}
@@ -234,6 +238,7 @@ MASSAGE: dict[str, tuple[str, str]] = {
     'ottoman': ('Ложись на тёплый мрамор хаммама — массаж с розовым маслом 💆',
                 'Lie down on the warm marble of the hammam — a rose-oil massage 💆'),
 }
+MASSAGE.update(_xw.MASSAGE)
 MASSAGE_DEFAULT = ('Ложись — я сделаю тебе массаж с тёплым маслом 💆', 'Lie down — I will give you a warm-oil massage 💆')
 
 # the first chapter of a world is not slow and chaste any more: one hot, close moment in its place
@@ -250,6 +255,7 @@ HOT_START: dict[str, str] = {
     'ottoman': 'the hammam is closed for her alone; she sends the servants away and asks him to stay',
     'custom': 'the first evening in this world brings them very close, alone, with nowhere to step back',
 }
+HOT_START.update(_xw.HOT_START)
 
 
 def world_actions(world: dict | None, lang: str = 'ru') -> list[dict]:
