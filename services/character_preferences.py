@@ -327,6 +327,25 @@ CHARACTER_PREFERENCES = {
         'preferred_shoes': 'strappy sandals',
         'preferred_stockings': 'golden stockings with a garter belt',
     },
+    # V3.116.21 (owner: «одежда молодёжная на милфу»): grown-up glamour, never fishnets or sneakers
+    'zhanna_01': {
+        'preferred_outfits': [
+            'бежевое трикотажное платье в рубчик по фигуре',
+            'юбка-карандаш и шёлковая блузка с расстёгнутыми пуговицами',
+            'платье с запахом и глубоким вырезом',
+            'атласное платье-комбинация с разрезом',
+            'шёлковый халат поверх кружевной сорочки',
+            'кружевное бельё и тонкие чулки',
+            'приспущенный шёлковый халат, бельё',
+            'прозрачная шёлковая сорочка без белья',
+            'только чулки с поясом и кружевное бельё',
+            'полностью голая, только туфли на шпильке',
+        ],
+        'preferred_makeup': 'warm brown smoky eyes with winged liner, glossy nude-mauve overlined lips',
+        'preferred_accessories': 'small gold studs, a thin gold chain, a slim gold watch',
+        'preferred_shoes': 'nude stiletto pumps',
+        'preferred_stockings': 'sheer black stockings',
+    },
     'veronika_01': {
         'preferred_outfits': [
             'бордовый укороченный топ, короткие шорты',

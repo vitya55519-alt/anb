@@ -288,7 +288,7 @@ def test_zhanna_card_and_json():
     data = json.load(open('data/characters/zhanna_01.json', encoding='utf-8'))
     assert data.get('name') == 'Жанна'
     age = int(data.get('age') or 0)
-    assert 25 <= age and age == 40
+    assert 25 <= age and age == 35          # V3.116.21: 40 looked too old (owner)
     blob = json.dumps(data, ensure_ascii=False).lower()
     for bad in ('студент', 'ученик', 'школ', 'дочь моя', 'сестра'):
         assert bad not in blob
