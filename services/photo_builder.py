@@ -233,6 +233,9 @@ def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc
 
 def prompt_head(spec: dict) -> str:
     """The first line of the Seedream prompt: his three choices beat every scene/season/level outfit line."""
+    if spec.get('kind') == 'scene':   # V3.116.23: «📸 Фото → Выбрать сцену»
+        from services import wardrobe180
+        return wardrobe180.prompt_head(spec)
     pose = spec['pose']
     try:   # V3.114.0: a random pose gives way to her mood pose; his own pose stays (the face follows the mood)
         from services import mood_service as _ms, mood_visual as _mv
