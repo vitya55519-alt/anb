@@ -541,6 +541,7 @@ def set_location(telegram_id, character_ids, key: str) -> bool:
     tg = str(int(telegram_id))
     ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
     done = False
+    _nw_cids: list = []
     try:
         with SessionLocal() as s:
             for cid in ids:
@@ -556,10 +557,19 @@ def set_location(telegram_id, character_ids, key: str) -> bool:
                 row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
                 row.updated_at = datetime.utcnow()
                 done = True
+                if row.world_id == _nw.WORLD_ID:
+                    _nw_cids.append(cid)
             s.commit()
     except Exception:
         _log.warning('my_world set_location failed', exc_info=True)
         return False
+    # V3.116.23: the first visit to a New World shore opens its looks in the 180-outfit wardrobe for good
+    for cid in _nw_cids:
+        try:
+            from services import wardrobe180 as _w180
+            _w180.unlock_place(telegram_id, cid, key)
+        except Exception:
+            _log.warning('wardrobe180 place unlock failed', exc_info=True)
     return done
 
 

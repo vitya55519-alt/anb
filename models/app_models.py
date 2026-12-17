@@ -923,7 +923,27 @@ class WardrobeState(Base):
     room_style: Mapped[str | None] = mapped_column(String(16), nullable=True)
     room_image: Mapped[str | None] = mapped_column(String(128), nullable=True)
     room_slots_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # V3.116.23: the 180-outfit wardrobe (data/wardrobe_catalog.py) — what she wears
+    # now, when it was put on (ordinary photos follow it for that MSK day) and the
+    # «📸 Фото → сцена» switch: 'scene_auto' (default) or 'keep_current'. Auto-migrated.
+    current_outfit_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    current_outfit_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    photo_outfit_mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class UserUnlockedOutfit(Base):
+    """V3.116.23: outfits of the 180-item wardrobe he owns for good — bought in the
+    shop for PAID peaches, or opened by a world's story (chapter / place). Global per
+    user (every heroine can wear it); the primary key (telegram_id, outfit_id) is the
+    unique guard against a double charge. Auto-created."""
+    __tablename__ = "user_unlocked_outfits"
+    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    outfit_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), default='')
+    source: Mapped[str] = mapped_column(String(16), default='purchase')   # purchase | chapter | location
+    paid_amount: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class GiftOwned(Base):

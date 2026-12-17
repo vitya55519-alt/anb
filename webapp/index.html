@@ -1179,6 +1179,27 @@
   .wd-lock2 { flex: none; font-size: 10px; font-weight: 700; background: rgba(0,0,0,.65); padding: 2px 6px; border-radius: 8px; color: var(--premium); }
   .wd-lock { position: absolute; top: 12px; right: 12px; font-size: 10px; font-weight: 700; background: rgba(0,0,0,.65); padding: 2px 6px; border-radius: 8px; color: var(--premium); }
   .wd-act { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  /* V3.116.23: 180 outfits — six tabs in two rows, outfits two per row */
+  .wd-tabs.wd6 { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .wd-tabs.wd6 button { padding: 8px 4px; font-size: 12.5px; }
+  .wd2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wd2-it { background: var(--card); border: 0; color: var(--text); font: inherit; text-align: left; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; min-height: 58px; }
+  .wd2-it b { font-size: 13px; font-weight: 600; line-height: 1.25; }
+  .wd2-it span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .wd2-it.shop span { color: var(--premium); }
+  .wd2-it.own span { color: var(--ok); }
+  .wd2-it.lock { opacity: .55; }
+  .wd2-it.sel { outline: 2px solid var(--accent); }
+  .wd2-it.on { outline: 2px solid var(--ok); }
+  .wd2-now { font-size: 12.5px; color: var(--muted); margin: 0 2px 8px; }
+  /* V3.116.23: «📸 Фото → Выбрать сцену» */
+  .ps-chips { display: flex; gap: 6px; margin: 0 0 10px; }
+  .ps-chips button { flex: 1; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--card); border: 0; border-radius: 12px; padding: 9px 6px; }
+  .ps-chips button.on { background: var(--accent); color: #fff; }
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .ps-card { background: var(--card); border: 0; color: var(--text); font: inherit; text-align: left; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .ps-card b { font-size: 13.5px; font-weight: 600; }
+  .ps-card span { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
   .wd-act button { font: inherit; font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(90deg, var(--accent), var(--accent2)); border: 0; border-radius: 14px; padding: 12px; }
   .wd-act button.sec { background: var(--card2); }
   /* V3.157.0: owner ТЗ (Фогель, Модуль 6) — «Трофеи Страсти»: the horizontal
@@ -2046,7 +2067,7 @@
   <div class="cap-h" id="wdTitle"></div>
   <div class="cap-sub" id="wdSub"></div>
   <div class="wd-mood"><div class="row"><span id="wdMoodL"></span><span id="wdMoodV"></span></div><div class="wd-bar"><i id="wdMoodBar" style="width:50%"></i></div></div>
-  <div class="wd-tabs"><button id="wdTabWear" class="on" type="button"></button><button id="wdTabRoom" type="button"></button></div>
+  <div class="wd-tabs wd6"><button id="wdTab2base" class="on" type="button" data-wd2tab="base"></button><button id="wdTab2lingerie" type="button" data-wd2tab="lingerie"></button><button id="wdTab2shop" type="button" data-wd2tab="shop"></button><button id="wdTab2world" type="button" data-wd2tab="world"></button><button id="wdTabWear" type="button"></button><button id="wdTabRoom" type="button"></button></div>
   <div id="wdList"></div>
   <div class="wd-act" id="wdAct"></div>
   <button class="cap-close" id="wdClose" type="button"></button>
@@ -4181,31 +4202,132 @@ async function openFetishSheet() {
   };
 }
 // V3.114.0: «👗 Гардероб» — he gives her clothes and room things for peaches.
-let WD = null, WD_TAB = 'wear', WD_SEL = '';
+let WD = null, WD2 = null, WD_TAB = 'base', WD_SEL = '';
+const WD2_TABS = ['base', 'lingerie', 'shop', 'world'];
 async function openWardrobe() {
   if (!CHAT || !CHAT.id) return;
   const sheet = document.getElementById('wdSheet');
+  const _ru = LANG === 'ru';
   document.getElementById('wdTitle').textContent = L.wd_h.replace('{name}', CHAT.name || '');
   document.getElementById('wdSub').textContent = L.wd_sub;
   document.getElementById('wdMoodL').textContent = L.wd_mood;
-  document.getElementById('wdTabWear').textContent = L.wd_tab_wear;
+  // V3.116.23: 180 outfits — Одежда / Бельё / Магазин 💎 / Наряды мира, then the old gifts and «🏠 Дом»
+  const _t2 = { base: _ru ? '👕 Одежда' : '👕 Clothes', lingerie: _ru ? '🩱 Бельё' : '🩱 Lingerie',
+                shop: _ru ? 'Магазин 💎' : 'Shop 💎', world: _ru ? '🌍 Наряды мира' : '🌍 World looks' };
+  WD2_TABS.forEach(k => { document.getElementById('wdTab2' + k).textContent = _t2[k]; });
+  document.getElementById('wdTabWear').textContent = worldOn() ? (_ru ? '🎞 Образ + фото' : '🎞 Look + photo') : (_ru ? '💝 Подарки' : '💝 Gifts');
   document.getElementById('wdTabRoom').textContent = L.wd_tab_room;
   document.getElementById('wdClose').textContent = L.cap_close || '✕';
   document.getElementById('wdList').innerHTML = '<div class="loading">' + esc(L.loading) + '</div>';
   document.getElementById('wdAct').innerHTML = '';
   WD_SEL = '';
+  WD_TAB = worldOn() ? 'world' : 'base';
   sheet.style.display = 'flex';
   await loadWardrobe();
 }
 async function loadWardrobe() {
   const cid = CHAT && CHAT.id;
   if (!cid) return;
-  try {
-    const r = await fetch('/webapp/api/wardrobe?character_id=' + encodeURIComponent(cid) + '&init_data=' + encodeURIComponent(tg.initData || ''), { cache: 'no-store' });
-    WD = await r.json();
-  } catch (e) { WD = null; }
-  if (!WD || !WD.ok) { document.getElementById('wdList').innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
+  const q = '?character_id=' + encodeURIComponent(cid) + '&init_data=' + encodeURIComponent(tg.initData || '');
+  const _get = (p) => fetch(p + q, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+  const [a, b] = await Promise.all([_get('/webapp/api/wardrobe'), _get('/webapp/api/wardrobe2')]);
+  WD = a && a.ok ? a : null;
+  WD2 = b && b.ok ? b : null;
+  if (!WD && !WD2) { document.getElementById('wdList').innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
+  // a world without its own looks (pirates, zombies…) opens on the old world list
+  if (worldOn() && WD_TAB === 'world' && WD2 && !WD2.world_id && WD) WD_TAB = 'wear';
+  if (!WD2 && WD2_TABS.includes(WD_TAB)) WD_TAB = 'wear';
+  if (!WD && !WD2_TABS.includes(WD_TAB)) WD_TAB = 'base';
   renderWardrobe();
+}
+function wdTabsOn() {
+  WD2_TABS.forEach(k => { const b = document.getElementById('wdTab2' + k); if (b) { b.classList.toggle('on', WD_TAB === k); b.style.display = WD2 ? '' : 'none'; } });
+  const w = document.getElementById('wdTabWear'); if (w) { w.classList.toggle('on', WD_TAB === 'wear'); w.style.display = WD ? '' : 'none'; }
+  const rm = document.getElementById('wdTabRoom'); if (rm) { rm.classList.toggle('on', WD_TAB === 'room'); rm.style.display = (!WD || worldOn()) ? 'none' : ''; }
+}
+function wd2Find(id) {
+  for (const t of (WD2 ? WD2.tabs : [])) for (const it of t.items.concat(t.owned_elsewhere || [])) if (it.id === id) return it;
+  return null;
+}
+function wd2Badge(it) {
+  const ru = LANG === 'ru';
+  if (it.equipped) return ru ? '✓ Надето' : '✓ Wearing';
+  if (it.paid_only && !it.owned) return '💎 ' + it.price + ' 🍑';
+  if (it.paid_only) return ru ? '✓ Куплено' : '✓ Yours';
+  if (!it.unlocked) return '🔒 ' + (it.note || '');
+  if (it.adult && !WD2.adult_confirmed) return '18+';
+  return it.note || '';
+}
+function wd2Btn(it) {
+  const cls = 'wd2-it' + (it.paid_only && !it.owned ? ' shop' : '') + (it.owned || it.equipped ? ' own' : '')
+    + (!it.unlocked && !it.paid_only ? ' lock' : '') + (it.equipped ? ' on' : '') + (WD_SEL === it.id ? ' sel' : '');
+  return '<button type="button" class="' + cls + '" data-w2="' + esc(it.id) + '"><b>' + esc(it.label) + '</b><span>' + esc(wd2Badge(it)) + '</span></button>';
+}
+// V3.116.23: the 180-outfit wardrobe — base / lingerie free, shop for PAID peaches, world looks inside the world.
+function renderWardrobe2() {
+  wdTabsOn();
+  const ru = LANG === 'ru';
+  if (WD) {
+    document.getElementById('wdMoodV').textContent = WD.mood_label + ' · ' + WD.mood;
+    document.getElementById('wdMoodBar').style.width = Math.max(4, Math.min(100, WD.mood)) + '%';
+  }
+  document.getElementById('wdSub').textContent = ru ? 'Выбери образ — сегодня она в нём и в чате, и на фото' : 'Pick a look — today she wears it in chat and in photos';
+  const tab = WD2.tabs.find(t => t.key === WD_TAB) || WD2.tabs[0];
+  let h = '<div class="wd2-now">' + esc((ru ? 'Сейчас на ней: ' : 'She wears: ') + (WD2.current_label || (ru ? 'её обычная одежда' : 'her own clothes'))) + '</div>';
+  if (tab.key === 'shop') h += '<div class="cap-sub">' + esc((ru ? 'Только за платные персики 💎🍑 · доступно: ' : 'Paid peaches only 💎🍑 · you have: ') + WD2.paid_peaches_balance) + '</div>';
+  if (tab.key === 'lingerie' && !WD2.adult_confirmed) h += '<div class="cap-sub">' + esc(L.adult_confirm_needed) + '</div>';
+  if (tab.key === 'world') {
+    if (tab.world_title) h += '<div class="wd-sec">' + esc(tab.world_title) + '</div>';
+    if (tab.hint) h += '<div class="cap-sub">' + esc(tab.hint) + '</div>';
+  }
+  if (tab.items.length) h += '<div class="wd2-grid">' + tab.items.map(wd2Btn).join('') + '</div>';
+  if ((tab.owned_elsewhere || []).length) h += '<div class="wd-sec">' + esc(ru ? 'Из других миров' : 'From other worlds') + '</div><div class="wd2-grid">' + tab.owned_elsewhere.map(wd2Btn).join('') + '</div>';
+  const list = document.getElementById('wdList');
+  list.innerHTML = h;
+  list.querySelectorAll('[data-w2]').forEach(b => b.onclick = () => { WD_SEL = b.dataset.w2; renderWardrobe2(); });
+  const it = WD_SEL ? wd2Find(WD_SEL) : null;
+  let a = '';
+  if (!it) a = '<div class="cap-sub">' + esc(L.wd_pick) + '</div>';
+  else if (it.paid_only && !it.owned) a = '<button type="button" id="wd2Buy">' + esc((ru ? 'Купить: ' : 'Buy: ') + it.label + ' · 💎 ' + it.price + ' 🍑') + '</button>';
+  else if (!it.unlocked) a = '<div class="cap-sub">' + esc(it.note || '🔒') + '</div>';
+  else if (it.equipped) a = '<button type="button" class="sec" id="wd2Off">' + esc(L.wd_unwear) + '</button>';
+  else a = '<button type="button" id="wd2On">' + esc(ru ? '👗 Надеть' : '👗 Wear') + '</button>';
+  const box = document.getElementById('wdAct');
+  box.innerHTML = a;
+  const bb = document.getElementById('wd2Buy'); if (bb) bb.onclick = () => wardrobe2Buy(it);
+  const bo = document.getElementById('wd2On'); if (bo) bo.onclick = () => wardrobe2Equip(it.id);
+  const bf = document.getElementById('wd2Off'); if (bf) bf.onclick = () => wardrobe2Equip('');
+}
+async function wd2Post(path, payload) {
+  const r = await fetch('/webapp/api/wardrobe2/' + path + '?init_data=' + encodeURIComponent(tg.initData || ''), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ character_id: CHAT.id }, payload)) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, j: j };
+}
+async function wardrobe2Buy(it) {
+  const ru = LANG === 'ru';
+  const btn = document.getElementById('wd2Buy'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = '…'; }
+  try {
+    const { status, j } = await wd2Post('buy', { outfit_id: it.id });
+    if (status === 401) { toast(L.auth_short); return; }
+    if (status === 402) { toast(j.message || needPeaches(it.price)); if (j.show_topup !== false) quickBuy('peaches'); return; }
+    if (!j.ok) { toast(L.reply_err); return; }
+    if (j.status === 'already_owned') toast(ru ? 'Этот образ уже твой ✓' : 'Already yours ✓');
+    else { celebrate(['👗', '💎', '✨']); toast(ru ? 'Куплено навсегда! Теперь можно надеть 👗' : 'Yours for good! Now put it on 👗'); }
+    if (typeof loadMe === 'function') loadMe();
+    WD_SEL = it.id;
+    await loadWardrobe();
+  } catch (e) { toast(L.reply_err); }
+}
+async function wardrobe2Equip(id) {
+  const ru = LANG === 'ru';
+  try {
+    const { status, j } = await wd2Post('equip', { outfit_id: id });
+    if (status === 401) { toast(L.auth_short); return; }
+    if (!j.ok) { toast(j.error === 'adult' ? L.adult_confirm_needed : (j.error === 'locked' ? (ru ? 'Этот образ ещё закрыт 🔒' : 'This look is still locked 🔒') : L.reply_err)); return; }
+    toast(id ? (ru ? 'Надето ✓ Сегодня она в этом — в чате и на фото' : 'Done ✓ Today she wears it in chat and photos') : (ru ? 'Сняла — снова в своём' : 'Back in her own clothes'));
+    await loadWardrobe();
+  } catch (e) { toast(L.reply_err); }
 }
 function wdItem(id) {
   for (const sec of (WD ? WD.sections : [])) for (const it of sec.items) if (it.id === id) return it;
@@ -4248,6 +4370,10 @@ function renderWorldWardrobe() {
   });
 }
 function renderWardrobe() {
+  wdTabsOn();
+  if (WD2_TABS.includes(WD_TAB)) { if (WD2) renderWardrobe2(); return; }
+  if (!WD) return;
+  document.getElementById('wdSub').textContent = L.wd_sub;
   // V3.116.14: «🏠 Дом» (modern room styles) is hidden inside a world — the world has its own places
   const _rt = document.getElementById('wdTabRoom');
   if (_rt) _rt.style.display = worldOn() ? 'none' : '';
@@ -4401,6 +4527,7 @@ async function wardrobePet(name) {
   loadChatHistory(CHAT.id);
 }
 document.getElementById('wdTabWear').addEventListener('click', () => { WD_TAB = 'wear'; WD_SEL = ''; if (WD) renderWardrobe(); });
+document.querySelectorAll('[data-wd2tab]').forEach(b => b.addEventListener('click', () => { WD_TAB = b.dataset.wd2tab; WD_SEL = ''; if (WD2) renderWardrobe(); }));
 document.getElementById('wdTabRoom').addEventListener('click', () => { WD_TAB = 'room'; WD_SEL = ''; if (WD) renderWardrobe(); });
 document.getElementById('wdClose').addEventListener('click', () => { document.getElementById('wdSheet').style.display = 'none'; });
 document.getElementById('wdSheet').addEventListener('click', (e) => { if (e.target.id === 'wdSheet') e.target.style.display = 'none'; });
@@ -7041,7 +7168,8 @@ async function requestMedia(kind, scene, opts) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: chatId, kind: kind, scene: scene || '', joint: !!opts.joint,
-                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '', look: opts.look || '', builder: opts.builder || null }),
+                             nudge: opts.nudge || '', theme_text: opts.theme_text || '', world_scene: opts.world_scene || '', look: opts.look || '', builder: opts.builder || null,
+                             scene_pick: opts.scene_pick || null }),
     });
     if (r.status === 401) { toast(L.auth_short); return; }
     if (r.status === 402) {
@@ -7069,6 +7197,7 @@ async function requestMedia(kind, scene, opts) {
     // key / transport error) while a normal user still gets the generic text.
     // V3.64.0: a failed photo said «Не получилось ответить» — it is a photo.
     if (!j.ok && String(j.error || '').startsWith('builder_')) { toast(j.note || (j.error === 'builder_nude_needs_uncensored' ? 'Ню открывается в режиме «Без цензуры»' : 'Этот вариант сейчас недоступен')); return; }
+    if (!j.ok && String(j.error || '').startsWith('scene_')) { toast(j.error === 'scene_world_unsupported' ? (LANG === 'ru' ? 'В этом мире — свои сцены: «Готовые сцены»' : 'This world has its own scenes') : (LANG === 'ru' ? 'Эта сцена сейчас недоступна' : 'This scene is not available now')); return; }
     if (!j.ok) { toast(j.error === 'theme_refused' ? L.fet_refused : (j.reason || L.pic_gen_fail || L.reply_err)); return; }
     if (j.photo_block === 'duo') {
       // V3.139.0: owner ТЗ (Задача 5) — he asked the two of them for a joint
@@ -7615,7 +7744,52 @@ const SCENE_GROUPS = [
 // V3.102.0: «📸 Фото» — три шага: Локация → Категория / Одежда (по уровню отношений) → Поза.
 let PB_OLD = false, PB = null, PB_SEL = {};
 function pbBox() { return document.getElementById('featBody'); }
+// V3.116.23: «📸 Фото → Выбрать сцену» — 20 scenes, each puts on the right clothes (✨) or keeps his pick (👗).
+let PS = null, PS_OLDMENU = null;
 async function renderPhotoBuilder(oldMenu) {
+  PS_OLDMENU = oldMenu;
+  const box = pbBox();
+  box.innerHTML = '<div class="featlist"><div class="featgroup">Загружаю…</div></div>';
+  let S = null;
+  try {
+    const r = await fetch('/webapp/api/photo/scenes?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(CHAT.id), { cache: 'no-store' });
+    S = await r.json();
+  } catch (e) { S = null; }
+  if (S && S.ok && S.supported && (S.scenes || []).length) { PS = S; renderSceneSheet(); return; }
+  PS = null;
+  await pbOpenBuilder(oldMenu);
+}
+function renderSceneSheet() {
+  const ru = LANG === 'ru';
+  const keep = PS.photo_outfit_mode === 'keep_current';
+  let h = '<div class="featlist"><div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
+    + '<div class="ps-chips"><button type="button" class="' + (keep ? '' : 'on') + '" data-psmode="scene_auto">' + esc(ru ? '✨ Одежда под сцену' : '✨ Dressed for the scene') + '</button>'
+    + '<button type="button" class="' + (keep ? 'on' : '') + '" data-psmode="keep_current">' + esc(ru ? '👗 Мой текущий наряд' : '👗 My current outfit') + '</button></div>';
+  if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : 'No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe') + '</div>';
+  h += '<div class="ps-grid">' + PS.scenes.map(sc => {
+    const sub = (keep && PS.current_label) ? (ru ? 'В наряде: ' : 'Wearing: ') + PS.current_label : (ru ? 'Образ: ' : 'Look: ') + sc.outfit_name_ru;
+    return '<button type="button" class="ps-card" data-psid="' + esc(sc.scene_id) + '"><b>' + esc(sc.label) + '</b><span>' + esc(sub + (sc.is_wet ? ' 💧' : '')) + '</span></button>';
+  }).join('') + '</div>';
+  h += '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button>';
+  h += '<button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button></div>';
+  const box = pbBox(); box.innerHTML = h;
+  box.querySelectorAll('[data-psmode]').forEach(b => b.onclick = async () => {
+    const mode = b.dataset.psmode;
+    if (mode === PS.photo_outfit_mode) return;
+    PS.photo_outfit_mode = mode; renderSceneSheet();
+    try {
+      await fetch('/webapp/api/wardrobe2/mode?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: CHAT.id, mode: mode }) });
+    } catch (e) {}
+  });
+  box.querySelectorAll('[data-psid]').forEach(b => b.onclick = () => {
+    closeFeature();
+    requestMedia('photo', 'selfie', { scene_pick: { scene_id: b.dataset.psid, outfit_mode: PS.photo_outfit_mode } });
+  });
+  box.querySelector('[data-psbuild]').onclick = () => pbOpenBuilder(PS_OLDMENU);
+  box.querySelector('[data-pswd]').onclick = () => { closeFeature(); openWardrobe(); };
+}
+async function pbOpenBuilder(oldMenu) {
   const box = pbBox();
   PB_SEL = { location: '', outfit: '', pose: '', cat: '' };
   box.innerHTML = '<div class="featlist"><div class="featgroup">Загружаю…</div></div>';
@@ -7631,8 +7805,10 @@ function pbStep1(oldMenu) {
   PB.locations.forEach(l => { h += '<button class="featitem" data-pbloc="' + esc(l.id) + '">' + esc(l.title) + '</button>'; });
   h += '<button class="featitem" data-pbold="1" style="opacity:.75">Готовые сцены</button>';
   if (PB.admin) h += '<button class="featitem" data-pbadmin="1">🛠 Конструктор одежды</button>';
+  if (PS) h += '<button class="featitem" data-psback="1" style="opacity:.75">← К сценам</button>';
   h += '</div>';
   const box = pbBox(); box.innerHTML = h;
+  const _psb = box.querySelector('[data-psback]'); if (_psb) _psb.onclick = () => renderSceneSheet();
   box.querySelectorAll('[data-pbloc]').forEach(b => b.onclick = () => { PB_SEL.location = b.dataset.pbloc; pbStep2(); });
   const o = box.querySelector('[data-pbold]');
   if (o) o.onclick = () => { PB_OLD = true; renderPhotoScenes(oldMenu); PB_OLD = false; };
@@ -7701,12 +7877,12 @@ function pbAdmin() {
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) { toast({ title: 'Название от 3 букв', top_needs_level4: '«Без верха» — только с 4 ур.', bottom_needs_level5: '«Без низа» — только 5 ур.' }[j.error] || 'Не сохранилось'); return; }
-    toast('Добавлено в гардероб'); renderPhotoBuilder();
+    toast('Добавлено в гардероб'); pbOpenBuilder();
   };
   box.querySelectorAll('[data-pbdel]').forEach(b => b.onclick = async () => {
     await fetch('/webapp/api/photo-builder/outfit?init_data=' + encodeURIComponent(tg.initData),
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: b.dataset.pbdel }) });
-    toast('Удалено'); renderPhotoBuilder();
+    toast('Удалено'); pbOpenBuilder();
   });
   box.querySelector('[data-pbback]').onclick = () => pbStep1();
 }

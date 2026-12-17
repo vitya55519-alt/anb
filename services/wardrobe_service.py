@@ -181,6 +181,9 @@ def wear(telegram_id: int, character_id: str, item_id: str) -> bool:
             st = _state(s, telegram_id, character_id, create=True)
             st.worn_item = item_id or None
             st.worn_day = _today() if item_id else None
+            if item_id:   # V3.116.23: a gift garment put on today takes the 180-wardrobe outfit off
+                st.current_outfit_id = None
+                st.current_outfit_at = None
             s.commit()
         return True
     except Exception:
@@ -243,14 +246,29 @@ def photo_overrides(telegram_id: int, character_id: str, scene: str, group: str)
     clothing, accessory, underwear, room. Fail-silent: {} on any error."""
     try:
         owned = owned_ids(telegram_id, character_id)
-        if not owned:
-            return {}
         out: dict = {}
+        # V3.116.23: the 180-outfit wardrobe — what he put on her today leads ordinary photos
+        try:
+            from services import wardrobe180 as _w180
+            _new = _w180.photo_clothing(telegram_id, character_id, group)
+        except Exception:
+            _new = ''
+        if _new:
+            if group in ('adult', 'personal'):
+                out['underwear'] = _new
+                if scene in ADULT_SCENES:
+                    out['clothing'] = _new
+            else:
+                out['clothing'] = _new
+        if not owned:
+            return out
         worn = worn_today(telegram_id, character_id)
         # V3.116.0: «Надеть сегодня» means today, in every ordinary photo — not
         # only the scene type the garment was made for (a sports set in a selfie
         # at home too). Intimate scenes keep their own wardrobe.
-        if worn and worn.kind == 'wear' and group not in ('adult', 'personal'):
+        if _new:
+            pass
+        elif worn and worn.kind == 'wear' and group not in ('adult', 'personal'):
             out['clothing'] = worn.prompt
         elif worn and worn.kind == 'adult':
             if scene in ADULT_SCENES:
@@ -307,11 +325,16 @@ def reveal_keeps(telegram_id: int, character_id: str) -> dict:
 def chat_line(telegram_id: int, character_id: str) -> str:
     """A short note for her system prompt; '' when he gave her nothing."""
     try:
+        from services import wardrobe180 as _w180
+        new_line = _w180.chat_line(telegram_id, character_id)   # V3.116.23: what she wears now
+    except Exception:
+        new_line = ''
+    try:
         owned = owned_ids(telegram_id, character_id)
         if not owned:
-            return ''
+            return new_line
         parts = []
-        worn = worn_today(telegram_id, character_id)
+        worn = None if new_line else worn_today(telegram_id, character_id)
         if worn:
             parts.append(f'сегодня на тебе {worn.say} — его подарок')
         jewels = [_BY_ID[i].say for i in owned if _BY_ID[i].kind == 'jewel']
@@ -336,7 +359,7 @@ def chat_line(telegram_id: int, character_id: str) -> str:
             parts.append('в шкафу ещё его подарки: ' + ', '.join(other[:6]))
         m = mood(telegram_id, character_id)
         mood_note = (' Ты сейчас счастлива после его подарка: чуть теплее и игривее обычного.' if m >= 80 else '')
-        return ('ЕГО ПОДАРКИ (правда твоей жизни): ' + '; '.join(parts) + '.' + mood_note +
+        return ((new_line + ' ' if new_line else '') + 'ЕГО ПОДАРКИ (правда твоей жизни): ' + '; '.join(parts) + '.' + mood_note +
                 ' Упоминай это естественно и изредка, когда к слову (не в каждом ответе): как тебе в этой вещи, '
                 'что делает питомец, как теперь в комнате. Никогда не проси новых подарков, не намекай на покупки '
                 'и не обижайся, что он чего-то не подарил.')

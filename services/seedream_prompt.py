@@ -178,9 +178,15 @@ def finalize(prompt: str) -> str:
             # V3.102.0: «📸 Фото» step builder — his place, outfit and pose beat every scene/season/level line
             from services import photo_builder as _pb
             _spec = _pb.BUILDER_CTX.get()
-            if _spec and 'PHOTO BUILDER' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
+            if _spec and 'PHOTO BUILDER' not in t and 'PHOTO SCENE (' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT')))
                 t = _pb.prompt_head(_spec) + '\n' + t
+                if _spec.get('kind') == 'scene':
+                    # V3.116.23: a scene frame — outdoor loses the room words, solo / era / modest negatives
+                    if _spec.get('outdoor'):
+                        t = _mw2.strip_indoor(t)
+                    if _spec.get('negative'):
+                        extra_neg = (extra_neg + ', ' if extra_neg else '') + _spec['negative']
             _ov = TRYON_OUTFIT.get() or (( _mw2.OVERRIDE.get() or {}).get('outfit') if _mw2.WORLD_CTX.get() else '')
             if _ov and not _spec and 'WARDROBE TRY-ON' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP))

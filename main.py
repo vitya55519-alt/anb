@@ -20412,9 +20412,13 @@ async def _webapp_media_photo(telegram_id: int, character_id: str, scene: str = 
     if builder:
         from services import photo_builder as _pbm2, my_world as _mwb2
         _pbm2.BUILDER_CTX.set(builder)
-        if _mwb2.WORLD_CTX.get():
+        if _mwb2.WORLD_CTX.get() and builder.get('location'):
             _mwb2.OVERRIDE.set({'location': builder['location']})
         angle = builder['pose']
+        if builder.get('kind') == 'scene':
+            # V3.116.23: every scene tap is a new frame — fresh seed, no cache, no pool
+            from services import scene_photo as _scp_pick
+            _scp_pick.start(builder.get('seed'))
     if look and not world_scene:
         # V3.75.4: «Какое фото?» extra looks — the base scene keeps every gate, the look overrides outfit and place.
         try:
@@ -21496,6 +21500,25 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         if _pb_spec.get('error'):
             return web.json_response({'ok': False, 'error': 'builder_' + _pb_spec['error'],
                                       'note': _pb_spec.get('note', '')})
+        scene, look, world_scene = _pb_spec['scene'], '', ''
+    # V3.116.23: «📸 Фото → Выбрать сцену» — the scene puts on its own outfit (or keeps his current one); the server
+    # resolves the outfit, the background and the gate scene (nude -> private 18+, underwear -> lingerie) itself.
+    _scene_pick = body.get('scene_pick') if isinstance(body.get('scene_pick'), dict) else None
+    if _scene_pick and kind == 'photo' and character_id and not _pb_spec:
+        from services import wardrobe180 as _w180, my_world as _mws
+        _sw = await asyncio.to_thread(_mws.get_world, telegram_id, character_id)
+        _sunc = bool(await asyncio.to_thread(scenes_open_in_explicit_mode, telegram_id))
+        _sadult = bool(await asyncio.to_thread(is_adult_confirmed, telegram_id))
+        _pb_spec = await asyncio.to_thread(
+            lambda: _w180.compose(telegram_id, character_id, str(_scene_pick.get('scene_id') or '')[:40],
+                                  outfit_mode=str(_scene_pick.get('outfit_mode') or '')[:16],
+                                  force_nude=bool(_scene_pick.get('force_nude')), uncensored=_sunc,
+                                  adult_ok=_sadult, world=_sw))
+        if _pb_spec.get('error'):
+            return web.json_response({'ok': False, 'error': 'scene_' + _pb_spec['error']})
+        logger.info('scene photo pick user=%s character=%s scene=%s gate=%s mode=%s outfit=%s',
+                    telegram_id, character_id, _pb_spec['scene_id'], _pb_spec['scene'], _pb_spec['mode'],
+                    _pb_spec['label'])
         scene, look, world_scene = _pb_spec['scene'], '', ''
     if kind not in ('photo', 'circle', 'hotcircle', 'voice', 'video', 'hot', 'cosplay') or not character_id:
         logger.warning('webapp chat media bad_request user=%s kind=%r character=%r', telegram_id, kind, character_id)
@@ -23236,6 +23259,108 @@ def _wardrobe_adult_open(telegram_id: int) -> bool:
                                           admin=telegram_id in ADMIN_TELEGRAM_IDS)
 
 
+# ── V3.116.23: the 180-outfit wardrobe + «📸 Фото → Выбрать сцену» ──────────────────────────────────────
+
+async def _w180_body(request: web.Request) -> dict:
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    return body if isinstance(body, dict) else {}
+
+
+async def _webapp_api_wardrobe2(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+
+    def _load():
+        from services import wardrobe180, my_world
+        from services.payments import peach_wallet
+        cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
+        w = peach_wallet(telegram_id)
+        data = wardrobe180.wardrobe_view(telegram_id, cid, my_world.get_world(telegram_id, cid),
+                                         paid=w['paid'], bonus=w['bonus'])
+        return dict(data, character_id=cid, adult_confirmed=bool(is_adult_confirmed(telegram_id)))
+    try:
+        return web.json_response(await asyncio.to_thread(_load))
+    except Exception:
+        logger.exception('webapp wardrobe2 load failed user=%s', telegram_id)
+        return web.json_response({'ok': False, 'error': 'temporarily_unavailable'})
+
+
+async def _webapp_api_wardrobe2_buy(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64]
+    oid = str(body.get('outfit_id', '') or '')[:32]
+    from services import wardrobe180
+    res = await asyncio.to_thread(wardrobe180.buy, telegram_id, cid, oid)
+    logger.info('wardrobe2 buy user=%s character=%s outfit=%s status=%s', telegram_id, cid, oid, res.get('status'))
+    if res.get('status') == 'bought':
+        try:
+            await asyncio.to_thread(lambda: track_event(ensure_user(telegram_id), 'wardrobe2_buy',
+                                                        metadata={'outfit_id': oid, 'cost': res.get('cost'),
+                                                                  'character_id': cid}))
+        except Exception:
+            pass
+    http = int(res.pop('http', 200) or 200)
+    return web.json_response(res, status=http)
+
+
+async def _webapp_api_wardrobe2_equip(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+    oid = str(body.get('outfit_id', '') or '')[:32]
+
+    def _do():
+        from services import wardrobe180, my_world
+        return wardrobe180.equip(telegram_id, cid, oid, adult_ok=bool(is_adult_confirmed(telegram_id)),
+                                 world=my_world.get_world(telegram_id, cid))
+    res = await asyncio.to_thread(_do)
+    if res != 'ok':
+        return web.json_response({'ok': False, 'error': res}, status=403 if res in ('locked', 'adult') else 400)
+    from data.wardrobe_catalog import label_ru
+    return web.json_response({'ok': True, 'current_outfit_id': oid, 'current_label': label_ru(oid)})
+
+
+async def _webapp_api_wardrobe2_mode(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = await _w180_body(request)
+    cid = str(body.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+    from services import wardrobe180
+    ok = await asyncio.to_thread(wardrobe180.set_mode, telegram_id, cid, str(body.get('mode', '') or ''))
+    return web.json_response({'ok': bool(ok), 'photo_outfit_mode': str(body.get('mode', ''))}, status=200 if ok else 400)
+
+
+async def _webapp_api_photo_scenes(request: web.Request) -> web.Response:
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+
+    def _load():
+        from services import wardrobe180, my_world
+        cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
+        return wardrobe180.scenes_view(telegram_id, cid, my_world.get_world(telegram_id, cid))
+    try:
+        return web.json_response(await asyncio.to_thread(_load))
+    except Exception:
+        logger.exception('webapp photo scenes failed user=%s', telegram_id)
+        return web.json_response({'ok': False, 'error': 'temporarily_unavailable'})
+
+
 async def _webapp_api_wardrobe(request: web.Request) -> web.Response:
     user_info = _wardrobe_auth(request)
     if not user_info:
@@ -24408,6 +24533,11 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/storyline/stop', _webapp_api_storyline_stop)
     app.router.add_get('/webapp/api/fetishes', _webapp_api_fetishes)
     app.router.add_get('/webapp/api/wardrobe', _webapp_api_wardrobe)  # V3.114.0
+    app.router.add_get('/webapp/api/wardrobe2', _webapp_api_wardrobe2)  # V3.116.23: 180 outfits
+    app.router.add_post('/webapp/api/wardrobe2/buy', _webapp_api_wardrobe2_buy)
+    app.router.add_post('/webapp/api/wardrobe2/equip', _webapp_api_wardrobe2_equip)
+    app.router.add_post('/webapp/api/wardrobe2/mode', _webapp_api_wardrobe2_mode)
+    app.router.add_get('/webapp/api/photo/scenes', _webapp_api_photo_scenes)
     app.router.add_post('/webapp/api/wardrobe/buy', _webapp_api_wardrobe_buy)
     app.router.add_post('/webapp/api/wardrobe/wear', _webapp_api_wardrobe_wear)
     app.router.add_post('/webapp/api/wardrobe/pet', _webapp_api_wardrobe_pet)
