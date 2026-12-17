@@ -1060,6 +1060,12 @@ def ensure_default_cards() -> None:
             if character_id == "maria_01" and row.status == "premium":
                 row.status = defaults["status"]
                 changed = True
+            # V3.116.21: Жанна 40 → 35 (owner: «милфа старовата») — only while the row still holds the V3.116.20
+            # default, so an admin edit is never overwritten
+            if character_id == "zhanna_01" and row.age == 40 and (row.short_bio or "").startswith("Жанна Орлова, 40 лет."):
+                row.age = defaults["age"]
+                row.short_bio = defaults["short_bio"]
+                changed = True
             # One-time backfill for rows created before gender/age/short_bio existed
             # in the DB schema. Only fills NULLs, never overwrites admin edits.
             for field in ("gender", "age", "short_bio"):

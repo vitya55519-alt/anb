@@ -25,3 +25,8 @@ Owner: «Какая получилась, а какую я скинул, мил�
 ## Tests
 - `tests/test_v311621_zhanna_look.py` (6) + `test_v311620_one_model.py` age 35. Related photo/character
   suites: 242 passed; the only failure (`test_photo_style_continuity …[pack]`) fails on main as well.
+
+## V3.116.22 follow-up: the catalog still said «40 лет»
+- The storefront reads age/bio from the `character_cards` row created by V3.116.20; `ensure_default_cards()` only
+  fills NULLs. One-time sync on start: `zhanna_01` with age 40 and the old default bio → 35 + the new bio.
+  An admin-edited bio is never touched (test).

@@ -73,3 +73,28 @@ def test_no_fishnets_or_sneakers_by_default():
     assert prefs['preferred_stockings'] == 'sheer black stockings'
     assert 'stiletto' in prefs['preferred_shoes']
     assert 'fishnet' not in json.dumps(prefs).lower()
+
+
+def test_old_40_row_in_the_db_is_synced_to_35():
+    from models.app_models import CharacterCard
+    from services import character_card_service as ccs
+    from services.db import SessionLocal
+    with SessionLocal() as s:
+        row = s.get(CharacterCard, CID)
+        if row is None:
+            ccs.ensure_default_cards()
+            row = s.get(CharacterCard, CID)
+        row.age = 40
+        row.short_bio = 'Жанна Орлова, 40 лет. Разведённая хозяйка салона красоты.'
+        s.commit()
+    ccs.ensure_default_cards()
+    with SessionLocal() as s:
+        row = s.get(CharacterCard, CID)
+        assert row.age == 35 and row.short_bio.startswith('Жанна Орлова, 35 лет.')
+        row.short_bio = 'Своя подпись админа'        # an admin edit is never overwritten
+        row.age = 40
+        s.commit()
+    ccs.ensure_default_cards()
+    with SessionLocal() as s:
+        row = s.get(CharacterCard, CID)
+        assert row.short_bio == 'Своя подпись админа' and row.age == 40
