@@ -1336,6 +1336,38 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
                                    persuasion_turns=_pturns, user_name=user_name, user_text=user_text)
     _unc_on = bool(_unc_block)
+    # V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock
+    # arc of his proposal, both modes, per user + heroine; never for the girls who are dirty from the first message
+    _shock_stage, _shock_fmt = 0, ''
+    _move_kind, _move_dest = '', ''
+    # 18+ only: a non-confirmed user keeps the plain «Романтика» borders (she never gives in to sex there)
+    if not duo_chat and not caller_scene and character_id not in DIRTY_FROM_START \
+            and (_unc_on or mode_on or _adult_ok(user_id)):
+        try:
+            from services import girl_of_day as _god_s, live_chat as _lc
+            if not _god_s.is_open(character_id):
+                _shock_stage, _shock_fmt = await asyncio.to_thread(_lc.register_turn, db_user_id, character_id, user_text)
+                if _shock_stage:
+                    _logger.info('[SHOCK_ARC] user=%s girl=%s stage=%s format=%s', user_id, character_id,
+                                 _shock_stage, _shock_fmt)
+        except Exception:
+            _shock_stage, _shock_fmt = 0, ''
+            _logger.warning('shock arc failed user=%s', user_id, exc_info=True)
+    # V3.116.29 (owner: «пишешь поехали в библиотеку — ответ «я в комнате около шкафа»»): the scene moves there now —
+    # the pinned place is replaced and the old photo frame card is dropped (in a duo chat too)
+    if True:
+        try:
+            from services import live_chat as _lc
+            _move_kind, _move_dest = _lc.detect_move(user_text)
+            if _move_kind:
+                await asyncio.to_thread(scene_memory.save_state, db_user_id, character_id,
+                                        _lc.move_state(_move_kind, _move_dest))
+                await asyncio.to_thread(scene_card_service.forget, user_id, character_id)
+                _logger.info('[SCENE_MOVE] user=%s girl=%s %s %s', user_id, character_id, _move_kind, _move_dest)
+        except Exception:
+            _move_kind, _move_dest = '', ''
+            _logger.warning('scene move failed user=%s', user_id, exc_info=True)
+    _shock_on = 1 <= _shock_stage < 5
     # V3.113.0: «Без цензуры» → Qwen3.8 DarkIdol, everything else → Dark-Scarlett (one Arli slot for both)
     try:
         from services import arliai_route as _arm
@@ -1360,7 +1392,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                      user_id, _is_admin(user_id), 'uncensored' if (mode_on or _unc_on) else
                      ('romance' if _romance else 'open_girl'), adaptation_level,
                      _rb.is_explicit_user_request(user_text), bool(_explicit_req and _rb.upsell_peek(user_id)))
-        if _explicit_req and adaptation_level <= 2:
+        if _explicit_req and adaptation_level <= 2 and not _shock_on:   # V3.116.29: the shock is a game, not a hurt
             from services import mood_service as _mood0
             await asyncio.to_thread(_mood0.shift, db_user_id, character_id, -2, source='romance_stop')
     except Exception:
@@ -1624,7 +1656,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     messages.append({"role": "user", "content": user_text})
     # V3.81.0: one-turn lines for the request only (never saved): the Romance stop-border
     # on a blunt 18+ request, and «don't use his name» when her last replies had it.
-    if _explicit_req:
+    if _explicit_req and not _shock_on:   # V3.116.29: during the shock arc its own note sets the pace
         messages.append({'role': 'system', 'content': _rb.stop_directive(adaptation_level, adult=_rb_adult)})
     if not foreign and not duo_chat:
         try:
@@ -1824,13 +1856,28 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if not duo_chat and not foreign:
         try:
             _iu2 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
-            _st_blk = scene_memory.state_block(scene_memory.get_state(db_user_id, character_id))
+            # V3.116.29: her latest scene card (e.g. «в машине» from the duo chat) beats an older pinned state
+            _st_txt, _st_at = scene_memory.get_state_at(db_user_id, character_id)
+            _st_txt = scene_memory.fresher_state(_st_txt, _st_at, scene_card_service.current(user_id, character_id),
+                                                 scene_card_service.current_at(user_id, character_id))
+            _st_blk = scene_memory.state_block(_st_txt)
             if _scene_turn:
                 messages.insert(_iu2, {'role': 'system', 'content': _scm.DETAILED_SCENE_BLOCK})
             if _st_blk:
                 messages.insert(_iu2, {'role': 'system', 'content': _st_blk})
         except Exception:
             _logger.debug('scene state inject failed user=%s', user_id, exc_info=True)
+    # V3.116.29: this turn's scene move and shock-arc step, right before his message (after the compact rebuild)
+    if _move_kind or _shock_stage:   # the shock arc never runs in a duo chat (registration skips it)
+        try:
+            from services import live_chat as _lc
+            _iu3 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+            if _move_kind:
+                messages.insert(_iu3, {'role': 'system', 'content': _lc.move_note(_move_kind, _move_dest, user_text)})
+            if _shock_stage:
+                messages.insert(_iu3, {'role': 'system', 'content': _lc.note(_shock_stage, _shock_fmt, hot=bool(_unc_on))})
+        except Exception:
+            _logger.debug('live chat notes failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -1908,6 +1955,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _mms.set_turn(_mms_mode, taboo=(novel_marital or '') in _taboo_st and _pr_asked, world=bool(_world_on))
         from services import deepseek_style as _dss
         _dss.set_voice(_voice_pick or _turn_vid)
+        # V3.116.29: the shock step, the 18+ confirmation (emotional мат in the flirt) and the user (move rotation)
+        _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt) if _shock_stage else (),
+                             adult=bool(_unc_on or _adult_ok(user_id)), user=user_id)
         if _is_admin(user_id):
             _mms.remember(user_id, messages, mode=_mms_mode, max_tokens=token_budget, stop=stops)
     except Exception:

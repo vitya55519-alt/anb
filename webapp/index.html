@@ -11897,17 +11897,33 @@ async function shopRender(reload) {
   else b += '<div class="cap-sub">' + esc(ru ? 'Фигура меняется аккуратно и одинаково на всех фото; бельё под одеждой не видно' : 'Her figure changes gently and the same on every photo') + '</div>';
   b += '<div class="wd2-grid">' + (SHOP_FIG.items || []).map(it => {
     const ask = SHOP_ASK === 'f:' + it.id;
-    let badge = it.owned ? '✓ ' + (ru ? 'в 🎒' : 'in 🎒') : (ask ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑');
+    // V3.116.29: underwear is bought once for every heroine; a course / clinic is used up on one heroine
+    const worn = it.kind === 'worn';
+    let badge = it.owned ? (worn ? (it.on_her ? '✓ ' + (ru ? 'надето' : 'worn') : '✓ ' + (ru ? 'в 🎒 · надеть ей' : 'in 🎒 · put on'))
+                                 : '✓ ' + (ru ? 'в 🎒 · применить' : 'in 🎒 · use'))
+      : (it.on_her && it.kind !== 'salon' && it.kind !== 'temp' ? '✓ ' + (ru ? 'уже у неё' : 'she has it')
+      : (ask ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑'));
     if (it.locked) badge = '🔒 ' + (ru ? 'с главы ' : 'from chapter ') + it.min_chapter;
-    else if (!it.owned && it.qty > 0) badge += ' · ' + (ru ? 'в 🎒: ' : 'in 🎒: ') + it.qty;
-    return '<button type="button" class="wd2-it' + (it.owned ? ' own' : ' shop') + (it.locked ? ' lock' : '') + (ask ? ' ask' : '') + '" data-fbuy="' + esc(it.id) + '"><b>' + esc(it.emoji + ' ' + it.name) + '</b><span class="fx">' + esc(it.fx + (it.note ? ' · ' + it.note : '')) + '</span><span>' + esc(badge) + '</span></button>';
+    else if (!it.owned && !it.on_her && it.qty > 0) badge += ' · ' + (ru ? 'в 🎒: ' : 'in 🎒: ') + it.qty;
+    const own = it.owned || (it.on_her && it.kind !== 'salon' && it.kind !== 'temp');
+    return '<button type="button" class="wd2-it' + (own ? ' own' : ' shop') + (it.locked ? ' lock' : '') + (ask ? ' ask' : '') + '" data-fbuy="' + esc(it.id) + '"><b>' + esc(it.emoji + ' ' + it.name) + '</b><span class="fx">' + esc(it.fx + (it.note ? ' · ' + it.note : '')) + '</span><span>' + esc(badge) + '</span></button>';
   }).join('') + '</div>' + note;
   body.innerHTML = b; wire();
   body.querySelectorAll('[data-fbuy]').forEach(x => x.onclick = async () => {
     const it = (SHOP_FIG.items || []).find(i => i.id === x.dataset.fbuy);
     if (!it) return;
     if (it.locked) { toast((ru ? 'Откроется с главы ' : 'Opens at chapter ') + it.min_chapter); return; }
-    if (it.owned) { toast(ru ? 'Уже в 🎒' : 'Already in 🎒'); return; }
+    if (it.owned) {   // V3.116.29: the one in the bag goes on / to THIS heroine right from the shop
+      const r = await apiPost('/webapp/api/body/use', { item_id: it.id });
+      if (r.status === 401) { toast(L.auth_short); return; }
+      if (!r.j.ok) { toast(INV_MSG[r.j.status] || L.reply_err); shopRender(true); return; }
+      invBadge();
+      if (r.j.say) { closeCapSheet(); sendChat(r.j.say); return; }
+      if (INV_MSG[r.j.status]) toast(INV_MSG[r.j.status]);
+      shopRender(true);
+      return;
+    }
+    if (it.on_her && it.kind !== 'salon' && it.kind !== 'temp') { toast(ru ? 'Это уже у неё — для другой героини купи в её чате' : 'She already has it'); return; }
     if (SHOP_ASK !== 'f:' + it.id) { SHOP_ASK = 'f:' + it.id; shopRender(); return; }
     SHOP_ASK = '';
     const { status, j } = await apiPost('/webapp/api/body/buy', { item_id: it.id });

@@ -237,15 +237,17 @@ def test_chat_turn_guards_the_husband():
 # ── «Без цензуры» swears (owner: «где маты, нецензурная брань?») ───────────
 
 def test_hot_mode_asks_for_russian_mat_and_dirty_words():
-    from services import deepseek_prompt as dsp, deepseek_style as ds
+    from services import deepseek_prompt as dsp, deepseek_style as ds, romance_bounds as rb
     mat = re.compile(r'бля|пизд|охуе|ебать|сука', re.I)
     assert 'МАТ ОБЯЗАТЕЛЕН' in ds.MODE_NOTE['hot'] and mat.search(ds.MODE_NOTE['hot'])
     assert 'МАТ И ГРЯЗНЫЕ СЛОВА' in dsp.RULES_HOT and 'член' in dsp.RULES_HOT
     for arch, modes in ds.EXAMPLES.items():
         assert any(mat.search(she) for _, she, _ in modes['hot']), arch      # every voice swears in bed
-        assert not any(mat.search(she) for _, she, _ in modes['romance']), arch   # «Романтика» stays clean
+        # V3.116.29 (owner: «мат на эмоциях», «анатомию секса»): «Романтика» swears only on emotion, no porn slang
+        assert not any(rb.crude_hit(she) for _, she, _ in modes['romance']), arch
+    assert sum(1 for modes in ds.EXAMPLES.values() for _, she, _ in modes['romance'] if mat.search(she)) >= 3
     assert 'без грубого мата' not in ds.MANNER['gentle'][1]['hot']
-    assert 'мат' not in ds.MODE_NOTE['romance'].lower().replace('грубой анатомии', '')
+    assert 'член' in ds.MODE_NOTE['romance'] and 'бля' in ds.MODE_NOTE['romance']
 
 
 # ── figure effects are visible (owner: «эффекта нет, что больше стали», «губы тоже») ──

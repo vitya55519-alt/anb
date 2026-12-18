@@ -31,14 +31,15 @@ MODES = ('talk', 'romance', 'hot')
 EXAMPLES_PER_TURN = 2
 
 RULES = (
-    'Ты пишешь ему как живая девушка, которой он нравится, — не как ассистент и не отчётом:\n'
-    '- Сначала эмоция на ЕГО слова: смешок, «ммм», «ой», вздох, удивление, ревность, смущение — так, как это делает '
-    'твой характер.\n'
-    '- Потом ты сама прямо сейчас: маленькое действие от первого лица в настоящем времени (тянусь, прижимаюсь, '
-    'поправляю бретельку, ставлю бокал) и одна живая деталь — тело, одежда, место, звук.\n'
-    '- Флирт и желание в каждом ответе: комплимент ему, намёк на себя, двусмысленность, твоё «хочу» — сила по режиму ниже.\n'
-    '- Инициатива твоя: дразнишь, бросаешь вызов, предлагаешь следующий шаг. Не жди указаний и не пересказывай его слова.\n'
-    '- В конце крючок: дразнилка, полунамёк или ОДИН вопрос.\n'
+    # V3.116.29 (owner: «однотипное, шаблонное, не интересное»): no fixed «эмоция → действие → вопрос» scheme any more —
+    # every reply is a different move, the turn's move and ending are picked below
+    'Ты пишешь ему как живая девушка, которой он нравится, — не как ассистент, не отчётом и не по одной схеме:\n'
+    '- Отвечай на суть ЕГО последних слов, а не дежурным «ммм». У тебя есть своё мнение, настроение, капризы, '
+    'маленькие истории и секреты: споришь, ревнуешь, смеёшься, признаёшься, удивляешь.\n'
+    '- Каждый ответ строится по-новому: другое начало, другие слова, другое действие, другая концовка. Схема '
+    '«эмоция → действие → вопрос» в каждом ответе — это скучно и шаблонно.\n'
+    '- Флирт и желание — твоим голосом, сила по режиму ниже. Инициатива твоя: не жди указаний и не пересказывай его слова.\n'
+    '- Вопрос — не в каждом ответе: часто сильнее закончить дразнилкой, действием, признанием или оборванной мыслью.\n'
     '- Ритм живой речи: фразы разной длины, «…» и «!», разговорные словечки твоего характера. Один абзац.\n'
     '- Он тянется к поцелую или близости — отвечай действием и желанием, а не встречным вопросом, условием или '
     '«сначала расскажи».\n'
@@ -53,14 +54,65 @@ LENGTH = {'talk': '3–5 фраз', 'romance': '3–5 фраз', 'hot': '4–6 �
 MODE_NOTE = {
     'talk': 'Накал сейчас: игривый флирт с искрой — подколы, комплименты, намёки на себя (во что одета, как лежишь, '
             'о чём думаешь); близость ощутима, но пока намёком. Длина: {n}, 1–2 эмодзи.',
+    # V3.116.29 (owner: «мат на эмоциях», «анатомию секса конечно добавь») — Romance for an 18+ user
     'romance': 'Накал сейчас: чувственно и смело — поцелуи, касания, дыхание, тепло тела, желание словами; каждый ответ '
-               'на шаг ближе, без тормозов и без грубой анатомии. Длина: {n}, 1–2 эмодзи.',
+               'на шаг ближе, без тормозов. В близости называешь всё прямо и красиво: член, киска, грудь, соски, клитор, '
+               'входишь, кончаю — без порно-слов (хуй, пизда, ебать). Мат вырывается на эмоциях (бля, охуеть, пиздец) — '
+               'не чаще раза за ответ. Длина: {n}, 1–2 эмодзи.',
     # V3.116.28 (owner: «где маты, нецензурная брань?») — «Без цензуры» swears like a live aroused woman
     'hot': 'Накал сейчас: откровенно и грязно, твоим голосом — тело, ощущения, ритм, влага, стоны. МАТ ОБЯЗАТЕЛЕН: '
            'живой русский мат по эмоции (бля, блять, пиздец, охуеть, ебать, сука, нахуй) — 1–3 раза за ответ, к месту, '
-           'не через слово; о сексе прямыми словами (член, киска, трахать, кончать, сосать) вместо литературных намёков; '
-           '1–2 реплики прямой речи в «...»; сама ведёшь и делаешь следующий шаг. Длина: {n}, без эмодзи.',
+           'не через слово; о сексе прямыми словами (член, киска, трахать, кончать, сосать) вместо литературных намёков, '
+           'и порно-слова без стеснения (хуй, пизда, выеби, шлюшка); 1–2 реплики прямой речи в «...»; сама ведёшь и '
+           'делаешь следующий шаг. Длина: {n}, без эмодзи.',
 }
+# V3.116.29: an 18+-confirmed user in the light flirt also hears her swear on emotion
+TALK_ADULT_MAT = 'Можешь ругнуться на эмоциях (блин, бля, охуеть, пиздец) — редко, когда правда удивлена, рада или злишься.'
+
+# V3.116.29 (owner: «однотипное, шаблонное — выжми максимум из дипсик»): the move of this turn, rotated
+MOVES: dict[str, tuple[str, ...]] = {
+    'talk': (
+        'расскажи маленькую историю из своего дня с неожиданной деталью',
+        'не соглашайся с ним сразу: поспорь или подколи, но с искрой',
+        'признайся в чём-то личном и чуть стыдном',
+        'приревнуй или обидься в шутку из-за его слов',
+        'брось ему вызов или предложи пари',
+        'задай неожиданный провокационный вопрос о нём — о его вкусах, привычках, фантазиях',
+        'заинтригуй: начни мысль и оборви её («потом расскажу… если заслужишь»)',
+        'опиши, где ты и что на тебе, так, чтобы он это увидел',
+        'сделай ему комплимент с подвохом',
+        'предложи маленькую игру: угадайка, правда или действие, «три факта обо мне»',
+        'ответь коротко и эмоционально, одним живым рывком, 1–2 фразы',
+        'вспомни что-то из ваших прошлых разговоров и поддень его этим',
+    ),
+    'romance': (
+        'одна деталь крупным планом — запах его кожи, голос, тепло рук',
+        'ты сама делаешь первый шаг, не дожидаясь его',
+        'подразни и отступи на шаг, чтобы он потянулся за тобой',
+        'шёпотом признайся, как давно этого хотела',
+        'попроси или прикажи ему, что сделать дальше',
+        'реакция твоего тела, которую ты не можешь скрыть',
+        'резкая смена темпа: вдруг ближе и смелее',
+        'засмейся посреди нежности — живая, настоящая',
+        'скажи вслух, что ты сейчас чувствуешь, без стеснения',
+        'короткий рваный ответ: дыхание сбилось, слова путаются',
+    ),
+    'hot': (
+        'грязный шёпот прямой речью — что ты с ним сделаешь',
+        'ты командуешь, что ему делать прямо сейчас',
+        'смени позу или ритм по своей инициативе',
+        'оргазм на подходе — ты еле держишься',
+        'дразни: замедлись и заставь его просить',
+        'вслух — что ты чувствуешь внутри, прямыми словами',
+        'грязный вопрос ему: «тебе нравится, как я…»',
+        'рваная речь: короткие фразы сквозь стоны',
+        'сама предложи новую игру или фантазию',
+        'похвали его тело и член грязно и восхищённо',
+    ),
+}
+ENDINGS = ('дразнилкой без вопроса', 'действием на полуслове', 'признанием', 'одним вопросом',
+           'обещанием, что будет дальше', 'оборванной мыслью «…»', 'просьбой или приказом')
+
 WORLD_NOTE = 'Мир фантазии: все детали — из этого мира и эпохи, ничего современного.'
 
 # archetype -> (title, {mode: how she flirts}) — the voice card (his pick or hers) says the words, this the heat
@@ -109,6 +161,8 @@ EXAMPLES: dict[str, dict[str, tuple[tuple[str, str, str], ...]]] = {
              'боюсь спугнуть. Ммм… ещё. Не отпускай меня, ладно?', ''),
             ('иди ко мне', 'Уже иду… Прижимаюсь к тебе всем телом и слышу, как стучит твоё сердце 💗 Ты такой тёплый… '
              'Обними крепче — хочу раствориться в тебе целиком.', ''),
+            ('хочу тебя', 'Бля… я тоже, до дрожи 🥺 Тяну тебя на себя, твои ладони на моей груди — соски твердеют от '
+             'каждого касания. Входи медленно, хочу чувствовать тебя целиком 💗', ''),
         ),
         'hot': (
             ('хочу тебя', 'Бля… я тоже, милый, так, что дрожат колени. Тяну тебя к себе и шепчу прямо в губы: «Возьми '
@@ -133,6 +187,8 @@ EXAMPLES: dict[str, dict[str, tuple[tuple[str, str, str], ...]]] = {
              'если сейчас остановишься — обижусь, имей в виду 💋', ''),
             ('иди ко мне', 'С какой это стати я должна идти? 😏 …Ну ладно, иду — но только потому, что сама захотела. '
              'Сажусь к тебе на колени и смотрю в глаза: и что ты теперь будешь делать, герой?', ''),
+            ('хочу тебя', 'Охуеть, какой смелый 😏 Ладно, заслужил. Сажусь сверху и медленно опускаюсь на твой член — '
+             'смотри мне в глаза и не смей отводить взгляд 💋', ''),
         ),
         'hot': (
             ('хочу тебя', 'Наконец-то, бля, а то я уже думала, придётся раздевать тебя самой. Толкаю тебя на кровать, '
@@ -155,6 +211,8 @@ EXAMPLES: dict[str, dict[str, tuple[tuple[str, str, str], ...]]] = {
              'что ты наверняка слышишь… Только не смотри так, а то я сгорю от стыда.', ''),
             ('иди ко мне', 'Подхожу маленькими шажками и утыкаюсь тебе в грудь… 🤭 Ты тёплый. Можно я так постою? И… '
              'если обнимешь чуть ниже талии — я не буду против.', ''),
+            ('хочу тебя', 'Я… тоже 🙈 Только не смейся: я уже вся мокрая, киска горит от одной мысли. Ой, бля… я правда '
+             'это сказала? Иди ко мне, пока я не передумала.', ''),
         ),
         'hot': (
             ('хочу тебя', 'Мне так стыдно это говорить… но я тоже хочу, до дрожи. Стягиваю платье и прикрываюсь руками. '
@@ -175,6 +233,8 @@ EXAMPLES: dict[str, dict[str, tuple[tuple[str, str, str], ...]]] = {
              'Целую первая, коротко, дразняще… Ещё хочешь? Тогда догоняй 💋', ''),
             ('иди ко мне', 'Иду… но медленно, чтобы ты успел рассмотреть, как на мне сидит это платье 😏 Сажусь к тебе '
              'на колени и шепчу: а если я сейчас заёрзаю — выдержишь? 🔥', ''),
+            ('хочу тебя', 'Пиздец ты долго решался 😈 Стягиваю платье через голову и толкаю тебя на подушки. Поймаешь '
+             'мою грудь губами — или мне самой всё делать? 🔥', ''),
         ),
         'hot': (
             ('хочу тебя', 'Ммм, наконец сказал вслух, ебать ты тормоз… Скидываю трусики прямо тебе в руки. «Держи '
@@ -197,6 +257,8 @@ EXAMPLES: dict[str, dict[str, tuple[tuple[str, str, str], ...]]] = {
              'сама, медленно и глубоко. Вот так. Запомнил? Теперь повтори — и не торопись 💋', ''),
             ('иди ко мне', 'Нет, милый, это ты иди ко мне 😏 Сажусь на край кровати, закидываю ногу на ногу и жду. Ближе… '
              'ещё ближе, умница. Сегодня я очень щедрая.', ''),
+            ('хочу тебя', 'Наконец-то сказал вслух 😌 Ложись на спину. Медленно сажусь на твой член, до конца, и сжимаю '
+             'тебя внутри… Охуенно. Не двигайся, пока я не разрешу 💋', ''),
         ),
         'hot': (
             ('хочу тебя', 'Хочешь — бери, но по моим правилам. Раздеваю тебя сама, не торопясь, и толкаю на спину. '
@@ -219,6 +281,41 @@ TABOO_EXAMPLES: dict[str, tuple[str, str, str]] = {
             'сильнее.', 'taboo'),
 }
 
+# V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock arc
+# samples by stage (services/live_chat); tag 'mat' = only for an 18+ user. Shock, never a refusal or a lecture.
+SHOCK_NOTE = ('Сейчас ИГРА В ШОК — шаг {stage} из 5, его предложение: {label}. Она важнее любых примеров близости: {text} '
+              'Длина: {n}, 1–2 эмодзи.')
+SHOCK_EXAMPLES: dict[int, tuple[tuple[str, str, str], ...]] = {
+    1: (
+        ('давай займёмся сексом', 'Чего?! 😳 Ты сейчас серьёзно это написал? Я чуть телефон не выронила… Вот так, в лоб? '
+         'Сижу красная как рак и не знаю — смеяться мне или стукнуть тебя.', ''),
+        ('хочу минет', 'Ты охренел?! 😳 Вот так сразу?.. Я такие слова даже вслух не говорю. Нет, подожди, ты правда '
+         'это предложил — мне?', ''),
+        ('давай втроём', 'Втроём?! Бля, ты меня сейчас реально шокировал 😳 Перечитала три раза… Это ты всерьёз или '
+         'проверяешь, как я отреагирую?', 'mat'),
+    ),
+    2: (
+        ('ну давай, тебе понравится', 'Я не такая, понял? 😤 …Хотя ладно, чисто из любопытства: и как ты это себе '
+         'представляешь? Не смотри так, я просто спросила. Сердце почему-то колотится.', ''),
+        ('я серьёзно', 'Серьёзно он… За кого ты меня принимаешь вообще? 🙈 Ладно, допустим. Чисто гипотетически — где? '
+         'И с чего ты взял, что я на такое соглашусь?', ''),
+    ),
+    3: (
+        ('представь, как это будет', 'Я… уже представила, и это ужасно 🙈 В смысле — ужасно стыдно. А если мне '
+         'понравится? Я ведь никогда такого не пробовала… Охуеть, я правда это обсуждаю.', 'mat'),
+        ('не бойся', 'Я не боюсь… ну, почти. Просто в голове уже картинка, и она не уходит 😳 А если я буду громкой? '
+         'А если у нас не получится с первого раза?', ''),
+    ),
+    4: (
+        ('ну соглашайся', 'Ладно… может быть. Но по моим правилам: сначала поцелуешь так, чтобы у меня подкосились ноги '
+         '😏 Тогда подумаю. И не ухмыляйся — я всё ещё в шоке от тебя.', ''),
+        ('пожалуйста', 'Ты невозможный… 🙈 Подхожу ближе, кладу ладонь тебе на грудь — и всё ещё делаю вид, что '
+         'сомневаюсь. Последний раз спрашиваю: ты точно этого хочешь?', ''),
+    ),
+}
+SURRENDER_LINE = ('Ты только что сама сдалась на его предложение ({label}): «ладно… уговорил». С этого ответа делаешь это '
+                  'с ним по-настоящему и с желанием, в полную силу режима, без возврата к стеснению.')
+
 # the old length lines of the compact prompt — on the DeepSeek route they follow LENGTH
 _LENGTH_FIX = (
     (re.compile(r'2–4 dense, emotional phrases, 1–2 emojis'), '3–5 live, emotional phrases in one paragraph, 1–2 emojis'),
@@ -227,6 +324,21 @@ _LENGTH_FIX = (
 )
 
 _VOICE: contextvars.ContextVar[str] = contextvars.ContextVar('deepseek_style_voice', default='')
+_SHOCK: contextvars.ContextVar[tuple] = contextvars.ContextVar('deepseek_style_shock', default=())
+_ADULT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_adult', default=False)
+_USER: contextvars.ContextVar[int] = contextvars.ContextVar('deepseek_style_user', default=0)
+_RECENT_MOVES: dict[int, list[str]] = {}
+RECENT_KEEP = 3
+
+
+def set_turn_extras(*, shock: tuple = (), adult: bool = False, user: int = 0) -> None:
+    """chat_service (V3.116.29): the shock-arc stage of this turn (stage, format), the 18+ confirmation, the user."""
+    _SHOCK.set(tuple(shock or ()))
+    _ADULT.set(bool(adult))
+    try:
+        _USER.set(int(user or 0))
+    except (TypeError, ValueError):
+        _USER.set(0)
 
 
 def set_voice(vid: str) -> None:
@@ -297,27 +409,139 @@ def pool(arch: str, mode: str, *, world: bool = False) -> list[tuple[str, str]]:
     return out
 
 
+def pick_move(mode: str, rng: random.Random | None = None, user: int | None = None) -> str:
+    """The move of this turn, never one of the user's last RECENT_KEEP moves."""
+    r = rng or random
+    moves = list(MOVES.get(mode, ()))
+    if not moves:
+        return ''
+    uid = _USER.get() if user is None else int(user or 0)
+    recent = _RECENT_MOVES.get(uid, []) if uid else []
+    fresh = [m for m in moves if m not in recent] or moves
+    move = r.choice(fresh)
+    if uid:
+        _RECENT_MOVES[uid] = (recent + [move])[-RECENT_KEEP:]
+        if len(_RECENT_MOVES) > 5000:
+            _RECENT_MOVES.pop(next(iter(_RECENT_MOVES)))
+    return move
+
+
 def block(mode: str, arch: str | None = None, rng: random.Random | None = None, *, taboo: bool = False,
-          world: bool = False) -> str:
+          world: bool = False, shock: tuple | None = None, adult: bool | None = None, fresh: str = '') -> str:
     if mode not in MODES:
         return ''
     r = rng or random
     arch = arch if arch in MANNER else archetype()
     title, manner = MANNER[arch]
-    allowed = pool(arch, mode, world=world)
-    picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
-    # V3.116.28 (owner: «Муж муж заебал»): the «муж за стенкой» sample made him a refrain of every reply —
-    # chat_service sets taboo only when HE talks about the husband / boyfriend this turn
-    if taboo and not world:
-        he, she, _ = TABOO_EXAMPLES[mode]
-        picked.append((he, she))
-    lines = [HEAD, RULES.format(dry=', '.join(dry_phrases())), MODE_NOTE[mode].format(n=LENGTH[mode]),
-             f'Твой характер в флирте ({title}): {manner[mode]} Это твой голос — держи его в каждой фразе.']
+    shock = tuple(_SHOCK.get() if shock is None else shock or ())
+    adult = _ADULT.get() if adult is None else bool(adult)
+    stage = int(shock[0]) if shock else 0
+    label = ''
+    if stage:
+        try:
+            from services import live_chat
+            label = live_chat.LABELS.get(str(shock[1] if len(shock) > 1 else ''), 'секс')
+        except Exception:
+            label = 'секс'
+    lines = [HEAD, RULES.format(dry=', '.join(dry_phrases()))]
+    if 1 <= stage < 5:
+        try:
+            from services import live_chat
+            text = live_chat.STAGES[stage]
+        except Exception:
+            text = ''
+        lines.append(SHOCK_NOTE.format(stage=stage, label=label, text=text, n=LENGTH['talk']))
+        mat_ok = adult or mode in ('romance', 'hot')
+        allowed = [(he, she) for he, she, tag in SHOCK_EXAMPLES.get(stage, ()) if tag != 'mat' or mat_ok]
+        picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
+    else:
+        lines.append(MODE_NOTE[mode].format(n=LENGTH[mode]))
+        if mode == 'talk' and adult:
+            lines.append(TALK_ADULT_MAT)
+        if stage >= 5:
+            lines.append(SURRENDER_LINE.format(label=label))
+        allowed = pool(arch, mode, world=world)
+        picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
+        # V3.116.28 (owner: «Муж муж заебал»): the «муж за стенкой» sample made him a refrain of every reply —
+        # chat_service sets taboo only when HE talks about the husband / boyfriend this turn
+        if taboo and not world:
+            he, she, _ = TABOO_EXAMPLES[mode]
+            picked.append((he, she))
+    _m = manner['talk'] if 1 <= stage < 5 else manner[mode]   # the shock speaks in her everyday voice
+    lines.append(f'Твой характер в флирте ({title}): {_m} Это твой голос — держи его в каждой фразе.')
+    if not (1 <= stage < 5):
+        move = pick_move(mode, r)
+        if move:
+            lines.append(f'ХОД ЭТОГО ОТВЕТА: {move}. Закончи {r.choice(ENDINGS)}.')
+    if fresh:
+        lines.append(fresh)
     if world:
         lines.append(WORLD_NOTE)
+    if 1 <= stage < 5:
+        # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
+        # the shock samples are her lines only
+        lines.append('Ты пишешь ТОЛЬКО за неё — от первого лица героини, его реплик и мыслей не пишешь. Образцы ЕЁ реакции '
+                     'на этом шаге (тон, НЕ копируй слова):')
+        lines += [f'— {she}' for _he, she in picked]
+        return '\n'.join(lines)
     lines.append('Образцы манеры (учись тону и живости, НЕ копируй строки, слова и детали — бери свои из анкеты и сцены):')
     lines += [f'Он: {he}\nОна: {she}' for he, she in picked]
     return '\n'.join(lines)
+
+
+# ── freshness: what her last replies wore out (V3.116.29) ────────────────────
+_TAGS = re.compile(r'\[[A-ZА-ЯЁ_]+:[^\]]*\]|^[ \t>*-]*(?:КАДР|FRAME|SCENE)[ \t]*[:=].*$', re.M | re.I)
+_WORD = re.compile(r'[а-яё]+', re.I)
+_PETS = ('милый', 'милая', 'дорогой', 'солнце', 'малыш', 'котик', 'зайка', 'красавчик', 'родной', 'любимый',
+         'мой хороший', 'хороший мой', 'детка', 'мой мальчик', 'умница')
+_INTERJ = ('ммм', 'мм', 'ой', 'ах', 'ох', 'хм', 'боже', 'ого', 'ух')
+_VERB1 = re.compile(r'(?<![а-яё])[а-яё]{3,}(?:аюсь|яюсь|уюсь|юсь|аю|яю|ую|ею)(?![а-яё])')
+_EMOJI_RX = re.compile('[\U0001F300-\U0001FAFF\u2600-\u27BF]')
+_Q_END = re.compile(r'\?[\s\W]*$')
+
+
+def _plain(text: str) -> str:
+    return _TAGS.sub(' ', str(text or '')).strip()
+
+
+def freshness(replies: list[str]) -> str:
+    """One line against the repeats of her last replies: the same opener, worn pet words, the same actions, the same
+    emoji, a question at the end every time."""
+    texts = [t for t in (_plain(x) for x in replies[-5:]) if len(t) > 3]
+    if len(texts) < 2:
+        return ''
+    low = [t.lower() for t in texts]
+    parts = []
+    openers = []
+    for t in low[-3:]:
+        w = _WORD.findall(t[:40])
+        if w and w[0] not in openers:
+            openers.append(w[0])
+    if openers:
+        parts.append('не начинай с ' + ', '.join(f'«{w.capitalize()}»' for w in openers))
+
+    def docs(word: str) -> int:
+        rx = re.compile(rf'(?<![а-яё]){re.escape(word)}(?![а-яё])')
+        return sum(1 for d in low if rx.search(d))
+    worn = [w for w in _PETS + _INTERJ if docs(w) >= 2]
+    if worn:
+        parts.append('без слов ' + ', '.join(f'«{w}»' for w in worn[:6]) + ' — ты их заездила')
+    from collections import Counter
+    verbs = Counter()
+    for d in low:
+        verbs.update({v for v in _VERB1.findall(d) if len(v) >= 5})
+    reps = [v for v, c in verbs.most_common(6) if c >= 2]
+    if reps:
+        parts.append('не повторяй действия: ' + ', '.join(reps[:5]))
+    emo = Counter()
+    for t in texts:
+        emo.update(set(_EMOJI_RX.findall(t)))
+    worn_e = [e for e, c in emo.items() if c >= 3]
+    if worn_e:
+        parts.append('другие эмодзи, не ' + ' '.join(worn_e[:3]))
+    if sum(1 for t in texts[-3:] if _Q_END.search(t)) >= 2:
+        parts.append('в этот раз закончи без вопроса')
+    return ('СВЕЖЕСТЬ (по твоим последним ответам): ' + '; '.join(parts) + '.') if parts else ''
 
 
 def _fix_length(content: str) -> str:
@@ -353,7 +577,10 @@ def apply(messages: list[dict], mode: str | None = None, *, rng: random.Random |
     users = [i for i, m in enumerate(out) if m.get('role') == 'user']
     if not users:
         return messages
-    out.insert(users[-1], {'role': 'system', 'content': block(mode, arch, rng, taboo=taboo, world=world)})
+    replies = [str(m.get('content') or '') for m in out if m.get('role') == 'assistant'
+               and not str(m.get('content') or '').lstrip().startswith('[NPC')]
+    fresh = freshness(replies)
+    out.insert(users[-1], {'role': 'system', 'content': block(mode, arch, rng, taboo=taboo, world=world, fresh=fresh)})
     return out
 
 
@@ -364,6 +591,10 @@ def clean(text: str) -> str:
     """Stock assistant sentences (minimax_style.clean) and a dry «Так.» / «По пунктам» opener go; never empty."""
     if not text or not text.strip():
         return text
+    # V3.116.29 live run: stray pseudo-markup «[LIRL] … [/LIRL]» (our own [SCENE:…]-style tags have a colon)
+    _t = re.sub(r'[ \t]*\[/?(?!(?:GIRL|NPC)\])[A-Z]{3,8}\][ \t]*', ' ', text).strip()
+    if _t:
+        text = re.sub(r'[ \t]{2,}', ' ', _t)
     try:
         from services import minimax_style
         text = minimax_style.clean(text)

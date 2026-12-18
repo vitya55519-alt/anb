@@ -199,10 +199,15 @@ def strip_outer_quotes(text: str) -> str:
 _LEAD = re.compile(r'^([\s«"„“—–-]*)([a-zа-яё])')
 
 
+# V3.116.29 (owner screenshot «кусая губу., Входи уже»): a comma glued after the sentence end
+_DOT_COMMA = re.compile(r'(?<![.…])([.!?])[ \t]*,(?=\s)')
+
+
 def finish_bubble(text: str) -> str:
     t = (text or '').strip()
     if not t:
         return t
+    t = _DOT_COMMA.sub(r'\1', t)
     t = _LEAD.sub(lambda m: m.group(1) + m.group(2).upper(), t, count=1)
     if t.count('«') > t.count('»'):
         t = t + '»'

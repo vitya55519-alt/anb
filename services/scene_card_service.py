@@ -109,6 +109,24 @@ def remember(telegram_id: int, character_id: str, line: str) -> None:
                 telegram_id, character_id, card.get('place', '-'), card.get('near'))
 
 
+def forget(telegram_id: int, character_id: str) -> None:
+    """V3.116.29: he moved the scene («поехали в библиотеку») — the old frame card (room, wardrobe) is not the place now."""
+    states = dict(_store.get(int(telegram_id)) or {})
+    if states.pop(str(character_id), None) is not None:
+        _store[int(telegram_id)] = states
+        logger.info('scene card forgotten user=%s girl=%s', telegram_id, character_id)
+
+
+def current_at(telegram_id: int, character_id: str) -> float:
+    """V3.116.29: when the live card was written (unix seconds, 0 = none or expired)."""
+    got = (_store.get(int(telegram_id)) or {}).get(str(character_id))
+    try:
+        at = float((got or {}).get('at') or 0) if isinstance(got, dict) else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+    return at if at and (time.time() - at) < TTL_SECONDS else 0.0
+
+
 def current(telegram_id: int, character_id: str) -> dict:
     got = (_store.get(int(telegram_id)) or {}).get(str(character_id))
     if not isinstance(got, dict):

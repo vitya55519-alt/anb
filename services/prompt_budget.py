@@ -182,5 +182,14 @@ def log_breakdown(messages: list[dict], purpose: str = 'dialogue') -> None:
         _logger.info('[PROMPT_BREAKDOWN] purpose=%s system_tokens=%d memory_tokens=%d history_tokens=%d '
                      'total_tokens=%d messages=%d (est %.1f chars/token)', purpose, b['system_tokens'],
                      b['memory_tokens'], b['history_tokens'], b['total_tokens'], b['messages'], CHARS_PER_TOKEN)
+        # V3.116.29: which system parts make the prompt big (prod ~42k chars vs ~10k in the local harness)
+        if b['system_tokens'] * CHARS_PER_TOKEN > 12000:
+            parts = [f"{len(str(m.get('content') or ''))}:{' '.join(str(m.get('content') or '').split())[:24]}"
+                     for m in messages if m.get('role') == 'system' and len(str(m.get('content') or '')) > 1500]
+            _logger.info('[PROMPT_PARTS] purpose=%s %s', purpose, ' | '.join(parts)[:900])
+            big = max((str(m.get('content') or '') for m in messages if m.get('role') == 'system'), key=len, default='')
+            paras = sorted(big.split('\n\n'), key=len, reverse=True)[:6]
+            _logger.info('[PROMPT_PARTS] biggest system message paragraphs: %s',
+                         ' | '.join(f"{len(p)}:{' '.join(p.split())[:30]}" for p in paras)[:900])
     except Exception:
         pass
