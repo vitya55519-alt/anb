@@ -94,7 +94,7 @@ def test_seedream_payload_gets_seed(monkeypatch):
 
 def test_cache_and_pool_bypassed_for_live_scene():
     assert 'cached = None if (series or _live_scene) else cache_get(prompt, character_id)' in MAIN
-    assert '_live_scene or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(' in MAIN
+    assert '_live_scene or _hair_on or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(' in MAIN
     assert "or guest_id or _scp_pt.active()) else await asyncio.to_thread(" in MAIN
     assert not _run_in_ctx(scene_photo.active)
     assert _run_in_ctx(lambda: (scene_photo.start(), scene_photo.active())[1])

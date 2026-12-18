@@ -61,9 +61,11 @@ def _set_paid(sessions, n):
 # ── catalog ───────────────────────────────────────────────────────────────
 
 def test_catalog_has_180_unique_items_20_per_group():
-    assert len(WC.WARDROBE_CATALOG) == 180
+    # V3.116.33: +25 per base / lingerie / shop group (data.wardrobe_more)
+    assert len(WC.WARDROBE_CATALOG) == 255
     groups = Counter(i['id'].rsplit('_', 1)[0] for i in WC.WARDROBE_CATALOG.values())
-    assert groups == {g: 20 for g in ('base', 'lingerie', 'shop', 'med', 'nw', 'cyber', 'sci', 'vamp', 'asia')}
+    assert groups == {**{g: 45 for g in ('base', 'lingerie', 'shop')},
+                      **{g: 20 for g in ('med', 'nw', 'cyber', 'sci', 'vamp', 'asia')}}
     for it in WC.WARDROBE_CATALOG.values():
         assert set(it) >= {'id', 'category', 'world_id', 'button_label', 'price_peaches', 'paid_only',
                            'modest_sensual', 'prompt_en'}
@@ -196,7 +198,7 @@ def test_set_location_hook_opens_the_shore(env, monkeypatch):
 # ── scenes ────────────────────────────────────────────────────────────────
 
 def test_twenty_scenes_with_all_fields_and_map_ids_exist():
-    assert len(SO.SCENE_PHOTO_OUTFITS) == 20
+    assert len(SO.SCENE_PHOTO_OUTFITS) == 46   # V3.116.33: +26 scenes (data.scene_outfits_more)
     for sid, sc in SO.SCENE_PHOTO_OUTFITS.items():
         assert sc['scene_id'] == sid and sc['archetype'] in SO.ARCHETYPES
         for k in ('button_label', 'outfit_name_ru', 'outfit_prompt_en', 'outfit_prompt_spicy_en', 'scene_bg_en'):
@@ -248,7 +250,7 @@ def test_compose_world_is_modest_historical_and_hides_modern_scenes(env):
         assert W.compose(TG, CID, sid, world=world) == {'error': 'bad_scene'}
     assert W.compose(TG, CID, 'home_sofa', world={'world_id': 'pirates'}) == {'error': 'world_unsupported'}
     view = W.scenes_view(TG, CID, world)
-    assert view['supported'] and len(view['scenes']) == 20 - len(SO.MODERN_ONLY_SCENES)
+    assert view['supported'] and len(view['scenes']) == len(SO.SCENE_PHOTO_OUTFITS) - len(SO.MODERN_ONLY_SCENES)
     assert not W.scenes_view(TG, CID, {'world_id': 'zombie'})['supported']
 
 
@@ -314,7 +316,7 @@ def test_wardrobe_view_tabs(env):
     assert [t['key'] for t in v['tabs']] == ['base', 'lingerie', 'shop', 'world']
     assert [t['title'] for t in v['tabs']] == ['Одежда', 'Бельё', 'Магазин 💎', 'Наряды мира']
     shop = v['tabs'][2]['items']
-    assert len(shop) == 20 and all(i['note'].startswith('💎 ') and not i['unlocked'] for i in shop)
+    assert len(shop) == 45 and all(i['note'].startswith('💎 ') and not i['unlocked'] for i in shop)
     assert v['tabs'][3]['items'] == [] and v['tabs'][3]['hint']
     nw = W.wardrobe_view(TG, CID, {'world_id': 'new_world_colonies', 'location_key': 'havana_tavern',
                                     'msg_count': 0})

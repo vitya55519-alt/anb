@@ -47,7 +47,7 @@ _ROWS = (
      'bare smooth shoulders and collarbones emerging gracefully from thick fluffy white bath foam, hair pinned in messy bun, dewy glowing skin',
      'completely nude submerged to upper chest inside thick glistening soap foam, flushed warm chest and parted wet lips, glistening droplets',
      'freestanding white bathtub filled with dense white foam bubbles, flickering scented candles on marble rim, warm steamy amber light'),
-    ('mirror_selfie', 'casual_indoor', '🪞 Селфи в зеркале', False, False, 'Кроп-топ и леггинсы',
+    ('mirror_selfie', 'casual_indoor', '🪞 У зеркала', False, False, 'Кроп-топ и леггинсы',
      'fitted matte-black ribbed square-neck crop top showing slim waist, high-waisted sculpted dark charcoal leggings',
      'tiny sheer black mesh crop top over a black lace bralette, showing her slim waist, glossy skin-tight black leggings '
      'slung low on the hips, tousled hair',
@@ -190,6 +190,12 @@ LEVEL_LOOKS: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
                         ('Кружево, пояс и чулки', 'sheer black lace balconette bra, matching lace garter belt and sheer '
                          'lace-top thigh-high stockings, dim candlelight')),
 }
+# V3.116.33 (owner: «локаций для фото больше»): +26 scenes live in data.scene_outfits_more
+from data import scene_outfits_more as _more  # noqa: E402
+
+_ROWS = _ROWS + _more.ROWS_MORE
+LEVEL_LOOKS.update(_more.LEVEL_LOOKS_MORE)
+
 # the level where the next look opens: step -> level (romance), 18+ -> the 18+ look from level 3
 STEP_LEVEL = {1: 1, 2: 3, 3: 6, 4: 3}
 
@@ -241,7 +247,7 @@ SCENE_PHOTO_OUTFITS: dict[str, dict] = {
 
 # Scenes that make no sense inside a historical / fantasy world: they are
 # hidden from the photo sheet while a world is active.
-MODERN_ONLY_SCENES = frozenset({'car_night', 'office_desk', 'gym_workout', 'night_club', 'mirror_selfie'})
+MODERN_ONLY_SCENES = frozenset({'car_night', 'office_desk', 'gym_workout', 'night_club', 'mirror_selfie'}) | _more.MODERN_ONLY_MORE
 
 WORLD_SCENE_OUTFIT_MAP: dict[str, dict[str, str]] = {
     'medieval': {

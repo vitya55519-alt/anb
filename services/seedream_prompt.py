@@ -196,7 +196,8 @@ def finalize(prompt: str) -> str:
             _spec = _pb.BUILDER_CTX.get()
             if _spec and 'PHOTO BUILDER' not in t and 'PHOTO SCENE (' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(
-                    TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT') + (('HAIRSTYLE:',) if _spec.get('hair') else ())))
+                    TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT')
+                    + (('HAIRSTYLE:', 'HAIRCUT:', 'HAIR STYLING:') if _spec.get('hair') else ())))
                 # V3.116.31: a short haircut (каре, пикси…) — her «very long hair» identity words leave the body
                 _short_cut = _pb.is_short_cut(_spec.get('hair'))
                 if _short_cut:
@@ -225,6 +226,17 @@ def finalize(prompt: str) -> str:
             if _look and 'LOOK (overrides' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(('WARDROBE:', 'UNDER-CLOTHING REALISM:')))
                 t = t.rstrip() + '\nLOOK (overrides earlier outfit and place): ' + _look + '.'
+        except Exception:
+            pass
+        try:
+            # V3.116.33: «💇 Причёска» (24 h) picked a short haircut on an ordinary / 18+ / world frame — her «very long
+            # hair» identity words leave the body like on a builder frame (never on a duo: the guest keeps her hair)
+            from services import photo_builder as _pbc
+            _cut = re.search(r'^HAIRCUT: (.+?)\. This new haircut overrides', t, re.M)
+            if (_cut and _pbc.is_short_cut(_cut.group(1)) and _pbc.SHORT_CUT_NEGATIVE not in extra_neg
+                    and 'TWO WOMEN' not in t):
+                t = '\n'.join(l if l.startswith('HAIRCUT:') else _pbc.scrub_long_hair(l) for l in t.split('\n'))
+                extra_neg = (extra_neg + ', ' if extra_neg else '') + _pbc.SHORT_CUT_NEGATIVE
         except Exception:
             pass
         try:

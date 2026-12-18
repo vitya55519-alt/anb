@@ -1891,9 +1891,9 @@ def real_skin_lock(character_id: str | None) -> str:
 
 
 QUALITY_BLOCK = (
-    'Photorealistic smartphone/lifestyle photography, authentic candid amateur photo feel, realistic skin texture with natural pores and micro-imperfections, '
+    'Photorealistic lifestyle photography from a camera on a tripod a couple of metres away, authentic candid amateur photo feel, realistic skin texture with natural pores and micro-imperfections, '
     'realistic fabric texture and clothing wrinkles, realistic hands and anatomy, natural hair strands, coherent perspective, '
-    'ordinary phone-camera detail (not a studio or beauty retouch), shallow depth of field where appropriate. '
+    'ordinary camera detail (not a studio or beauty retouch), shallow depth of field where appropriate. '
     'Absolutely no CGI, 3D render, doll-like or airbrushed look.'
 )
 OPENAI_GENERAL_AUDIENCE_BLOCK = (
@@ -1942,16 +1942,33 @@ NEGATIVE_BLOCK = (
 # Written without the words the rewriter below replaces, so it survives its own
 # pass, and registered as a last-trimmed tier in private_photo_service._SPICY_TIERS.
 NO_PHONE_LOCK = (
-    'NO HANDHELD CAMERA: this photo was not taken by her hand. No device and no camera appear anywhere in the '
-    'picture, neither in a hand nor in a mirror, and no hand or arm reaches toward the viewer. The shot comes '
-    'from outside her body: the camera was leaned on a shelf, propped on a stack of books, fixed on a small '
-    'tripod or set by a countdown timer. Her two arms end at her own shoulders and both hands are free to pose.'
+    'NO HANDHELD CAMERA: a third-person photo of her. The camera stands on a small tripod about two metres in '
+    'front of her at chest height and shoots her at eye level from that distance. '
+    'No device appears in her hands, anywhere in the picture or in a mirror. She has exactly two arms, both '
+    'attached to her own shoulders and fully inside the picture, and both hands are free to pose.'
 )
+# V3.116.33 (владелец: «убрать 3 руку имитации селфи»): even with that lock the engine still drew a high-angle
+# selfie — an arm out to the lens on top of two hands on her chest. The cue was the wording around it: «photo of
+# herself», «smartphone photo she takes», «slightly high angle», «shot from above». They are rewritten into a
+# camera that stands away from her; the lock above says where the camera IS instead of listing what it is not.
 # Every bank that still describes a handheld shot — scene lines, the angle
 # pools, her own live-situation sentences, gift and story frames, and the text
 # the LLM writes for a paid frame — is rewritten here instead of in a hundred
 # string literals, so a phrase nobody remembered cannot grow a third arm.
 _NO_PHONE_PHRASES = (
+    (r'\bsmartphone\s+(?=(?:selfie|photo|picture|shot|snap|portrait|photography)s?\b)', ''),
+    (r'\bsmartphone/', ''),
+    (r'\bphone-camera\b', 'camera'),
+    (r'\bphotos? she takes\b', 'photo taken of her'),
+    (r'\bphoto of herself\b', 'photo of her'),
+    (r'\bslightly high[- ]angle\b', 'eye-level angle'),
+    (r'\bshot from above at a slight angle\b', 'shot from the side at bed height'),
+    (r'\bclose-up selfie from above\b', 'close-up from a tripod at eye level'),
+    (r'\bsmartphone[- ]style\b', 'candid'),
+    (r'\bsmartphone[- ]photo\b', 'photo'),
+    (r'\bsmartphone framing\b', 'third-person framing'),
+    (r'\bsmartphone\b', 'camera'),
+    (r'\ba (?:propped camera|camera propped)\b', 'a camera on a small tripod'),
     (r'first[- ]person phone selfie', 'photo from a camera propped nearby'),
     (r'phone POV selfie angle', 'camera propped at eye level'),
     (r'front[- ]camera selfie at arm[’\']s length', 'photo from a camera propped at eye level'),
@@ -2023,9 +2040,9 @@ def no_phone_frame(prompt: str) -> str:
 # the last-trimmed tier in _SPICY_TIERS (private_photo_service).
 
 AMATEUR_HOT_FRAME_LOCK = (
-    'AMATEUR HOT FRAME: this is a real candid photo of herself, not a photoshoot. '
-    'Her camera was leaned against the wall, propped on a shelf or set by a countdown timer, so it sits outside '
-    'the frame and both her hands are free. The framing is slightly off, '
+    'AMATEUR HOT FRAME: this is a real candid photo of her, not a photoshoot. '
+    'The camera stands on a small tripod about two metres away at chest height, so it sits outside '
+    'the frame, she is seen from that distance and both her hands are free. The framing is slightly off, '
     'one corner of the place cut off. V3.167.26: the background is exactly the place the SCENE or Location line '
     'names and nothing else — real, tidy and clean, with depth and '
     'ordinary small details; a bed appears only when that line itself names her bed. '
@@ -2050,8 +2067,8 @@ STARTER_FRAME_LOCK = (
     'locked above.'
 )
 STARTER_AMATEUR_LOCK = (
-    'AMATEUR HOT FRAME: this is a real candid photo of herself, not a photoshoot. Amateur '
-    'framing from a camera propped on a shelf or a countdown timer, slightly off center, one corner of the room '
+    'AMATEUR HOT FRAME: this is a real candid photo of her, not a photoshoot. Amateur '
+    'framing from a camera on a small tripod about two metres away, both her hands free, slightly off center, one corner of the room '
     'cut off, intimate low warm light from a lamp or a '
     'window, real skin with pores and soft shadows, nothing retouched. The room behind her is exactly the '
     'place the scene line names and nothing more. Never: a professional photoshoot, studio lighting, a posed '
@@ -2391,7 +2408,7 @@ def duo_scrub_host_refs(body: str, host_name: str, guest_name: str) -> str:
             out.append(' '.join(kept))
     text = '\n'.join(out)
     only = f'({host_name} only — {guest_name} keeps her own hair) '
-    text = re.sub(r'^(HAIRSTYLE|HAIR COLOR): ', lambda m: f'{m.group(1)}: {only}', text, flags=re.M)
+    text = re.sub(r'^(HAIRSTYLE|HAIR COLOR|HAIRCUT): ', lambda m: f'{m.group(1)}: {only}', text, flags=re.M)
     return text.replace('overrides the hair color in the reference photos', 'overrides the hair color in her reference photo')
 
 
@@ -2975,7 +2992,7 @@ def parse_photo_request(text: str) -> Optional[PhotoRequest]:
         elif any(x in low for x in ('сбоку', 'профиль', 'side view')):
             angle = 'side three-quarter view'
         elif any(x in low for x in ('сверху', 'верхний ракурс', 'high angle')):
-            angle = 'slightly high-angle smartphone selfie'
+            angle = 'high angle from a camera on a tall stand a few metres away, both her arms on her own body'
         elif 'полный рост' in low or 'full body' in low:
             angle = 'full-body framing'
 
@@ -3470,6 +3487,20 @@ def _jewellery_set(char_prefs: dict | None = None) -> str:
     return ', '.join(parts)
 
 
+def _is_haircut(hairstyle: str | None) -> bool:
+    """V3.116.33: a haircut from «💇 Причёска» (каре, пикси…) — it gets the HAIRCUT override line."""
+    try:
+        from services import photo_builder as _pbc
+        return bool(hairstyle) and hairstyle in _pbc._CUT_ENDS
+    except Exception:
+        return False
+
+
+def _hair_line(hairstyle: str) -> str:
+    from services import hair_pick as _hpk
+    return _hpk.line(hairstyle)
+
+
 def _ordinary_hairstyle(character_id: str, style: dict) -> str:
     """Stable character list + UTC three-day step; history cannot reshuffle it."""
     options = style.get('hairstyles') or []
@@ -3940,8 +3971,17 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     # hair colors, hairstyles and wardrobe in visual_identity.photo_style;
     # explicit request fields and learned preferences still win.
     style = _photo_style(character_id)
+    _hair_pick = ''
+    if not request.hairstyle:
+        try:   # V3.116.33: «💇 Причёска» on top of «📸 Фото» — his pick holds 24 h on every photo of her
+            from services import hair_pick as _hpk
+            _hair_pick = _hpk.prompt_for(telegram_id, character_id)
+        except Exception:
+            _hair_pick = ''
     if request.hairstyle:
         hairstyle = request.hairstyle
+    elif _hair_pick:
+        hairstyle = _hair_pick
     elif ordinary_style or spicy_level > 0:
         # V3.167.22: 18+ frames follow the same 3-day hairstyle as romance —
         # the per-photo reshuffle below changed her hair on every request.
@@ -4380,8 +4420,10 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{tier_framing}'
         f'{_tier_text}'
         f'{BUST_CONSISTENCY_RULE}\n'
-        f'HAIRSTYLE: {request.hairstyle}. This is her one and only hairstyle in the frame — '
-        'never combine it with a second hairdo, extra braid, bun, wig or hairpiece.\n'
+        + (_hair_line(request.hairstyle) + '\n' if _is_haircut(request.hairstyle) else
+           f'HAIRSTYLE: {request.hairstyle}. This is her one and only hairstyle in the frame — '
+           'never combine it with a second hairdo, extra braid, bun, wig or hairpiece.\n')
+        + 
         f'MAKEUP: {request.makeup}. Today\'s makeup, lashes included — it replaces the makeup seen in her reference '
         'images; her face itself stays exactly the same.\n'
         f'STYLING DETAILS: {request.accessory}.\n'

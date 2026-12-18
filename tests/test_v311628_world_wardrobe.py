@@ -132,9 +132,9 @@ def test_wardrobe_view_in_zombie_world_has_no_modern_items(env):
     for t in v['tabs'][:3]:
         assert t['items'] == [] and 'Наряды мира' in t['hint']
     city = W.wardrobe_view(TG, CID, _world('invisible'), paid=1000)
-    assert not city['world_only'] and len(city['tabs'][0]['items']) == 20
+    assert not city['world_only'] and len(city['tabs'][0]['items']) == 45
     home = W.wardrobe_view(TG, CID, None, paid=1000)
-    assert not home['world_only'] and len(home['tabs'][2]['items']) == 20
+    assert not home['world_only'] and len(home['tabs'][2]['items']) == 45
 
 
 def test_buy_modern_in_zombie_world_is_refused_and_free(env):

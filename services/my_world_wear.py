@@ -481,6 +481,12 @@ def scrub_modern(text: str, *, keep_outfit: bool = False) -> str:
     return '\n'.join(out)
 
 
+def _plain(wid: str, ru: str) -> str:
+    """V3.116.33: a story title that says nothing about the clothes gets a plain one (data.wardrobe_more)."""
+    from data.wardrobe_more import WORLD_WEAR_PLAIN
+    return WORLD_WEAR_PLAIN.get((wid, ru), ru)
+
+
 def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
     if not world:
         return []
@@ -494,14 +500,16 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
             rows.append({'id': f'w{i}', 'emoji': '👗', 'name': str(o)[:40].capitalize(), 'price': CUSTOM_PRICES[i], 'prompt': str(o)})
         return rows
     for i, (em, ru, en, price, pr) in enumerate(WARDROBE.get(wid, [])):
-        rows.append({'id': f'w{i}', 'emoji': em, 'name': en if lang == 'en' else ru, 'price': price, 'prompt': pr})
+        rows.append({'id': f'w{i}', 'emoji': em, 'name': en if lang == 'en' else _plain(wid, ru), 'price': price,
+                     'prompt': pr})
     extra = CHAPTER_WARDROBE.get(wid) or []
     if extra:
         from services import my_world as _mw
         cur = _mw.chapter_of(world) + 1
         titles = _mw.CHAPTERS.get(wid) or []
         for i, (ch, em, ru, en, price, pr) in enumerate(extra):
-            row = {'id': f'c{i}', 'emoji': em, 'name': en if lang == 'en' else ru, 'price': price, 'prompt': pr,
+            row = {'id': f'c{i}', 'emoji': em, 'name': en if lang == 'en' else _plain(wid, ru), 'price': price,
+                   'prompt': pr,
                    'chapter': ch, 'locked': ch > cur}
             if row['locked'] and ch <= len(titles):
                 t = titles[ch - 1][2 if lang == 'en' else 1]

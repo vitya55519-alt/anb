@@ -38,7 +38,8 @@ POSES = [
     ('belly', 'Лёжа на животе с прогибом', 'lying on her belly with an arched back, focus on the curve of her hips and buttocks'),
     ('back', 'Вид сзади вполоборота', 'seen from behind, turned half around, looking back over her shoulder'),
     ('knees', 'На коленях, взгляд снизу вверх', 'kneeling, looking up at the camera from below'),
-    ('selfie', 'Крупный план / селфи сверху', 'close-up selfie from above, focus on her face and neckline'),
+    ('selfie', 'Крупный план: лицо и декольте',
+     'close-up from a tripod at eye level, focus on her face and neckline, both hands resting on her own body'),
     ('wall', 'Опершись руками о стену / перила', 'leaning with both hands on a wall or railing, back arched'),
 ]
 

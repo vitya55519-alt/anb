@@ -273,16 +273,18 @@ def _item(oid, category, label, prompt, *, price=0, world_id=None):
 
 
 def _build() -> dict[str, dict]:
+    # V3.116.33: +25 per group with plain names (data.wardrobe_more), and plain names for the vague old titles
+    from data import wardrobe_more as _more
     out: dict[str, dict] = {}
-    for oid, label, prompt in _BASE:
-        out[oid] = _item(oid, 'base', label, prompt)
-    for oid, label, prompt in _LINGERIE:
-        out[oid] = _item(oid, 'lingerie', label, prompt)
-    for oid, label, price, prompt in _SHOP:
-        out[oid] = _item(oid, 'shop', label, prompt, price=price)
+    for oid, label, prompt in _BASE + _more.BASE_MORE:
+        out[oid] = _item(oid, 'base', _more.plain_label(oid, label), prompt)
+    for oid, label, prompt in _LINGERIE + _more.LINGERIE_MORE:
+        out[oid] = _item(oid, 'lingerie', _more.plain_label(oid, label), prompt)
+    for oid, label, price, prompt in _SHOP + _more.SHOP_MORE:
+        out[oid] = _item(oid, 'shop', _more.plain_label(oid, label), prompt, price=price)
     for wid, rows in _WORLD_ROWS.items():
         for oid, label, prompt in rows:
-            out[oid] = _item(oid, 'world', label, prompt, world_id=wid)
+            out[oid] = _item(oid, "world", _more.plain_label(oid, label), prompt, world_id=wid)
     return out
 
 

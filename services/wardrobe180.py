@@ -83,6 +83,7 @@ BASE_GATE = {
     'car_night': 'car', 'park_walk': 'park', 'rooftop_city': 'rooftop', 'office_desk': 'office',
     'hotel_night': 'hotel', 'rain_window': 'home', 'cafe_morning': 'cafe', 'private_bedroom': 'lingerie',
 }
+BASE_GATE.update(__import__('data.scene_outfits_more', fromlist=['GATE_MORE']).GATE_MORE)   # V3.116.33: +26 scenes
 
 POSES = {
     'casual_indoor': ('relaxed and natural, a soft smile at the camera, one hand in her hair',

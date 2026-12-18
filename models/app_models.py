@@ -972,6 +972,16 @@ class BodyEffect(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
+class HairPick(Base):
+    """V3.116.33: «💇 Причёска» on top of «📸 Фото» — the hairstyle / haircut he picked for this girl; it holds 24 h
+    from set_at, then her usual rotation is back. Auto-created."""
+    __tablename__ = "hair_picks"
+    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    hair_id: Mapped[str] = mapped_column(String(24), default='')
+    set_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class BodyRaid(Base):
     """V3.116.25: «🔦 Вылазка» — the free daily search in a world (one per MSK day) and the chapters
     whose guaranteed find was already given, per (user, girl, world). Auto-created."""

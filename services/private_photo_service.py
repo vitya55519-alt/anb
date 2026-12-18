@@ -364,7 +364,7 @@ HOT_POSES = [
 ]
 HOT_ANGLES = [
     {"id": "eye", "name_ru": "👁 На уровне глаз", "name_en": "Eye level", "prompt": "camera at her eye level, natural perspective"},
-    {"id": "top", "name_ru": "⬇️ Сверху", "name_en": "From above", "prompt": "high angle shot from directly above her, looking down at her"},
+    {"id": "top", "name_ru": "⬇️ Сверху", "name_en": "From above", "prompt": "high angle shot from a camera on a tall stand above her, looking down at her, both her arms resting on her own body inside the frame"},
     {"id": "low", "name_ru": "⬆️ Снизу", "name_en": "From below", "prompt": "low angle shot from below, looking up at her, making her legs look long"},
     {"id": "side", "name_ru": "↔️ Сбоку", "name_en": "From the side", "prompt": "side profile shot, her silhouette and curves in profile"},
     {"id": "behind", "name_ru": "🔙 Сзади", "name_en": "From behind", "prompt": "shot from behind at hip height, her back and butt in focus"},
@@ -675,7 +675,7 @@ PRIVATE_POSE_POOL = [
     'standing in front of a mirror, the camera propped at eye level',
     'kneeling on the bed facing the camera, leaning slightly forward',
     'sitting in a chair, legs draped over one armrest',
-    'lying on her back, shot from above at a slight angle',
+    'lying on her back, both arms resting beside her, shot from the side at bed height',
     'standing arching her back, hands in hair, eyes on the camera',
     'leaning against the wall, one knee bent, hands behind her back',
     'kneeling on the bed, turning to face the camera',
@@ -694,7 +694,7 @@ PRIVATE_POSE_POOL = [
 PRIVATE_CAMERA_POOL = [
     'three-quarter framing from the knees up, eye level, her face large and sharp',
     'waist-up framing at eye level, her face sharp and well lit',
-    'slightly high angle from the thighs up, face turned to the camera',
+    'eye-level framing from the thighs up, camera on a tripod about two metres away, face turned to the camera',
     'mirror framing from the thighs up, her face clearly visible in the mirror',
     'close medium shot from the hips up, soft light on her face',
 ]
@@ -885,7 +885,11 @@ def build_private_photo_prompt(
     if request.category != "cosplay":
         try:
             from services.photo_service import _ordinary_hairstyle, _photo_style
-            parts.append(f"HAIRSTYLE: {_ordinary_hairstyle(request.character_id, _photo_style(request.character_id))}.")
+            # V3.116.33: «💇 Причёска» (24 h) — his pick wins over her rotation on an 18+ frame too
+            from services import hair_pick as _hpk, spend_service as _ssv
+            _hp = _hpk.prompt_for(_ssv.spend_user(), request.character_id)
+            parts.append(_hpk.line(_hp) if _hp else
+                         f"HAIRSTYLE: {_ordinary_hairstyle(request.character_id, _photo_style(request.character_id))}.")
         except Exception:
             pass
     
@@ -912,7 +916,7 @@ def build_private_photo_prompt(
     parts.append(ANATOMY_RULE)
     parts.append(f"AVOID: {ANATOMY_NEGATIVE}.")
     # Общие правила
-    parts.append("High quality realistic smartphone-style photo, natural skin, detailed")
+    parts.append("High quality realistic candid photo from a camera on a tripod, natural skin, detailed")
     if use_reference:
         # V3.60.1: last line wins the most attention — her face goes here, after
         # the outfit/pose/location text that used to drown it out.
@@ -1010,7 +1014,7 @@ _SPICY_DROP_ORDER = (
     'SEASON/WEATHER:', 'PROGRESSION PACK', 'BUST CONSISTENCY:', 'OUTFIT FIT:',
     'STYLING DETAILS:', 'MOOD:', 'UNDER-CLOTHING REALISM:',
     'RELATIONSHIP VISUAL PROGRESSION:', 'TIME SETTING:',   # V3.116.31: MAKEUP stays (owner: «макияж не меняется»)
-    'CAMERA: candid', 'SINGLE BODY POSITION:', 'AVOID: anatomically',
+    'SINGLE BODY POSITION:', 'AVOID: anatomically',   # V3.116.33: 'CAMERA: candid' (third-person) moved to DROP_LAST
 )
 # Trim tiers: 0 = everything else, 1 = what the shot is, 2 = who she is,
 # 3 = V3.152.1 — the three ТЗ locks (two women in the frame, the amateur hot
@@ -1022,7 +1026,7 @@ _SPICY_DROP_ORDER = (
 _SPICY_TIERS = (
     ('SCENE:', 'WARDROBE:', 'CAMERA/POSE:', 'Create exactly ONE', 'Mainstream general-audience',
      'OUTFIT:', 'FACE LOCK:', 'BUST LOCK:', 'REFERENCE IMAGE 1', 'POSE NOTE:',
-     'Photorealistic smartphone', 'Avoid identity drift', 'REFERENCE IMAGE 3',
+     'Photorealistic smartphone', 'Photorealistic lifestyle', 'Avoid identity drift', 'REFERENCE IMAGE 3',
      'TIME OF DAY:', 'POSE (he chose it)', 'CAMERA (he chose it)'),   # V3.94.0: a night request never loses its night to the length cap
     ('PHOTO IDENTITY:', 'HARD SUBJECT LOCK:'),
     ('TWO WOMEN IN FRAME:', 'AMATEUR HOT FRAME:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'HANDS:', 'STARTER FRAME:',
@@ -1040,7 +1044,7 @@ _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # 
 _SPICY_KEEP_SENTENCE = ('Preserve these exact traits', 'BODY IDENTITY:', 'Never depict minors')
 _SPICY_DROP_LATE = ('ANATOMY:', 'BASE TIER', 'NO BEDDING:', 'STORY DETAIL:')            # before tier 2 (her identity)
 _SPICY_DROP_LAST = ('REAL PERSON, NOT A PERFECT MODEL', 'JEWELLERY AND ACCESSORIES', 'This is a private intimate',
-                    'PUBLIC DRESS CODE:', 'EXPRESSION:')                                 # before tier 3 (the locks)
+                    'PUBLIC DRESS CODE:', 'EXPRESSION:', 'CAMERA: candid')               # before tier 3 (the locks)
 # V3.116.30: a joint frame says who is who in TWO WOMEN REFS / IN FRAME; these host-only or repeated lines step out
 # first so the length cap never reaches the second woman's look
 _SPICY_DUO_DROP = ('JOINT PHOTO OF TWO', 'REAL PERSON, NOT A PERFECT MODEL', 'JEWELLERY AND ACCESSORIES',
