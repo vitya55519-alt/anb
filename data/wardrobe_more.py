@@ -15,7 +15,10 @@ BASE_MORE = (
     ('base_26', '🌼 Платье в цветочек мини', 'short yellow floral print mini dress with puffed sleeves and a square neckline'),
     ('base_27', '👚 Блузка с бантом и брюки', 'cream chiffon blouse with a soft pussy-bow at the neck, high-waisted wide black trousers'),
     ('base_28', '🧣 Пальто и водолазка', 'long camel wool coat open over a black fitted turtleneck and black slim trousers'),
-    ('base_29', '👟 Спортивный костюм', 'matching soft pink velour zip-up track jacket and track pants, white sneakers'),
+    # V3.116.35 (owner: «этот дом убери» — the pink velour suit read as homewear): a real sporty track suit
+    ('base_29', '👟 Спортивный костюм', 'sporty black athletic track suit: a fitted black zip-up track jacket with three white '
+     'side stripes zipped up to the chest over a white sports top, matching full-length black track pants with white '
+     'side stripes, white running sneakers'),
     ('base_30', '🖤 Чёрные кожаные брюки и топ', 'glossy black faux-leather fitted trousers and a black satin camisole top'),
     ('base_31', '💙 Голубое платье миди', 'light-blue cotton midi dress with thin straps and a fitted bodice, flowing skirt'),
     ('base_32', '🤍 Белые брюки и топ-бандо', 'high-waisted wide white linen trousers and a white ribbed bandeau top, bare shoulders'),

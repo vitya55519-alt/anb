@@ -580,6 +580,11 @@ async def unlock_photo(telegram_id: int, character_id: str, message_id: int,
             full = f'{moved}. {IMAGE_PRIVATE_LOCATION_LOCK}'
     except Exception:
         logger.debug('live situation place fix failed user=%s', telegram_id)
+    try:   # V3.116.35: her changed figure (✨ Фигура) here too
+        from services import body_fx
+        body_fx.ensure(telegram_id, character_id)
+    except Exception:
+        pass
     from services.private_photo_service import generate_live_situation_photo
     data = await generate_live_situation_photo(character_id, full)
     cost = int(res.get('price') or 0)

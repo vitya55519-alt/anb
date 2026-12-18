@@ -6,7 +6,7 @@ Rules (owner, 17.12):
   * random finds are FREE only (one «🔦 Вылазка» a day per world, ~40 %, plus one guaranteed find per new chapter);
     nothing random is ever sold;
   * the figure never floats: an effect is a STEP (+1 / +2) of one body part (bust, butt, waist, lips); every step has
-    one fixed English phrase, word for word, and the sum per part is capped at +2 whatever he buys;
+    one fixed English phrase, word for word, and the sum per part is capped at +4 whatever he buys (V3.116.35: a clinic operation is +3);
   * the photo prompt never names the push-up bra, the corset or the shaping shorts — it describes the RESULT on her
     body and forbids visible straps / corset / underwear lines / see-through fabric (``apply_prompt``);
   * ordinary-world underwear and the salon act only in the ordinary world; the fitness result and the clinic are her
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 MSK = timezone(timedelta(hours=3))
 PARTS = ('bust', 'butt', 'waist', 'lips')
-CAP = 2                 # max step per body part, whatever he buys
+CAP = 4                 # max step per body part, whatever he buys (V3.116.35: a clinic gives +3, worn +1 on top)
 MAX_TEMP = 2            # world items active at once
 TEMP_HOURS = 24
 SALON_DAYS = 7
@@ -48,22 +48,42 @@ STEP_EN = {
     'bust': {1: 'her breasts are clearly BIGGER than in the reference images — one full cup size larger, fuller, '
                 'heavier and higher, with a deeper cleavage',
              2: 'her breasts are dramatically BIGGER than in the reference images — two cup sizes larger, very full, '
-                'heavy, round and lifted, with a deep cleavage'},
+                'heavy, round and lifted, with a deep cleavage',
+             # V3.116.35 (owner: «операция не плюс 1, а плюс 3»)
+             3: 'her breasts are hugely BIGGER than in the reference images — three cup sizes larger after a breast '
+                'augmentation: very large, full, heavy and round, high and firm, with a deep cleavage',
+             4: 'her breasts are enormously BIGGER than in the reference images — four cup sizes larger: huge, heavy, '
+                'round augmented breasts, high and firm, with a very deep cleavage'},
     'butt': {1: 'her butt is clearly BIGGER and rounder than in the reference images — fuller, higher glutes and '
                 'curvier, wider hips',
              2: 'her butt is dramatically BIGGER than in the reference images — a large, very round, lifted bubble '
-                'butt with wide curvy hips'},
+                'butt with wide curvy hips',
+             3: 'her butt is hugely BIGGER than in the reference images — after a butt augmentation: a very large, '
+                'round, high, lifted bubble butt with wide curvy hips',
+             4: 'her butt is enormously BIGGER than in the reference images — a huge, very round, lifted bubble butt '
+                'with very wide curvy hips'},
     'waist': {1: 'her waist is clearly NARROWER than in the reference images — a tighter, more defined hourglass',
               2: 'her waist is dramatically NARROWER than in the reference images — a tiny cinched waist and a strong '
+                 'hourglass silhouette',
+              3: 'her waist is much NARROWER than in the reference images — a very tiny cinched waist and a deep '
+                 'hourglass silhouette',
+              4: 'her waist is extremely NARROW compared with the reference images — a tiny wasp waist and an extreme '
                  'hourglass silhouette'},
     'lips': {1: 'her lips are clearly FULLER than in the reference images — plumper and more defined',
-             2: 'her lips are dramatically FULLER than in the reference images — very full, plump, glossy lips'},
+             2: 'her lips are dramatically FULLER than in the reference images — very full, plump, glossy lips',
+             3: 'her lips are hugely FULLER than in the reference images — after lip filler: big, plump, juicy, '
+                'glossy overlined lips',
+             4: 'her lips are enormously FULLER than in the reference images — very big, plump, juicy filler lips'},
 }
 STEP_RU = {
-    'bust': {1: 'грудь пышнее и выше', 2: 'грудь заметно пышнее, высокая и округлая'},
-    'butt': {1: 'попа круглее и выше', 2: 'попа заметно круглее, бёдра шире'},
-    'waist': {1: 'талия тоньше', 2: 'очень тонкая талия, фигура «песочные часы»'},
-    'lips': {1: 'губы пухлее', 2: 'губы заметно пухлее'},
+    'bust': {1: 'грудь пышнее и выше', 2: 'грудь заметно пышнее, высокая и округлая',
+             3: 'грудь больше на три размера, высокая и упругая', 4: 'грудь больше на четыре размера'},
+    'butt': {1: 'попа круглее и выше', 2: 'попа заметно круглее, бёдра шире',
+             3: 'попа намного больше, круглая и высокая', 4: 'очень большая круглая попа, широкие бёдра'},
+    'waist': {1: 'талия тоньше', 2: 'очень тонкая талия, фигура «песочные часы»',
+              3: 'осиная талия', 4: 'очень узкая осиная талия'},
+    'lips': {1: 'губы пухлее', 2: 'губы заметно пухлее', 3: 'губы намного пухлее, как после филлера',
+             4: 'очень пухлые губы'},
 }
 PART_SHORT = {'bust': 'грудь', 'butt': 'попа', 'waist': 'талия', 'lips': 'губы'}
 
@@ -73,7 +93,9 @@ NATURAL_LINE = ('The change must be clearly visible at first glance, on a real, 
                 'everything else — her face, height and skin — stays the same.')
 PROPORTION_NEGATIVE = 'cartoonish proportions, plastic doll body'
 CUPS = 'ABCDEFGHIJ'
-_CUP_RE = re.compile(r'\b([A-H]) cup\b')
+# V3.116.35: «F-cup» (Жанна's passport) too — one line said F, the next I, and the figure jumped between photos
+_CUP_RE = re.compile(r'\b([A-J])([- ])cup\b')
+_RU_SIZE_RE = re.compile(r'\bRussian size (\d{1,2})\b')
 # the identity locks that pin the OLD figure: sentence -> replacement when that part changed
 _LOCK_FIX = {
     'bust': (
@@ -109,6 +131,8 @@ _UNDER_POS = {
 }
 
 FX_CTX: contextvars.ContextVar = contextvars.ContextVar('body_fx', default=None)
+# V3.116.35: whose figure FX_CTX holds — ``ensure`` loads it on photo paths that skip ``my_world.activate``
+_ACTIVE: contextvars.ContextVar = contextvars.ContextVar('body_fx_for', default=None)
 
 
 def _it(iid, world, emoji, name, price, kind, fx, *, find=True, min_ch=0, extra_en='', extra_ru='', note='',
@@ -132,10 +156,10 @@ ORDINARY = [
         extra_ru='наращённые ресницы, салонный макияж и лёгкий загар', note='7 дней',
         makeup_en=('fresh salon glam makeup: sculpted brows, smoky shimmer eyeshadow, dramatic voluminous lash '
                    'extensions, softly contoured cheekbones and glossy plump lips')),
-    _it('clinic_lips', '', '💋', 'Клиника: губы', 800, 'perm', {'lips': 1}, note='её решение · навсегда, можно вернуть'),
+    _it('clinic_lips', '', '💋', 'Клиника: губы', 800, 'perm', {'lips': 3}, note='её решение · навсегда, можно вернуть'),
     # V3.116.30 (owner: «Клиника грудь»)
-    _it('clinic_bust', '', '🩺', 'Клиника: грудь', 1200, 'perm', {'bust': 1}, note='её решение · навсегда, можно вернуть'),
-    _it('clinic_butt', '', '🏥', 'Клиника: попа', 1500, 'perm', {'butt': 1}, note='её решение · навсегда, можно вернуть'),
+    _it('clinic_bust', '', '🩺', 'Клиника: грудь', 1200, 'perm', {'bust': 3}, note='её решение · навсегда, можно вернуть'),
+    _it('clinic_butt', '', '🏥', 'Клиника: попа', 1500, 'perm', {'butt': 3}, note='её решение · навсегда, можно вернуть'),
 ]
 
 # world id -> bag, trader, antidote, raid text, 4+ items (prefix keeps ids <= 32 chars)
@@ -700,7 +724,41 @@ def activate(telegram_id, character_id: str, world: dict | None = None) -> dict 
     except Exception:
         fx = None
     FX_CTX.set(fx)
+    _ACTIVE.set(_key(telegram_id, character_id))
     return fx
+
+
+def _key(telegram_id, character_id) -> tuple | None:
+    try:
+        return (int(telegram_id), str(character_id)) if telegram_id and character_id else None
+    except (TypeError, ValueError):
+        return None
+
+
+def ensure(telegram_id=None, character_id: str | None = None, world: dict | None = None) -> dict | None:
+    """V3.116.35: every photo path draws her changed figure, not only the ones ``my_world.activate`` wraps
+    (bot «Наедине» menu, blur unlock, live situations, the studio, direct ``generate_photo_set`` calls).
+    No-op when this heroine's figure is already loaded for this request; the user falls back to the spend owner."""
+    if not telegram_id:
+        try:
+            from services import spend_service
+            telegram_id = spend_service.spend_user()
+        except Exception:
+            telegram_id = 0
+    k = _key(telegram_id, character_id)
+    if k is None:
+        return FX_CTX.get()
+    if _ACTIVE.get() == k:
+        return FX_CTX.get()
+    if world is None:
+        try:
+            from services import my_world as _mw
+            world = _mw.WORLD_CTX.get()
+            if not world or tuple(world.get('_user_key') or ()) != (str(k[0]), k[1]):
+                world = _mw.get_world(k[0], k[1])
+        except Exception:
+            world = None
+    return activate(k[0], k[1], world)
 
 
 def photo_line(fx: dict) -> str:
@@ -731,8 +789,9 @@ def _unlock(line: str, steps: dict) -> str:
         for a, b in _LOCK_FIX.get(part, ()):
             line = line.replace(a, b)
     if steps.get('bust'):
-        line = _CUP_RE.sub(lambda m: CUPS[min(CUPS.index(m.group(1)) + int(steps['bust']), len(CUPS) - 1)] + ' cup',
-                           line)
+        line = _CUP_RE.sub(lambda m: CUPS[min(CUPS.index(m.group(1)) + int(steps['bust']), len(CUPS) - 1)]
+                           + m.group(2) + 'cup', line)
+        line = _RU_SIZE_RE.sub(lambda m: f"Russian size {min(int(m.group(1)) + int(steps['bust']), 10)}", line)
     return line
 
 
@@ -791,7 +850,7 @@ def chat_line(telegram_id: int, character_id: str, world: dict | None = None) ->
                 continue
             if not _applies(e, wk, now):
                 continue
-            what = ', '.join(STEP_RU[p][1] for p in it['fx']) + (f', {it["extra_ru"]}' if it.get('extra_ru') else '')
+            what = ', '.join(STEP_RU[p][max(1, min(CAP, int(n)))] for p, n in it['fx'].items()) + (f', {it["extra_ru"]}' if it.get('extra_ru') else '')
             if e.kind == 'worn':
                 bits.append(f'на тебе {it["name"].lower()} — {what}; он выбрал это для тебя')
             elif e.kind == 'temp':

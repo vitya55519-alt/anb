@@ -54,6 +54,7 @@ VOICE_FAMILY: dict[str, str] = {
     'sexting': 'whisper', 'boss_dirty': 'command', 'oral': 'whisper', 'group': 'playful', 'insatiable': 'velvet',
     'moaner': 'whisper', 'quickie': 'husky', 'slave': 'whisper', 'toys': 'playful', 'cheater': 'whisper',
     'stepmom': 'mature', 'feet': 'velvet', 'anal': 'velvet',
+    'magnet': 'playful',   # V3.116.35
 }
 
 SAMPLE_LINE = {

@@ -146,4 +146,4 @@ def test_clinic_bust_in_the_body_shop():
     from services import body_fx as B
     it = next(i for i in B.ORDINARY if i['id'] == 'clinic_bust')
     assert it['title'] == 'Клиника: грудь' if 'title' in it else True
-    assert it['kind'] == 'perm' and it['fx'] == {'bust': 1}
+    assert it['kind'] == 'perm' and it['fx'] == {'bust': 3}   # V3.116.35: a clinic operation is +3

@@ -2160,6 +2160,15 @@ def _hot_frame_is_free(telegram_id: int, category: str) -> bool:
     return bool(free_carrier and consume_free_private_photo(telegram_id, category))
 
 
+def _body_fx_ensure(telegram_id, character_id) -> None:
+    """V3.116.35: her changed figure (✨ Фигура) on photo paths that skip ``_world_ctx``."""
+    try:
+        from services import body_fx
+        body_fx.ensure(telegram_id, character_id)
+    except Exception:
+        pass
+
+
 def _world_ctx(fn):
     """V3.75.0: load the «Мой мир» world into the Seedream gate for the photo this call renders."""
     import functools, inspect
@@ -7712,6 +7721,7 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
     from config import BLUR_TEASE_PEACHES
     spend_service.set_spend_user(telegram_id)
     getattr(spend_service, 'set_spend_source', lambda _s: None)('blur_unlock')
+    _body_fx_ensure(telegram_id, character_id)
     uid = await asyncio.to_thread(ensure_user, telegram_id)
     allowed, reason = await asyncio.to_thread(budget_allows_photo)
     image = None
@@ -8635,6 +8645,7 @@ async def private_photo_generate(cq: types.CallbackQuery):
         build_private_photo_prompt,
     )
     char_desc = character_dna_context(get_user_character(cq.from_user.id))
+    _body_fx_ensure(cq.from_user.id, request.character_id)
     # Проверяем кэш
     prompt = build_private_photo_prompt(request, char_desc)
     prompt = _with_marital_ring(prompt, cq.from_user.id, get_user_character(cq.from_user.id))
@@ -8764,6 +8775,7 @@ async def private_cosplay_generate(cq: types.CallbackQuery):
         build_private_photo_prompt,
     )
     char_desc = character_dna_context(get_user_character(cq.from_user.id))
+    _body_fx_ensure(cq.from_user.id, request.character_id)
     prompt = build_private_photo_prompt(request, char_desc)
     prompt = _with_marital_ring(prompt, cq.from_user.id, get_user_character(cq.from_user.id))
     image_bytes = cache_get(prompt, get_user_character(cq.from_user.id))
@@ -20198,6 +20210,7 @@ async def _webapp_api_picture_generate(request: web.Request) -> web.Response:
         return web.json_response({'ok': False, 'error': 'auth'}, status=401)
     from services import spend_service
     spend_service.set_spend_user(telegram_id)
+    _body_fx_ensure(telegram_id, get_user_character(telegram_id))   # V3.116.35: her figure in the studio too
     getattr(spend_service, 'set_spend_source', lambda _s: None)('admin' if telegram_id in ADMIN_TELEGRAM_IDS else 'constructor')
     try:
         body = await request.json()

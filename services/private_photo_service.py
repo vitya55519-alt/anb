@@ -872,7 +872,8 @@ def build_private_photo_prompt(
         # V3.95.0: he picked the pose himself — it beats the random one and the theme's
         parts.append(f"POSE (he chose it): {picked_pose}. Exactly this body position, natural for this place.")
     elif _pmood is not None and _mv.norm(_pmood) != 'neutral' and not request.theme:
-        parts.append(f"POSE AND EMOTION (her current mood): {_mv.layer(_pmood, 'full')}, natural for this place — "
+        # V3.116.35: the face lives in the EXPRESSION line below (a fresh pick per photo), the pose line has none
+        parts.append(f"POSE AND EMOTION (her current mood): {_mv.layer(_pmood, 'full', face_text='')}, natural for this place — "
                      "every object in the frame belongs to the same place.")
     elif not request.theme:
         parts.append(f"POSE: {pose}, natural for this place — "

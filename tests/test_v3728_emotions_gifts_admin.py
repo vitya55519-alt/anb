@@ -148,8 +148,8 @@ def test_photo_prompt_carries_the_mood_expression():
     finally:
         mood.PHOTO_MOOD.reset(tok)
     # V3.114.0: the mood sets the pose and body language too (services/mood_visual.py)
-    assert 'POSE AND EMOTION (her current mood): natural upright posture with clear neck and jawline, stern piercing glare' in body
-    assert 'stern piercing glare' in body
+    # V3.116.35: the face is a fresh pick from mood_visual.FACES (or the rotating EXPRESSION line) on every photo
+    assert 'POSE AND EMOTION (her current mood): natural upright posture with clear neck and jawline, irritated strict expression' in body
     assert 'POSE AND EMOTION (her current mood)' not in ps._build_prompt(req, 0, seedream=True)
 
 

@@ -94,7 +94,8 @@ def test_pov_prompt():
     assert 'CAMERA/POSE' not in p and 'with him' not in p and 'OUTFIT: red dress' in p
     assert 'PLACE: a neutral intimate bedroom' in p
     p2 = pov_photo.build_pov_image_prompt('', nude=True, mood='aroused', world_place='forest')
-    assert 'completely nude' in p2 and 'half-lidded' in p2 and 'neutral intimate' not in p2
+    from services import mood_visual as _mv   # V3.116.35: a fresh face of her mood on every POV photo
+    assert 'completely nude' in p2 and any(f in p2 for f in _mv.FACES['aroused']) and 'neutral intimate' not in p2
     assert pov_photo.wanted(True) and pov_photo.wanted(uncensored=True, photo_request=True)
     assert not pov_photo.wanted(uncensored=False, photo_request=True)
 
@@ -104,7 +105,8 @@ def test_finalize_applies_pov_and_negative():
     tok = pov_photo.POV.set({'nude': True, 'mood': 'happy'})
     try:
         out = finalize('CAMERA/POSE: selfie at arm length\nOUTFIT: jeans')
-        assert out.startswith('POV CAMERA') and 'playful affectionate smile' in out
+        from services import mood_visual as _mv
+        assert out.startswith('POV CAMERA') and any(f in out for f in _mv.FACES['happy'])
         assert 'man in frame' in out and 'chin hidden behind chest' in out
         assert 'completely nude' not in out           # not a private frame -> no nudity
         t2 = my_world.PRIVATE_SCENE.set(True)
