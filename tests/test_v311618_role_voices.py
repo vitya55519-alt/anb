@@ -20,7 +20,7 @@ def test_fifteen_new_characters():
         assert vid in cv.VULGAR and 'мат' in cv.VOICES[vid][3].split('«Без цензуры»')[1]
     titles = {cv.VOICES[v][1] for v in NEW + NEW_VULGAR}
     assert {'Горничная', 'Таксистка', 'Королева ножек', 'Любительница анала', 'Тайная поклонница'} <= titles
-    assert len(cv.options()) == 77
+    assert len(cv.options()) == 78   # V3.116.35: +«Все к ней пристают»
 
 
 def test_new_characters_stay_adult_and_consensual():

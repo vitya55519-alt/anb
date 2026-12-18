@@ -473,7 +473,7 @@ def prompt_head(spec: dict) -> str:
         from services import mood_service as _ms, mood_visual as _mv
         _m = _ms.PHOTO_MOOD.get()
         if _m is not None:
-            pose = f"{pose}; face: {_mv.layer(_m, 'emotion')}"
+            pose = f"{_mv.mood_pose(pose, _m)}; {_mv.layer(_m, 'emotion')}"
     except Exception:
         pass
     head = (f"PHOTO SCENE (overrides every other place, clothing and pose line): POSE: {pose}. "
@@ -481,6 +481,8 @@ def prompt_head(spec: dict) -> str:
     if spec.get('modest'):
         head += ' — a covered, modest-sensual cut: no nudity, nothing see-through at the chest'
     head += '.'
+    from services.photo_builder import legs_clause
+    head += legs_clause(spec['outfit'])   # V3.116.35: a track suit never comes out with one bare thigh
     if spec.get('location'):
         head += f" LOCATION: {spec['location']}."
     if spec.get('outdoor'):

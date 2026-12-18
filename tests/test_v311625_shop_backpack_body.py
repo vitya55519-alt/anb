@@ -76,7 +76,7 @@ def test_every_world_has_a_bag_trader_raid_four_items_and_an_antidote():
     ordinary = {i['id']: i for i in B.ORDINARY}
     assert set(ordinary) == {'push_bra', 'corset', 'push_shorts', 'fitness', 'salon', 'clinic_lips', 'clinic_bust', 'clinic_butt'}
     assert 'legging' not in json.dumps(B.ITEMS, ensure_ascii=False).lower()       # шортики, not leggings
-    assert B.CAP == 2 and B.MAX_TEMP == 2
+    assert B.CAP == 4 and B.MAX_TEMP == 2   # V3.116.35: clinic +3, worn +1 on top
 
 
 def test_world_bag_names():
@@ -180,11 +180,11 @@ def test_fitness_counts_after_seven_days_and_clinic_reverts_free(env, monkeypatc
     assert B.current(TG, CID)['steps'] == {}
     assert 'день 1 из' in B.chat_line(TG, CID, None)
     assert B.use(TG, CID, 'clinic_lips')['status'] == 'given'
-    assert B.current(TG, CID, STALKER)['steps'] == {'lips': 1}                # her own body — every world
+    assert B.current(TG, CID, STALKER)['steps'] == {'lips': 3}                # her own body — every world (V3.116.35: +3)
     week = B._now() + timedelta(days=B.COURSE_DAYS)
     monkeypatch.setattr(B, '_now', lambda: week)
     cur = B.current(TG, CID, STALKER)['steps']
-    assert cur.get('butt') and cur.get('lips') == 1
+    assert cur.get('butt') and cur.get('lips') == 3
     assert B.revert(TG, CID, 'clinic_lips') is True
     assert 'lips' not in B.current(TG, CID)['steps']
     assert B.revert(TG, CID, 'push_bra') is False                             # underwear is taken off, not reverted
@@ -235,7 +235,7 @@ def test_shop_and_backpack_views(env):
     bp = B.backpack_view(TG, CID)
     rows = {r['id']: r for r in bp['items']}
     assert rows['push_bra']['action'] == 'wear' and rows['clinic_butt']['action'] == 'revert'
-    assert bp['raid'] is None and bp['figure'] == [{'part': 'butt', 'step': 1, 'text': B.STEP_RU['butt'][1]}]
+    assert bp['raid'] is None and bp['figure'] == [{'part': 'butt', 'step': 3, 'text': B.STEP_RU['butt'][3]}]
     w = B.backpack_view(TG, CID, STALKER)
     wrows = {r['id']: r for r in w['items']}
     assert w['bag'] == '🎒 Рюкзак' and w['raid'] == {'ready': True, 'where': B.PACKS['stalker']['raid']}

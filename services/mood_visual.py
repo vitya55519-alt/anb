@@ -10,62 +10,97 @@ from __future__ import annotations
 import random
 import re
 
+# V3.116.35 (owner: «эмоция с губами одна и та же, эмоций больше»): the layers below are the pose and body only —
+# her face (mouth, eyes, brows) comes from FACES, a fresh pick on every photo, so a happy week is not one lip bite.
 MOOD_VISUAL_MODIFIERS = {
     'aroused': {
         'full_pose_and_emotion': (
             'extremely seductive, provocative and uninhibited open pose, arching back or leaning provocatively '
-            'toward camera, alluring bedroom eyes with sultry gaze, slightly parted lips, subtle warm flush on '
-            'cheeks and chest, inviting confident body language'),
+            'toward camera, subtle warm flush on cheeks and chest, inviting confident body language'),
         'undress_pose_and_emotion': (
             'extremely seductive and uninhibited exposed pose, arching back or leaning provocatively toward camera, '
-            'alluring bedroom eyes with sultry gaze, slightly parted lips, subtle warm flush on cheeks and chest, '
-            'eager passionate body language'),
-        'emotion_only': (
-            'sultry aroused facial expression, half-lidded bedroom eyes looking intensely at camera, slightly parted '
-            'lips, subtle warm blush, relaxed seductive body tension'),
+            'subtle warm flush on cheeks and chest, eager passionate body language'),
+        'emotion_only': 'sultry aroused facial expression, subtle warm blush, relaxed seductive body tension',
     },
     'happy': {
         'full_pose_and_emotion': (
-            'warm playful flirtatious pose, leaning slightly forward toward camera, soft genuine smile or light lip '
-            'bite, one hand touching hair or resting on hip, bright sparkling eyes, open welcoming posture'),
+            'warm playful flirtatious pose, leaning slightly forward toward camera, one hand touching hair or '
+            'resting on hip, open welcoming posture'),
         'undress_pose_and_emotion': (
-            'playful flirtatious open pose, soft genuine smile with a teasing lip bite, one hand touching hair or '
-            'resting on hip, bright sparkling eyes, warm confident exposed posture'),
-        'emotion_only': (
-            'warm happy flirtatious smile, sparkling affectionate eyes, soft playful head tilt, relaxed open body '
-            'language'),
+            'playful flirtatious open pose, one hand touching hair or resting on hip, warm confident exposed posture'),
+        'emotion_only': 'warm happy flirtatious expression, soft playful head tilt, relaxed open body language',
     },
     'neutral': {
         'full_pose_and_emotion': (
-            'calm natural everyday standing or sitting pose, relaxed neutral posture, composed face with a subtle '
-            'calm half-smile, steady natural eye contact, balanced unhurried stance'),
-        'undress_pose_and_emotion': (
-            'calm natural open pose, relaxed neutral posture, composed face with a subtle calm half-smile, steady '
-            'natural eye contact, unhurried stance'),
-        'emotion_only': 'calm composed facial expression, soft neutral gaze, relaxed natural posture',
+            'calm natural everyday standing or sitting pose, relaxed neutral posture, balanced unhurried stance'),
+        'undress_pose_and_emotion': 'calm natural open pose, relaxed neutral posture, unhurried stance',
+        'emotion_only': 'calm composed facial expression, relaxed natural posture',
     },
     'offended': {
         'full_pose_and_emotion': (
-            'natural upright posture with clear neck and jawline, looking aside avoiding eye contact, pouty lips, '
-            'slightly furrowed brows, cold distant offended expression'),
+            'natural upright posture with clear neck and jawline, cold distant offended expression'),
         'undress_pose_and_emotion': (
             'natural upright posture with clear neck and jawline, completely nude, bare breasts, arms relaxed at '
-            'sides without covering body, sulking pouty lips, slightly furrowed eyebrows, looking sideways with an '
-            'unamused offended expression, subtle blush of annoyance'),
-        'emotion_only': (
-            'offended pouty expression, furrowed brows, looking away to the side, closed-off guarded body language'),
+            'sides without covering body, unamused offended expression, subtle blush of annoyance'),
+        'emotion_only': 'offended expression, closed-off guarded body language',
     },
     'angry': {
         'full_pose_and_emotion': (
-            'natural upright posture with clear neck and jawline, stern piercing glare directly at camera, pressed '
-            'lips, frowning brows, irritated strict expression'),
+            'natural upright posture with clear neck and jawline, irritated strict expression'),
         'undress_pose_and_emotion': (
             'natural upright posture with clear neck and jawline, completely nude, bare breasts, arms at sides '
-            'without covering body, frowning eyebrows, stern irritated glare directly at camera, pressed unsmiling '
-            'lips, annoyed grumpy facial expression'),
-        'emotion_only': (
-            'angry irritated facial expression, frowning brows, stern piercing glare at camera, tense rigid posture'),
+            'without covering body, annoyed grumpy facial expression'),
+        'emotion_only': 'angry irritated facial expression, tense rigid posture',
     },
+}
+
+# Her face per mood: every entry has its own mouth and eyes (open laugh, smirk, wink, air kiss, tongue tip, bitten
+# lip, gasp, pout, pressed lips…). Faces only — never a hand, never a posture word.
+FACES = {
+    'aroused': (
+        'half-lidded bedroom eyes and slightly parted glossy lips',
+        'biting her lower lip, a hungry gaze straight into the camera',
+        'a slow knowing smirk with heavy-lidded eyes',
+        'her mouth softly open as if catching her breath, flushed cheeks, eyes locked on the camera',
+        'the tip of her tongue touching her upper lip, a teasing look',
+        'a sultry closed-lip smile, eyes narrowed with desire',
+        'a confident seductive smile showing her teeth, a smouldering stare',
+        'eyes almost closed in pleasure, lips relaxed and slightly apart, head tipped back a little',
+    ),
+    'happy': (
+        'a wide bright smile showing her teeth, laughing eyes',
+        'laughing mid-laugh with her mouth open and her eyes crinkled with joy',
+        'a sweet closed-lip smile with dimples, soft shining eyes',
+        'a sly one-sided smirk and one raised eyebrow, mischievous eyes',
+        'a playful wink with a cheeky grin',
+        'lips softly pursed in an air kiss toward the camera, smiling eyes',
+        'a shy smile, eyes lowered for a moment, a light blush',
+        'the tip of her tongue peeking between her teeth in a playful grin',
+    ),
+    'neutral': (
+        'a calm composed face with a subtle half-smile, steady eye contact',
+        'a relaxed soft smile, gentle friendly eyes',
+        'a thoughtful look slightly past the camera, lips relaxed and closed',
+        'a dreamy distant look, a faint smile at the corners of her mouth',
+        'a curious look with slightly raised eyebrows and a small smile',
+        'a calm serious model face, lips relaxed, a direct gaze',
+    ),
+    'offended': (
+        'pouty lips, slightly furrowed brows, looking aside',
+        'lips pressed into a thin line, eyes turned away in mock annoyance',
+        'an unimpressed raised eyebrow and a sulky pout',
+        'cheeks slightly puffed in a sulk, glancing sideways at the camera',
+        'a cold distant stare past the camera, unsmiling',
+        'a hurt look with lowered eyes, lips pressed together',
+    ),
+    'angry': (
+        'a stern piercing glare at the camera, pressed lips, frowning brows',
+        'narrowed eyes and a tight jaw, unsmiling',
+        'an irritated raised eyebrow, lips pursed tight',
+        'a sharp annoyed look, nostrils slightly flared, frowning brows',
+        'a cold unsmiling stare straight into the lens',
+        'a fierce frown with her lips set in a hard line',
+    ),
 }
 
 LAYERS = {'full': 'full_pose_and_emotion', 'undress': 'undress_pose_and_emotion', 'emotion': 'emotion_only'}
@@ -108,13 +143,40 @@ def norm(mood: str | None) -> str:
     return m if m in MOOD_VISUAL_MODIFIERS else 'neutral'
 
 
-def layer(mood: str | None, kind: str = 'full') -> str:
-    return MOOD_VISUAL_MODIFIERS[norm(mood)][LAYERS.get(kind, kind)]
+def face(mood: str | None, rng: random.Random | None = None) -> str:
+    """V3.116.35: one face of her mood, a fresh pick on every photo."""
+    return (rng or random).choice(FACES[norm(mood)])
 
 
-def face_only(mood: str | None) -> str:
-    """emotion_only without any posture/body words: for «Грудь» / «Попа», where the camera angle is fixed."""
-    return ', '.join(p.strip() for p in layer(mood, 'emotion').split(',') if not _BODY_PART.search(p))
+def layer(mood: str | None, kind: str = 'full', *, face_text: str | None = None,
+          rng: random.Random | None = None) -> str:
+    """The pose/body layer plus her face. ``face_text=''`` leaves the face to another line of the prompt."""
+    base = MOOD_VISUAL_MODIFIERS[norm(mood)][LAYERS.get(kind, kind)]
+    f = face(mood, rng) if face_text is None else face_text
+    return f'{base}, face: {f}' if f else base
+
+
+def face_base(mood: str | None) -> str:
+    """Her mood's expression words without posture/body words («offended expression»)."""
+    return ', '.join(p.strip() for p in MOOD_VISUAL_MODIFIERS[norm(mood)]['emotion_only'].split(',')
+                     if not _BODY_PART.search(p))
+
+
+def face_only(mood: str | None, rng: random.Random | None = None) -> str:
+    """The expression without any posture/body words: for «Грудь» / «Попа», where the camera angle is fixed."""
+    return f'{face_base(mood)}, {face(mood, rng)}'
+
+
+_SMILE_PART = re.compile(r'\b(?:smil\w*|grin\w*|laugh\w*|playful|cheeky|wink\w*|tender|sleepy)\b', re.I)
+
+
+def mood_pose(pose: str, mood: str | None) -> str:
+    """V3.116.35: a sulking girl does not smile — the pose keeps its body position, its smile/playful parts leave
+    (the scene card's «a soft smile at the camera» fought «offended» on the same line)."""
+    if not is_sulky(mood) or not pose:
+        return pose
+    kept = [p.strip() for p in pose.split(',') if p.strip() and not _SMILE_PART.search(p)]
+    return ', '.join(kept) or pose
 
 
 def strip_calm(prompt: str) -> str:
@@ -148,12 +210,13 @@ def mood_of(telegram_id: int, character_id: str) -> str:
         return 'neutral'
 
 
-def photo_line(mood: str | None, *, pose_fixed: bool = False) -> str:
+def photo_line(mood: str | None, *, pose_fixed: bool = False, face_text: str | None = None) -> str:
     """The line for a regular photo prompt: full pose, or only the face when he chose the pose."""
     if pose_fixed:
-        return (f'HER MOOD (keep his chosen pose, change only the face): {layer(mood, "emotion")}. '
+        return (f'HER MOOD (keep his chosen pose, change only the face): {layer(mood, "emotion", face_text=face_text)}. '
                 f'AVOID: {ANATOMY_GUARD}.')
-    return f'POSE AND EMOTION (her current mood): {layer(mood, "full")}. AVOID: {ANATOMY_GUARD}.'
+    return (f'POSE AND EMOTION (her current mood): {layer(mood, "full", face_text=face_text)}. '
+            f'AVOID: {ANATOMY_GUARD}.')
 
 
 def gifts_markup():

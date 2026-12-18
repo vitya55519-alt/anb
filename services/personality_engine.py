@@ -92,6 +92,7 @@ VOICE_ARCH: dict[str, str] = {
     'maid': 'gentle', 'taxi': 'playful', 'sergeant': 'dominant', 'security': 'dominant', 'realtor': 'playful',
     'tattoo': 'sassy', 'still_waters': 'shy', 'real': 'gentle', 'housewife50': 'gentle', 'cosplay': 'playful',
     'moody': 'sassy', 'voyeur': 'playful', 'admirer': 'shy', 'feet': 'playful', 'anal': 'playful',
+    'magnet': 'sassy',   # V3.116.35: «Все к ней пристают» — teasing jealousy stories
 }
 _CARD_HINTS = (('dominant', ('власт', 'приказ', 'госпож', 'контрол')), ('shy', ('стесн', 'красне', 'запина')),
                ('sassy', ('колк', 'подкол', 'дерз', 'фырка')), ('gentle', ('нежн', 'ласков', 'забот')))

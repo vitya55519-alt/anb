@@ -62,6 +62,13 @@ def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = ''
     V3.116.12: ``scene`` (services/scene_photo.build_dynamic_scene_image_prompt) puts the pose, clothing and
     place happening in the chat right now in place of the static camera / body / place lines."""
     face = MOOD_FACE.get((mood or '').strip().lower(), MOOD_FACE['calm'])
+    if (mood or '').strip().lower() in ('aroused', 'happy', 'calm', ''):
+        # V3.116.35 (owner: «эмоция с губами одна и та же»): a fresh face of her mood on every POV frame
+        try:
+            from services import mood_visual as _mvf
+            face = f'{_mvf.face(mood)}, looking up into the camera, a warm blush on her cheeks'
+        except Exception:
+            pass
     scene = scene or {}
     camera = (f"{scene['pose']}, solo female subject only" if scene.get('pose') else CAMERA)
     if scene:

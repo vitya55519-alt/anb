@@ -197,6 +197,8 @@ def finalize(prompt: str) -> str:
             if _spec and 'PHOTO BUILDER' not in t and 'PHOTO SCENE (' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(
                     TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT')
+                    # V3.116.35: the head owns the pose — a pool «POSE NOTE: …against a sofa» fought the kitchen
+                    + (('POSE NOTE:',) if _spec.get('pose') else ())
                     + (('HAIRSTYLE:', 'HAIRCUT:', 'HAIR STYLING:') if _spec.get('hair') else ())))
                 # V3.116.31: a short haircut (каре, пикси…) — her «very long hair» identity words leave the body
                 _short_cut = _pb.is_short_cut(_spec.get('hair'))

@@ -324,6 +324,24 @@ def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc
             'ottoman': _is_ottoman(world), 'pose_fixed': pose_fixed, 'hair': _HAIR.get(str(hair_id or ''), '')}
 
 
+# V3.116.35 (owner's screenshot: «👟 Спортивный костюм» on a kitchen stool — one leg in the track pants, the other
+# thigh bare as if in shorts): full-length bottoms cover both legs, said in plain words on the outfit line.
+_LONG_BOTTOMS = re.compile(r'\b(track ?pants|sweatpants|joggers|trousers|jeans|leggings|pants)\b', re.I)
+_LEGS_OPEN = re.compile(r'\b(?:shorts|skirt|bikini|briefs|panties|thong|nude|naked|bare legs|no (?:pants|trousers|jeans))\b',
+                        re.I)
+
+
+def legs_clause(outfit: str) -> str:
+    """' LEGS: …' when the outfit has full-length bottoms and nothing that bares the legs, else ''."""
+    o = outfit or ''
+    m = _LONG_BOTTOMS.search(o)
+    if not m or _LEGS_OPEN.search(o):
+        return ''
+    # positive words only: «waist» would read as a waist-up crop (seedream_prompt._WAIST_UP), «bare» gets scrubbed
+    return (f' LEGS: both of her legs are fully covered by the same full-length {m.group(1)} down to the ankles, '
+            'the left leg and the right leg dressed exactly alike.')
+
+
 def prompt_head(spec: dict) -> str:
     """The first line of the Seedream prompt: his three choices beat every scene/season/level outfit line."""
     if spec.get('kind') == 'scene':   # V3.116.23: «📸 Фото → Выбрать сцену»
@@ -334,12 +352,12 @@ def prompt_head(spec: dict) -> str:
         from services import mood_service as _ms, mood_visual as _mv
         _m = _ms.PHOTO_MOOD.get()
         if _m is not None:
-            pose = (f"{pose}; face: {_mv.layer(_m, 'emotion')}" if spec.get('pose_fixed')
+            pose = (f"{_mv.mood_pose(pose, _m)}; {_mv.layer(_m, 'emotion')}" if spec.get('pose_fixed')
                     else _mv.layer(_m, 'full'))
     except Exception:
         pass
     head = (f"PHOTO BUILDER (overrides every other place, clothing and pose line): LOCATION: {spec['location']}. "
-            f"OUTFIT: she wears exactly {spec['outfit']}. POSE: {pose}.")
+            f"OUTFIT: she wears exactly {spec['outfit']}.{legs_clause(spec['outfit'])} POSE: {pose}.")
     if spec.get('ottoman'):
         from services.my_world import OTTOMAN_POSITIVE, OTTOMAN_NEGATIVE
         head += f' ERA STYLE: {OTTOMAN_POSITIVE}. STRICTLY: {OTTOMAN_NEGATIVE}.'

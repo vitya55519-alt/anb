@@ -519,7 +519,7 @@ SPICY_POSE_POOL = [
     'lying on her stomach across the bed with her feet up behind her, one hand reaching toward the lens',
 ]
 SPICY_FIGURE_LOCK = (
-    'FIGURE LOCK (18+): the revealing outfit and the seductive pose never change her body. '
+    'FIGURE LOCK (18+): her outfit and her pose never change her body. '
     'Keep exactly the declared BODY IDENTITY: same height, waist, hips, legs, shoulder width and bust size as in her other photos; '
     'no exaggerated curves, no thinner or thicker figure, no longer legs, no changed proportions. '
     'Anatomically correct body, realistic skin, natural fit of the clothing on this exact figure.'
@@ -4488,14 +4488,20 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         _mx = ''
         if _pm is not None and not starter:
             _fixed = False
+            _head_face = False
             try:
                 from services import photo_builder as _pbx
                 _fixed = bool((_pbx.BUILDER_CTX.get() or {}).get('pose_fixed'))
+                _head_face = bool((_pbx.BUILDER_CTX.get() or {}).get('pose'))   # its head line carries her face
             except Exception:
                 pass
             if not _fixed:
                 body = _mv.strip_calm(body)
-            _mx = _mv.photo_line(_pm, pose_fixed=_fixed)
+            # V3.116.35 (owner: «эмоция с губами одна и та же»): the rotating EXPRESSION line already gives her a
+            # fresh face — the mood line then carries only the pose; a sulky mood keeps its own (random) face.
+            _has_expr = '\nEXPRESSION:' in body or body.startswith('EXPRESSION:')
+            _mx = _mv.photo_line(_pm, pose_fixed=_fixed,
+                                 face_text=('' if (_head_face or (_has_expr and not _mv.is_sulky(_pm))) else None))
         if _mx:
             _line = _mx
             _cut2 = body.rfind(NEGATIVE_BLOCK)
@@ -5502,6 +5508,11 @@ async def generate_photo_set(telegram_id: int, request: PhotoRequest, on_frame: 
     try:
         from services import mood_service as _mood
         _mood.set_photo_mood(telegram_id, character_id)
+    except Exception:
+        pass
+    try:   # V3.116.35: her changed figure on every set, not only the ones my_world.activate wrapped
+        from services import body_fx as _bfx
+        _bfx.ensure(telegram_id, character_id)
     except Exception:
         pass
     character = resolve_character(character_id)

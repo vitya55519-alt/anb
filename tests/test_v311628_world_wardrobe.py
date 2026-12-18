@@ -268,7 +268,7 @@ def test_body_change_unlocks_the_old_figure_and_names_the_bigger_cup():
     from services import body_fx as B
     fx = {'steps': {'bust': 1, 'butt': 2, 'lips': 2}, 'extra': [], 'worn_parts': set()}
     out, neg = B.apply_prompt(ZH_PROMPT, fx)
-    assert 'G cup' in out and 'exactly F cup' not in out and 'size 6, G cup' in out
+    assert 'G cup' in out and 'exactly F cup' not in out and 'size 7, G cup' in out   # V3.116.35: RU size follows
     assert 'not bigger, not smaller' not in out and 'no squeezed or enlarged look' not in out
     assert 'same wow shape' not in out and 'bigger and rounder than in the reference images' in out
     assert 'same eyes, nose, jaw' in out and 'only the lips are fuller' in out
