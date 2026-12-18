@@ -111,10 +111,11 @@ _UNDER_POS = {
 FX_CTX: contextvars.ContextVar = contextvars.ContextVar('body_fx', default=None)
 
 
-def _it(iid, world, emoji, name, price, kind, fx, *, find=True, min_ch=0, extra_en='', extra_ru='', note=''):
+def _it(iid, world, emoji, name, price, kind, fx, *, find=True, min_ch=0, extra_en='', extra_ru='', note='',
+        makeup_en=''):
     return {'id': iid, 'world': world, 'emoji': emoji, 'name': name, 'price': int(price), 'kind': kind,
             'fx': dict(fx), 'find': bool(find) and kind == 'temp', 'min_ch': int(min_ch),
-            'extra_en': extra_en, 'extra_ru': extra_ru, 'note': note}
+            'extra_en': extra_en, 'extra_ru': extra_ru, 'note': note, 'makeup_en': makeup_en}
 
 
 ORDINARY = [
@@ -123,8 +124,14 @@ ORDINARY = [
     _it('push_shorts', '', '🍑', 'Моделирующие шортики', 200, 'worn', {'butt': 1}, note='под любой одеждой · не видно'),
     _it('fitness', '', '🏋️', 'Фитнес-марафон 7 дней', 400, 'course', {'butt': 1, 'waist': 1},
         note='результат на 7-й день · навсегда'),
-    _it('salon', '', '💄', 'Салон: губы и ресницы', 200, 'salon', {'lips': 1},
-        extra_en='long full lashes and a light golden tan', extra_ru='ресницы и лёгкий загар', note='7 дней'),
+    # V3.116.31 (owner: «ресницы и макияж не меняются»): «long full lashes» was too weak to show and the makeup never
+    # changed — now visible lash extensions and a salon makeup that replaces her MAKEUP line for 7 days
+    _it('salon', '', '💄', 'Салон: ресницы, макияж, губы', 200, 'salon', {'lips': 1},
+        extra_en=('dramatic long voluminous eyelash extensions — thick, dark and clearly visible even in a full-body '
+                  'shot; a light golden tan'),
+        extra_ru='наращённые ресницы, салонный макияж и лёгкий загар', note='7 дней',
+        makeup_en=('fresh salon glam makeup: sculpted brows, smoky shimmer eyeshadow, dramatic voluminous lash '
+                   'extensions, softly contoured cheekbones and glossy plump lips')),
     _it('clinic_lips', '', '💋', 'Клиника: губы', 800, 'perm', {'lips': 1}, note='её решение · навсегда, можно вернуть'),
     # V3.116.30 (owner: «Клиника грудь»)
     _it('clinic_bust', '', '🩺', 'Клиника: грудь', 1200, 'perm', {'bust': 1}, note='её решение · навсегда, можно вернуть'),
@@ -335,9 +342,20 @@ def steps_of(effects, wk: str, now: datetime | None = None) -> tuple[dict, list[
     return {p: min(CAP, v) for p, v in raw.items() if v > 0}, extra, worn_parts
 
 
+def makeup_of(effects, wk: str, now: datetime | None = None) -> str:
+    """V3.116.31: the salon makeup while it lasts ('' = her own makeup of the day)."""
+    now = now or _now()
+    for e in effects:
+        it = item(e.item_id)
+        if it and it.get('makeup_en') and _applies(e, wk, now):
+            return it['makeup_en']
+    return ''
+
+
 def current(telegram_id: int, character_id: str, world: dict | str | None = None) -> dict:
-    steps, extra, worn = steps_of(_effects(telegram_id, character_id), world_key(world))
-    return {'steps': steps, 'extra': extra, 'worn_parts': worn}
+    effs, wk = _effects(telegram_id, character_id), world_key(world)
+    steps, extra, worn = steps_of(effs, wk)
+    return {'steps': steps, 'extra': extra, 'worn_parts': worn, 'makeup': makeup_of(effs, wk)}
 
 
 # ── money ─────────────────────────────────────────────────────────────────
@@ -742,6 +760,11 @@ def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
     if at is None:
         at = next((i for i, l in enumerate(lines) if l.startswith('Avoid')), len(lines)) - 1
     lines.insert(at + 1, line)
+    if fx.get('makeup'):   # V3.116.31: the salon makeup replaces her makeup of the day
+        mk = (f"MAKEUP: {fx['makeup']} — fresh from the salon, clearly visible in this photo; it replaces the makeup "
+              'seen in her reference images.')
+        lines = [l for l in lines if not l.startswith('MAKEUP:')]
+        lines.insert(at + 2, mk)
     return '\n'.join(lines), ', '.join(neg)
 
 
