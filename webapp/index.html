@@ -1200,6 +1200,7 @@
   .ps-card { background: var(--card); border: 0; color: var(--text); font: inherit; text-align: left; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
   .ps-card b { font-size: 13.5px; font-weight: 600; }
   .ps-card span { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+  .ps-card .ps-next { font-size: 10.5px; font-style: normal; color: var(--muted); opacity: .7; line-height: 1.2; }
   .wd-act button { font: inherit; font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(90deg, var(--accent), var(--accent2)); border: 0; border-radius: 14px; padding: 12px; }
   .wd-act button.sec { background: var(--card2); }
   /* V3.157.0: owner ТЗ (Фогель, Модуль 6) — «Трофеи Страсти»: the horizontal
@@ -7863,7 +7864,9 @@ function renderSceneSheet() {
   if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : 'No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe') + '</div>';
   h += '<div class="ps-grid">' + PS.scenes.map(sc => {
     const sub = (keep && PS.current_label) ? (ru ? 'В наряде: ' : 'Wearing: ') + PS.current_label : (ru ? 'Образ: ' : 'Look: ') + sc.outfit_name_ru;
-    return '<button type="button" class="ps-card" data-psid="' + esc(sc.scene_id) + '"><b>' + esc(sc.label) + '</b><span>' + esc(sub + (sc.is_wet ? ' 💧' : '')) + '</span></button>';
+    // V3.116.30: the look follows the closeness level — the card says what the next level opens
+    const nxt = (!keep && sc.outfit_next_ru && sc.next_level) ? '<i class="ps-next">' + esc((ru ? '🔓 с ур. ' : '🔓 from lvl ') + sc.next_level + ': ' + sc.outfit_next_ru) + '</i>' : '';
+    return '<button type="button" class="ps-card" data-psid="' + esc(sc.scene_id) + '"><b>' + esc(sc.label) + '</b><span>' + esc(sub + (sc.is_wet ? ' 💧' : '')) + '</span>' + nxt + '</button>';
   }).join('') + '</div>';
   h += '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button>';
   h += '<button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button></div>';

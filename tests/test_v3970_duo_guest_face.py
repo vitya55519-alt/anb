@@ -12,8 +12,9 @@ def test_guest_refs_survive_the_length_cap():
     p = ps._build_prompt(req, 0, seedream=True, relationship_level=5, character_id='angelina_01', duo_block=gb)
     f = _fit_spicy_prompt(ps.no_phone_frame(finalize(p)))
     assert len(p) > len(f)
-    assert 'TWO WOMEN REFS: reference images 1–2 are Angelina' in f
-    assert 'reference images 3–4 are Karina' in f and 'Karina wears:' in f
+    assert 'TWO WOMEN REFS: reference image 1 is the face of Angelina' in f
+    assert 'reference image 2 is the face of Karina' in f and 'Karina wears:' in f
+    assert 'FACE references only' in f   # V3.116.30: their look photos never dress the frame
     assert 'black wavy' in f            # her own look rides with the refs line
     assert 'the only person in the photo' not in f
 

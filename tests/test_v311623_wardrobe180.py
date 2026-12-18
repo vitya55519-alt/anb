@@ -37,6 +37,8 @@ def env(monkeypatch):
         monkeypatch.setattr(module, 'SessionLocal', sessions)
     monkeypatch.setattr(db, 'SessionLocal', sessions)
     monkeypatch.setattr(db, 'engine', engine)
+    # V3.116.30: scene looks follow the closeness level; level 3 is the card look these tests were written for
+    monkeypatch.setattr(wardrobe180, 'closeness_level', lambda *a, **k: 3)
     with sessions() as s:
         s.add(User(telegram_id=str(TG), photo_credits=0, bonus_peaches=5000))
         s.commit()

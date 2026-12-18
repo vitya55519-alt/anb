@@ -20621,8 +20621,13 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     prompt = build_private_photo_prompt(req, dna_ctx, use_reference=True)
     if duo_guest:
         # V3.75.5: strip game in a duo chat — both girls in one frame (same head the regular duo photo uses).
-        from services.photo_service import duo_head_lock
-        prompt = duo_head_lock(character_id, duo_guest) + '\n' + prompt
+        # V3.116.30 (owner: «вторую героиню рисует не похожую»): only her face went to the engine, so the guest was
+        # invented — her face now rides as reference image 2 and the refs line says whose face is whose.
+        from services.photo_service import duo_head_lock, duo_refs_lock, duo_plural_fix
+        req.guest_id = duo_guest
+        prompt = duo_plural_fix(duo_head_lock(character_id, duo_guest) + '\n'
+                                + duo_refs_lock(character_id, duo_guest) + '\n' + prompt)
+        logger.info('[DUO_PHOTO] hot host=%s guest=%s category=%s refs=2', character_id, duo_guest, cat_id)
     prompt = _with_marital_ring(prompt, telegram_id, character_id)
     # Check cache
     from services import scene_photo as _scp_hot
@@ -23604,7 +23609,9 @@ async def _webapp_api_photo_scenes(request: web.Request) -> web.Response:
     def _load():
         from services import wardrobe180, my_world
         cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
-        return wardrobe180.scenes_view(telegram_id, cid, my_world.get_world(telegram_id, cid))
+        # V3.116.30: the card looks follow her closeness level and the mode (18+ only when the scene photo is 18+)
+        _unc = bool(scenes_open_in_explicit_mode(telegram_id)) and bool(is_adult_confirmed(telegram_id))
+        return wardrobe180.scenes_view(telegram_id, cid, my_world.get_world(telegram_id, cid), uncensored=_unc)
     try:
         return web.json_response(await asyncio.to_thread(_load))
     except Exception:

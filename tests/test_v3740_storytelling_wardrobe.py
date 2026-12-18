@@ -67,6 +67,6 @@ def test_duo_same_openness_different_clothes_and_anchors():
     left_part = p.split('Woman on the left (')[1].split('Woman on the right (')[0]
     right_part = p.split('Woman on the right (')[1]
     assert 'wearing' in left_part and 'wearing' in right_part
-    assert ps._appearance_traits_en('alisa_01') in right_part
-    assert ps._appearance_traits_en('lexi_01') in left_part
+    assert ps._appearance_traits_en('alisa_01', ps.DUO_ANCHOR_CHARS) in right_part
+    assert ps._appearance_traits_en('lexi_01', ps.DUO_ANCHOR_CHARS) in left_part
     assert 'matching outfits' in p and 'baggy dress' in p
