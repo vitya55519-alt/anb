@@ -7937,8 +7937,14 @@ function pbStep2() {
 }
 function pbStepHair() {
   let h = '<div class="featlist"><div class="featgroup">Шаг 3 из 4 · 💇 Причёска</div>'
-    + '<div class="cap-sub" style="margin:0 2px 8px">цвет и длина волос остаются её — меняется только укладка</div>';
-  (PB.hairstyles || []).forEach(x => { h += '<button class="featitem" data-pbhair="' + esc(x.id) + '"' + (x.id === (PB_SEL.hair || 'own') ? ' style="border-color:var(--accent,#ff4f8b)"' : '') + '>' + esc(x.title) + '</button>'; });
+    + '<div class="cap-sub" style="margin:0 2px 8px">цвет волос остаётся её · ✂️ стрижки меняют длину на этом фото</div>';
+  // V3.116.31: «Укладка» (her length) and «✂️ Стрижки» (каре, боб, пикси… — the length changes)
+  let _grp = '';
+  (PB.hairstyles || []).forEach(x => {
+    const g = x.group || 'style';
+    if (g !== _grp) { _grp = g; if (g === 'cut') h += '<div class="featgroup" style="margin-top:6px">✂️ Стрижки · каре и короче</div>'; }
+    h += '<button class="featitem" data-pbhair="' + esc(x.id) + '"' + (x.id === (PB_SEL.hair || 'own') ? ' style="border-color:var(--accent,#ff4f8b)"' : '') + '>' + esc(x.title) + '</button>';
+  });
   h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-pbhair]').forEach(b => b.onclick = () => { PB_SEL.hair = b.dataset.pbhair === 'own' ? '' : b.dataset.pbhair; pbStep3(); });

@@ -1362,6 +1362,81 @@ MAKEUP_POOL_EXTENDED = [
     'bold makeup with black winged eyeliner',
 ]
 
+# V3.116.31 (owner: «ресницы и макияж не меняются»): her favourite makeup was the only one she ever wore, the MAKEUP
+# line was the first line the length cap dropped, and her identity traits pinned the makeup of the reference photo.
+# Now her favourite comes about one photo in three, otherwise a fresh pick that suits the place; glam heroines
+# (identity: glam / smoky / winged) never go bare-faced.
+MAKEUP_LIGHT = [
+    'light waterproof makeup: groomed brows, a coat of mascara and a sheer tinted lip balm',
+    'fresh dewy skin, softly defined lashes and a tinted rosy lip gloss',
+    'sun-kissed bronzer, waterproof mascara and a glossy nude lip',
+    'barely-there makeup with groomed brows, flushed cheeks and clear lip gloss',
+]
+MAKEUP_LIGHT_GLAM = [
+    'long-wear glam: defined brows, waterproof winged liner, lifted lashes and a glossy nude lip',
+    'sporty glam: bronzed cheekbones, waterproof mascara on long lashes, a sheer berry lip stain',
+    'sun-kissed glam: warm bronzer, golden shimmer on the lids, waterproof lashes, a peachy gloss',
+]
+MAKEUP_EVENING = [
+    'glamorous makeup with winged eyeliner and classic red lips',
+    'deep brown smoky eyes, long fluttery false lashes and glossy nude lips',
+    'shimmering champagne eyeshadow, long lashes and rich berry lips',
+    'bold black winged eyeliner and matte cherry-red lips',
+    'bronze smoky eyes with gold shimmer, sculpted contour and a nude lip',
+    'soft glam: rosy shimmer on the lids, wispy false lashes and plum gloss',
+    'sultry plum smoky eyes, voluminous lashes and a dark wine-red lip',
+]
+_MAKEUP_BARE = re.compile(r'\b(no makeup|nude makeup|barely-there|minimal)\b', re.I)
+_MAKEUP_GLAM_ID = re.compile(r'\b(glam\w*|smok(?:y|ey)|winged|full makeup|eyeshadow|liner)\b', re.I)
+_MAKEUP_WORD = re.compile(r'\b(?:makeup|make-up|eyeshadow|eye shadow|eyeliner|liner|lipstick|mascara|false lashes)\b',
+                          re.I)
+
+
+def _pick_makeup(character_id: str, char_prefs: dict, scene: str = '', location: str = '') -> str:
+    try:
+        visual = resolve_character(character_id).get('visual_identity') or {}
+        ident = ' '.join(visual.get('preserve_identity') or [])
+    except Exception:
+        ident = ''
+    glam = bool(_MAKEUP_GLAM_ID.search(ident))
+    fav = str(char_prefs.get('preferred_makeup') or '')
+    kind = duo_place_kind(scene, location)
+    if kind in ('gym', 'swim', 'sauna'):
+        pool = list(MAKEUP_LIGHT_GLAM if glam else MAKEUP_LIGHT + MAKEUP_LIGHT_GLAM[:1])
+        fav = ''
+    elif kind == 'evening':
+        pool = list(MAKEUP_EVENING)
+    else:
+        pool = list(dict.fromkeys(MAKEUP_POOL + MAKEUP_POOL_EXTENDED + MAKEUP_EVENING[:3]))
+    if glam:
+        pool = [m for m in pool if not _MAKEUP_BARE.search(m)] or list(MAKEUP_EVENING)
+        if fav and _MAKEUP_BARE.search(fav):
+            fav = ''
+    if fav and random.random() < 0.34:
+        return fav
+    return _fresh_pick(f'makeup:{character_id}', pool, memory=4)
+
+
+def strip_makeup_traits(text: str) -> str:
+    """Her makeup is the MAKEUP line's job: the identity traits keep the face, not the reference photo's makeup.
+    «eyes with a sultry gaze, warm brown smoky eyeshadow and winged liner» -> «eyes with a sultry gaze»."""
+    out = []
+    for part in re.split(r'(;\s*)', text or ''):
+        for _ in range(3):
+            m = _MAKEUP_WORD.search(part)
+            if not m:
+                break
+            head = part[:m.start()]
+            cut = max(head.rfind(', '), head.rfind(' with '), head.rfind(' and '))
+            tail = part[m.end():]
+            nxt = tail.find(', ')
+            rest = tail[nxt:] if nxt >= 0 else ''
+            part = part[:cut] + rest if cut > 0 else rest[2:]
+        out.append(part)
+    res = re.sub(r'(;\s*)+(?=;|$)', '', ''.join(out))
+    res = re.sub(r'^(;\s*)+', '', res).strip()
+    return res or (text or '')
+
 # Bust size must never drift between frames or between sets.
 # V3.56.8: the rule used to hardcode «very large … E cup» for everybody, which
 # stacked on the per-character declaration and inflated every heroine. The size
@@ -1750,7 +1825,8 @@ def _character_identity_lock(character_id: str, seedream: bool = False, expressi
     ) if body_spec else ''
     identity = (
         f'PHOTO IDENTITY: Create the SAME fictional adult {gender} character, {name}, age {age}. '
-        f'Identity preservation is the highest priority. Preserve these exact traits from the canonical references: {preserve_text}. '
+        f'Identity preservation is the highest priority. Preserve these exact traits from the canonical references: '
+        f'{strip_makeup_traits(preserve_text)}. '
         f'{reference_protocol}'
         f'{pronoun_cap} is the same person across all photos. Preserve {figure}. '
         f'{body_line}'
@@ -3932,7 +4008,7 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
             hair_color = current_hair_color()
     # V3.167.14: используем предпочтения персонажей для разнообразия
     char_prefs = get_character_preferences(character_id)
-    makeup = request.makeup or char_prefs.get('preferred_makeup') or random.choice(MAKEUP_POOL_EXTENDED)
+    makeup = request.makeup or _pick_makeup(character_id or '', char_prefs or {}, request.scene, request.location)
     accessory = request.accessory or _jewellery_set(char_prefs)
     time_of_day = _outdoor_light(request.time_of_day or _local_time_light(telegram_id) or random.choice(DAYLIGHT_POOL), request.scene)
     # V3.167.17: уровень раскрепощённости меняет одежду на ВСЕХ сценах в режиме 18+.
@@ -4306,7 +4382,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{BUST_CONSISTENCY_RULE}\n'
         f'HAIRSTYLE: {request.hairstyle}. This is her one and only hairstyle in the frame — '
         'never combine it with a second hairdo, extra braid, bun, wig or hairpiece.\n'
-        f'MAKEUP: {request.makeup}.\n'
+        f'MAKEUP: {request.makeup}. Today\'s makeup, lashes included — it replaces the makeup seen in her reference '
+        'images; her face itself stays exactly the same.\n'
         f'STYLING DETAILS: {request.accessory}.\n'
         + (f'STORY DETAIL: {request.story_detail}. Keep it small and natural; it never changes her face, body or outfit choice.\n'
            if request.story_detail else '')

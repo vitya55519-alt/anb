@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextvars
 import logging
+import re
 from datetime import datetime
 
 from sqlalchemy import select
@@ -67,13 +68,70 @@ HAIRSTYLES = [
     ('clip', 'Заколка-краб', 'hair twisted up with a claw clip'),
     ('scarf', 'Платок на волосах', 'a silk scarf tied in her hair'),
 ]
+# V3.116.31 (owner: «причёски все длинные волосы — добавь и каре и подобные»): «✂️ Стрижки» — a haircut changes the
+# LENGTH for this photo (her hair colour stays hers). (id, title, prompt, where the hair ends; '' = her length stays)
+HAIRCUTS = [
+    ('bob', 'Каре', 'a classic straight chin-length bob haircut with blunt ends', 'at her chin'),
+    ('bob_bangs', 'Каре с чёлкой', 'a straight chin-length bob with full blunt bangs', 'at her chin'),
+    ('lob', 'Удлинённое каре', 'a sleek long bob (lob) cut just above the shoulders', 'just above her shoulders'),
+    ('wavy_bob', 'Каре с волнами', 'a textured wavy chin-length bob with soft tousled waves', 'at her chin'),
+    ('french_bob', 'Французское каре', 'a short French bob at cheekbone-to-jaw length with soft wispy bangs',
+     'at her jawline'),
+    ('angled_bob', 'Каре с удлинением', 'an angled bob — short at the nape, longer toward the chin at the front',
+     'at her chin in front and higher at the back'),
+    ('stacked_bob', 'Боб', 'a short stacked bob, layered and rounded at the back, ending above the jaw',
+     'above her jawline'),
+    ('pixie', 'Пикси', 'a short textured pixie cut with a soft side-swept fringe', 'short above her ears and nape'),
+    ('shoulder', 'До плеч', 'straight shoulder-length hair, cut evenly at the shoulders', 'at her shoulders'),
+    ('shag', 'Шегги', 'a shoulder-length shaggy layered cut with curtain bangs', 'at her shoulders'),
+    ('cascade', 'Каскад до ключиц', 'a layered cascade haircut at collarbone length with face-framing layers',
+     'at her collarbones'),
+    ('curtain_bangs', 'Чёлка-шторка', 'soft curtain bangs parted in the middle, framing her face', ''),
+    ('blunt_bangs', 'Прямая чёлка', 'full straight blunt bangs to the brows', ''),
+]
 _HAIR = {i: p for i, _t, p in HAIRSTYLES}
+_HAIR.update({i: p for i, _t, p, _e in HAIRCUTS})
+_CUT_ENDS = {p: e for _i, _t, p, e in HAIRCUTS}
+# a short cut: the long-hair words of her identity lines go, the negative names long hair
+SHORT_CUT_NEGATIVE = ('long hair, hair below the shoulders, hair past the collarbones, ponytail, braid, hair extensions, '
+                      'hair tucked into the clothes to look short')
+_LONG_HAIR_WORDS = re.compile(
+    r'\b(?:very |extra |super |extremely |really )?(?:long|waist[- ]length|hip[- ]length|mid[- ]back(?:[- ]length)?|'
+    r'back[- ]length|chest[- ]length|floor[- ]length|shoulder-blade[- ]length)\b,?\s+(?=(?:[\w-]+,?\s+){0,5}?hair\b)',
+    re.I)
+_LONG_HAIR_TAIL = re.compile(
+    r',?\s*(?:falling|flowing|cascading|reaching|spilling|tumbling)\s+(?:down\s+)?(?:to\s+|past\s+|over\s+)?'
+    r'(?:her\s+)?(?:waist|hips|mid-back|back|chest|shoulder blades|lower back)\b', re.I)
+
+
+def is_short_cut(p: str | None) -> bool:
+    """A chosen haircut that changes her hair length (not just bangs)."""
+    return bool(p and _CUT_ENDS.get(p))
+
+
+def scrub_long_hair(text: str) -> str:
+    """Drop «very long … hair» / «falling to her waist» from her identity lines when he picked a short cut."""
+    if not text:
+        return text
+    return _LONG_HAIR_TAIL.sub('', _LONG_HAIR_WORDS.sub('', text))
 
 
 def hair_clause(p: str | None) -> str:
-    """The prompt clause for a chosen styling ('' = her usual hair)."""
-    return (f' HAIR STYLING: {p} — the same hair colour and the same hair length as in her references, '
-            'only the styling changes.') if p else ''
+    """The prompt line for a chosen styling / haircut ('' = her usual hair). Its own line, so the length cap of the
+    image prompt never cuts it off the builder head (V3.116.31)."""
+    if not p:
+        return ''
+    if p in _CUT_ENDS:
+        ends = _CUT_ENDS[p]
+        if not ends:
+            return (f'\nHAIRCUT: {p} — the same hair colour and the same hair length as in her references; '
+                    'only the bangs are new.')
+        return (f'\nHAIRCUT: {p}. This new haircut overrides the hair length and cut in her reference images and in '
+                f'every description of her: her hair now ends {ends} — no long hair, nothing below the '
+                f'{"collarbones" if "collarbone" in ends else "shoulders"}, no ponytail, no braid. '
+                'Her hair colour and her face stay exactly as in her references.')
+    return (f'\nHAIR STYLING: {p} — the same hair colour and the same hair length as in her references, '
+            'only the styling changes.')
 OTTOMAN_CATEGORIES = [('harem', 'Повседневка гарема'), ('evening', 'Вечерний образ'), ('dance', 'Восточное бельё / танец'),
                       ('hammam', 'Хаммам'), ('nude', 'Ню гарема')]
 # the gate scene each category rides on: every existing check (level, Premium, adult, price) stays the same
@@ -210,7 +268,8 @@ def menu(world: dict | None, character_id: str, level: int, unc_on: bool, admin:
         cats.append({'id': cid, 'title': title, 'items': rows})
     out = {'level': level, 'world': _world_id(world), 'locations': [{'id': x['id'], 'title': x['title']} for x in locations(world)],
            'categories': cats, 'poses': [{'id': i, 'title': t} for i, t, _ in POSES],
-           'hairstyles': [{'id': i, 'title': t} for i, t, _ in HAIRSTYLES]}
+           'hairstyles': [{'id': i, 'title': t, 'group': 'style'} for i, t, _ in HAIRSTYLES]
+           + [{'id': i, 'title': t, 'group': 'cut'} for i, t, _p, _e in HAIRCUTS]}
     if admin:
         out['admin'] = {'tops': TOP_PRESETS, 'bottoms': BOTTOM_PRESETS,
                         'mine': [{'id': o['id'], 'title': o['title'], 'cat': o['cat'], 'level': o['level']}
@@ -280,10 +339,10 @@ def prompt_head(spec: dict) -> str:
         pass
     head = (f"PHOTO BUILDER (overrides every other place, clothing and pose line): LOCATION: {spec['location']}. "
             f"OUTFIT: she wears exactly {spec['outfit']}. POSE: {pose}.")
-    head += hair_clause(spec.get('hair'))
     if spec.get('ottoman'):
         from services.my_world import OTTOMAN_POSITIVE, OTTOMAN_NEGATIVE
         head += f' ERA STYLE: {OTTOMAN_POSITIVE}. STRICTLY: {OTTOMAN_NEGATIVE}.'
+    head += hair_clause(spec.get('hair'))   # V3.116.31: its own line, last
     return head
 
 

@@ -1009,7 +1009,8 @@ _SPICY_DROP_ORDER = (
     'This should feel like', 'LIGHTING:',
     'SEASON/WEATHER:', 'PROGRESSION PACK', 'BUST CONSISTENCY:', 'OUTFIT FIT:',
     'STYLING DETAILS:', 'MOOD:', 'UNDER-CLOTHING REALISM:',
-    'RELATIONSHIP VISUAL PROGRESSION:', 'MAKEUP:', 'TIME SETTING:', 'CAMERA: candid', 'SINGLE BODY POSITION:', 'AVOID: anatomically',
+    'RELATIONSHIP VISUAL PROGRESSION:', 'TIME SETTING:',   # V3.116.31: MAKEUP stays (owner: «макияж не меняется»)
+    'CAMERA: candid', 'SINGLE BODY POSITION:', 'AVOID: anatomically',
 )
 # Trim tiers: 0 = everything else, 1 = what the shot is, 2 = who she is,
 # 3 = V3.152.1 — the three ТЗ locks (two women in the frame, the amateur hot
@@ -1028,7 +1029,11 @@ _SPICY_TIERS = (
      'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
-_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (')   # V3.116.28: her bought figure
+_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # V3.116.28: her bought figure
+                     'HAIRCUT:', 'HAIR STYLING:',   # V3.116.31: his «💇 Причёска» choice
+                     # V3.116.31: his «📸 Фото» builder / scene choice (place, outfit, pose) — the WARDROBE line is
+                     # dropped in that mode, so a trimmed head left the photo with no outfit and a random pose
+                     'PHOTO BUILDER (', 'PHOTO SCENE (')
 # V3.116.30: a joint frame says who is who in TWO WOMEN REFS / IN FRAME; these host-only or repeated lines step out
 # first so the length cap never reaches the second woman's look
 _SPICY_DUO_DROP = ('JOINT PHOTO OF TWO', 'REAL PERSON, NOT A PERFECT MODEL', 'JEWELLERY AND ACCESSORIES',
