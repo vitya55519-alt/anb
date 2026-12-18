@@ -1034,6 +1034,13 @@ _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # 
                      # V3.116.31: his «📸 Фото» builder / scene choice (place, outfit, pose) — the WARDROBE line is
                      # dropped in that mode, so a trimmed head left the photo with no outfit and a random pose
                      'PHOTO BUILDER (', 'PHOTO SCENE (')
+# V3.116.32 (owner: «исправьте» — on a long prompt the length cap cut PHOTO IDENTITY down to «Create the SAME …
+# character, Milana, age 26.», her face / eyes / hair traits gone): her trait list is never trimmed off the identity
+# line, and these whole lines (a duplicate, a contradiction, details) step out before her identity tier is touched.
+_SPICY_KEEP_SENTENCE = ('Preserve these exact traits', 'BODY IDENTITY:', 'Never depict minors')
+_SPICY_DROP_LATE = ('ANATOMY:', 'BASE TIER', 'NO BEDDING:', 'STORY DETAIL:')            # before tier 2 (her identity)
+_SPICY_DROP_LAST = ('REAL PERSON, NOT A PERFECT MODEL', 'JEWELLERY AND ACCESSORIES', 'This is a private intimate',
+                    'PUBLIC DRESS CODE:', 'EXPRESSION:')                                 # before tier 3 (the locks)
 # V3.116.30: a joint frame says who is who in TWO WOMEN REFS / IN FRAME; these host-only or repeated lines step out
 # first so the length cap never reaches the second woman's look
 _SPICY_DUO_DROP = ('JOINT PHOTO OF TWO', 'REAL PERSON, NOT A PERFECT MODEL', 'JEWELLERY AND ACCESSORIES',
@@ -1077,14 +1084,29 @@ def _fit_spicy_prompt(prompt: str, limit: int = SPICYAPI_PROMPT_MAX) -> str:
                 break
             lines = [l for l in lines if not l.startswith(prefix)]
     for tier in range(len(_SPICY_TIERS) + 1):
+        # V3.116.32: before her identity (tier 2) and before the locks (tier 3), whole low-value lines step out
+        for prefix in {2: _SPICY_DROP_LATE, 3: _SPICY_DROP_LAST}.get(tier, ()):
+            if size() <= limit:
+                break
+            lines = [l for l in lines if not l.startswith(prefix)]
         while size() > limit:
             pool = [i for i, l in enumerate(lines)
-                    if _spicy_tier(l) == tier and len(_SENTENCE_SPLIT.split(l)) > 1 and not l.startswith(_SPICY_NEVER_TRIM)]
+                    if _spicy_tier(l) == tier and not l.startswith(_SPICY_NEVER_TRIM) and _trim_last(l) is not None]
             if not pool:
                 break
             i = max(pool, key=lambda k: len(lines[k]))
-            lines[i] = ' '.join(_SENTENCE_SPLIT.split(lines[i])[:-1])
+            lines[i] = _trim_last(lines[i])
     return '\n'.join(lines)[:limit]
+
+
+def _trim_last(line: str) -> str | None:
+    """The line without its last sentence that may go (never the first one, never a _SPICY_KEEP_SENTENCE);
+    None when nothing can go."""
+    parts = _SENTENCE_SPLIT.split(line)
+    for k in range(len(parts) - 1, 0, -1):
+        if not parts[k].startswith(_SPICY_KEEP_SENTENCE):
+            return ' '.join(parts[:k] + parts[k + 1:])
+    return None
 
 
 def spicyapi_last_error() -> str:
