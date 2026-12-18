@@ -1841,10 +1841,13 @@ HANDS_RULE = (
     'Exactly two arms, two hands and ten fingers in total — no third arm, no extra hand, no extra limbs.'
 )
 # V3.73.5: strictly two arms in every frame, the same words for the studio and the private builders.
+# V3.116.28 («убери уже 3 руки»): «the left hand rests on a named place» was added ON TOP of a pose that
+# already spent both hands (cupping her breasts, hands in her hair) — three hand actions, three arms.
 ANATOMY_RULE = (
-    'ANATOMY: two arms only, two hands total. State both hands: the left hand rests on one named place '
-    '(her hip, thigh, the bed or her own body) and the right hand does the one gesture the pose names; '
-    'never four or five hand actions in one frame, no hand reaches toward the viewer.'
+    'ANATOMY: two arms only, two hands total, and they do only what the POSE line says. If the pose names both '
+    'hands, that is all they do; if it names one hand, the left hand simply rests on her hip, thigh or the bed '
+    'and the right hand does that one gesture. No other hand action anywhere in the frame, no hand near her face '
+    'unless the pose says so, no hand reaches toward the viewer.'
 )
 ANATOMY_NEGATIVE = ('extra limbs, extra hands, extra arms, three arms, three hands, extra fingers, mutated hands, '
                     'deformed anatomy, fused fingers')
@@ -3629,6 +3632,10 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     # the gift fills what is left and always says what she wears underneath —
     # that is how a lingerie gift shows up in bed and what she took off in a
     # nude frame.
+    if in_world:
+        # V3.116.28 (owner: «гардероб апокалипсиса»): a real-world gift garment / underwear stays home like the
+        # wardrobe one — in a world she wears the world's look; jewellery may come along
+        gf = {'accessory': gf.get('accessory')} if gf.get('accessory') else {}
     if gf.get('clothing') and not request.clothing:
         request = replace(request, clothing=gf['clothing'], gift_outfit=True)
     if gf.get('accessory'):

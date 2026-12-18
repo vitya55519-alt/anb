@@ -42,14 +42,22 @@ RAID_CHANCE = 0.4
 ONE_TIME_KINDS = ('worn', 'course', 'perm')
 
 # One fixed phrase per step — the same words every photo, so the figure never floats.
+# V3.116.28 (owner: «после применений эффекта нет, что больше стали»): the change is measured against the
+# reference images — edit refs carry her old figure, so «fuller than usual» drew the same body.
 STEP_EN = {
-    'bust': {1: 'her bust looks noticeably fuller and higher than usual, with a deeper natural cleavage',
-             2: 'her bust looks much fuller, round and lifted, with a deep natural cleavage'},
-    'butt': {1: 'her bottom looks rounder and more lifted than usual, with curvier hips',
-             2: 'her bottom looks much rounder, full and lifted, with wide curvy hips'},
-    'waist': {1: 'her waist looks noticeably narrower, a smoother hourglass silhouette',
-              2: 'a very narrow, defined waist and a pronounced natural hourglass silhouette'},
-    'lips': {1: 'fuller, plumper lips', 2: 'very full, plump, glossy lips'},
+    'bust': {1: 'her breasts are clearly BIGGER than in the reference images — one full cup size larger, fuller, '
+                'heavier and higher, with a deeper cleavage',
+             2: 'her breasts are dramatically BIGGER than in the reference images — two cup sizes larger, very full, '
+                'heavy, round and lifted, with a deep cleavage'},
+    'butt': {1: 'her butt is clearly BIGGER and rounder than in the reference images — fuller, higher glutes and '
+                'curvier, wider hips',
+             2: 'her butt is dramatically BIGGER than in the reference images — a large, very round, lifted bubble '
+                'butt with wide curvy hips'},
+    'waist': {1: 'her waist is clearly NARROWER than in the reference images — a tighter, more defined hourglass',
+              2: 'her waist is dramatically NARROWER than in the reference images — a tiny cinched waist and a strong '
+                 'hourglass silhouette'},
+    'lips': {1: 'her lips are clearly FULLER than in the reference images — plumper and more defined',
+             2: 'her lips are dramatically FULLER than in the reference images — very full, plump, glossy lips'},
 }
 STEP_RU = {
     'bust': {1: 'грудь пышнее и выше', 2: 'грудь заметно пышнее, высокая и округлая'},
@@ -59,10 +67,34 @@ STEP_RU = {
 }
 PART_SHORT = {'bust': 'грудь', 'butt': 'попа', 'waist': 'талия', 'lips': 'губы'}
 
-NATURAL_LINE = ('Natural, believable and proportionate to her frame — never cartoonish, inflated or exaggerated; '
-                'the same face, height, skin and everything else.')
-PROPORTION_NEGATIVE = ('balloon breasts, cartoonish proportions, inflated buttocks, exaggerated lips, duck lips, '
-                       'unrealistic body')
+# V3.116.28: «never inflated or exaggerated» + «balloon breasts, inflated buttocks, duck lips» in the Avoid tail
+# (Seedream reads it as plain prompt text) pulled every change back to the reference body
+NATURAL_LINE = ('The change must be clearly visible at first glance, on a real, believable body (not a cartoon); '
+                'everything else — her face, height and skin — stays the same.')
+PROPORTION_NEGATIVE = 'cartoonish proportions, plastic doll body'
+CUPS = 'ABCDEFGHIJ'
+_CUP_RE = re.compile(r'\b([A-H]) cup\b')
+# the identity locks that pin the OLD figure: sentence -> replacement when that part changed
+_LOCK_FIX = {
+    'bust': (
+        ('The same size and shape as in every other photo of her: not bigger, not smaller. ', ''),
+        ('Clothing, bra cut, pose, hands or camera angle never change it — no push-up or padding effect, '
+         'no squeezed or enlarged look; if a reference image shows another size, ignore it. ',
+         'If a reference image shows a smaller bust, ignore it and draw the bigger one. '),
+        ('exactly this size in every single photo, whatever the pose, outfit or angle', 'the size the BODY CHANGE line states'),
+        ('never flatten, reduce or enlarge the bust', 'never flatten or reduce the bust'),
+        ('neither larger nor smaller', 'exactly as the BODY CHANGE line states'),
+        ('never draw her bigger, slimmer, flatter or smaller-chested than declared', 'draw the figure the BODY CHANGE line states'),
+        ('same bust size and shape, same waist width, same hip and rear proportions', 'the figure the BODY CHANGE line states'),
+    ),
+    'butt': (
+        ('the same wow shape in every photo where her hips or butt are visible',
+         'now visibly bigger and rounder than in the reference images, as the BODY CHANGE line states, wherever her hips or butt are visible'),
+    ),
+    'lips': (
+        ('(same eyes, nose, lips, jaw, brows and skin tone)', '(same eyes, nose, jaw, brows and skin tone; only the lips are fuller)'),
+    ),
+}
 _UNDER_NEG = {
     'bust': 'visible bra under clothing, bra straps showing, bra outline, padded bra visible',
     'waist': 'corset over the outfit, visible corset, visible shapewear, waist trainer',
@@ -660,6 +692,18 @@ _SHOWN_RE = {
 }
 
 
+def _unlock(line: str, steps: dict) -> str:
+    """V3.116.28: the identity locks of the changed parts stop pinning the old figure (BUST LOCK «exactly F cup,
+    not bigger», BUTT LOCK «the same shape», FACE LOCK «same lips»); the bust names the bigger cup."""
+    for part in steps:
+        for a, b in _LOCK_FIX.get(part, ()):
+            line = line.replace(a, b)
+    if steps.get('bust'):
+        line = _CUP_RE.sub(lambda m: CUPS[min(CUPS.index(m.group(1)) + int(steps['bust']), len(CUPS) - 1)] + ' cup',
+                           line)
+    return line
+
+
 def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
     """(prompt with the body change, extra negative) for ``seedream_prompt.finalize``. Idempotent."""
     fx = fx if fx is not None else FX_CTX.get()
@@ -679,10 +723,7 @@ def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
         line += (' The change comes from her own body under the clothes: ' + '; '.join(hidden)
                  + '; opaque fabric; the outfit fits smoothly on this figure.')
     steps = fx.get('steps') or {}
-    if 'bust' in steps:
-        t = t.replace('never flatten, reduce or enlarge the bust', 'never flatten or reduce the bust')
-        t = t.replace('neither larger nor smaller', 'exactly as the BODY CHANGE line states')
-    lines = t.split('\n')
+    lines = [_unlock(l, steps) if not l.startswith('Avoid:') else l for l in t.split('\n')]
     at = next((i for i, l in enumerate(lines) if 'BODY IDENTITY:' in l), None)
     if at is None:
         at = next((i for i, l in enumerate(lines) if l.startswith('Avoid')), len(lines)) - 1

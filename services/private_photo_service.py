@@ -321,7 +321,7 @@ MOODS = [
     {"id": "naughty", "name_ru": "🔥 Развратное", "name_en": "🔥 Naughty", "prompt": "naughty seductive expression, biting lower lip, bedroom eyes, provocative pose"},
     {"id": "dominant", "name_ru": "😈 Доминирующее", "name_en": "😈 Dominant", "prompt": "dominant confident smirk, looking down at camera, commanding seductive gaze"},
     {"id": "submissive", "name_ru": "🥺 Покорное", "name_en": "🥺 Submissive", "prompt": "submissive needy gaze looking up at camera, slightly parted lips, vulnerable seductive pose"},
-    {"id": "seductive", "name_ru": "💋 Соблазняющее", "name_en": "💋 Teasing", "prompt": "playful teasing expression, finger near lips, alluring eye contact"},
+    {"id": "seductive", "name_ru": "💋 Соблазняющее", "name_en": "💋 Teasing", "prompt": "playful teasing expression, a teasing half-smile, alluring eye contact"},
     {"id": "aroused", "name_ru": "💦 Заведённое", "name_en": "💦 Aroused", "prompt": "heavily aroused expression, flushed cheeks, parted lips, intense desiring eyes"},
     {"id": "bratty", "name_ru": "😏 Капризное", "name_en": "😏 Bratty", "prompt": "bratty pouty smirk, playful challenging look, teasing attitude"},
     {"id": "fresh", "name_ru": "🛁 После душа", "name_en": "🛁 Fresh Out of Shower", "prompt": "fresh out of shower look, damp hair, glowing wet skin, relaxed sensual gaze"},
@@ -895,7 +895,9 @@ def build_private_photo_prompt(
     if _pmood is not None and _mv.norm(_pmood) != 'neutral':
         parts.append(f"EXPRESSION (her current mood): {_mv.layer(_pmood, 'emotion')}.")
     else:
-        parts.append(expression_description(face_key, "she"))
+        # V3.116.28 («убери уже 3 руки»): the POSE line already spends both hands — the face never adds a hand gesture
+        from services.photo_expression_service import hand_free_key
+        parts.append(expression_description(hand_free_key(face_key), "she"))
     
     # V3.60.7: the bust size goes right before the face lock (the face keeps the very last line) — it used to jump between photos.
     from services.photo_service import bust_lock_line
@@ -1024,7 +1026,7 @@ _SPICY_TIERS = (
      'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
-_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON')
+_SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (')   # V3.116.28: her bought figure
 
 
 def _spicy_tier(line: str) -> int:

@@ -118,7 +118,8 @@ def test_marital_status_shows_in_photos_and_story():
 def test_husband_is_present_and_photos_follow_user_clock():
     from services import custom_character_service as c
     line = c.relationship_line('mar_married', 'veronika_01')
-    assert '{partner}' not in line and 'почти в каждом втором' in line
+    # V3.116.28 (owner: «Муж муж заебал»): still a real presence, but a rare detail, never in two replies in a row
+    assert '{partner}' not in line and 'раз в 6–8' in line and 'два сообщения подряд' in line
     assert line == c.relationship_line('mar_married', 'veronika_01')
     assert 'одинокой' in line
     from services import photo_service as ps

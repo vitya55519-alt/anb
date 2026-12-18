@@ -1870,6 +1870,27 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             token_budget = 320
     except Exception:
         _logger.warning('pov mode failed user=%s', user_id, exc_info=True)
+    # V3.116.28 (owner: «Муж муж заебал»): with the «🎭 Партнёр» switch off her husband / boyfriend is a rare detail —
+    # right after a reply that named him this turn's reply must not (a note now, a sentence cut after the reply)
+    _pr_rx, _pr_asked, _pr_prev = None, False, 0
+    try:
+        if not (duo_chat or foreign or _as_girl):
+            from services import npc_partner as _npr
+            _prs = _npr.state(db_user_id, character_id)
+            _prn = _npr.partner_name_for(character_id)
+            _pr_rx = _npr.mention_rx(_prs['status'], _prs['sub'], _prn)
+            if _pr_rx is not None:
+                _pr_asked = _npr.mentions(user_text, _pr_rx)
+                _pr_hist = [m.content for m in history if m.role == 'assistant']
+                _pr_prev = _npr.recent_mentions(_pr_hist, _pr_rx, 1)
+                if _prs['enabled']:
+                    _pr_rx = None   # he speaks himself in [NPC] lines — his rhythm is the switch's (every 2–4)
+                elif not _pr_asked and _npr.recent_mentions(_pr_hist, _pr_rx, 3):
+                    _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+                    messages.insert(_iu, {'role': 'system', 'content': _npr.rare_note(_prs['status'], _prs['sub'], _prn)})
+    except Exception:
+        _pr_rx = None
+        _logger.debug('partner rarity failed user=%s', user_id, exc_info=True)
     # V3.116.15: MiniMax answers in the Arli manner — the turn's mode for the style anchor (llm_provider_service
     # adds it on the MiniMax branch only); the owner's last prompt is kept for /testmode compare
     try:
@@ -1883,7 +1904,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             _mms_mode = 'romance'
         else:
             _mms_mode = 'talk'
-        _mms.set_turn(_mms_mode, taboo=(novel_marital or '') in _taboo_st, world=bool(_world_on))
+        # V3.116.28: the «муж за стенкой» sample only when he talks about the husband himself
+        _mms.set_turn(_mms_mode, taboo=(novel_marital or '') in _taboo_st and _pr_asked, world=bool(_world_on))
         from services import deepseek_style as _dss
         _dss.set_voice(_voice_pick or _turn_vid)
         if _is_admin(user_id):
@@ -2028,6 +2050,15 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                     answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
             if _director:
                 answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
+        except Exception:
+            pass
+    if _pr_rx is not None and _pr_prev and not _pr_asked:
+        # V3.116.28: the last reply already named him — the sentences about him leave this one
+        try:
+            _ans0 = answer
+            answer = _npr.drop_mentions(answer, _pr_rx) or answer
+            if answer != _ans0:
+                _logger.info('partner mention dropped user=%s character=%s', user_id, character_id)
         except Exception:
             pass
     if _unc_on and not _arli:

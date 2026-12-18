@@ -14458,19 +14458,10 @@ async def _webapp_index(request: web.Request) -> web.Response:
     # uncompressed (FileResponse never gzips, never 304s) — the owner's «сама
     # загрузка мини приложения долго». Now: bytes cached in memory, gzip once,
     # ETag revalidation so a repeat open costs 304-not-Moved, not 280KB.
-    index = webapp_service.WEBAPP_INDEX
-    if not index.exists():
+    cached = _webapp_page_cached()
+    if cached is None:
         return web.Response(text='webapp is not deployed', status=500)
-    import gzip as _gzip
-    import hashlib as _hashlib
-    stat = index.stat()
-    cached = _WEBAPP_PAGE_CACHE.get('page')
-    if cached is None or cached[0] != stat.st_mtime or cached[1] != stat.st_size:
-        raw = index.read_bytes()
-        cached = (stat.st_mtime, stat.st_size, raw, _gzip.compress(raw, 6),
-                  '"' + _hashlib.sha1(raw).hexdigest()[:16] + '"')
-        _WEBAPP_PAGE_CACHE['page'] = cached
-    _mtime, _size, raw, gz, etag = cached
+    _mtime, _size, raw, gz, etag, _build = cached
     base_headers = {'ETag': etag, 'Cache-Control': 'no-cache', 'Vary': 'Accept-Encoding'}
     if request.headers.get('If-None-Match') == etag:
         return web.Response(status=304, headers=base_headers)
@@ -14478,6 +14469,34 @@ async def _webapp_index(request: web.Request) -> web.Response:
         return web.Response(body=gz, content_type='text/html',
                             headers={**base_headers, 'Content-Encoding': 'gzip'})
     return web.Response(body=raw, content_type='text/html', headers=base_headers)
+
+
+def _webapp_page_cached():
+    """(mtime, size, raw, gz, etag, build) of webapp/index.html, re-read when the file changes; None if absent.
+    V3.116.28: ``build`` = sha1 of the file on disk; it replaces __AMURA_BUILD__ in the page, so an open
+    Mini App can ask /webapp/api/build whether a newer version is deployed and reload itself."""
+    import gzip as _gzip
+    import hashlib as _hashlib
+    index = webapp_service.WEBAPP_INDEX
+    if not index.exists():
+        return None
+    stat = index.stat()
+    cached = _WEBAPP_PAGE_CACHE.get('page')
+    if cached is None or cached[0] != stat.st_mtime or cached[1] != stat.st_size:
+        raw = index.read_bytes()
+        build = _hashlib.sha1(raw).hexdigest()[:12]
+        raw = raw.replace(b'__AMURA_BUILD__', build.encode('ascii'))
+        cached = (stat.st_mtime, stat.st_size, raw, _gzip.compress(raw, 6),
+                  '"' + _hashlib.sha1(raw).hexdigest()[:16] + '"', build)
+        _WEBAPP_PAGE_CACHE['page'] = cached
+    return cached
+
+
+async def _webapp_build(request: web.Request) -> web.Response:
+    """V3.116.28: the deployed Mini App build — an open page from before a deploy sees it differs and reloads."""
+    cached = _webapp_page_cached()
+    return web.json_response({'ok': bool(cached), 'build': cached[5] if cached else ''},
+                             headers={'Cache-Control': 'no-store'})
 
 
 @web.middleware
@@ -23358,9 +23377,11 @@ async def _webapp_api_wardrobe2_buy(request: web.Request) -> web.Response:
     body = await _w180_body(request)
     cid = str(body.get('character_id', '') or '')[:64]
     oid = str(body.get('outfit_id', '') or '')[:32]
-    from services import wardrobe180
-    res = await asyncio.to_thread(lambda: wardrobe180.buy(telegram_id, cid, oid,
-                                                          adult_ok=bool(is_adult_confirmed(telegram_id))))
+    from services import wardrobe180, my_world
+    # V3.116.28: the world he is in decides — a themed world sells only its own looks (old clients too)
+    res = await asyncio.to_thread(lambda: wardrobe180.buy(
+        telegram_id, cid, oid, adult_ok=bool(is_adult_confirmed(telegram_id)),
+        world=my_world.get_world(telegram_id, cid or get_user_character(telegram_id))))
     logger.info('wardrobe2 buy user=%s character=%s outfit=%s status=%s', telegram_id, cid, oid, res.get('status'))
     if res.get('status') == 'bought':
         try:
@@ -24682,6 +24703,7 @@ async def _start_web_server() -> None:
     app.router.add_get('/platega/check', _platega_check)
     # V3.33.0: Mini App storefront (page + JSON API + character portraits).
     app.router.add_get('/webapp', _webapp_index)
+    app.router.add_get('/webapp/api/build', _webapp_build)  # V3.116.28: stale Mini App reloads itself
     app.router.add_get('/webapp/api/me', _webapp_api_me)
     app.router.add_get('/webapp/api/characters', _webapp_api_characters)
     app.router.add_get('/webapp/api/author', _webapp_api_author)

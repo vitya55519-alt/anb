@@ -179,7 +179,9 @@ def prompt_block(status: str | None, sub_id: str | None, enabled: bool, mode: st
                     'He may exist off-screen, as her status says.' + ('\n' + _ad if _ad else ''))
         return ('[NPC PARTNER OFF] Strictly one-on-one with her: never output any [NPC: …] block. '
                 f'«{tag}» stays off-screen — physically near as her status says (another room, a call, '
-                'on his way), the risk is felt, but he never writes in the chat himself.')
+                'on his way), but he never writes in the chat himself. Mention him RARELY: about once in '
+                f'{RARE_EVERY} replies, one short phrase, never in two replies in a row, and not at all during '
+                'intimacy or sex unless the user brings him up.')
     m = norm_mode(mode)
     who = f'{tag}' + (f' (his name is {partner_name})' if partner_name else '')
     if world_on:
@@ -359,3 +361,79 @@ def state(db_user_id: int, character_id: str) -> dict:
         sub = ''
     enabled, mode = get(db_user_id, character_id)
     return {'status': status, 'sub': sub, 'enabled': enabled, 'mode': mode}
+
+
+# ── V3.116.28 (owner: «Муж муж заебал»): with the switch off he is a rare detail, not a refrain ──
+# Every reply of the romance chat said «Олег в гостиной щёлкает пультом». Now: the prompt asks for a rare
+# mention, a per-turn note forbids him right after a reply that named him, and a reply that still names
+# him twice in a row loses that sentence. His own [NPC] lines (switch on) are not touched.
+RARE_EVERY = 7          # «about once in RARE_EVERY replies»
+_ROLE_FORMS = {
+    'Муж': r'муж(?:а|у|ем|е|ья|ей|ьям)?|супруг(?:а|у|ом|е)?|благоверн\w*',
+    'Парень': r'парень|парн(?:я|ю|ем|е)|бойфренд\w*',
+    'Начальник': r'начальник\w*|шеф(?:а|у|ом|е)?|босс(?:а|у|ом|е)?',
+    'Отец': r'отец|отц(?:а|у|ом|е)|папа|папы|папе|папу|папой|бат(?:я|и|е|ю|ей)',
+    'Бывший': r'бывш(?:ий|его|ему|им|ем)',
+    'Партнёр': r'партн[её]р(?:а|у|ом|е)?',
+}
+
+
+def _name_stem(name: str) -> str:
+    n = (name or '').strip().lower().replace('ё', 'е')
+    if len(n) < 3 or not n.isalpha():
+        return ''
+    return n[:-1] if n[-1] in 'аяйь' and len(n) > 3 else n
+
+
+def mention_rx(status: str | None, sub_id: str | None, partner_name: str = ''):
+    """Regex for her partner (role word or his name in any case form); None when her status has no partner."""
+    c = config_for(status, sub_id)
+    if not c:
+        return None
+    alts = [_ROLE_FORMS.get(c['tag'], '')]
+    stem = _name_stem(partner_name)
+    if stem:
+        alts.append(re.escape(stem) + r'\w{0,3}')
+    alts = [a for a in alts if a]
+    if not alts:
+        return None
+    return re.compile(r'(?<![\w-])(?:' + '|'.join(alts) + r')(?![\w-])', re.I)
+
+
+def _plain(text: str) -> str:
+    return strip_npc_blocks(text or '').lower().replace('ё', 'е')
+
+
+def mentions(text: str, rx) -> bool:
+    return bool(rx and text and rx.search(_plain(text)))
+
+
+def recent_mentions(replies: list[str], rx, last: int = 3) -> int:
+    """How many of her last ``last`` replies named him."""
+    return sum(1 for r in list(replies or [])[-last:] if mentions(r, rx))
+
+
+def rare_note(status: str | None, sub_id: str | None, partner_name: str = '') -> str:
+    tag = tag_name(status, sub_id) or 'Муж'
+    who = f'«{tag}»' + (f' ({partner_name})' if partner_name else '')
+    return (f'[{tag.upper()} — РЕДКО] Ты уже упоминала {who} недавно. В ЭТОМ ответе — ни слова о нём: не называй '
+            'его, не говори, где он и что делает, никаких «он за стенкой / в гостиной / может зайти». '
+            'Только ты, пользователь и то, что происходит между вами сейчас.')
+
+
+_SENT = re.compile(r'[^.!?…]+(?:[.!?…]+|$)\s*')
+
+
+def drop_mentions(text: str, rx) -> str:
+    """Cut the sentences of her reply that name him; the reply stays as it was if too little would be left.
+    [NPC: …] blocks are kept whole (his own line when the switch is on)."""
+    if not text or not rx or _NPC_HINT.search(text):
+        return text or ''
+    parts = _SENT.findall(text)
+    keep = [p for p in parts if not rx.search(p.lower().replace('ё', 'е'))]
+    if len(keep) == len(parts):
+        return text
+    out = ''.join(keep).strip()
+    if len(out) < max(40, int(len(text.strip()) * 0.45)):
+        return text
+    return out

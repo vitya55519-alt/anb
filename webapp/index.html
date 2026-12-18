@@ -3973,6 +3973,40 @@ async function loadCharacters() {
   } catch (e) {}
 })();
 
+// V3.116.28 (owner: «гардероб апокалипсиса»): a Mini App opened before a deploy kept running the old code for
+// hours (modern clothes in the zombie world). The page knows its build (the server writes it in), asks for the
+// deployed one and reloads itself when they differ: on return to the app, on opening the shop / photo sheet.
+const PAGE_BUILD = '__AMURA_BUILD__';
+let STALE = false, BUILD_AT = 0, STALE_BUILD = '';
+async function checkBuild(force) {
+  if (PAGE_BUILD.indexOf('__') === 0) return false;   // served without the server (local file)
+  const now = Date.now();
+  if (STALE || (!force && now - BUILD_AT < 60000)) return STALE;
+  BUILD_AT = now;
+  try {
+    const j = await fetch('/webapp/api/build', { cache: 'no-store' }).then(r => r.json());
+    if (j && j.ok && j.build && j.build !== PAGE_BUILD) { STALE = true; STALE_BUILD = String(j.build); }
+  } catch (e) {}
+  return STALE;
+}
+function reloadIfStale() {
+  if (!STALE) return false;
+  const inp = document.getElementById('chatText');
+  if (inp && (inp.value || '').trim()) return false;   // never lose what he is typing
+  // one reload per deployed build: a cached old page (Telegram webview) must not loop on reloads
+  try {
+    if (sessionStorage.getItem('amura_reload_for') === STALE_BUILD) return false;
+    sessionStorage.setItem('amura_reload_for', STALE_BUILD);
+  } catch (e) {}
+  try { toast(LANG === 'ru' ? 'Обновляю приложение…' : 'Updating the app…'); } catch (e) {}
+  setTimeout(() => location.reload(), 400);
+  return true;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkBuild().then(s => { if (s) reloadIfStale(); });
+});
+setInterval(() => { checkBuild(true); }, 300000);
+
 // V3.164.0: «he saw it». This ack — not the heartbeat — is what cancels the
 // bot's «она написала тебе в приложении» note: a minimized webview keeps
 // beating, so presence alone claimed «he is here» for messages he never read.
@@ -4340,7 +4374,7 @@ function renderWardrobe2() {
   if (tab.key === 'world') {
     if (tab.world_title) h += '<div class="wd-sec">' + esc(tab.world_title) + '</div>';
     if (tab.hint) h += '<div class="cap-sub">' + esc(tab.hint) + '</div>';
-  }
+  } else if (tab.hint) h += '<div class="cap-sub">' + esc(tab.hint) + '</div>';   // V3.116.28: modern tabs closed in a themed world
   if (tab.items.length) h += '<div class="wd2-grid">' + tab.items.map(wd2Btn).join('') + '</div>';
   if ((tab.owned_elsewhere || []).length) h += '<div class="wd-sec">' + esc(ru ? 'Из других миров' : 'From other worlds') + '</div><div class="wd2-grid">' + tab.owned_elsewhere.map(wd2Btn).join('') + '</div>';
   const list = document.getElementById('wdList');
@@ -4372,7 +4406,7 @@ async function wardrobe2Buy(it) {
     const { status, j } = await wd2Post('buy', { outfit_id: it.id });
     if (status === 401) { toast(L.auth_short); return; }
     if (status === 402) { toast(j.message || needPeaches(it.price)); if (j.show_topup !== false) quickBuy('peaches'); return; }
-    if (!j.ok) { toast(L.reply_err); return; }
+    if (!j.ok) { toast(j.message || L.reply_err); return; }
     if (j.status === 'already_owned') toast(ru ? 'Этот образ уже твой ✓' : 'Already yours ✓');
     else { celebrate(['👗', '💎', '✨']); toast(ru ? 'Куплено навсегда! Теперь можно надеть 👗' : 'Yours for good! Now put it on 👗'); }
     if (typeof loadMe === 'function') loadMe();
@@ -11686,6 +11720,8 @@ function capGiftsRender(boxId) {
 }
 function openCapSheet(tab, from) {
   if (!CHAT) return;
+  if (reloadIfStale()) return;   // V3.116.28: an old page never sells from the old shop
+  checkBuild();
   tab = (tab === 'gifts' || tab === 'more') ? tab : 'fantasy';
   capLabels();
   duoRowRender();
@@ -11777,6 +11813,10 @@ async function shopRender(reload) {
     let tlist = ((SHOP_W2 && SHOP_W2.ok && SHOP_W2.tabs) || []).filter(t => (t.items || []).length);
     if (inW && !WORLD.everyday) tlist = tlist.filter(t => t.key === 'world');
     if (inW) tlist = [{ key: 'xw', title: '🌍 ' + (ru ? 'Наряды мира' : 'World looks'), items: WORLD.wardrobe }].concat(tlist);
+    if (!tlist.length && SHOP_W2 && SHOP_W2.world_only) {   // V3.116.28: a themed world without its own looks
+      body.innerHTML = wal(SHOP_W2.paid_peaches_balance, SHOP_W2.bonus_peaches_balance) + '<div class="cap-sub">' + esc(((SHOP_W2.tabs || [])[0] || {}).hint || '') + '</div>';
+      wire(); return;
+    }
     if (!SHOP_W2_TAB || !tlist.find(t => t.key === SHOP_W2_TAB)) SHOP_W2_TAB = inW ? 'xw' : ((tlist.find(t => t.key === (SHOP_W2.world_id ? 'world' : 'base')) || tlist[0] || {}).key || '');
     const tab = tlist.find(t => t.key === SHOP_W2_TAB);
     let b = wal(SHOP_W2 && SHOP_W2.paid_peaches_balance, SHOP_W2 && SHOP_W2.bonus_peaches_balance)
@@ -11838,7 +11878,7 @@ async function shopRender(reload) {
       if (status === 401) { toast(L.auth_short); return; }
       if (status === 402) { toast(j.message || needPeaches(it.price)); if (j.show_topup !== false) quickBuy('peaches'); shopRender(); return; }
       if (status === 403) { toast(L.adult_confirm_needed); shopRender(); return; }
-      if (!j.ok) { toast(L.reply_err); shopRender(); return; }
+      if (!j.ok) { toast(j.message || L.reply_err); shopRender(true); return; }
       celebrate(['👗', '💎', '✨']);
       toast(ru ? 'Куплено навсегда — лежит в 🎒' : 'Yours for good — it is in 🎒');
       if (typeof loadMe === 'function') loadMe();

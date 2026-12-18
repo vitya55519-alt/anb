@@ -20,6 +20,21 @@ UNIFIED_NEGATIVE = (
     'floating hand, hand growing out of the hip, distorted hands, malformed fingers, long fingers, '
     'wrong number of fingers, bad wrist, stretched forearm, arm too long'
 )
+# V3.116.28 («убери уже 3 руки»): a pose that already places both hands gets no extra «free hand rests on the hip» —
+# that third hand action is how the frame grew a third arm
+HANDS_POSE_LINE = ('HANDS: both hands do exactly what the pose says and nothing else — two hands in total, each with five '
+                   'natural fingers, a visible wrist and a normal forearm, attached to its own arm and fully inside the '
+                   'frame.')
+_POSE_LINE = re.compile(r'^(?:POSE|CAMERA/POSE|SHOT POSE|POSE NOTE)[^\n]*', re.M)
+_BOTH_HANDS = re.compile(r'\b(?:both hands|both arms|(?:her |his )?hands (?:on|in|behind|resting|sliding|pressing|'
+                         r'cupping|above|over|clasped|together)|arms (?:pressing|crossed|above|behind|around|raised)|'
+                         r'one hand\b[^.;\n]*\bthe other)', re.I)
+
+
+def pose_spends_hands(text: str) -> bool:
+    return any(_BOTH_HANDS.search(m.group(0)) for m in _POSE_LINE.finditer(text or ''))
+
+
 # V3.75.3: «что с руками» — a raised hand was cut by the image edge and the other grew out of the hip.
 HANDS_LINE = ('HANDS: both hands are fully inside the frame with five natural fingers each, a visible wrist and a normal '
               'forearm; the free hand rests visibly on a named place (hip, thigh or the furniture) and is attached to '
@@ -111,7 +126,8 @@ FULL_BODY_LINE = 'FULL-BODY FRAME: full-body shot, standing upright or sitting n
 import contextvars as _cv
 TRYON_OUTFIT: _cv.ContextVar = _cv.ContextVar('tryon_outfit', default='')
 TRYON_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'OUTFIT FIT:', 'BASE TIER', 'TIER EXCLUSIONS',
-              'RELATIONSHIP VISUAL PROGRESSION:', 'CAMERA/POSE:', 'Mainstream general-audience', 'WARDROBE:')
+              'RELATIONSHIP VISUAL PROGRESSION:', 'CAMERA/POSE:', 'Mainstream general-audience', 'WARDROBE:',
+              'OUTFIT PRIORITY:')   # V3.116.28: a gift garment line fought the try-on look
 
 
 WORLD_PLACE_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'SHOT PLACE:', 'PLACE:', 'PLACE FROM HER MESSAGE:',
@@ -133,8 +149,8 @@ def finalize(prompt: str) -> str:
             t = t.rstrip() + '\n' + FULL_BODY_LINE
         if 'two arms only' not in t:
             t = t.rstrip() + '\nANATOMY: two arms only, two hands total, natural anatomy.'
-        if 'HANDS: both hands' not in t:
-            t = t.rstrip() + '\n' + HANDS_LINE
+        if 'HANDS: both hands' not in t and not re.search(r'^HANDS:', t, re.M):   # V3.116.28: one hands rule
+            t = t.rstrip() + '\n' + (HANDS_POSE_LINE if pose_spends_hands(positive) else HANDS_LINE)
         extra_neg = ''
         try:
             from services import my_world
