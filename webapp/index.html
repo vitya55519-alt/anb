@@ -1200,6 +1200,12 @@
   .ps-card { background: var(--card); border: 0; color: var(--text); font: inherit; text-align: left; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
   .ps-card b { font-size: 13.5px; font-weight: 600; }
   .ps-card span { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+  .hair-big { width: 100%; display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: #fff; background: linear-gradient(135deg, var(--accent), #8a5cff); border: 0; border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; }
+  .hair-big b { font-size: 16px; font-weight: 700; }
+  .hair-big span { font-size: 12px; opacity: .9; line-height: 1.25; }
+  .hair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .hair-grid button { font: inherit; font-size: 13px; color: var(--text); background: var(--card); border: 2px solid transparent; border-radius: 12px; padding: 10px 8px; text-align: left; }
+  .hair-grid button.on { border-color: var(--accent); }
   .ps-card .ps-next { font-size: 10.5px; font-style: normal; color: var(--muted); opacity: .7; line-height: 1.2; }
   .wd-act button { font: inherit; font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(90deg, var(--accent), var(--accent2)); border: 0; border-radius: 14px; padding: 12px; }
   .wd-act button.sec { background: var(--card2); }
@@ -7855,10 +7861,67 @@ async function renderPhotoBuilder(oldMenu) {
   PS = null;
   await pbOpenBuilder(oldMenu);
 }
+// V3.116.33 (owner: «выбор причёски во вкладке Фото, большая верхняя кнопка; держится 24 часа, потом снова исходная
+// и рандом»): «💇 Причёска» on top of every «📸 Фото» sheet — the pick holds 24 h on every photo of this girl.
+let HAIR_CUR;
+function hairBtnHtml() {
+  const ru = LANG === 'ru', c = HAIR_CUR;
+  const t = c ? (ru ? '💇 Причёска: ' : '💇 Hair: ') + c.title : (ru ? '💇 Выбрать причёску' : '💇 Pick a hairstyle');
+  const sub = c ? (ru ? 'держится ещё ' + c.hours_left + ' ч на всех фото · потом снова её обычная' : c.hours_left + ' h left on every photo')
+    : (ru ? 'на 24 часа на всех фото · каре, хвост, волны, пикси…' : 'for 24 h on every photo · bob, ponytail, waves…');
+  return '<button type="button" class="hair-big" data-hairbig="1"><b>' + esc(t) + '</b><span>' + esc(sub) + '</span></button>';
+}
+function hairBtnWire(box, back, refresh) {
+  const b = box.querySelector('[data-hairbig]');
+  if (!b) return;
+  b.onclick = () => openHairSheet(back);
+  if (!refresh) return;
+  fetch('/webapp/api/photo/hair?init_data=' + encodeURIComponent(tg.initData || '') + '&character_id=' + encodeURIComponent(CHAT.id), { cache: 'no-store' })
+    .then(r => r.json()).then(j => { if (j && j.ok) { HAIR_CUR = j.current || null; b.outerHTML = hairBtnHtml(); hairBtnWire(box, back, false); } }).catch(() => {});
+}
+async function openHairSheet(back) {
+  const ru = LANG === 'ru', box = pbBox();
+  box.innerHTML = '<div class="featlist"><div class="featgroup">' + esc(ru ? 'Загружаю…' : 'Loading…') + '</div></div>';
+  let H = null;
+  try {
+    H = await fetch('/webapp/api/photo/hair?init_data=' + encodeURIComponent(tg.initData || '') + '&character_id=' + encodeURIComponent(CHAT.id), { cache: 'no-store' }).then(r => r.json());
+  } catch (e) { H = null; }
+  if (!H || !H.ok) { toast(ru ? 'Не загрузилось, попробуй ещё раз' : 'Could not load'); back(); return; }
+  HAIR_CUR = H.current || null;
+  const cur = (H.current || {}).id || '';
+  let h = '<div class="featlist"><div class="featgroup">' + esc(ru ? '💇 Причёска на 24 часа' : '💇 Hairstyle for 24 h') + '</div>'
+    + '<div class="cap-sub" style="margin:0 2px 8px">' + esc(ru ? 'Будет на всех её фото 24 часа, потом снова её обычная. Цвет волос остаётся её.'
+      : 'On all her photos for 24 h, then her usual hair. Hair colour stays hers.') + '</div>';
+  if (H.current) h += '<div class="cap-sub" style="margin:0 2px 8px">' + esc((ru ? 'Сейчас: ' : 'Now: ') + H.current.title + (ru ? ' · ещё ' + H.current.hours_left + ' ч' : ' · ' + H.current.hours_left + ' h left')) + '</div>';
+  h += '<div class="hair-grid"><button type="button" data-hairset="" class="' + (cur ? '' : 'on') + '">' + esc(ru ? '✨ Как обычно' : '✨ Her usual') + '</button></div>';
+  const grp = (g, title) => {
+    const xs = (H.options || []).filter(x => x.group === g);
+    if (!xs.length) return '';
+    return '<div class="featgroup">' + esc(title) + '</div><div class="hair-grid">' + xs.map(x =>
+      '<button type="button" data-hairset="' + esc(x.id) + '" class="' + (x.id === cur ? 'on' : '') + '">' + esc(x.title) + '</button>').join('') + '</div>';
+  };
+  h += grp('style', ru ? 'Укладки · её длина' : 'Styling · her length');
+  h += grp('cut', ru ? '✂️ Стрижки · каре и короче' : '✂️ Haircuts · bob and shorter');
+  h += '<button class="featitem" data-hairback="1" style="opacity:.75">' + esc(ru ? '← Назад' : '← Back') + '</button></div>';
+  box.innerHTML = h;
+  box.querySelector('[data-hairback]').onclick = () => back();
+  box.querySelectorAll('[data-hairset]').forEach(b => b.onclick = async () => {
+    let j = null;
+    try {
+      j = await fetch('/webapp/api/photo/hair?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: CHAT.id, hair_id: b.dataset.hairset }) }).then(r => r.json());
+    } catch (e) { j = null; }
+    if (!j || !j.ok) { toast(ru ? 'Не сохранилось' : 'Not saved'); return; }
+    HAIR_CUR = j.current || null;
+    toast(HAIR_CUR ? '💇 ' + HAIR_CUR.title + (ru ? ' — на 24 часа' : ' — for 24 h') : (ru ? '✨ Снова её обычная причёска' : '✨ Her usual hair again'));
+    back();
+  });
+}
 function renderSceneSheet() {
   const ru = LANG === 'ru';
   const keep = PS.photo_outfit_mode === 'keep_current';
-  let h = '<div class="featlist"><div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
+  if (PS.hair !== undefined) HAIR_CUR = PS.hair || null;
+  let h = '<div class="featlist">' + hairBtnHtml() + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
     + '<div class="ps-chips"><button type="button" class="' + (keep ? '' : 'on') + '" data-psmode="scene_auto">' + esc(ru ? '✨ Одежда под сцену' : '✨ Dressed for the scene') + '</button>'
     + '<button type="button" class="' + (keep ? 'on' : '') + '" data-psmode="keep_current">' + esc(ru ? '👗 Мой текущий наряд' : '👗 My current outfit') + '</button></div>';
   if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : 'No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe') + '</div>';
@@ -7884,6 +7947,7 @@ function renderSceneSheet() {
     closeFeature();
     requestMedia('photo', 'selfie', { scene_pick: { scene_id: b.dataset.psid, outfit_mode: PS.photo_outfit_mode } });
   });
+  hairBtnWire(box, () => renderPhotoBuilder(PS_OLDMENU), false);
   box.querySelector('[data-psbuild]').onclick = () => pbOpenBuilder(PS_OLDMENU);
   box.querySelector('[data-pswd]').onclick = () => { closeFeature(); openWardrobe(); };
 }
@@ -8007,18 +8071,19 @@ function renderPhotoScenes(j) {
   const box = document.getElementById('featBody');
   const byId = {};
   (j.items || []).forEach(it => { byId[it.id] = it; });
-  let html = '<div class="featlist">';
+  let html = '<div class="featlist">' + (CHAT ? hairBtnHtml() : '');
   if (worldOn() && (WORLD.scenes || []).length) {
     // V3.75.2: in «Мой мир» only the world's own places (2 ordinary + 2 private 18+).
     const _wsc = (sc) => '<div class="featitem" data-wscene="' + esc(sc.id) + '" data-priv="' + (sc.private ? '1' : '0') + '">'
       + '<div class="fet"><div class="fen">' + esc(((sc.emoji ? sc.emoji + ' ' : '') + sc.name)) + '</div></div></div>';
     const _grid = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 8px">';
     const _reg = (WORLD.scenes || []).filter(sc => !sc.private), _prv = (WORLD.scenes || []).filter(sc => sc.private);
-    html = '<div class="featlist">';
+    html = '<div class="featlist">' + (CHAT ? hairBtnHtml() : '');
     if (_reg.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Образы мира' : 'World looks') + '</div>' + _grid + _reg.map(_wsc).join('') + '</div>';
     if (_prv.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Приват 18+' : 'Private 18+') + '</div>' + _grid + _prv.map(_wsc).join('') + '</div>';
     html += '</div>';
     box.innerHTML = html;
+    if (CHAT) hairBtnWire(box, () => renderPhotoScenes(j), true);
     box.querySelectorAll('[data-wscene]').forEach(el => el.addEventListener('click', () => {
       closeFeature();
       requestMedia('photo', el.dataset.priv === '1' ? 'personal' : 'selfie', { joint: featJoint, world_scene: el.dataset.wscene });
@@ -8050,6 +8115,7 @@ function renderPhotoScenes(j) {
   });
   html += '</div>';
   box.innerHTML = html;
+  if (CHAT) hairBtnWire(box, () => renderPhotoScenes(j), true);
   box.querySelectorAll('.featitem').forEach(el => {
     el.addEventListener('click', () => {
       if (el.dataset.locked === '1') { toast(el.dataset.hint || L.locked); return; }

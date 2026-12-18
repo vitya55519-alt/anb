@@ -20648,7 +20648,10 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     # V3.167.27: a wish frame never takes the stockpile either — the pooled
     # shot was rendered for someone else's words, and his fantasy must match
     # HIS words.
-    pooled = None if (series or wish or pose_id or angle_id or _live_scene or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(character_id, cat_id, req.type_id)
+    # V3.116.33: a stockpiled shot has someone else's hair — never while his «💇 Причёска» (24 h) is on
+    from services import hair_pick as _hpp
+    _hair_on = bool(_hpp.id_for(telegram_id, character_id))
+    pooled = None if (series or wish or pose_id or angle_id or _live_scene or _hair_on or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get(character_id, cat_id, req.type_id)
     if pooled:
         if not free_used:
             spend_peaches(telegram_id, peach_cost, paid_only=True)
@@ -21573,9 +21576,13 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
         _blv = int(await asyncio.to_thread(get_relationship_level, telegram_id, character_id) or 1)
         _bunc = bool(await asyncio.to_thread(scenes_open_in_explicit_mode, telegram_id))
         _bcustom = _builder.get('custom') if (telegram_id in ADMIN_TELEGRAM_IDS and isinstance(_builder.get('custom'), dict)) else None
+        _bhair = str(_builder.get('hair') or '')[:24]
+        if not _bhair:   # V3.116.33: «💇 Причёска» (24 h) when the builder step kept «как обычно»
+            from services import hair_pick as _hpb
+            _bhair = await asyncio.to_thread(_hpb.id_for, telegram_id, character_id)
         _pb_spec = _pbm.compose(_bw, character_id, _blv, _bunc, str(_builder.get('location') or ''),
                                 str(_builder.get('outfit') or ''), str(_builder.get('pose') or 'random'), _bcustom,
-                                hair_id=str(_builder.get('hair') or '')[:24])
+                                hair_id=_bhair)
         if _pb_spec.get('error'):
             return web.json_response({'ok': False, 'error': 'builder_' + _pb_spec['error'],
                                       'note': _pb_spec.get('note', '')})
@@ -21595,9 +21602,10 @@ async def _webapp_api_chat_media(request: web.Request) -> web.Response:
                                   adult_ok=_sadult, world=_sw))
         if _pb_spec.get('error'):
             return web.json_response({'ok': False, 'error': 'scene_' + _pb_spec['error']})
-        try:   # V3.116.25: «💇 Причёска» on a scene frame too
-            from services import photo_builder as _pbh
-            _pb_spec['hair'] = _pbh._HAIR.get(str(_scene_pick.get('hair') or '')[:24], '')
+        try:   # V3.116.25: «💇 Причёска» on a scene frame too; V3.116.33: his 24 h pick when the frame names none
+            from services import photo_builder as _pbh, hair_pick as _hps
+            _shair = str(_scene_pick.get('hair') or '')[:24] or await asyncio.to_thread(_hps.id_for, telegram_id, character_id)
+            _pb_spec['hair'] = _pbh._HAIR.get(_shair, '')
         except Exception:
             pass
         logger.info('scene photo pick user=%s character=%s scene=%s gate=%s mode=%s outfit=%s',
@@ -23611,11 +23619,44 @@ async def _webapp_api_photo_scenes(request: web.Request) -> web.Response:
         cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
         # V3.116.30: the card looks follow her closeness level and the mode (18+ only when the scene photo is 18+)
         _unc = bool(scenes_open_in_explicit_mode(telegram_id)) and bool(is_adult_confirmed(telegram_id))
-        return wardrobe180.scenes_view(telegram_id, cid, my_world.get_world(telegram_id, cid), uncensored=_unc)
+        out = wardrobe180.scenes_view(telegram_id, cid, my_world.get_world(telegram_id, cid), uncensored=_unc)
+        try:   # V3.116.33: the big «💇 Причёска» button says what holds and for how long
+            from services import hair_pick
+            out = dict(out, hair=hair_pick.view(telegram_id, cid)['current'])
+        except Exception:
+            pass
+        return out
     try:
         return web.json_response(await asyncio.to_thread(_load))
     except Exception:
         logger.exception('webapp photo scenes failed user=%s', telegram_id)
+        return web.json_response({'ok': False, 'error': 'temporarily_unavailable'})
+
+
+async def _webapp_api_photo_hair(request: web.Request) -> web.Response:
+    """V3.116.33: «💇 Причёска» on top of «📸 Фото» — GET the options + the live pick, POST {character_id, hair_id}
+    ('' / 'own' = back to her usual hair). The pick holds 24 h for this girl."""
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+
+    def _run():
+        from services import hair_pick
+        cid = str(body.get('character_id') or request.query.get('character_id', '') or '')[:64] or get_user_character(telegram_id)
+        if request.method == 'POST':
+            return hair_pick.set_pick(telegram_id, cid, str(body.get('hair_id') or ''))
+        return dict(hair_pick.view(telegram_id, cid), ok=True, character_id=cid)
+    try:
+        return web.json_response(await asyncio.to_thread(_run))
+    except Exception:
+        logger.exception('webapp photo hair failed user=%s', telegram_id)
         return web.json_response({'ok': False, 'error': 'temporarily_unavailable'})
 
 
@@ -24804,6 +24845,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/body/revert', _webapp_api_body_revert)
     app.router.add_post('/webapp/api/body/raid', _webapp_api_body_raid)
     app.router.add_get('/webapp/api/photo/scenes', _webapp_api_photo_scenes)
+    app.router.add_get('/webapp/api/photo/hair', _webapp_api_photo_hair)     # V3.116.33
+    app.router.add_post('/webapp/api/photo/hair', _webapp_api_photo_hair)
     app.router.add_post('/webapp/api/wardrobe/buy', _webapp_api_wardrobe_buy)
     app.router.add_post('/webapp/api/wardrobe/wear', _webapp_api_wardrobe_wear)
     app.router.add_post('/webapp/api/wardrobe/pet', _webapp_api_wardrobe_pet)

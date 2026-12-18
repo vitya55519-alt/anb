@@ -73,7 +73,8 @@ CAMERA_POSITIVE = (
     'candid third-person photograph, medium full-body shot, shot on 35mm lens, eye-level natural camera angle, '
     'realistic indoor lighting, shallow depth of field, natural skin texture'
 )
-CAMERA_NEGATIVE = 'no selfie, no phone in hand, no mirror selfie, no outstretched arm holding camera'
+# V3.116.33: said positively — «no outstretched arm holding camera» read as an outstretched arm (the third one)
+CAMERA_NEGATIVE = 'a candid third-person photograph: the camera stands on a tripod about two metres away, both her arms stay close to her own body'
 
 _BAGGY = re.compile(r'\b(?:grey|gray) dress\b|\bcasual dress\b|\blong dress\b|\bmaxi dress\b|\bjersey dress\b', re.I)
 _LEGWEAR_BLOCK = re.compile(r'\b(jeans|denim (?:pants|trousers)|trousers|pants|leggings|joggers|sweatpants|slacks|cargo)\b', re.I)

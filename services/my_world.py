@@ -933,6 +933,13 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         else:
             outfit = ''
         hair = _w.hairstyle(world)
+        if not duo:
+            try:   # V3.116.33: «💇 Причёска» (24 h) — his pick beats the world's hairstyle too
+                from services import hair_pick as _hpk
+                _uk = world.get('_user_key') or ('', '')
+                hair = _hpk.prompt_for(int(_uk[0] or 0), str(_uk[1] or '')) or hair
+            except Exception:
+                pass
         if outfit:
             pos.append(('OUTFIT (both women wear this, revealing and glamorous): ' if duo else 'OUTFIT (fits this world): ')
                        + outfit + '.')

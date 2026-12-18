@@ -323,7 +323,7 @@ def test_chat_line_tells_her_what_acts_now(env):
 
 def test_wardrobe_all_paid_150_500_varied_and_stable():
     prices = [it['price_peaches'] for it in WC.WARDROBE_CATALOG.values()]
-    assert len(prices) == 180 and min(prices) >= 150 and max(prices) <= 500 and len(set(prices)) >= 20
+    assert len(prices) == 255 and min(prices) >= 150 and max(prices) <= 500 and len(set(prices)) >= 20
     assert all(it['paid_only'] for it in WC.WARDROBE_CATALOG.values())
     assert all(p % 10 == 0 for p in prices)
     assert WC._price('base_01') == WC._price('base_01')
@@ -361,7 +361,8 @@ def test_hair_step_keeps_colour_and_length():
     clause = pb.hair_clause(pb._HAIR['braid'])
     assert 'HAIR STYLING: ' in clause and 'same hair colour' in clause and 'same hair length' in clause
     assert pb.hair_clause('') == ''
-    assert "hair_id=str(_builder.get('hair') or '')[:24]" in MAIN_SRC
+    # V3.116.33: the builder's own hair step first, then the 24 h «💇 Причёска» pick
+    assert "_bhair = str(_builder.get('hair') or '')[:24]" in MAIN_SRC and 'hair_id=_bhair' in MAIN_SRC
 
 
 # ── endpoints ─────────────────────────────────────────────────────────────
