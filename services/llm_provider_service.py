@@ -263,10 +263,25 @@ async def generate_text(
         _nano = False
     if _nano:
         _started = time.monotonic()
+        n_messages = messages
+        if purpose == 'dialogue':
+            # V3.116.27: «Дипсик общается сухо» — the live-voice block of her character right before his message
+            try:
+                from services import deepseek_style as _dss
+                n_messages = _dss.apply(messages)
+            except Exception:
+                logger.warning('deepseek style setup failed', exc_info=True)
+                n_messages = messages
         try:
             n_text, n_done, n_raw, n_model = await nanogpt_route.complete(
-                messages, purpose=purpose, max_tokens=max_tokens, temperature=temperature, top_p=top_p,
+                n_messages, purpose=purpose, max_tokens=max_tokens, temperature=temperature, top_p=top_p,
                 stop=stop, budget=_left())
+            if purpose == 'dialogue':
+                try:
+                    from services import deepseek_style as _dss
+                    n_text = _dss.clean(n_text)
+                except Exception:
+                    pass
             nanogpt_route.record(purpose, n_model, n_raw)
             logger.info('LLM ok provider=nanogpt model=%s purpose=%s len=%d %.1fs', n_model, purpose,
                         len(n_text), time.monotonic() - _started)

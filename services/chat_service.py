@@ -1128,6 +1128,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # share this pipeline. Fail-silent: no row / no choice = no extra line.
     style_line = ''
     _voice_pick = ''
+    _turn_vid = ''   # V3.116.27: the voice that speaks this turn (his pick or her own) for the DeepSeek live voice
     marital_reminder = ''
     novel_marital = ''
     # «Мой мир»: her everyday life from «Наш мир» (husband, laptop, flat, money) does not exist inside the world
@@ -1212,8 +1213,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # V3.103.0: «ГОЛОС ХАРАКТЕРА» — her own way of talking (auto by her card or his pick on her page)
         try:
             from services import char_voice as _cv
+            _turn_vid = _cv.voice_id(persona_style, character_id, character)
             style_line = (style_line + '\n' if style_line else '') + _cv.block(
-                _cv.voice_id(persona_style, character_id, character), str(character.get('name') or ''))
+                _turn_vid, str(character.get('name') or ''))
         except Exception:
             pass
         # V3.114.0: «👗 Гардероб» — what he gave her is part of her life now.
@@ -1882,6 +1884,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         else:
             _mms_mode = 'talk'
         _mms.set_turn(_mms_mode, taboo=(novel_marital or '') in _taboo_st, world=bool(_world_on))
+        from services import deepseek_style as _dss
+        _dss.set_voice(_voice_pick or _turn_vid)
         if _is_admin(user_id):
             _mms.remember(user_id, messages, mode=_mms_mode, max_tokens=token_budget, stop=stops)
     except Exception:
@@ -2011,7 +2015,17 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             from services import live_psyche as _lp2
             answer = _lp2.voice_clean(answer) or answer
             if _unc_on and not _director and not _scene_turn:
-                answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
+                try:
+                    from services import nanogpt_route as _ngr
+                    _nano_turn = _ngr.active()
+                except Exception:
+                    _nano_turn = False
+                if _nano_turn:
+                    # V3.116.27: DeepSeek's torn rhythm («Ой… ещё… я сейчас…») counts as many sentences —
+                    # the 4-sentence cut left her hook and her last line behind
+                    answer = _lp2.cap_sentences(answer, limit=8, hard=760)
+                else:
+                    answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
             if _director:
                 answer = _lp2.cap_sentences(answer)   # V3.84.4: a drama confession is one short bubble   # V3.84.3: no asterisks reach the voice
         except Exception:

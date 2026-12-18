@@ -33,7 +33,8 @@ AUX_QUEUE_WAIT = 4.0             # a helper waits this long for a slot, then ski
 PRIORITY_PURPOSES = frozenset({'dialogue'})   # + VISION_PURPOSES (a reaction to his photo is part of the turn)
 DIALOGUE_MAX_TOKENS = 550        # same live-reply room as the Arli route
 DIALOGUE_MAX_TOKENS_CAP = 650
-DIALOGUE_PARAMS = {'temperature': 0.85, 'top_p': 0.92, 'frequency_penalty': 0.25, 'presence_penalty': 0.15}
+# V3.116.27: a touch warmer for a livelier voice (1.0 drifted into side topics in the A/B, 0.9 kept the scene)
+DIALOGUE_PARAMS = {'temperature': 0.9, 'top_p': 0.92, 'frequency_penalty': 0.25, 'presence_penalty': 0.2}
 EXTRA_BODY = {'reasoning': {'enabled': False}}
 KEY_SETTING = 'nanogpt_api_key'
 
