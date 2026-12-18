@@ -8,6 +8,7 @@ where the relationship stands. The digest rides in the system prompt before the 
 from __future__ import annotations
 
 import asyncio
+from datetime import timezone
 import logging
 
 from sqlalchemy import select, func
@@ -156,6 +157,33 @@ def get_state(user_id: int, character_id: str) -> str:
         return ''
 
 
+def get_state_at(user_id: int, character_id: str) -> tuple[str, float]:
+    """V3.116.29: the pinned state and when its row was last written (unix seconds, 0 = unknown)."""
+    try:
+        with SessionLocal() as s:
+            row = s.scalar(select(SceneMemory).where(SceneMemory.user_id == user_id,
+                                                     SceneMemory.character_id == character_id))
+            if not row:
+                return '', 0.0
+            at = getattr(row, 'updated_at', None)
+            ts = at.replace(tzinfo=timezone.utc).timestamp() if at is not None and at.tzinfo is None else (
+                at.timestamp() if at is not None else 0.0)
+            return (getattr(row, 'scene_state', '') or '').strip(), float(ts)
+    except Exception:
+        logger.warning('scene state read failed user=%s', user_id, exc_info=True)
+        return '', 0.0
+
+
+def fresher_state(state: str, state_at: float, card: dict, card_at: float) -> str:
+    """V3.116.29 (owner: «мы в машине едем в приют — что ты несёшь?»): the place of her latest scene card beats an
+    older pinned [SCENE:] state — she does not jump back to the alley of an hour ago."""
+    place = str((card or {}).get('place') or '').strip()
+    if place and card_at and (not state or card_at > state_at + 1):
+        who = ', рядом кто-то есть' if card.get('near') else ''
+        return f'Сейчас она {place}{who} (последняя сцена разговора).'
+    return state
+
+
 def save_state(user_id: int, character_id: str, state: str) -> None:
     state = ' '.join((state or '').split())[:STATE_MAX]
     if not state:
@@ -176,7 +204,7 @@ def state_block(state: str) -> str:
     if not state:
         return ''
     return ('[ACTIVE SCENE STATE] Где вы сейчас и что на ней (закреплено прошлым описанием сцены, '
-            'держись этого, пока он сам не сменит место): ' + state)
+            'держись этого; если он зовёт или ведёт в другое место — вы переходите туда): ' + state)
 
 
 def forget(user_id: int, character_id: str) -> None:

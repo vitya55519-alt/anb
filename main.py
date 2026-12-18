@@ -23513,7 +23513,7 @@ async def _webapp_api_shop(request: web.Request) -> web.Response:
         cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
         world = my_world.get_world(telegram_id, cid)
         w = peach_wallet(telegram_id)
-        return dict(body_fx.shop_view(telegram_id, world), ok=True, character_id=cid,
+        return dict(body_fx.shop_view(telegram_id, world, cid), ok=True, character_id=cid,
                     bag=body_fx.pack(world)['bag'], paid_peaches_balance=int(w['paid']),
                     bonus_peaches_balance=int(w['bonus']))
     try:

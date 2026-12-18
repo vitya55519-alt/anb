@@ -47,7 +47,8 @@ def test_every_archetype_has_manner_and_examples_for_every_mode():
 def test_block_has_rules_heat_length_and_her_archetype(mode):
     blk = ds.block(mode, 'shy', random.Random(1))
     assert blk.startswith(ds.HEAD)
-    assert 'Сначала эмоция на ЕГО слова' in blk and 'В конце крючок' in blk
+    # V3.116.29: no fixed «эмоция → действие → крючок» scheme — a rotated move of this turn instead
+    assert 'не по одной схеме' in blk and 'ХОД ЭТОГО ОТВЕТА' in blk
     assert ds.LENGTH[mode] in blk
     assert ds.MANNER['shy'][1][mode] in blk
     shy_lines = {she for _, she in ds.pool('shy', mode)}

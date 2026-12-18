@@ -43,6 +43,7 @@ class UserCharacterRelationship(Base):
     npc_partner_mode: Mapped[str | None] = mapped_column(String(10), default='secret', nullable=True)
     persuasion_turns: Mapped[int | None] = mapped_column(Integer, nullable=True)   # V3.73.8: «Уговоры -> Сдача»
     persuasion_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    shock_json: Mapped[str | None] = mapped_column(Text, nullable=True)   # V3.116.29: «первые 5 сообщений в шоке»
     # V3.74.1: owner-only «От лица девушки»: he plays her, the AI plays the man he picked
     pov_mode: Mapped[str | None] = mapped_column(String(12), nullable=True)      # None/'default' | 'as_girl'
     ai_male_role: Mapped[str | None] = mapped_column(String(24), nullable=True)

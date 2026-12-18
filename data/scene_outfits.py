@@ -20,22 +20,28 @@ from data.wardrobe_catalog import WARDROBE_CATALOG
 ARCHETYPES = ('casual_indoor', 'bedroom_night', 'bath_water', 'outdoor_walk', 'formal_feast', 'spicy_intimate')
 
 # scene_id, archetype, button_label, is_outdoor, is_wet, outfit_name_ru, outfit_en, spicy_en, bg_en
+# V3.116.29 (owner: «на фото из одежды это платье» — «Свитер и гольфы» came out as a sweater dress): the 18+ look is
+# the SAME named garments worn sexier (slipping, sheer, no bra), never a different outfit than the card says
 _ROWS = (
     ('home_sofa', 'casual_indoor', '🛋️ Дома на диване', False, False, 'Свитер с плеча и шорты',
      'cozy oversized cream knit sweater slipping off one bare shoulder, soft ribbed charcoal knit lounge shorts',
-     'open thin silk lounge cardigan slipping off bare shoulders over sheer black lace bralette, bare thighs',
+     'the same oversized cream knit sweater slipping low off both bare shoulders over a sheer black lace bralette, '
+     'tiny charcoal knit lounge shorts riding high on bare thighs',
      'cozy modern living room sofa, soft throw blanket, warm evening floor lamp glow'),
     ('morning_bed', 'bedroom_night', '🛏️ Утро в постели', False, False, 'Шёлковый топ и шорты',
      'delicate ivory silk camisole with thin straps and matching satin lounge shorts, tousled morning hair',
-     'crumpled unbuttoned oversized white cotton shirt slipping loosely off shoulders, bare legs and cleavage, sleepy bedroom eyes',
+     'the same ivory silk camisole with one thin strap slipped off the shoulder, braless, the silk clinging to her curves, '
+     'tiny matching satin lounge shorts, bare legs, sleepy bedroom eyes',
      'sunlit bedroom bed with crisp rumpled white linen sheets, sheer curtains glowing with soft morning light'),
     ('kitchen_cooking', 'casual_indoor', '🍳 На кухне', False, False, 'Топ, шорты и фартук',
      'fitted white ribbed tank top, short light-blue denim shorts, minimalist beige linen waist apron tied snugly',
-     'minimal white linen apron worn loosely over matching black lace bralette and cheeky panties, flour dusting on warm skin',
+     'tight thin white ribbed tank top with no bra, tiny light-blue denim shorts, the beige linen apron tied loosely over '
+     'them, flour dusting on warm skin',
      'warm modern home kitchen counter, wooden cutting board, morning sunlight through window'),
     ('shower_steam', 'bath_water', '🚿 В душе', False, True, 'Мокрая майка / полотенце',
      'wet white waffle-cotton bath towel wrapped tightly above chest, wet dark hair slicked back, glistening water droplets on shoulders',
-     'completely nude under warm falling shower water, wet hair clinging to cheeks and shoulders, glistening water droplets on bare breasts and flushed skin',
+     'only a soaked thin white tank top turned see-through and clinging to her bare breasts, nothing else, warm falling '
+     'shower water, wet hair clinging to cheeks and shoulders, glistening droplets on flushed skin',
      'steamy glass walk-in shower with dark slate tiles, water spray catching soft warm recessed ceiling glow'),
     ('foam_bath', 'bath_water', '🛁 В ванне с пеной', False, True, 'Плечи над пеной',
      'bare smooth shoulders and collarbones emerging gracefully from thick fluffy white bath foam, hair pinned in messy bun, dewy glowing skin',
@@ -43,11 +49,13 @@ _ROWS = (
      'freestanding white bathtub filled with dense white foam bubbles, flickering scented candles on marble rim, warm steamy amber light'),
     ('mirror_selfie', 'casual_indoor', '🪞 Селфи в зеркале', False, False, 'Кроп-топ и леггинсы',
      'fitted matte-black ribbed square-neck crop top showing slim waist, high-waisted sculpted dark charcoal leggings',
-     'sheer black floral lace lingerie bodysuit with boned waist highlighting hourglass curves, tousled hair',
+     'tiny sheer black mesh crop top over a black lace bralette, showing her slim waist, glossy skin-tight black leggings '
+     'slung low on the hips, tousled hair',
      'tall bedroom mirror reflection, tidy modern vanity table behind, soft warm ambient LED strip lighting'),
     ('gym_workout', 'outdoor_walk', '🏋️ В спортзале', False, True, 'Спортивный топ и леггинсы',
      'sculpted dusty-lavender seamless sports bra and high-waisted contour leggings, light healthy workout glow on skin',
-     'wet sweat-glistening minimalist black sports bralette pulled slightly low and tight high-cut biker shorts, heavy flushed breathing',
+     'sweat-glistening dusty-lavender sports bra pulled low and tight, glossy high-waisted leggings clinging to every '
+     'curve, heavy flushed breathing',
      'bright modern fitness studio with racks of dumbbells and full-length mirror wall, crisp natural daylight'),
     ('beach_sunset', 'outdoor_walk', '🏖️ На пляже', True, True, 'Бикини и парео',
      'terracotta minimalist triangle bikini under a breezy sheer white chiffon pareo knotted low on hip, warm sun-kissed sheen on skin',
@@ -55,7 +63,8 @@ _ROWS = (
      'sandy tropical beach shoreline at golden sunset, turquoise gentle ocean waves, swaying palm silhouette, warm natural sunset glow'),
     ('pool_day', 'bath_water', '🏊 У бассейна', True, True, 'Купальник изумрудный',
      'sleek emerald-green sculpted one-piece swimsuit with subtle side waist cutouts, sparkling water droplets on shoulders',
-     'tiny glossy black wet-look string bikini glistening with pool water drops, wet hair pushed back off face, flushed sunny skin',
+     'tiny emerald-green high-cut one-piece swimsuit with a plunging neckline and deep side cutouts, wet and clinging, '
+     'glistening pool water drops, wet hair pushed back off face, flushed sunny skin',
      'luxury outdoor infinity pool edge with stone deck, clear sparkling turquoise water reflections, bright warm afternoon sun'),
     ('sauna_spa', 'bath_water', '🧖\u200d♀️ В сауне / СПА', False, True, 'Полотенце СПА',
      'short crisp white waffle-cotton sauna towel tucked snugly across bust, warm rosy dewy skin with light sweat sheen',
@@ -67,11 +76,13 @@ _ROWS = (
      'upscale dimly lit candlelit restaurant booth, wine glasses on white tablecloth, warm bokeh city lights outside window'),
     ('night_club', 'formal_feast', '💃 Ночной клуб', False, False, 'Корсет и кожаная мини',
      'structured matte-black satin bustier corset top and high-waisted dark faux-leather mini skirt, subtle shimmer highlights',
-     'fitted glossy sequined mini dress clinging tightly to curves with plunging cowl neckline and slipping strap, flushed dance sheen',
+     'tight black satin corset with loosened laces pushing up her cleavage, very short black faux-leather mini skirt, '
+     'flushed dance sheen',
      'moody upscale night club VIP lounge with velvet seating, soft magenta and amber volumetric light beams in background'),
     ('car_night', 'outdoor_walk', '🚗 В машине ночью', False, False, 'Косуха и топ',
      'cropped black leather biker jacket worn open over fitted cream ribbed scoop-neck top, slim dark indigo jeans',
-     'open black leather jacket over sheer black lace bralette with unbuttoned jeans waist, intimate flushed evening look',
+     'cropped black leather biker jacket worn open over a tiny sheer cream top with no bra, dark jeans unbuttoned at the '
+     'waist, intimate flushed evening look',
      'luxury leather car passenger seat interior at night, rain droplets on glass, glowing bokeh streetlights reflecting inside cabin'),
     ('park_walk', 'outdoor_walk', '🌿 Прогулка в парке', True, False, 'Летний сарафан',
      'blush-pink floral wrap sundress with tied narrow waist and gentle sweetheart neckline, light breezy silhouette',
@@ -79,7 +90,8 @@ _ROWS = (
      'lush green sunlit city park pathway lined with leafy trees and warm dappled golden afternoon sunlight'),
     ('rooftop_city', 'formal_feast', '🌃 На крыше / Балконе', True, False, 'Чёрное платье и тренч',
      'sleek black silk slip dress under a soft beige trench coat draped casually off bare shoulders, windblown hair',
-     'open satin kimono robe fluttering over sheer black lace bralette and high-cut bottoms against evening breeze',
+     'short black silk slip dress with one strap slipping off the shoulder, no bra, the beige trench coat falling open '
+     'off bare shoulders in the evening breeze',
      'high-rise rooftop terrace balcony at blue hour night, glass railing overlooking glowing bokeh city skyline'),
     ('office_desk', 'formal_feast', '💼 В офисе', False, False, 'Блузка и юбка-карандаш',
      'pearl-white silk blouse with neatly opened collar and cuffed sleeves, sleek black fitted pencil skirt, sheer dark tights',
@@ -91,15 +103,19 @@ _ROWS = (
      'upscale modern hotel suite king bed, warm bedside table lamps, panoramic floor window overlooking softly lit night city'),
     ('rain_window', 'casual_indoor', '🌧️ У окна в дождь', False, False, 'Свитер и гольфы',
      'oversized warm dove-grey cashmere knit sweater slipping gently over one bare collarbone, soft knit thigh-high socks',
-     'loose thin cream knit sweater worn solo sliding halfway off bare shoulder, bare thighs, soft misty glowing skin',
+     'oversized chunky dove-grey knit sweater with long sleeves as her only top (a sweater, not a dress), hem just '
+     'covering her hips, sliding off one bare shoulder, braless, soft knit thigh-high socks, bare thighs between the '
+     'socks and the hem',
      'cozy wide wooden window sill covered with cushions, raindrops streaking softly down glass pane, muted moody overcast daylight'),
     ('cafe_morning', 'outdoor_walk', '☕ В кофейне', False, False, 'Кардиган и юбка',
      'warm sand-beige fitted ribbed cardigan lightly buttoned, smooth champagne bias-cut satin midi skirt',
-     'thin unbuttoned cream cardigan revealing delicate ivory lace bralette, soft morning blush, natural warm curves',
+     'the sand-beige cardigan unbuttoned low over a delicate ivory lace bralette, short champagne satin skirt, soft '
+     'morning blush',
      'cozy European corner cafe marble table with ceramic coffee cup, sunlit glass window framing soft street bokeh'),
     ('private_bedroom', 'spicy_intimate', '🔥 Спальня / Ночь', False, False, 'Пояс, кружево и чулки',
      'black satin balconette bra, matching lace garter belt and sheer black lace-top thigh-high stockings',
-     'completely nude, bare breasts, flushed warm glistening skin, wearing only sheer black lace-top thigh-high stockings',
+     'wearing only a black lace garter belt and sheer black lace-top thigh-high stockings, bare breasts, flushed warm '
+     'glistening skin',
      'dim intimate bedroom bed with dark charcoal silk sheets, warm golden bedside candlelight casting soft shadows'),
 )
 

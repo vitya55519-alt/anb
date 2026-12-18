@@ -356,9 +356,11 @@ def buy(telegram_id: int, item_id: str, world: dict | None = None) -> dict:
     try:
         with SessionLocal() as s:
             row = s.get(UserBodyItem, (tid, it['id']))
-            if it['kind'] in ONE_TIME_KINDS:
-                if row is not None:
-                    return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
+            # V3.116.29 (owner: «Купил одной, а другой купить нельзя — пишет что куплено»): underwear is bought once and
+            # worn by any heroine; a course / clinic is used up on one heroine, so another one can be bought for the next
+            if it['kind'] in ONE_TIME_KINDS and row is not None and (it['kind'] == 'worn' or int(row.qty or 0) >= 1):
+                return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
+            if it['kind'] in ONE_TIME_KINDS and row is None:
                 s.add(UserBodyItem(telegram_id=tid, item_id=it['id'], qty=1, paid_total=price))
                 try:
                     s.flush()
@@ -587,17 +589,27 @@ def count(telegram_id: int) -> int:
     return sum(q for q in owned(telegram_id).values() if q > 0)
 
 
-def shop_view(telegram_id: int, world: dict | None = None) -> dict:
-    """The «🛍 Магазин → ✨ Фигура» tab: the ordinary list, or this world's trader."""
+def shop_view(telegram_id: int, world: dict | None = None, character_id: str = '') -> dict:
+    """The «🛍 Магазин → ✨ Фигура» tab: the ordinary list, or this world's trader.
+    ``owned`` = one is waiting in the bag (underwear: bought once for every heroine; a course / clinic: an unused one);
+    ``on_her`` = it already acts on the heroine the shop is opened for."""
     wk, pk, have = world_key(world), pack(world), owned(telegram_id)
     chapter = _chapter(world)
+    now = _now()
+    hers = {e.item_id for e in _effects(telegram_id, character_id) if _live(e, now)} if character_id else set()
     rows = []
     for iid in pk['items']:
         it = ITEMS[iid]
         if it['kind'] == 'antidote':
             continue
         row = _item_row(it)
-        row['owned'] = (iid in have) if it['kind'] in ONE_TIME_KINDS else False
+        if it['kind'] == 'worn':
+            row['owned'] = iid in have
+        elif it['kind'] in ONE_TIME_KINDS:
+            row['owned'] = have.get(iid, 0) >= 1
+        else:
+            row['owned'] = False
+        row['on_her'] = iid in hers
         row['qty'] = have.get(iid, 0)
         row['locked'] = bool(it['min_ch'] and chapter < it['min_ch'])
         rows.append(row)

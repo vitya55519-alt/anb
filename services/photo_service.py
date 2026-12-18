@@ -3655,6 +3655,18 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     pack_outfits = tuple(request.pack_outfits) if request.pack_outfits else _choose_progression_outfits(
         telegram_id, request, season, character_id=character_id, ordinary_style=ordinary_style)
     clothing = pack_outfits[-1] if pack_outfits else request.clothing
+    # V3.116.29 (owner: «на фото из одежды это платье» — he picked «Свитер и гольфы», the 18+ level pool swapped in a
+    # jersey dress / «nude under a pillow» and its place lock named the sofa): a «📸 Фото» builder / scene frame owns
+    # the outfit and the place — the level never re-dresses it
+    try:
+        from services import photo_builder as _pb_own
+        _bspec = _pb_own.BUILDER_CTX.get() or {}
+    except Exception:
+        _bspec = {}
+    if _bspec.get('outfit'):
+        pinned_outfit = True
+        clothing = str(_bspec['outfit'])
+        pack_outfits = (clothing,)
     # V3.43.8: character-specific styling. Each built-in heroine has her own
     # hair colors, hairstyles and wardrobe in visual_identity.photo_style;
     # explicit request fields and learned preferences still win.
@@ -3706,6 +3718,8 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
         location = f"{SCENES['selfie']}; keep it consistent with the character's current fictional day context: location={state.location}, activity={activity}"
     else:
         location = SCENES.get(request.scene, SCENES['selfie'])
+    if _bspec.get('location') and not in_world:
+        location = str(_bspec['location'])   # V3.116.29: the scene he tapped is the place, not a chat card / sofa
     # V3.43.8: each character draws from her own hair-color palette instead
     # of sharing one global monthly cycle. Anna and custom personas without
     # a palette fall back to the original cycle.
