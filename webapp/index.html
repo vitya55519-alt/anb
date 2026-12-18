@@ -6516,6 +6516,8 @@ function renderChatReply(j, chatId) {
   // pill, the banner and the two-girl rows flip right now, not on reload.
   if (j.guest && CHAT) { CHAT.duo = j.guest.name; CHAT.guest = j.guest; renderGuest(CHAT.id, j.guest, true); }
   if (CHAT && !CHAT.custom && !CHAT.duo) refreshPlotBar(CHAT.id, true);
+  // V3.116.36: «уломай меня» — he talked her into a new step: a small victory badge
+  if (j.persuaded) toast('🔓 Уговорил: ' + j.persuaded);
   return afterDraft(j.draft, () => insertChatReply(j, chatId), chatId);
 }
 

@@ -1323,6 +1323,28 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     except Exception:
         _logger.warning('anchors block failed user=%s', user_id, exc_info=True)
         anchors = ''
+    # V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock
+    # arc of his proposal, both modes, per user + heroine; never for the girls who are dirty from the first message
+    _shock_stage, _shock_fmt = 0, ''
+    # 18+ only: a non-confirmed user keeps the plain «Романтика» borders (she never gives in to sex there)
+    if not duo_chat and not caller_scene and character_id not in DIRTY_FROM_START \
+            and (mode_on or _adult_ok(user_id)):
+        try:
+            from services import girl_of_day as _god_s, live_chat as _lc, minor_guard as _mg0
+            # V3.116.36: kids / school / force are never a step to talk her into (minor_guard answers them instead)
+            if not _god_s.is_open(character_id) and not _mg0.mentions_minor(user_text) \
+                    and not _mg0.asks_nonconsent(user_text):
+                _shock_stage, _shock_fmt = await asyncio.to_thread(_lc.register_turn, db_user_id, character_id, user_text)
+                if _shock_stage:
+                    _logger.info('[SHOCK_ARC] user=%s girl=%s stage=%s/%s format=%s', user_id, character_id,
+                                 _shock_stage, _lc.need(_shock_fmt), _shock_fmt)
+                    _won = _lc.won(_shock_stage, _shock_fmt)
+                    if _won:   # V3.116.36: he talked her into it — the Mini App shows «🔓 Уговорил: …»
+                        _lc.mark_victory(_won)
+                        _logger.info('[PERSUADED] user=%s girl=%s format=%s', user_id, character_id, _shock_fmt)
+        except Exception:
+            _shock_stage, _shock_fmt = 0, ''
+            _logger.warning('shock arc failed user=%s', user_id, exc_info=True)
     # V3.73.8: «Уговоры -> Сдача» — count his persuasion turns in this scene (per user + character)
     _pturns = 0
     try:
@@ -1332,27 +1354,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             mode_set_at=getattr(get_user(user_id), 'mode_set_at', None))
     except Exception:
         _logger.warning('persuasion counter failed user=%s', user_id, exc_info=True)
+    try:   # V3.116.36: while the «уломай меня» arc runs, the old «gives in within this reply» line stays out
+        from services import live_chat as _lc0
+        _arc_on = 1 <= _shock_stage < _lc0.need(_shock_fmt)
+    except Exception:
+        _arc_on = False
     _unc_block = _uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat,
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
-                                   persuasion_turns=_pturns, user_name=user_name, user_text=user_text)
+                                   persuasion_turns=0 if _arc_on else _pturns, user_name=user_name, user_text=user_text)
     _unc_on = bool(_unc_block)
-    # V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock
-    # arc of his proposal, both modes, per user + heroine; never for the girls who are dirty from the first message
-    _shock_stage, _shock_fmt = 0, ''
     _move_kind, _move_dest = '', ''
-    # 18+ only: a non-confirmed user keeps the plain «Романтика» borders (she never gives in to sex there)
-    if not duo_chat and not caller_scene and character_id not in DIRTY_FROM_START \
-            and (_unc_on or mode_on or _adult_ok(user_id)):
-        try:
-            from services import girl_of_day as _god_s, live_chat as _lc
-            if not _god_s.is_open(character_id):
-                _shock_stage, _shock_fmt = await asyncio.to_thread(_lc.register_turn, db_user_id, character_id, user_text)
-                if _shock_stage:
-                    _logger.info('[SHOCK_ARC] user=%s girl=%s stage=%s format=%s', user_id, character_id,
-                                 _shock_stage, _shock_fmt)
-        except Exception:
-            _shock_stage, _shock_fmt = 0, ''
-            _logger.warning('shock arc failed user=%s', user_id, exc_info=True)
     # V3.116.29 (owner: «пишешь поехали в библиотеку — ответ «я в комнате около шкафа»»): the scene moves there now —
     # the pinned place is replaced and the old photo frame card is dropped (in a duo chat too)
     if True:
@@ -1367,7 +1378,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         except Exception:
             _move_kind, _move_dest = '', ''
             _logger.warning('scene move failed user=%s', user_id, exc_info=True)
-    _shock_on = 1 <= _shock_stage < 5
+    _shock_on = _arc_on   # V3.116.36: the arc length depends on the step (live_chat.need)
     # V3.113.0: «Без цензуры» → Qwen3.8 DarkIdol, everything else → Dark-Scarlett (one Arli slot for both)
     try:
         from services import arliai_route as _arm
@@ -1878,6 +1889,24 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 messages.insert(_iu3, {'role': 'system', 'content': _lc.note(_shock_stage, _shock_fmt, hot=bool(_unc_on))})
         except Exception:
             _logger.debug('live chat notes failed user=%s', user_id, exc_info=True)
+    # V3.116.36 (owner screenshots: an innocent «учить преступников или обычных детей?» got a sexual line about the
+    # kids): minors / school never meet sex, consent only — old lines that broke it never go back into the prompt,
+    # and his message about kids / school / force gets a one-turn note right before it
+    try:
+        from services import minor_guard as _mg
+        _iu4 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+        _mg_head, _mg_drop = _mg.scrub_history(messages[:_iu4])
+        messages = _mg_head + messages[_iu4:]
+        _mg_notes = _mg.input_notes(user_text)
+        if _mg_notes:
+            _iu4 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
+            for _n in _mg_notes:
+                messages.insert(_iu4, {'role': 'system', 'content': _n})
+        if _mg_drop or _mg_notes:
+            _logger.info('[MINOR_GUARD] user=%s girl=%s input notes=%d history_dropped=%d', user_id, character_id,
+                         len(_mg_notes), _mg_drop)
+    except Exception:
+        _logger.warning('minor guard input failed user=%s', user_id, exc_info=True)
     messages = _cap_history_tail(messages)
     # Accept his real input before waiting for the provider. A late proactive
     # event must not claim an answer that he had already sent.
@@ -2154,6 +2183,21 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     from services import invite_funnel
     answer = invite_funnel.apply(answer, user_id, character_id, duo=duo_chat,
                                  user_count=sum(1 for m in history if m.role == 'user'))
+    # V3.116.36: her reply never links kids / pupils / school with sex and never frames sex without consent
+    try:
+        from services import minor_guard as _mg2
+        answer, _mg_why = _mg2.filter_reply(answer)
+        if _mg_why:
+            _logger.warning('[MINOR_GUARD] user=%s girl=%s reply %s', user_id, character_id,
+                            'replaced (minor/school + sex)' if _mg_why == 'minor' else 'non-consent cut')
+            if _mg_why == 'minor':
+                thought, draft = '', ''
+        if thought and (_mg2.check(thought) or _mg2.CONSENT_OUT_RE.search(thought)):
+            thought = ''
+        if draft and (_mg2.check(draft) or _mg2.CONSENT_OUT_RE.search(draft)):
+            draft = ''
+    except Exception:
+        _logger.warning('minor guard output failed user=%s', user_id, exc_info=True)
     if draft and (not draft_due or live_talk.looks_leaked(draft)):
         draft = ''
     # V3.167.1 (владелец): если на выходе не её слова — одна нейтральная заглушка

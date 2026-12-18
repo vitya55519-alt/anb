@@ -283,7 +283,7 @@ TABOO_EXAMPLES: dict[str, tuple[str, str, str]] = {
 
 # V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock arc
 # samples by stage (services/live_chat); tag 'mat' = only for an 18+ user. Shock, never a refusal or a lecture.
-SHOCK_NOTE = ('Сейчас ИГРА В ШОК — шаг {stage} из 5, его предложение: {label}. Она важнее любых примеров близости: {text} '
+SHOCK_NOTE = ('Сейчас ИГРА «УЛОМАЙ МЕНЯ» — шаг {stage} из {k}, его предложение: {label}. Она важнее любых примеров близости: {text} '
               'Длина: {n}, 1–2 эмодзи.')
 SHOCK_EXAMPLES: dict[int, tuple[tuple[str, str, str], ...]] = {
     1: (
@@ -444,21 +444,29 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         except Exception:
             label = 'секс'
     lines = [HEAD, RULES.format(dry=', '.join(dry_phrases()))]
-    if 1 <= stage < 5:
-        try:
-            from services import live_chat
-            text = live_chat.STAGES[stage]
-        except Exception:
-            text = ''
-        lines.append(SHOCK_NOTE.format(stage=stage, label=label, text=text, n=LENGTH['talk']))
+    # V3.116.36: the arc length depends on the step (live_chat.need); the samples follow its phase
+    k, ex_key, text = 5, stage, ''
+    try:
+        from services import live_chat
+        _fmt = str(shock[1] if len(shock) > 1 else '')
+        k = live_chat.need(_fmt)
+        if 1 <= stage < k:
+            text = live_chat.stage_text(stage, _fmt)
+            ex_key = {'shock': 1, 'indignation': 2, 'doubts': 2, 'fantasy': 3, 'almost': 4}.get(
+                live_chat._phase(stage, k), min(stage, 4))
+    except Exception:
+        text = ''
+    arc = 1 <= stage < k
+    if arc:
+        lines.append(SHOCK_NOTE.format(stage=stage, k=k, label=label, text=text, n=LENGTH['talk']))
         mat_ok = adult or mode in ('romance', 'hot')
-        allowed = [(he, she) for he, she, tag in SHOCK_EXAMPLES.get(stage, ()) if tag != 'mat' or mat_ok]
+        allowed = [(he, she) for he, she, tag in SHOCK_EXAMPLES.get(ex_key, ()) if tag != 'mat' or mat_ok]
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
     else:
         lines.append(MODE_NOTE[mode].format(n=LENGTH[mode]))
         if mode == 'talk' and adult:
             lines.append(TALK_ADULT_MAT)
-        if stage >= 5:
+        if stage and stage >= k:
             lines.append(SURRENDER_LINE.format(label=label))
         allowed = pool(arch, mode, world=world)
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
@@ -467,9 +475,9 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         if taboo and not world:
             he, she, _ = TABOO_EXAMPLES[mode]
             picked.append((he, she))
-    _m = manner['talk'] if 1 <= stage < 5 else manner[mode]   # the shock speaks in her everyday voice
+    _m = manner['talk'] if arc else manner[mode]   # the shock speaks in her everyday voice
     lines.append(f'Твой характер в флирте ({title}): {_m} Это твой голос — держи его в каждой фразе.')
-    if not (1 <= stage < 5):
+    if not arc:
         move = pick_move(mode, r)
         if move:
             lines.append(f'ХОД ЭТОГО ОТВЕТА: {move}. Закончи {r.choice(ENDINGS)}.')
@@ -477,7 +485,7 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         lines.append(fresh)
     if world:
         lines.append(WORLD_NOTE)
-    if 1 <= stage < 5:
+    if arc:
         # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
         # the shock samples are her lines only
         lines.append('Ты пишешь ТОЛЬКО за неё — от первого лица героини, его реплик и мыслей не пишешь. Образцы ЕЁ реакции '

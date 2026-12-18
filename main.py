@@ -17486,12 +17486,16 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         payload.update(extra_out if extra_out is not None else (extra or {}))
         return web.json_response(payload)
 
+    from services import live_chat as _lc_v
+    _victory = {}
+    _victory_tok = _lc_v.VICTORY.set(_victory)   # V3.116.36: «🔓 Уговорил: …» when this turn is her «да»
     try:
         answer = await anna_reply(
             telegram_id, user_info.get('first_name') or 'ты', text,
             language_code=user_info.get('language_code'), character_id=character_id,
         )
     except Exception as exc:
+        _lc_v.VICTORY.reset(_victory_tok)
         logger.exception('webapp chat reply failed user=%s character=%s', telegram_id, character_id)
         _spawn_background(_notify_turn_failure(telegram_id, 'ход чата в Mini App', exc))
         # V3.167.6 (владелец 16.11): в боте на упавший ход она говорит «я
@@ -17506,6 +17510,9 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
     # that decides what happens next (a photo promise, a circle, the voice)
     # reads the MESSAGE block only; the marked text still goes to the app,
     # which draws the card from it.
+    _lc_v.VICTORY.reset(_victory_tok)
+    if _victory.get('won'):
+        extra = {**(extra or {}), 'persuaded': _victory['won']}
     said = message_block(answer or '')
     thought_said = thought_block(answer or '')
     # V3.166.7 (владелец, «одна голова»): кадр на его печатную просьбу больше не
