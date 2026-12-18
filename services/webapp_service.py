@@ -1319,6 +1319,17 @@ def gift_note_label(content: str) -> str:
     return f'🎁 Подарок: {m.group("title").strip()}' if m.group('title') else '💐 Букет на примирение'
 
 
+def _undress_zone(raw) -> str:
+    """V3.116.34: 'chest' | 'butt' when the frame came from «Грудь» / «Попа» (or undressing that zone)."""
+    if not raw:
+        return ''
+    try:
+        from services.undress_stages import zone_of
+        return zone_of(raw)
+    except Exception:
+        return ''
+
+
 def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, opened: bool = False) -> list[dict]:
     """V3.35.0: recent dialog rows for the Mini App chat view (oldest first).
 
@@ -1367,6 +1378,8 @@ def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, ope
                  # уже всё снято.
                  'nude': bool(getattr(m, 'media_nude', False)),
                  'stage': 2 if getattr(m, 'media_nude', False) else int(getattr(m, 'undress_stage', 0) or 0),
+                 # V3.116.34: «Грудь» / «Попа» frames name what «Раздеть» takes off next
+                 'zone': _undress_zone(getattr(m, 'undress_ctx', None)) if getattr(m, 'media_url', None) else '',
                  'media_url': getattr(m, 'media_url', None)}
         from services.memory_service import message_actions
         entry['actions'] = message_actions(getattr(m, 'actions_json', None))

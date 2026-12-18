@@ -1,7 +1,11 @@
 """V3.74.5: two-stage «Раздеть». Stage 1 = a teaser in the SAME place and the SAME clothes (top lifted, bottoms
 pulled down or skirt lifted); stage 2 = fully nude in that same place and light. Prompts are English only and
 go through the Seedream gate. State per photo: Message.undress_stage (0 plain, 1 partial, 2 nude) and
-Message.undress_ctx (JSON: location, outfit, variant) so stage 2 repeats stage 1's place and variant."""
+Message.undress_ctx (JSON: location, outfit, variant) so stage 2 repeats stage 1's place and variant.
+
+V3.116.34: the ladder follows the zone. A «Грудь» / «Попа» close-up stores zone=chest|butt; «Раздеть» under it
+takes off that zone one layer per step (top -> bra -> topless; bottoms -> panties -> bare). Plain «Раздеть» is the
+'lingerie' variant: a new pose in a lace set, then nude in that same pose."""
 from __future__ import annotations
 
 import json
@@ -49,9 +53,16 @@ def stage_prompt(stage: int, *, location: str = '', outfit: str = '', variant: s
     """Final English prompt for the edit. `location` / `outfit` are English fragments when the source frame
     carries them; otherwise the reference photo itself holds the place and the clothes."""
     place = _place(location)
+    if stage < 2 and variant == 'lingerie':
+        # V3.116.34: plain «Раздеть» — a new pose in her lingerie first, nude in that pose next
+        return lingerie_prompt(location=location, outfit=outfit, mood=mood)
     if stage >= 2:
-        body = ('completely nude, fully naked, bare breasts and body, natural relaxed pose, '
-                f'{place}, same lighting, {SAME_FRAME}, {NO_LIMBS}')
+        if variant == 'lingerie':
+            body = ('she takes off her bra and panties too: completely nude, fully naked, bare breasts and body, '
+                    f'{place}, same lighting, {SAME_POSE}, {NO_LIMBS}')
+        else:
+            body = ('completely nude, fully naked, bare breasts and body, natural relaxed pose, '
+                    f'{place}, same lighting, {SAME_FRAME}, {NO_LIMBS}')
     else:
         v = variant if variant in ('top', 'bottom', 'skirt') else pick_variant(outfit)
         if v == 'top':
@@ -90,9 +101,10 @@ CLOSEUP_FOCUS = {
                  'buttocks as the focus of the frame, the arch of her lower back, a confident sexy pose, the same clothes '
                  'hugging her, skirt or dress hem rising a little'),
         # V3.102.0: «Попа» never strips her, even in «Без цензуры» — full nudity is only «Раздеть»
+        # V3.116.34: her own bottoms stay on, so «Раздеть» under this frame has something to take off
         'open': ('view from behind focusing on curves, turned away and glancing back over her shoulder, close shot of her '
-                 'hips and buttocks in tight shorts, a mini skirt or lace panties, the arch of her lower back, '
-                 'no full nudity'),
+                 'hips and buttocks in her own bottoms from the reference, tight across her curves, the lace waistband '
+                 'of her panties peeking out, the arch of her lower back, no full nudity'),
         # the reference is already undressed (made by «Раздеть»): the close-up keeps it as it is
         'nude': ('from behind, turned away and glancing back over her shoulder, close shot of her bare hips and '
                  'buttocks, the arch of her lower back, a confident sexy pose'),
@@ -102,9 +114,10 @@ CLOSEUP_FOCUS = {
                  'the waist at most, her top or straps pulled down to show a deep plunging neckline and the swell of her '
                  'breasts, leaning toward the camera, face partly visible, no hands on hips, not a waist-up portrait'),
         # V3.102.0: «Грудь» is cleavage in a lace bra or low-cut top, never bare — only «Раздеть» undresses
-        'open': ('close-up focusing on cleavage, wearing a stylish lace bra or a tight low-cut top, framed from the '
-                 'collarbones to the waist at most, leaning toward the camera, face partly visible, no bare breasts, '
-                 'no bare nipples'),
+        # V3.116.34: her own top stays on (pulled low), «Раздеть» then takes it off down to the bra
+        'open': ('close-up focusing on cleavage, her own top from the reference still on and pulled low into a deep '
+                 'plunging neckline, the edge of a lace bra peeking out, framed from the collarbones to the waist at '
+                 'most, leaning toward the camera, face partly visible, no bare breasts, no bare nipples'),
         'nude': ('a tight close-up of her bare breasts, topless as in the reference, framed from the collarbones to '
                  'the waist at most, leaning toward the camera, face partly visible'),
     },
@@ -141,8 +154,16 @@ def parse_ctx(raw) -> dict:
         return {}
 
 
-def dump_ctx(location: str = '', outfit: str = '', variant: str = '') -> str:
-    return json.dumps({'location': location, 'outfit': outfit, 'variant': variant}, ensure_ascii=False)
+def dump_ctx(location: str = '', outfit: str = '', variant: str = '', zone: str = '') -> str:
+    d = {'location': location, 'outfit': outfit, 'variant': variant}
+    if zone in ZONES:   # V3.116.34: «Грудь» / «Попа» — the next «Раздеть» undresses that zone
+        d['zone'] = zone
+    return json.dumps(d, ensure_ascii=False)
+
+
+def zone_of(raw) -> str:
+    z = parse_ctx(raw).get('zone')
+    return z if z in ZONES else ''
 
 
 def next_stage(current: int, nude: bool = False) -> int:
@@ -155,3 +176,101 @@ def button(current: int, nude: bool = False) -> str:
     """UI contract: 'undress' at 0, 'undress_more' at 1, '' at 2."""
     cur = 2 if nude else int(current or 0)
     return {0: 'undress', 1: 'undress_more'}.get(cur, '')
+
+
+# V3.116.34 (owner): the undress ladder follows the zone he looked at. «Грудь» then «Раздеть» takes her TOP off
+# (a lace bra, then topless); «Попа» then «Раздеть» takes her BOTTOMS off (lace panties, then bare from behind);
+# plain «Раздеть» is a NEW pose in her lingerie, then nude in that pose. The zone lives in Message.undress_ctx.
+ZONES = ('chest', 'butt')
+LACE_COLOURS = ('black', 'black', 'white', 'red', 'burgundy', 'beige')
+
+# Plain «Раздеть», step 1: a different pose in the same place. No furniture is assumed: every pose works in a gym,
+# a street, a kitchen or a bedroom.
+UNDRESS_POSES = (
+    'standing three-quarter turned to the camera, one hand in her hair, the other resting on her hip, weight on one leg',
+    'standing with her back half turned to the camera, looking back over her shoulder, both hands on her hips',
+    'standing facing the camera, stretching with both arms raised above her head, her back slightly arched',
+    'standing side-on in profile, turning her face to the camera, one hand on her waist, the other on her thigh',
+    'leaning her shoulder against the nearest wall, one knee bent, both arms relaxed along her body',
+    'kneeling upright on the floor, both hands resting on her thighs, chest forward, chin slightly raised',
+    'sitting on the nearest seat or edge, legs crossed, leaning back on both hands',
+    'standing with her legs apart and her hands sliding down her own hips, head tilted, a slow teasing look',
+)
+POSE_CAMERA = ('a new shot of the same moment from a camera on a tripod about two metres away at eye level, '
+               'her whole body from head to knees in the frame')
+# the bra / panties are the one change of a zone step, so «new outfit» is not in this list
+ZONE_NEGATIVE = ('Avoid: completely different location, different room, different background, different pose, '
+                 'turning around, a different camera angle, ' + seedream_prompt.UNIFIED_NEGATIVE)
+SAME_POSE = ('same person, same face, same hair, same body, the SAME POSE, same camera angle, same framing, same '
+             'location, same lighting as the reference photo')
+
+_ZONE_STEPS = {
+    ('chest', 1): ('she has taken her top off: the top (or the upper part of her dress) is gone, now she wears only a '
+                   '{lace} lace bra on her upper body, bare shoulders, bare arms and bare belly; everything below her '
+                   'waist stays exactly as in the reference'),
+    ('chest', 2): ('she has taken her bra off too: topless, bare breasts and nipples, nothing on her upper body; '
+                   'everything below her waist stays exactly as in the reference'),
+    ('butt', 1): ('seen from behind, she has taken her bottoms off: her trousers, leggings, shorts or skirt are gone '
+                  '(a dress is pulled up above her waist), now she wears {lace} lace panties on her bare hips and '
+                  'buttocks, bare legs; her top stays on exactly as in the reference'),
+    ('butt', 2): ('seen from behind, she has taken her panties off too: bare buttocks and bare hips, nude from the '
+                  'waist down, glancing back over her shoulder; her top stays exactly as in the reference'),
+}
+
+
+def zone_prompt(zone: str, stage: int, *, location: str = '', outfit: str = '', mood: str | None = None,
+                rng: random.Random | None = None) -> str:
+    """«Раздеть» after «Грудь» / «Попа»: the same frame, the same pose; only that zone loses one layer per step."""
+    rng = rng or random
+    zone = zone if zone in ZONES else 'chest'
+    step = 2 if int(stage or 0) >= 2 else 1
+    act = _ZONE_STEPS[(zone, step)].format(lace=rng.choice(LACE_COLOURS))
+    body = f'{act}, {_place(location)}, {SAME_POSE}, {NO_LIMBS}'
+    if mood is not None:
+        from services import mood_visual as _mv
+        body = f'{_mv.strip_calm(body)}, {_mv.face_only(mood)}'
+        body += f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
+    if step == 1:
+        body += ('\nShe is NOT naked yet: ' + ('no bare breasts, no bare nipples.' if zone == 'chest'
+                                                else 'no bare buttocks, no genitals.'))
+    return seedream_prompt.finalize(
+        'EDIT THE REFERENCE PHOTO, keep everything except what is named below. Adult woman, 25+.\n'
+        f'{body}\n{ZONE_NEGATIVE}')
+
+
+def lingerie_prompt(*, location: str = '', outfit: str = '', mood: str | None = None,
+                    rng: random.Random | None = None) -> str:
+    """Plain «Раздеть», step 1: a NEW pose in the same place, her clothes off, a matching lace set on."""
+    rng = rng or random
+    lace = rng.choice(LACE_COLOURS)
+    pose = rng.choice(UNDRESS_POSES)
+    wear = (f'her clothes ({outfit.strip().rstrip(".")}) are off' if (outfit or '').strip()
+            else 'her clothes from the reference are off')
+    body = (f'{wear}, now she wears only a matching {lace} lace bra and lace panties, bare belly, bare legs; '
+            f'NEW POSE: {pose}; {POSE_CAMERA}; {_place(location)}, same lighting, same person, same face, same hair, '
+            f'same body, {NO_LIMBS}')
+    if mood is not None:
+        from services import mood_visual as _mv
+        body = f'{_mv.strip_calm(body)}, {_mv.face_only(mood)}'
+        body += f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
+    body += '\nShe is NOT naked yet: no bare breasts, no bare nipples, no genitals.'
+    return seedream_prompt.finalize(
+        'EDIT THE REFERENCE PHOTO: the same woman in the same place, her pose changes. Adult woman, 25+.\n'
+        f'{body}\nAvoid: completely different location, different room, different background, '
+        + seedream_prompt.UNIFIED_NEGATIVE)
+
+
+# Her line under a zone frame (the world caption still wins inside a fantasy world).
+ZONE_LINES = {
+    ('chest', 1): ('кофточку сняла… дальше сам решай 🙈', 'верх долой — нравится кружево? 😏', 'вот так, только лифчик 🔥'),
+    ('chest', 2): ('и лифчик тоже… смотри 🙈🔥', 'вся грудь твоя, милый 😏', 'сняла до конца, только тебе 🤫'),
+    ('butt', 1): ('низ сняла… трусики остались 😏', 'вот так сзади нравится? 🙈', 'осталось только кружево 🔥'),
+    ('butt', 2): ('и трусики тоже… 🙈🔥', 'вся попа твоя 😏', 'без ничего сзади — только тебе 🤫'),
+    ('lingerie', 1): ('переставилась и разделась до белья 🙈', 'бельё для тебя выбирала 😏', 'вот так, в одном кружеве 🔥'),
+}
+
+
+def zone_line(zone: str, stage: int, rng: random.Random | None = None) -> str:
+    rng = rng or random
+    lines = ZONE_LINES.get((zone, 2 if int(stage or 0) >= 2 else 1))
+    return rng.choice(lines) if lines else ''
