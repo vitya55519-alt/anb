@@ -527,3 +527,20 @@ HOT_START: dict[str, str] = {
     'heatwave': 'the heat behind the shutters is unbearable; one cold shower and one bottle of icy water for two, '
                 'and she runs an ice cube down his neck',
 }
+
+# ───────────────────────── V3.116.26: the seven approved worlds ─────────────────────────
+# «Остров», «Помпеи → Рим», «Невидимка», «Ошиблась номером», «Шкаф», «Жребий», «Ночь без правил» live in
+# extra_worlds2 (pure data + clock helpers); merged here so every importer of this module sees ten worlds.
+from services import extra_worlds2 as _x2   # noqa: E402
+
+for _d, _src in ((WORLDS, _x2.WORLDS), (CHAPTERS, _x2.CHAPTERS), (HAIRSTYLES, _x2.HAIRSTYLES),
+                 (WARDROBE, _x2.WARDROBE), (CHAPTER_WARDROBE, _x2.CHAPTER_WARDROBE), (OUTFIT_TIERS, _x2.OUTFIT_TIERS),
+                 (SCENES, _x2.SCENES), (PLACES, _x2.PLACES), (MASSAGE, _x2.MASSAGE), (HOT_START, _x2.HOT_START)):
+    _d.update(_src)
+V24_IDS = NEW_IDS                       # ☢️ 🧊 🔥 (V3.116.24)
+NEW_IDS = _x2.NEW_IDS                   # the «NEW» badge moves to the seven new worlds
+NO_CIVILIZATION = NO_CIVILIZATION + _x2.NO_CIVILIZATION
+MODERN_OUTFIT = MODERN_OUTFIT + _x2.MODERN_OUTFIT
+EVERYDAY = _x2.EVERYDAY                 # today's city with one twist: phones, offices and flats belong here
+mech_line = _x2.mech_line
+place_outfit = _x2.place_outfit

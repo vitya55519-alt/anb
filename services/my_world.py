@@ -40,6 +40,17 @@ from services import extra_worlds as _xw   # V3.116.24: «Сталкер», «З
 NO_CIVILIZATION_WORLDS = ('zombie', 'ottoman') + _xw.NO_CIVILIZATION
 # modern worlds whose own clothes (jeans, sweaters, swimsuits) survive the photo prompt scrubber
 KEEP_OUTFIT_WORLDS = ('zombie',) + _xw.MODERN_OUTFIT
+# V3.116.26: today's city with one twist («Невидимка», «Ошиблась номером», «Шкаф», «Жребий», «Ночь без правил»):
+# phones, offices, flats and cars belong to these worlds, so the anti-modern rules are swapped for these.
+EVERYDAY_WORLDS = tuple(_xw.EVERYDAY)
+EVERYDAY_RULE_EN = ('Stay 100% in this world: it is today\'s city with ONE twist (the world plot below). Phones, offices, '
+                    'cars and flats are normal here; every scene follows the twist and its story, not a plain chat.')
+EVERYDAY_LORE_RULE = ('WORLD LORE: keep her name, temperament and manner; her job, marriage and home are the ones THIS world '
+                      'gives her (the plot below), not the ones from the «our world» description.')
+EVERYDAY_EXPLICIT_RULE = ('In intimate and uncensored scenes too, stay inside this world: its places, its twist and its story.')
+EVERYDAY_TOP_RU = ('Это наш современный город, но с одним правилом мира (см. сюжет и главу): телефоны, офис, квартира и '
+                   'машины здесь нормальны. Держись правила мира и его сюжета, не своди всё к обычной переписке. '
+                   'Старые сообщения до начала этого мира — только память о том, кто вы друг другу.')
 
 # V3.116.6 (owner ТЗ «Средневековье»): six down-to-earth places in the world bar; the picked one is saved per pair
 # (custom_config_json['current_location']), goes into the chat prompt and is the background of every world photo.
@@ -396,8 +407,24 @@ def chapter_line(world: dict) -> str:
     return line
 
 
+def mech_line(world: dict | None) -> str:
+    """V3.116.26: the live rule of a world (the lot of the day, the Night clock, the costume, her island clothes)
+    plus the bought world look she has on now; '' when the world has neither."""
+    if not world:
+        return ''
+    parts = [_xw.mech_line(world.get('world_id'), world.get('uid') or '', max(0, chapter_of(world)),
+                           location_key(world))]
+    if world.get('worn_outfit'):
+        from services import my_world_wear as _w
+        look = _w.wear_prompt(world.get('world_id'), world['worn_outfit'])
+        if look:
+            parts.append(f'SHE IS WEARING the look he bought her in this world: {look}. She mentions it now and then '
+                         '(how it fits, how it feels), until the story or a private scene takes it off.')
+    return ' '.join(p for p in parts if p)
+
+
 PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
-                'stalker', 'arctic', 'heatwave', 'japan', 'ottoman', 'custom']
+                'stalker', 'arctic', 'heatwave', *_xw.NEW_IDS, 'japan', 'ottoman', 'custom']   # V3.116.26: +7 worlds
 NEW_WORLD_IDS = frozenset(_xw.NEW_IDS)   # V3.116.24: a «NEW» badge in the world list
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
@@ -463,6 +490,8 @@ def _view(row) -> dict | None:
         'location_key': (str(cfg.get('current_location') or PLACE_WORLDS[row.world_id][1])
                          if row.world_id in PLACE_WORLDS else ''),
         'unlocked_outfits': [str(x) for x in (cfg.get('unlocked_outfits') or [])][:20],
+        'worn_outfit': str(cfg.get('worn_outfit') or '')[:8],   # V3.116.26: a bought world look she has on
+        'uid': str(row.telegram_id or ''),
         'msg_count': int(row.msg_count or 0),
         'started_at': row.started_at,
     }
@@ -608,6 +637,35 @@ def unlock_outfit(telegram_id, character_ids, outfit_id: str) -> bool:
     return done
 
 
+def set_worn(telegram_id, character_ids, item_id: str) -> bool:
+    """V3.116.26: the world look she has on now ('' takes it off); her dressed photos in this world use it.
+    The caller checks that he owns it (services/world_wear_shop)."""
+    tg = str(int(telegram_id))
+    ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
+    item_id = str(item_id or '')[:8]
+    done = False
+    try:
+        with SessionLocal() as s:
+            for cid in ids:
+                row = s.execute(select(UserWorld).where(
+                    UserWorld.telegram_id == tg, UserWorld.character_id == cid)).scalar_one_or_none()
+                if row is None or row.world_id in ('default', None):
+                    continue
+                cfg = _cfg(row)
+                if item_id:
+                    cfg['worn_outfit'] = item_id
+                else:
+                    cfg.pop('worn_outfit', None)
+                row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+                row.updated_at = datetime.utcnow()
+                done = True
+            s.commit()
+    except Exception:
+        _log.warning('my_world set_worn failed', exc_info=True)
+        return False
+    return done
+
+
 def location_buttons(world: dict, lang: str = 'ru') -> list[dict]:
     """2-3 quick location buttons: the preset's own, or the custom config's quick_buttons."""
     if world.get('world_id') in PLACE_WORLDS:   # V3.116.6: fixed places, the saved one is marked
@@ -638,8 +696,9 @@ def prompt_block(world: dict) -> str:
         parts.append(f"Roles: {world['roles']}.")
     if world.get('memory'):
         parts.append(f"World memory (what already happened): {world['memory']}")
-    parts.append(WORLD_RULE_EN)
-    parts.append(WORLD_LORE_RULE)
+    everyday = world.get('world_id') in EVERYDAY_WORLDS
+    parts.append(EVERYDAY_RULE_EN if everyday else WORLD_RULE_EN)
+    parts.append(EVERYDAY_LORE_RULE if everyday else WORLD_LORE_RULE)
     if world.get('world_id') in NO_CIVILIZATION_WORLDS:
         parts.append(NO_MODERN_LIFE_RULE)
     preset = WORLDS.get(world.get('world_id') or '') or {}
@@ -651,13 +710,15 @@ def prompt_block(world: dict) -> str:
         parts.append(chapter_line(world))
     if _wp.hot_start_line(world):   # V3.116.17: a hot moment already in the first chapter
         parts.append(_wp.hot_start_line(world))
+    if mech_line(world):   # V3.116.26: the live rule of the world (the lot, the Night clock, the costume…)
+        parts.append(mech_line(world))
     if world.get('world_id') == _nw.WORLD_ID:   # V3.116.11: the shore's lore and who the [NPC] is there
         parts.append(_nw.prompt_lines(world))
     elif location_key(world):
         _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
         parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
                      'The scene happens here until he moves it; describe only this place and its era-true objects.')
-    parts.append(WORLD_EXPLICIT_RULE)
+    parts.append(EVERYDAY_EXPLICIT_RULE if everyday else WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
     parts.append('HIS MOVES WIN: when he writes what happens (also in the third person), follow his scene exactly; '
                  'the chapter and the world plot are only a backdrop, never a reason to refuse or change his events.')
@@ -764,9 +825,10 @@ def top_block(world: dict) -> str:
     preset = WORLDS.get(world.get('world_id') or '') or {}
     name = preset.get('ru') or 'свой мир'
     parts = [f"[АКТИВНЫЙ МИР И СЦЕНАРИЙ] Сейчас вы в мире «{name}»: {world.get('setting') or 'мир, который он придумал'}.",
-             'Окружение, угрозы, предметы, одежда и твои реплики на 100% подчиняются этому миру. Не скатывайся в обычную '
-             'бытовуху (кафе, работа, офис, глинтвейн, обычная квартира, магазины, такси), если это противоречит миру. '
-             'Старые сообщения до начала этого мира — только память о том, кто вы друг другу, не место действия.',
+             (EVERYDAY_TOP_RU if world.get('world_id') in EVERYDAY_WORLDS else
+              'Окружение, угрозы, предметы, одежда и твои реплики на 100% подчиняются этому миру. Не скатывайся в обычную '
+              'бытовуху (кафе, работа, офис, глинтвейн, обычная квартира, магазины, такси), если это противоречит миру. '
+              'Старые сообщения до начала этого мира — только память о том, кто вы друг другу, не место действия.'),
              'Другие люди этого мира (напарники, выжившие, встречные) говорят сами — своим блоком [NPC: Имя].',
              'События ведёт ОН: его сюжетный ход (в том числе от третьего лица) главнее главы и плана мира — '
              'мир задаёт декорации, а не то, что случится.']
@@ -780,12 +842,17 @@ def top_block(world: dict) -> str:
         parts.append(chapter_line(world))
     if _wp.hot_start_line(world):   # V3.116.17: a hot moment already in the first chapter
         parts.append(_wp.hot_start_line(world))
+    if mech_line(world):
+        parts.append(mech_line(world))
     return ' '.join(parts)
 
 
 def reminder(world: dict) -> str:
     """Short line right before his last message: the world beats the inertia of the history."""
     preset = WORLDS.get(world.get('world_id') or '') or {}
+    if world.get('world_id') in EVERYDAY_WORLDS:   # V3.116.26: today's city with one twist
+        return (f"[МИР «{preset.get('ru')}» — отвечай внутри этого мира и его правила (сюжет, глава, текущее место). "
+                'Обычная жизнь из старой переписки — только память, а не сюжет.]')
     return (f"[МИР ФАНТАЗИИ «{preset.get('ru') or 'свой мир'}» — отвечай внутри этого мира: его место, угрозы, предметы и одежда. "
             'Никакой обычной бытовухи из старой переписки.]')
 
@@ -845,6 +912,13 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
         ov = OVERRIDE.get() or {}
         if ov.get('outfit'):
             outfit = ov['outfit']
+        elif not PRIVATE_SCENE.get() and _xw.place_outfit(world['world_id'], location_key(world)):
+            # V3.116.26: «Шкаф» — in a costume scene she wears that costume until the scene is played out
+            outfit = _xw.place_outfit(world['world_id'], location_key(world))
+        elif not PRIVATE_SCENE.get() and world.get('worn_outfit') and _w.wear_prompt(world['world_id'],
+                                                                                      world['worn_outfit']):
+            # V3.116.26: the world look he bought her in Магазин → Одежда stays on in dressed frames
+            outfit = _w.wear_prompt(world['world_id'], world['worn_outfit'])
         elif world['world_id'] == 'medieval':   # V3.116.6: five looks by level, nude only in a private frame
             outfit = medieval_outfit(world.get('level') or 1, bool(PRIVATE_SCENE.get()))
         elif world['world_id'] == _nw.WORLD_ID:   # V3.116.11: owned looks by level, the shore's costume on its shore
