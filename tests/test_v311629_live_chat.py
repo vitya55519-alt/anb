@@ -64,12 +64,12 @@ def test_arc_goes_cold_after_the_window():
 
 
 def test_note_is_a_game_never_a_refusal():
-    for stage in range(1, 5):
-        n = lc.note(stage, 'oral', hot=True)
-        assert f'шаг {stage} из 5' in n and lc.LABELS['oral'] in n
+    for stage in range(1, 5):   # V3.116.36: «sex» keeps 5 steps; the length depends on the step (lc.need)
+        n = lc.note(stage, 'sex', hot=True)
+        assert f'шаг {stage} из 5' in n and lc.LABELS['sex'] in n
         assert 'не отказ' in n and '«стоп»' in n
-    assert 'Ладно… уговорил' in lc.note(5, 'oral')
-    assert lc.note(0, 'oral') == '' and lc.note(6, 'oral') == ''
+    assert 'Ладно… уговорил' in lc.note(5, 'sex')
+    assert lc.note(0, 'sex') == '' and lc.note(6, 'sex') == ''
 
 
 # ── scene moves ──────────────────────────────────────────────────────────────
@@ -144,7 +144,7 @@ def test_rules_have_no_rigid_scheme():
 
 def test_shock_block_swaps_examples_and_drops_the_move():
     blk = ds.block('hot', 'playful', random.Random(3), shock=(2, 'oral'), adult=True)
-    assert 'ИГРА В ШОК — шаг 2 из 5' in blk and 'ХОД ЭТОГО ОТВЕТА' not in blk
+    assert 'УЛОМАЙ МЕНЯ» — шаг 2 из 4' in blk and 'ХОД ЭТОГО ОТВЕТА' not in blk   # V3.116.36: oral = 4 steps
     shock_lines = {she for _, she, _ in ds.SHOCK_EXAMPLES[2]}
     shown = re.findall(r'^— (.+)$', blk, re.M)
     assert shown and all(s in shock_lines for s in shown)

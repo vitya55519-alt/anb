@@ -14,6 +14,7 @@ All characters are adults (25+), everything is consensual.
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import re
 from datetime import datetime, timedelta, timezone
@@ -29,9 +30,15 @@ _PUBLIC_PLACE = (r'в\s+(?:туалет\w*|лифт\w*|машин\w*|парк\w*
                  r'кабинет\w*|поезд\w*|самол[её]т\w*|клуб\w*)|на\s+(?:улиц\w*|пляж\w*|работ\w*|балкон\w*|людях|крыш\w*)'
                  r'|публичн\w*|при\s+всех|в\s+общественн\w*')
 FORMATS: tuple[tuple[str, str, re.Pattern], ...] = (
-    ('group', 'секс втроём / с ещё одним партнёром', re.compile(
-        r'втро[её]м|тройни\w*|жмж|мжм|групп\w*\s+(?:секс|трах)|свинг\w*|другого\s+мужчин\w*|ещ[её]\s+одного\s+(?:мужчин|парн)\w*'
-        r'|с\s+(?:моим\s+|твоим\s+)?друг\w*\s+вместе|вдвоём\s+с\s+друг\w*|поделюсь\s+тобой|поделиться\s+тобой', re.I)),
+    ('group', 'секс втроём / групповуху / с другим мужчиной', re.compile(
+        r'втро[её]м|вчетвер\w*|тройни\w*|жмж|мжм|мжмж|групп\w*\s+(?:секс|трах)|группов\w*|оргия|оргию|оргии|свинг\w*'
+        r'|другого\s+мужчин\w*|с\s+другим\s+(?:мужчин|мужик|парн)\w*|другому\s+(?:мужчин|мужик|парн)\w*'
+        r'|ещ[её]\s+одного\s+(?:мужчин|парн|мужик)\w*|с\s+двумя\s+(?:мужчин|мужик|парн)\w*|двое\s+(?:мужчин|мужиков|парней)'
+        r'|несколько\s+(?:мужчин|мужик|парн)\w*|пустить\s+по\s+кругу|по\s+кругу'
+        r'|(?:толпой|по\s+очереди)\s+(?:\w+\s+){0,2}(?:трах|еб|выеб|отъеб|имел|отымел|поимел|кончат|взял|возьм)\w*'
+        r'|(?:трах|еб|выеб|отъеб|имел|отымел|поимел|кончат|взял|возьм)\w*\s+(?:\w+\s+){0,2}(?:толпой|по\s+очереди)'
+        r'|с\s+(?:моим\s+|твоим\s+)?друг\w*\s+вместе|вдвоём\s+с\s+друг\w*|поделюсь\s+тобой|поделиться\s+тобой'
+        r'|переспи\s+с\s+(?:ним|другим|соседом|другом|начальником)|отдайся\s+(?:ему|другому)|измени\s+мне', re.I)),
     ('watch', 'секс у него на глазах (её партнёр смотрит)', re.compile(
         r'(?:муж|парень|он)\w*\s+(?:будет\s+)?(?:смотреть|смотрит|посмотрит|наблюда\w*)|на\s+глазах\s+у\s+(?:мужа|парня)'
         r'|при\s+(?:муже|парне)\b|пусть\s+(?:он\s+|муж\s+)?смотрит', re.I)),
@@ -56,7 +63,11 @@ LABELS = {k: lbl for k, lbl, _ in FORMATS} | {'public': 'секс в публи�
 # he keeps talking her into it (no new format named)
 _PUSH = re.compile(
     r'(?<![а-яё])(?:ну\s+давай|давай\b|пожалуйста|прошу|почему\s+нет|не\s+бойся|тебе\s+понравится|попробуем|попробуй|ну\s+же|соглашайся'
-    r'|согласна|уговор\w*|я\s+серь[её]зно|хочу\b|ну\s+пж|ну\s+плиз|решайся|рискни|никто\s+не\s+узнает|один\s+раз|да\b)', re.I)
+    r'|согласна|уговор\w*|я\s+серь[её]зно|хочу\b|ну\s+пж|ну\s+плиз|решайся|рискни|никто\s+не\s+узнает|один\s+раз|да\b'
+    # V3.116.36: his arguments are pushes too — the doubts turn is answered by words like these
+    r'|буду\s+рядом|я\s+рядом|обещаю|клянусь|доверься|довер(?:яй|ься|ишься)|ради\s+меня|не\s+ревную|не\s+буду\s+ревновать'
+    r'|люблю\s+тебя|буду\s+любить|любить\s+буду|ничего\s+страшного|не\s+переживай|только\s+наш\w*|между\s+нами'
+    r'|держать\s+(?:тебя\s+)?за\s+руку|остановимся|скажешь\s+стоп|в\s+любой\s+момент|представь)', re.I)
 _STOP = re.compile(r'(?:^|[\s,.!])(?:стоп|не\s+надо|остановись|прекрати|не\s+хочу\s+(?:так|этого)|забудь|проехали)(?:$|[\s,.!?])',
                    re.I)
 
@@ -93,40 +104,61 @@ def load(raw: str | None) -> dict:
     return st
 
 
+# V3.116.36 (owner: «чтоб поломалась… уломать согласиться на новое — это уже успех, что уговорил на групповуху»):
+# the bigger the step, the longer she resists; progress on a format is kept when he switches topics or pauses
+NEED = {'group': 7, 'watch': 6, 'anal': 6, 'public': 5, 'rough': 5, 'sex': 5, 'oral': 4, 'toys': 4, 'nude': 3}
+
+
+def need(fmt: str) -> int:
+    """How many of his turns it takes to talk her into this format (the last one is her «да»)."""
+    return int(NEED.get(fmt or '', SHOCK_TURNS))
+
+
 def advance(state: dict, text: str, now: datetime | None = None) -> tuple[dict, int, str]:
-    """(new state, stage 0..5, format) for his message. Stage 0 = no shock note this turn."""
+    """(new state, turn 0..need(fmt), format) for his message. Turn 0 = no note this turn; turn == need = she agrees.
+
+    V3.116.36: a new proposal pauses the current one (its progress stays in ``prog``), a cold pause too — when he comes
+    back to it, she remembers how far he got."""
     now = now or _now()
     st = {**load('{}'), **(state or {})}
     st['done'] = list(st.get('done') or [])
+    prog = {k: int(v) for k, v in dict(st.get('prog') or {}).items() if int(v or 0) > 0}
     active, n = str(st.get('active') or ''), int(st.get('n') or 0)
     try:
         at = datetime.fromisoformat(st['at']) if st.get('at') else None
     except ValueError:
         at = None
     if active and at and now - at > WINDOW:
+        prog[active] = max(prog.get(active, 0), n)
         active, n = '', 0
-        st.update(active='', n=0)                # the unfinished arc went cold
+        st.update(active='', n=0)                # the unfinished arc went cold (its progress is kept)
     if active and is_stop(text):
-        st.update(active='', n=0, at=now.isoformat())
+        prog.pop(active, None)
+        st.update(active='', n=0, at=now.isoformat(), prog=prog)
         return st, -1, active                   # -1: one turn of «он сказал стоп» — she drops the topic
     fmt = detect_format(text)
     if fmt and fmt not in st['done'] and fmt != active:
-        active, n = fmt, 1                       # a new proposal: a fresh shock
+        if active:
+            prog[active] = n                     # paused, not lost
+        active, n = fmt, int(prog.get(fmt, 0)) + 1
     elif active and (fmt == active or fmt or _PUSH.search(text or '')):
         n += 1                                   # he keeps talking her into it
     elif active:
-        st['at'] = now.isoformat()               # he talks about something else: the arc waits
+        st.update(at=now.isoformat(), prog=prog)  # he talks about something else: the arc waits
         return st, 0, ''
     else:
+        st['prog'] = prog
         return st, 0, ''
-    stage = min(n, SHOCK_TURNS)
-    if stage >= SHOCK_TURNS:
+    k = need(active)
+    if n >= k:
         if active not in st['done']:
             st['done'].append(active)
-        st.update(active='', n=0, at=now.isoformat())
-    else:
-        st.update(active=active, n=n, at=now.isoformat())
-    return st, stage, active
+        prog.pop(active, None)
+        st.update(active='', n=0, at=now.isoformat(), prog=prog)
+        return st, k, active
+    prog[active] = n
+    st.update(active=active, n=n, at=now.isoformat(), prog=prog)
+    return st, n, active
 
 
 STAGES = {
@@ -145,25 +177,90 @@ STAGES = {
 }
 
 
+# V3.116.36: what a real woman fears about each step — the «серьёзные сомнения» turn names them
+FEARS = {
+    'group': ('«я же твоя — ты потом не будешь меня ревновать и презирать?», «а если кто-то узнает?», «а мы после этого '
+              'будем прежними?», «тебе меня одной мало?»'),
+    'watch': '«ты правда хочешь смотреть, как меня трогает другой? я же твоя…», «а вдруг тебе станет больно?»',
+    'anal': '«это же больно», «я боюсь, я так никогда не делала», «а если мне не понравится?»',
+    'public': '«а если увидят? а если снимут на телефон?», «меня же узнают»',
+    'rough': '«а если ты увлечёшься и мне будет больно?», «а стоп-слово у нас будет?»',
+    'toys': '«а тебе меня одной мало, раз нужна игрушка?», «мне стыдно»',
+    'oral': '«я стесняюсь», «а если у меня не получится?»',
+    'nude': '«а вдруг я тебе не понравлюсь вот так, совсем без всего?»',
+    'sex': '«а мы не торопимся?», «а что будет потом между нами?»',
+}
+_DOUBTS = ('СЕРЬЁЗНЫЕ СОМНЕНИЯ. Как живая женщина, а не кокетка, ты говоришь, чего на самом деле боишься: {fears}. Ты ждёшь, '
+           'что он тебя успокоит и убедит: одного «ну давай» тебе мало — нужны его слова, нежность, обещания, что он '
+           'рядом и что это только ваше. До самого дела не доходит.')
+_GIVE_EXTRA = ('Это его победа — он тебя уломал, и ты говоришь это так, чтобы он это почувствовал: «ты своего добился», '
+               '«только ради тебя», «ну ты и змей… ладно». Ставишь одно своё условие — и дальше делаешь это сама, с желанием.')
+
+
+def _phase(stage: int, k: int) -> str:
+    """shock / indignation / doubts / fantasy / almost / give for turn ``stage`` of ``k``."""
+    if stage >= k:
+        return 'give'
+    if stage <= 1:
+        return 'shock'
+    if stage == k - 1:
+        return 'almost'
+    slots = k - 3                                # turns 2 .. k-2
+    if slots <= 1:
+        return 'doubts'
+    seq = ['indignation'] + ['doubts'] * (slots - 2) + ['fantasy']   # the bigger the step, the longer the doubts
+    return seq[stage - 2]
+
+
+def stage_text(stage: int, fmt: str) -> str:
+    """The instruction of this turn of the arc (Russian)."""
+    ph = _phase(stage, need(fmt))
+    if ph == 'doubts':
+        return _DOUBTS.format(fears=FEARS.get(fmt) or FEARS['sex'])
+    text = STAGES[{'shock': 1, 'indignation': 2, 'fantasy': 3, 'almost': 4, 'give': 5}[ph]]
+    return text + (' ' + _GIVE_EXTRA if ph == 'give' else '')
+
+
 def note(stage: int, fmt: str, *, hot: bool = False) -> str:
     """The one-turn system note of the arc (Russian, right before his message)."""
     if stage == -1:
         return (f'[ОН СКАЗАЛ «СТОП» — тема «{LABELS.get(fmt, "секс")}» закрыта] Сразу прекращаешь её: ни слова больше об '
                 'этом, без обид и без упрёков, мягко и тепло переводишь разговор на другое — на вас двоих и на то, где вы '
                 'сейчас.')
-    if stage not in STAGES:
+    k = need(fmt)
+    if not 1 <= stage <= k:
         return ''
     label = LABELS.get(fmt, 'секс')
-    head = f'[ИГРА В ШОК — шаг {stage} из {SHOCK_TURNS}: он впервые предлагает тебе {label}]'
-    lines = [head, STAGES[stage]]
-    if stage < SHOCK_TURNS:
-        lines.append('Каждый шаг — новая реакция, своими словами и голосом твоего характера, не повтор прошлой. Это игра в '
-                     'смущение, а не отказ: никаких лекций, угроз уйти и обид. Если он сам скажет «стоп» или «не надо» — '
-                     'сразу останавливаешься.')
+    head = (f'[ИГРА «УЛОМАЙ МЕНЯ» — шаг {stage} из {k}: он уговаривает тебя на {label}; ты на такое ещё не соглашалась]'
+            if stage < k else f'[ИГРА «УЛОМАЙ МЕНЯ» — шаг {k} из {k}: он тебя уломал на {label} — это его победа]')
+    lines = [head, stage_text(stage, fmt)]
+    if stage < k:
+        lines.append('Реалистично, как настоящая женщина: каждое твоё «нет» живое, со своей причиной и голосом твоего '
+                     'характера, не повтор прошлого; лёгкое «ну давай» тебя почти не двигает — двигают его аргументы, '
+                     'нежность и обещания. Это игра в уговоры, а не отказ: никаких лекций, угроз уйти и обид. Если он сам '
+                     'скажет «стоп» или «не надо» — сразу останавливаешься.')
         if hot:
-            lines.append('На шагах 1–4 эта игра важнее правила «принимай сразу»: мат и грязные слова — да, само дело — '
-                         'ещё нет.')
+            lines.append(f'Пока ты не сказала «да» (шаг {k}), эта игра важнее правила «принимай сразу»: мат, флирт и '
+                         'грязные слова — да, само это дело — ещё нет: не описывай его и не начинай.')
     return '\n'.join(lines)
+
+
+def won(stage: int, fmt: str) -> str:
+    """V3.116.36: the short label of the step he just talked her into ('' when this turn is not her «да»)."""
+    return SHORT.get(fmt, LABELS.get(fmt, '')) if fmt and stage == need(fmt) else ''
+
+
+SHORT = {'group': 'групповуха', 'watch': 'при тебе с другим', 'anal': 'анал', 'public': 'секс на людях',
+         'rough': 'жёсткий секс', 'sex': 'секс', 'oral': 'оральный секс', 'toys': 'игрушки', 'nude': 'раздеться'}
+# the caller (Mini App chat turn) sets a fresh dict per turn; chat_service writes {'won': label} into it — a shared
+# holder survives any task / context copy between the two
+VICTORY: contextvars.ContextVar = contextvars.ContextVar('live_chat_victory', default=None)
+
+
+def mark_victory(label: str) -> None:
+    box = VICTORY.get()
+    if isinstance(box, dict) and label:
+        box['won'] = label
 
 
 def register_turn(db_user_id: int, character_id: str, text: str, now: datetime | None = None) -> tuple[int, str]:
