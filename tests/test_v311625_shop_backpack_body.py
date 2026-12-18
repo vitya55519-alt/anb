@@ -74,7 +74,7 @@ def test_every_world_has_a_bag_trader_raid_four_items_and_an_antidote():
         assert {p for i in sold for p in i['fx']} >= {'bust', 'butt'}, wid
         assert all(i['world'] == wid for i in items)
     ordinary = {i['id']: i for i in B.ORDINARY}
-    assert set(ordinary) == {'push_bra', 'corset', 'push_shorts', 'fitness', 'salon', 'clinic_lips', 'clinic_butt'}
+    assert set(ordinary) == {'push_bra', 'corset', 'push_shorts', 'fitness', 'salon', 'clinic_lips', 'clinic_bust', 'clinic_butt'}
     assert 'legging' not in json.dumps(B.ITEMS, ensure_ascii=False).lower()       # шортики, not leggings
     assert B.CAP == 2 and B.MAX_TEMP == 2
 

@@ -371,23 +371,38 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
     }
 
 
-def scenes_view(telegram_id: int, character_id: str, world: dict | None = None) -> dict:
+def closeness_level(telegram_id: int, character_id: str) -> int:
+    """V3.116.30: her closeness level 1..10 — the scene looks follow it."""
+    try:
+        from services.photo_service import get_relationship_level
+        return max(1, int(get_relationship_level(telegram_id, character_id) or 1))
+    except Exception:
+        return 3
+
+
+def scenes_view(telegram_id: int, character_id: str, world: dict | None = None, uncensored: bool = False) -> dict:
     """The «📸 Фото → Выбрать сцену» sheet: 20 scenes (modern-only ones hidden in a world), the look each one puts
-    on in scene_auto mode, and the current outfit for keep_current."""
+    on in scene_auto mode, and the current outfit for keep_current.
+
+    V3.116.30: the look follows the closeness level (``outfit_next_ru`` / ``next_level`` — what the next level opens)."""
     cw = catalog_world(world)
     supported = not world or bool(cw)
     st = state(telegram_id, character_id)
     have = unlocked_ids(telegram_id)
     cur_ok = bool(st['current']) and is_allowed(st['current'], have, cw)
+    level = closeness_level(telegram_id, character_id)
+    step = SO.look_step(level, bool(uncensored))
     scenes = []
     for sid, sc in SO.SCENE_PHOTO_OUTFITS.items():
         if world and sid in SO.MODERN_ONLY_SCENES:
             continue
+        nxt, nlv = ('', 0) if cw else SO.next_look(sid, step, bool(uncensored))
         scenes.append({'scene_id': sid, 'label': sc['button_label'], 'archetype': sc['archetype'],
-                       'outfit_name_ru': SO.scene_outfit_label(sid, cw), 'is_wet': sc['is_wet_scene'],
+                       'outfit_name_ru': SO.scene_outfit_label(sid, cw, level, bool(uncensored)),
+                       'outfit_next_ru': nxt, 'next_level': nlv, 'is_wet': sc['is_wet_scene'],
                        'is_outdoor': sc['is_outdoor'], 'private': sid == 'private_bedroom'})
     return {'ok': True, 'supported': supported, 'scenes': scenes, 'photo_outfit_mode': st['mode'],
-            'current_outfit_id': st['current'] if cur_ok else '',
+            'current_outfit_id': st['current'] if cur_ok else '', 'level': level,
             'current_label': WC.label_ru(st['current']) if cur_ok else '', 'world_id': cw or ''}
 
 
@@ -427,7 +442,8 @@ def compose(telegram_id: int, character_id: str, scene_id: str, *, outfit_mode: 
     nude_ok = bool(uncensored and adult_ok)
     outfit, label, outdoor = SO.resolve_scene_outfit(
         scene_id, 'uncensored_18' if nude_ok else 'romance', mode, cur or None, cw,
-        have | ({cur} if cur else set()), bool(force_nude and nude_ok))
+        have | ({cur} if cur else set()), bool(force_nude and nude_ok),
+        level=closeness_level(telegram_id, character_id))
     item = WC.get(cur) if (mode == 'keep_current' and cur) else None
     if item is None and cw and not (nude_ok and sc['is_wet_scene']):
         item = WC.get(SO.WORLD_SCENE_OUTFIT_MAP[cw][sc['archetype']])

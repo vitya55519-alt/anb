@@ -2000,30 +2000,49 @@ STARTER_WARDROBE = (
 )
 
 DUO_TRAITS_MAX = 6
-DUO_TRAITS_CHARS = 240
+# V3.116.30 (owner: «вторую героиню рисует не похожую»): 240 chars cut on a comma left Zhanna without her hair
+# and Snezhana with nothing but «very long platinum blonde hair». Whole traits now, hair first, within the budget.
+DUO_TRAITS_CHARS = 360
+DUO_TRAITS_FULL = 640      # the never-trimmed TWO WOMEN REFS line carries her whole look
+DUO_ANCHOR_CHARS = 110     # the WARDROBE line only needs who is who (hair)
 # Traits that talk about the references instead of her face — useless in a
 # description of the second woman, who is not the subject of those references.
 _TRAITS_META = ('canonical', 'reference', 'approved', 'same person', 'identity')
+# a clothing «trait» (Alisa's cardigans) would dress her against the place of the frame
+_TRAITS_CLOTHES = re.compile(r'\b(outfits?|wears?|wearing|clothes|clothing|cardigans?|skirts?|dress(?:es)?|jeans|'
+                             r'sweaters?|hoodies?|coats?|beanies?|hats?)\b', re.I)
+_TRAITS_HAIR = re.compile(r'\bhair\b', re.I)
 
 
-def _appearance_traits_en(character_id: str) -> str:
+def _appearance_traits_en(character_id: str, limit: int = DUO_TRAITS_CHARS) -> str:
     """Her look in plain English, for a two-women frame.
 
     V3.152.1: profiles are read from disk and a heroine without a JSON file
     used to raise FileNotFoundError — a missing file must never kill a paid
-    photo, so every failure here collapses to a generic descriptor."""
+    photo, so every failure here collapses to a generic descriptor.
+    V3.116.30: whole traits only, the hair first — a half-cut list lost the hair."""
     traits: list[str] = []
     try:
         visual = (resolve_character(character_id) or {}).get('visual_identity') or {}
-        traits = [str(t).strip() for t in (visual.get('preserve_identity') or []) if str(t).strip()]
+        traits = [str(t).strip().rstrip('.;') for t in (visual.get('preserve_identity') or []) if str(t).strip()]
     except Exception:
         traits = []
-    readable = [t for t in traits if not any(w in t.lower() for w in _TRAITS_META)][:DUO_TRAITS_MAX]
-    text = '; '.join(readable)
-    if len(text) > DUO_TRAITS_CHARS:
-        cut = text[:DUO_TRAITS_CHARS]
-        text = cut[:cut.rfind(',')] if ',' in cut else cut
-    return text or 'an adult woman with her own face, hair and figure'
+    readable = [t for t in traits if not any(w in t.lower() for w in _TRAITS_META)
+                and not _TRAITS_CLOTHES.search(t)][:DUO_TRAITS_MAX]
+    readable.sort(key=lambda t: 0 if _TRAITS_HAIR.search(t) else 1)
+    picked: list[str] = []
+    size = 0
+    for t in readable:
+        add = len(t) + (2 if picked else 0)
+        if not picked and len(t) > limit:
+            cut = t[:limit]
+            t = cut[:cut.rfind(',')] if ',' in cut else cut
+            add = len(t)
+        if size + add > limit:
+            continue
+        picked.append(t)
+        size += add
+    return '; '.join(picked) or 'an adult woman with her own face, hair and figure'
 
 
 # V3.73.8: a joint photo gives every woman her OWN outfit, left and right, in contrasting colour and cut.
@@ -2078,14 +2097,125 @@ DUO_OUTFITS_CASUAL = tuple((','.join(sorted(_outfit_colors(o))), o) for o in PUB
 DUO_OUTFITS_INTIMATE = tuple((','.join(sorted(_outfit_colors(o))), o) for o in PRIVATE_WARDROBE_POOL)
 
 
-def duo_outfits(host_wardrobe: str, intimate: bool = False, rng=None) -> tuple[str, str]:
+# V3.116.30 (owner: «одежда не совпадает с местом»): the guest used to get a random city look — a silk robe or
+# denim shorts in a gym. Each kind of place has its own pool, every look in its own colour.
+DUO_PLACE_POOLS = {
+    'gym': ('a black sports bra and tight high-waisted black leggings',
+            'a white cropped racerback gym top and tight white bike shorts',
+            'a pink sports bra and tight pink training shorts',
+            'an emerald green cropped zip-up athletic top and matching seamless leggings',
+            'a navy blue sports bra and tight navy leggings',
+            'a red fitted crop gym top and black bike shorts'),
+    'swim': ('a black string bikini', 'a white bandeau bikini', 'a red high-cut one-piece swimsuit',
+             'a pink triangle bikini with a sheer pink sarong', 'an emerald green halter bikini',
+             'a yellow tie-side bikini'),
+    'sauna': ('a white bath towel wrapped around her body', 'a short pink bath towel tied above her chest',
+              'a black bikini with a towel over her shoulder', 'a beige linen sauna wrap tied at the chest'),
+    'snow': ('a white fitted ski suit', 'a red cropped puffer jacket with tight black ski leggings',
+             'a pink fitted knit sweater dress with tall winter boots',
+             'a navy blue fitted down jacket over a tight turtleneck and leggings',
+             'an emerald green fitted ski jacket with white snow pants'),
+    'office': ('a white fitted blouse and a black pencil skirt', 'a beige fitted blazer dress',
+               'a red fitted wrap dress', 'a navy blue fitted blouse and a tight grey skirt',
+               'an emerald green fitted sheath dress'),
+    'evening': ('a black tight mini dress with a deep neckline', 'a red deep-cut backless mini dress',
+                'a white fitted bodycon dress', 'an emerald green satin slip mini dress',
+                'a pink sequin mini dress', 'a navy blue off-shoulder cocktail dress'),
+    'day': ('a white fitted crop top and high-waisted blue jeans', 'a red fitted sundress',
+            'a black ribbed tank top and a denim mini skirt', 'an emerald green wrap mini dress',
+            'a pink off-shoulder fitted top and beige shorts', 'a yellow fitted summer dress'),
+    'home': ('a pink cropped tank top and tiny lounge shorts', 'a white silk pyjama camisole and shorts',
+             'a black fitted ribbed knit mini dress', 'a beige off-shoulder knit top and soft shorts',
+             'a red satin slip dress', 'an emerald green fitted lounge set'),
+}
+# closeness levels 1–2 («Романтика»): the same places, covered looks
+DUO_PLACE_POOLS_MODEST = {
+    'gym': ('a black fitted athletic T-shirt and high-waisted black leggings',
+            'a white zip-up training jacket over a sports top and grey leggings',
+            'a pink fitted long-sleeve workout top and grey joggers',
+            'an emerald green fitted athletic tank top and matching leggings',
+            'a navy blue fitted training top and navy leggings'),
+    'swim': ('a black one-piece swimsuit with a light shirt worn open over it',
+             'a white linen beach dress over a swimsuit', 'a red one-piece swimsuit with a sarong tied at the waist',
+             'a pink sporty one-piece swimsuit with denim shorts', 'an emerald green one-piece swimsuit with a light cover-up'),
+    'sauna': ('a white bath robe tied closed', 'a pink bath towel wrapped from chest to knees',
+              'a beige linen sauna wrap tied at the chest', 'a black one-piece swimsuit with a towel over her shoulders'),
+    'snow': DUO_PLACE_POOLS['snow'],
+    'office': ('a white blouse and black tailored trousers', 'a beige knit dress with a thin belt',
+               'a navy blue blazer over a blouse and a midi skirt', 'a red fitted turtleneck and a grey midi skirt',
+               'an emerald green midi shirt dress'),
+    'evening': ('a black elegant midi dress', 'a red satin midi dress with a modest neckline',
+                'a white fitted blouse and black trousers', 'an emerald green velvet midi dress',
+                'a navy blue fitted jumpsuit'),
+    'day': ('a white T-shirt and blue jeans', 'a red casual midi dress', 'a black knit top and a denim skirt',
+            'a beige trench coat over a fitted top and jeans', 'a pink fitted sweater and white trousers'),
+    'home': ('a grey fitted knit sweater and soft lounge trousers', 'a white long-sleeve top and pink lounge pants',
+             'a black fitted T-shirt and lounge shorts', 'a beige knit cardigan over a top and soft trousers',
+             'an emerald green fitted lounge set'),
+}
+# her own outfit already suits the place when it names one of these
+_DUO_PLACE_FIT = {
+    'gym': re.compile(r'leggings|sports bra|athletic|workout|training|gym|yoga|bike shorts|sportswear|fitness', re.I),
+    'swim': re.compile(r'bikini|swimsuit|swimwear|monokini|swim', re.I),
+    'sauna': re.compile(r'towel|bikini|swimsuit|sauna wrap', re.I),
+    'snow': re.compile(r'\bski|puffer|coat|jacket|sweater|knit|turtleneck|boots|parka', re.I),
+}
+# …and clashes with an ordinary place when it names one of these
+_DUO_PLACE_CLASH = re.compile(r'bikini|swimsuit|sports bra|towel|ski suit|puffer|parka|pyjama|pajama', re.I)
+# only real underwear/nudity makes a duo «intimate» — a sports bra or sheer stockings do not (V3.116.30:
+# the gym host's «sheer black stockings» sent the guest to the gym in a red silk robe)
+DUO_INTIMATE = re.compile(r'\b(lingerie|panties|thong|garter|nude|naked|topless|braless|no bra|bodysuit|robe|'
+                          r'boudoir|underwear|nothing at all|bra and panties)\b', re.I)
+_DUO_PLACE_RX = (
+    ('gym', re.compile(r'\b(gym|fitness|workout|yoga studio|treadmill)\b', re.I), {'gym', 'yoga'}),
+    ('swim', re.compile(r'\b(beach|pool|poolside|swimming|yacht|seashore|sea shore)\b', re.I), {'beach', 'pool', 'yacht'}),
+    ('sauna', re.compile(r'\b(sauna|banya|steam room|hammam|jacuzzi|hot tub)\b', re.I), {'spa'}),
+    ('snow', re.compile(r'\b(snow|snowy|ski|skiing|ski resort)\b', re.I), {'snow'}),
+    ('office', re.compile(r'\boffice\b', re.I), {'office'}),
+    ('evening', re.compile(r'\b(club|nightclub|bar|restaurant|party|lounge bar|karaoke)\b', re.I),
+     {'club', 'bar', 'restaurant', 'night', 'concert'}),
+)
+
+
+def duo_place_kind(scene: str = '', location: str = '') -> str:
+    """V3.116.30: what kind of place a two-women frame is in — picks the pool both outfits come from."""
+    sc = (scene or '').lower()
+    text = f'{location or ""} {SCENES.get(sc, "") if not location else ""}'
+    for kind, rx, scenes in _DUO_PLACE_RX:
+        if sc in scenes or rx.search(text):
+            return kind
+    group = SCENE_GROUP.get(sc)
+    if group == 'evening':
+        return 'evening'
+    if location:
+        return 'day' if _public_place(location, sc) else 'home'
+    return 'day' if (group in _PUBLIC_GROUPS or sc in PUBLIC_LOCATIONS) else 'home'
+
+
+def _duo_fits_place(outfit: str, place: str) -> bool:
+    # the footwear lock adds «athletic sneakers» to any gym look — shoes never decide whether the clothes fit
+    outfit = re.sub(r'[^,]*\b(sneakers|shoes|trainers|boots|heels|sandals|flats|loafers)\b[^,]*', '', outfit or '',
+                    flags=re.I)
+    rx = _DUO_PLACE_FIT.get(place)
+    if rx is not None:
+        return bool(rx.search(outfit or ''))
+    return not _DUO_PLACE_CLASH.search(outfit or '') or (place == 'home' and not re.search(r'ski suit|puffer|parka', outfit or '', re.I))
+
+
+def duo_outfits(host_wardrobe: str, intimate: bool = False, rng=None, place: str = '',
+                host_fixed: bool = False, modest: bool = False) -> tuple[str, str]:
     """(left, right): both women are at the SAME level of openness (one pool), the host keeps the outfit
-    already chosen for her and the guest gets a different cut in a different colour."""
+    already chosen for her and the guest gets a different cut in a different colour.
+
+    V3.116.30: ``place`` (duo_place_kind) — a dressed frame takes both looks from that place's pool, and the
+    host's own look is swapped too when it does not suit it (a pencil skirt in a gym), unless he chose it.
+    ``modest`` — closeness levels 1–2 of the ordinary mode: the covered version of that place's looks."""
     import random as _random
     rng = rng or _random
-    pool = [o[1] for o in (DUO_OUTFITS_INTIMATE if intimate else DUO_OUTFITS_CASUAL)]
+    place_pool = list(((DUO_PLACE_POOLS_MODEST if modest else DUO_PLACE_POOLS).get(place) or ())) if not intimate else []
+    pool = place_pool or [o[1] for o in (DUO_OUTFITS_INTIMATE if intimate else DUO_OUTFITS_CASUAL)]
     host = (host_wardrobe or '').strip().rstrip('.')
-    if not host:
+    if not host or (place_pool and not host_fixed and not _duo_fits_place(host, place)):
         host = rng.choice(pool)
     hc = _outfit_colors(host)
     free = [o for o in pool if o.lower() not in host.lower() and not (_outfit_colors(o) & hc)]
@@ -2097,7 +2227,8 @@ def duo_wardrobe_text(host_name: str, guest_name: str, left: str, right: str,
                       left_anchor: str = '', right_anchor: str = '') -> str:
     la = f'{left_anchor}, ' if left_anchor else ''
     ra = f'{right_anchor}, ' if right_anchor else ''
-    return (f'Woman on the left ({host_name}): {la}wearing {left}. '
+    # V3.116.30: one sentence for both — the length cap cuts whole sentences and used to drop the guest's outfit
+    return (f'Woman on the left ({host_name}): {la}wearing {left} — '
             f'Woman on the right ({guest_name}): {ra}wearing {right}. '
             'Both women are dressed at the same level of openness and in the same mood, never one nude and the other covered up. '
             'Strictly different outfits, distinct contrasting clothing colors and styles for each woman, '
@@ -2111,10 +2242,12 @@ def duo_head_lock(character_id: str, guest_id: str) -> str:
     drew only the host however carefully the guest was described further down."""
     host_name = _character_display_name_safe(character_id)
     guest_name = _character_display_name_safe(guest_id)
+    # V3.116.30: both looks ride in ONE sentence right after the head — the length cap trims sentences from the
+    # end and used to drop «Girl 2: …» first, so the engine invented the second woman.
     return (
-        'TWO WOMEN IN FRAME: two girls together, interacting, two women in frame. '
-        f'Two girls together. Girl 1: {host_name}, {_appearance_traits_en(character_id)}. '
-        f'Girl 2: {guest_name}, {_appearance_traits_en(guest_id)}. '
+        'TWO WOMEN IN FRAME: two girls together, interacting, two women in frame — '
+        f'Girl 1: {host_name} (left) — {_appearance_traits_en(character_id)}; '
+        f'Girl 2: {guest_name} (right) — {_appearance_traits_en(guest_id)}. '
         'Both of them are inside this one photo, close together and interacting: a shoulder touch, one leaning on '
         'the other, a shared laugh, both faces visible. Never one woman alone in the frame, never a merged face, '
         'never a third person; each keeps her own face, hair and figure. DIFFERENT OUTFITS: each girl wears her '
@@ -2122,20 +2255,68 @@ def duo_head_lock(character_id: str, guest_id: str) -> str:
         'swimwear or lingerie set on both. Avoid:' + DUO_NEGATIVE
     )
 
-def duo_refs_lock(character_id: str, guest_id: str, guest_outfit: str = '') -> str:
+DUO_REFS_FACES_ONLY = (
+    'The reference images are FACE references only: never copy their clothes, hats, jewellery, snow, water, props, '
+    'lighting or backgrounds — the outfits and the place come only from this text.'
+)
+
+
+def duo_refs_lock(character_id: str, guest_id: str, guest_outfit: str = '', host_outfit: str = '') -> str:
     """V3.97.0: which reference image is whose face. It used to ride in the long joint-photo block, which the
     SpicyAPI length cap trimmed first, so the guest's face images 3–4 were left unexplained and the engine
-    drew a random second woman. Short, and kept at the head with the TWO WOMEN line (never trimmed)."""
+    drew a random second woman. Short, and kept at the head with the TWO WOMEN line (never trimmed).
+
+    V3.116.30: a duo sends ONE face per woman — image 1 is the host, image 2 the guest. Their look references
+    (a beige knit dress in a mirror, a white bikini in the snow) were copied into every joint frame, so the
+    clothes and the place never matched; and her whole look rides here, where nothing trims it."""
     host = _character_display_name_safe(character_id)
     guest = _character_display_name_safe(guest_id)
     try:
-        traits = _appearance_traits_en(guest_id)
+        traits = _appearance_traits_en(guest_id, DUO_TRAITS_FULL)
     except Exception:
         traits = ''
-    return (f'TWO WOMEN REFS: reference images 1–2 are {host} (Girl 1, left); reference images 3–4 are {guest} '
-            f'(Girl 2, right){": " + traits if traits else ""}. Copy {guest}\'s face, hair colour, hairstyle length and skin tone EXACTLY from images 3–4: '
-            f'she is that exact woman, never a new or generic face, never a copy of {host}.'
-            + (f' {guest} wears: {guest_outfit}.' if guest_outfit else ''))
+    wears = ''
+    if host_outfit:
+        wears += f' {host} wears: {host_outfit}.'
+    if guest_outfit:
+        wears += f' {guest} wears: {guest_outfit}.'
+    return (f'TWO WOMEN REFS: reference image 1 is the face of {host} (Girl 1, left); reference image 2 is the face '
+            f'of {guest} (Girl 2, right){": " + traits if traits else ""}. Copy {guest}\'s face, eye colour, hair '
+            f'colour, hairstyle length and skin tone EXACTLY from image 2: she is that exact woman, never a new or '
+            f'generic face, never a copy of {host}. {DUO_REFS_FACES_ONLY}' + wears)
+
+
+# V3.116.30: the 18+ place lock and the private-card line say «she is completely alone» — a joint frame has two women
+_DUO_SOLO_WORDS = (
+    ('She is completely alone: a secluded, empty spot', 'Only the two women are there: a secluded, empty spot'),
+    ('Nobody but her is in the room', 'Nobody but the two women is in the room'),
+)
+
+
+def duo_plural_fix(text: str) -> str:
+    for a, b in _DUO_SOLO_WORDS:
+        text = text.replace(a, b)
+    return text
+
+
+# her own identity lines talk about «reference image 2» (Anna's body anchor) or «images 1–2» — in a duo image 2 is
+# the guest's face, so those sentences step out and the host-only hair lines say whose they are
+_DUO_IMAGE_REF = re.compile(r'\b(?:reference )?images? (?:2|3|1[–-]2|3[–-]4)\b', re.I)
+
+
+def duo_scrub_host_refs(body: str, host_name: str, guest_name: str) -> str:
+    out = []
+    for line in (body or '').split('\n'):
+        if line.startswith(('TWO WOMEN', 'JOINT PHOTO')) or not _DUO_IMAGE_REF.search(line):
+            out.append(line)
+            continue
+        kept = [s for s in re.split(r'(?<=[.!?])\s+', line) if not _DUO_IMAGE_REF.search(s)]
+        if kept:
+            out.append(' '.join(kept))
+    text = '\n'.join(out)
+    only = f'({host_name} only — {guest_name} keeps her own hair) '
+    text = re.sub(r'^(HAIRSTYLE|HAIR COLOR): ', lambda m: f'{m.group(1)}: {only}', text, flags=re.M)
+    return text.replace('overrides the hair color in the reference photos', 'overrides the hair color in her reference photo')
 
 
 # Задача 5: the intimate look and a public venue do not belong in one photo.
@@ -3548,6 +3729,18 @@ def is_dark_light(light: str) -> bool:
     return low.startswith(('late night', 'evening', 'night', 'early dawn'))
 
 
+_HOME_NIGHT_LIGHT = re.compile(r'(dim warm bedside or lamp light|cozy warm indoor lamp light|warm lamp light inside)'
+                               r'(, (?:deep dark night|already dark|still dark)[^,]*? outside the window)?')
+
+
+def place_light(light: str, scene: str = '', location: str = '') -> str:
+    """V3.116.30: the night light of her clock named a bedside lamp and a window — a gym or a beach at night came out
+    with a bedroom lamp. Outside a home the night is lit by that place's own lights."""
+    if not light or not is_dark_light(light) or not _public_place(location or SCENES.get(scene, ''), scene):
+        return light
+    return _HOME_NIGHT_LIGHT.sub('the place\'s own artificial night lighting, dark night beyond it', light)
+
+
 def scrub_daylight(text: str, light: str, scene: str = '') -> str:
     if not text or scene in TIMED_SCENES or not is_dark_light(light):
         return text
@@ -3964,15 +4157,34 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         wardrobe = STARTER_WARDROBE
         underlay_rule = ''
     duo_right_outfit = ''
+    duo_left_outfit = ''
     if request.with_guest and not starter:
-        _left, _right = duo_outfits(wardrobe, intimate=bool(INTIMATE_LOOK.search(wardrobe or '')))
+        # V3.116.30: both looks fit the place (gym, beach, sauna, club, home…) and the closeness level; the host's
+        # own look stays when he chose it («📸 Фото» builder / scene card, a look, his gift) or it suits the place.
+        _place = duo_place_kind(request.scene, request.location)
+        _fixed = bool(request.gift_outfit or request.customized)
         try:
-            _la, _ra = _appearance_traits_en(character_id), _appearance_traits_en(request.with_guest)
+            from services import photo_builder as _pbd, photo_looks as _pld
+            _fixed = _fixed or bool((_pbd.BUILDER_CTX.get() or {}).get('outfit')) or bool(_pld.LOOK_CTX.get())
         except Exception:
-            _la = _ra = ''
-        duo_right_outfit = _right
+            pass
+        _intimate = bool(DUO_INTIMATE.search(wardrobe or ''))
+        _modest = (not _intimate and request.spicy_level <= 0 and relationship_level <= 2 and seedream)
+        if _world_active():
+            # a «Мой мир» world dresses both women in its own style (my_world.photo_tags duo OUTFIT line)
+            _left = (wardrobe or '').strip().rstrip('.') or 'the outfit of this world'
+            _right = 'an outfit of the same world and style as hers, in a different colour and cut'
+        else:
+            _left, _right = duo_outfits(wardrobe, intimate=_intimate, place=_place, host_fixed=_fixed,
+                                        modest=_modest)
+        _la = _appearance_traits_en(character_id, DUO_ANCHOR_CHARS)
+        _ra = _appearance_traits_en(request.with_guest, DUO_ANCHOR_CHARS)
+        duo_right_outfit, duo_left_outfit = _right, _left
         wardrobe = duo_wardrobe_text(_character_display_name_safe(character_id),
                                      _character_display_name_safe(request.with_guest), _left, _right, _la, _ra)
+        logger.info('[DUO_PHOTO] host=%s guest=%s scene=%s place=%s level=%s spicy=%s fixed=%s left=%s | right=%s',
+                    character_id, request.with_guest, request.scene, _place, relationship_level,
+                    request.spicy_level, _fixed, _left[:80], _right[:80])
     tier_framing = ''
     scene_tiers = PRIVATE_SCENE_TIERS.get(request.scene)
     if scene_tiers and not force_safe and not starter:
@@ -4051,7 +4263,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     if private_look and seedream and not force_safe:
         amateur_lock = f'{STARTER_AMATEUR_LOCK if starter else AMATEUR_HOT_FRAME_LOCK}\n'
     duo_head = (f'{duo_head_lock(character_id, request.with_guest)}\n'
-                f'{duo_refs_lock(character_id, request.with_guest, duo_right_outfit)}\n') if request.with_guest else ''
+                f'{duo_refs_lock(character_id, request.with_guest, duo_right_outfit, duo_left_outfit)}\n') if request.with_guest else ''
     # V3.165.0: the limb lock belongs at the head. It used to ride above the
     # quality block, where _fit_spicy_prompt cuts it first, so a long lingerie
     # prompt reached SpicyAPI with «exactly two arms» already trimmed off —
@@ -4068,6 +4280,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         'that the pose already shows — never add, raise or move an arm just to display jewellery; '
         'small, realistic, well-fitted, never oversized.\n'
     ) if request.accessory and not request.accessory.lower().startswith('no accessories') else ''
+    # V3.116.30: a night outside her home is lit by the place itself, never a bedside lamp (local copy only)
+    request = replace(request, time_of_day=place_light(request.time_of_day, request.scene, request.location))
     body = apply_art_style(
         f'{identity}\n'
         + (f'{duo_block}\n' if duo_block else '')
@@ -4123,7 +4337,11 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         # V3.97.0 (owner: «рисуется другая девушка вместо гостьи»): the singular subject lock told the engine
         # «the only person in the photo»; in a duo it covers Girl 1 only.
         body = body.replace('HARD SUBJECT LOCK: the only person in the photo is the same fictional adult woman',
-                            'HARD SUBJECT LOCK: Girl 1 is the same fictional adult woman; Girl 2 is the guest from images 3–4')
+                            'HARD SUBJECT LOCK: exactly two adult women in the frame — Girl 2 is '
+                            f'{_character_display_name_safe(request.with_guest)} from reference image 2; '
+                            'Girl 1 is the same fictional adult woman')
+        body = duo_scrub_host_refs(body, _character_display_name_safe(character_id),
+                                   _character_display_name_safe(request.with_guest))
     # V3.152.1 (Задача 5): lingerie/nude and a public venue never share a
     # photo. His own request is the only thing that keeps a public place, and
     # the words he typed are what we check — not the venue she ended up in.
@@ -4165,7 +4383,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
             body = (body[:_cut2] + _line + '\n' + body[_cut2:]) if _cut2 > 0 else (body.rstrip() + '\n' + _line)
     except Exception:
         pass
-    from services.seedream_prompt import finalize as _finalize
+    from services.seedream_prompt import finalize as _finalize_raw
+    _finalize = (lambda t: duo_plural_fix(_finalize_raw(t))) if request.with_guest else _finalize_raw
     if spicy_place:
         return _finalize(no_phone_frame(duo_head + spicy_place_lock(
             request.location if request.location and scene[:40] not in request.location else scene, wardrobe) + '\n' + body))
@@ -4898,8 +5117,8 @@ def _guest_photo_block(host_id: str, guest_id: str, location_en: str = '') -> st
         f'Right side: {guest_name}. {guest_identity}'
         f'Location: {location_en.strip() or "the same place as described above"}. High detail, realistic. '
         f'They stand side by side or close, like a real selfie or mirror photo of two friends. '
-        f'{host_name}\'s face and hair come ONLY from reference images 1–2; {guest_name}\'s face and hair come ONLY from '
-        f'reference images 3–4. They are two clearly different women: never merge their faces, never swap hair or skin tone, '
+        f'{host_name}\'s face and hair come ONLY from reference image 1; {guest_name}\'s face and hair come ONLY from '
+        f'reference image 2 — face references only, never their clothes or backgrounds. They are two clearly different women: never merge their faces, never swap hair or skin tone, '
         f'never draw a third person. Both are adults. '
     )
 
@@ -4938,10 +5157,11 @@ async def _run_spicy_set(
     out: list[GeneratedPhoto] = []
     guest_block = ''
     if request.with_guest:
-        # V3.61.2: both girls in one frame — the guest's own canonical
-        # references ride as images 3–4 and her identity text is declared apart.
-        refs += [f'{PUBLIC_BASE_URL}/webapp/photo/{request.with_guest}?i=0',
-                 f'{PUBLIC_BASE_URL}/webapp/photo/{request.with_guest}?i=1']
+        # V3.61.2: both girls in one frame. V3.116.30: ONE face per woman — image 1 her face, image 2 the guest's.
+        # The look references (i=1) carried their own outfits and places (a beige knit dress in a mirror, a white
+        # bikini in the snow) into every joint frame, so neither the clothes nor the place matched the request.
+        refs = [f'{PUBLIC_BASE_URL}/webapp/photo/{character_id}?i=0',
+                f'{PUBLIC_BASE_URL}/webapp/photo/{request.with_guest}?i=0']
         guest_block = _guest_photo_block(
             character_id, request.with_guest,
             request.location or SCENES.get(request.scene, SCENES['selfie']))
@@ -4987,7 +5207,7 @@ async def _run_spicy_set(
             raise PhotoGenerationError('spicyapi', _spicy_reason('empty_result', spicyapi_last_error()))
         prev_url = frame_url
         if guest_block:
-            # a joint photo keeps images 3–4 for the guest, so no frame chaining.
+            # a joint photo keeps image 2 for the guest's face, so no frame chaining.
             prev_url = None
         photo = GeneratedPhoto(data=data, provider='spicyapi', estimated_cost_usd=SPICYAPI_ESTIMATED_COST_USD)
         out.append(photo)

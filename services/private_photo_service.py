@@ -425,6 +425,8 @@ class PrivatePhotoRequest:
     # V3.165.0 (#104): «фото по фетишу» — the English visual line of the theme he
     # picked in «🎭 Фетиши». Empty for every other frame.
     theme: str = ''
+    # V3.116.30: a duo chat frame — the guest's face rides as reference image 2 (it used to be invented)
+    guest_id: str = ''
 
 
 @dataclass
@@ -1027,6 +1029,10 @@ _SPICY_TIERS = (
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
 _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (')   # V3.116.28: her bought figure
+# V3.116.30: a joint frame says who is who in TWO WOMEN REFS / IN FRAME; these host-only or repeated lines step out
+# first so the length cap never reaches the second woman's look
+_SPICY_DUO_DROP = ('JOINT PHOTO OF TWO', 'REAL PERSON, NOT A PERFECT MODEL', 'JEWELLERY AND ACCESSORIES',
+                   'NO BEDDING:', 'This is a private intimate', 'STORY DETAIL:', 'EXPRESSION:')
 
 
 def _spicy_tier(line: str) -> int:
@@ -1060,6 +1066,11 @@ def _fit_spicy_prompt(prompt: str, limit: int = SPICYAPI_PROMPT_MAX) -> str:
         if size() <= limit:
             break
         lines = [l for l in lines if not l.startswith(prefix)]
+    if any(l.startswith('TWO WOMEN REFS:') for l in lines):
+        for prefix in _SPICY_DUO_DROP:
+            if size() <= limit:
+                break
+            lines = [l for l in lines if not l.startswith(prefix)]
     for tier in range(len(_SPICY_TIERS) + 1):
         while size() > limit:
             pool = [i for i, l in enumerate(lines)
@@ -1364,7 +1375,14 @@ async def generate_private_photo_real(
     # i=0 = face identity, i=1 = body/look silhouette
     ref_face_url = f"{PUBLIC_BASE_URL}/webapp/photo/{request.character_id}?i=0"
     ref_body_url = f"{PUBLIC_BASE_URL}/webapp/photo/{request.character_id}?i=1"
-    return await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, [ref_face_url, ref_body_url], scene=str(request.category or 'private'))
+    return await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, [ref_face_url, _second_ref(request) or ref_body_url],
+                                  scene=str(request.category or 'private'))
+
+
+def _second_ref(request: PrivatePhotoRequest) -> str:
+    """V3.116.30: image 2 of a duo frame is the guest's face — never her own look photo (its dress and place leak)."""
+    guest = str(getattr(request, 'guest_id', '') or '')
+    return f"{PUBLIC_BASE_URL}/webapp/photo/{guest}?i=0" if guest else ''
 
 
 async def generate_private_photo_nude(request: PrivatePhotoRequest, prompt: str) -> Optional[bytes]:
@@ -1376,7 +1394,8 @@ async def generate_private_photo_nude(request: PrivatePhotoRequest, prompt: str)
     nothing to copy, and the figure comes from BODY IDENTITY + BUST LOCK text.
     """
     ref_face_url = f"{PUBLIC_BASE_URL}/webapp/photo/{request.character_id}?i=0"
-    return await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, [ref_face_url], scene=str(request.category or 'nude'))
+    refs = [ref_face_url] + ([_second_ref(request)] if _second_ref(request) else [])
+    return await _spicyapi_render(SPICYAPI_IMAGE_MODEL, prompt, refs, scene=str(request.category or 'nude'))
 
 
 LIVE_IDENTITY_LOCK = (

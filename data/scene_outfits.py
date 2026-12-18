@@ -119,6 +119,111 @@ _ROWS = (
      'dim intimate bedroom bed with dark charcoal silk sheets, warm golden bedside candlelight casting soft shadows'),
 )
 
+# V3.116.30 (owner: «от уровня близости и одежда должна меняться»): the scene's look follows the closeness level.
+# Step 1 = levels 1–2 (the covered version), step 2 = levels 3–5 (the card look above), step 3 = levels 6–10 (the same
+# garments worn closer); the 18+ mode starts at step 3 and puts on the 18+ look from level 3. Same named garments per
+# scene, so the card always says what she wears.
+# scene_id: ((name_ru, outfit_en) for levels 1–2, (name_ru, outfit_en) for levels 6–10)
+LEVEL_LOOKS: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
+    'home_sofa': (('Свитер и домашние брюки', 'cozy cream knit sweater and soft charcoal knit lounge trousers, warm knit socks'),
+                  ('Свитер с плеч и мини-шорты', 'oversized cream knit sweater slipping off both bare shoulders, tiny '
+                   'charcoal knit lounge shorts riding high on bare thighs')),
+    'morning_bed': (('Пижама: футболка и брюки', 'fitted ivory cotton pyjama T-shirt and long ivory pyjama trousers, tousled morning hair'),
+                    ('Шёлковый топ и шортики', 'ivory silk camisole with one thin strap slipped off the shoulder, the silk '
+                     'clinging to her curves, tiny matching satin lounge shorts, bare legs')),
+    'kitchen_cooking': (('Футболка, джинсы и фартук', 'fitted white T-shirt, high-waisted light-blue jeans, minimalist beige '
+                         'linen apron tied at the waist'),
+                        ('Майка, мини-шорты и фартук', 'tight thin white ribbed tank top, tiny light-blue denim shorts, the '
+                         'beige linen apron tied loosely over them')),
+    'shower_steam': (('Халат после душа', 'thick white waffle-cotton bathrobe tied closed at the waist, wet hair slicked back, '
+                      'water droplets on her neck'),
+                     ('Короткое полотенце', 'short wet white towel wrapped low above her chest, wet hair, glistening water '
+                      'droplets on bare shoulders and legs')),
+    'foam_bath': (('Плечи над пеной', 'bare shoulders and collarbones above thick white bath foam, hair pinned in a messy bun, dewy skin'),
+                  ('Плечи и декольте над пеной', 'bare shoulders and the top of her chest above thick glistening white bath '
+                   'foam, wet skin, warm candlelit glow')),
+    'mirror_selfie': (('Лонгслив и леггинсы', 'fitted black ribbed long-sleeve top and high-waisted charcoal leggings'),
+                      ('Мини-кроп и лосины', 'tiny fitted black crop top baring her slim waist, glossy skin-tight black '
+                       'leggings slung low on the hips')),
+    'gym_workout': (('Футболка и леггинсы', 'fitted dusty-lavender athletic T-shirt and high-waisted contour leggings, light workout glow'),
+                    ('Спортивный топ и шортики', 'dusty-lavender sports bra and tiny high-cut workout shorts, sweat-glistening skin')),
+    'beach_sunset': (('Купальник и рубашка', 'terracotta one-piece swimsuit with a light white linen shirt worn open over it, '
+                      'sun-kissed skin'),
+                     ('Бикини-стринги и парео', 'tiny terracotta string bikini, a sheer white pareo slipping off her hip, '
+                      'sun-kissed glistening skin')),
+    'pool_day': (('Закрытый купальник', 'sleek emerald-green one-piece swimsuit with a modest neckline and a light sarong tied '
+                  'at the waist'),
+                 ('Купальник с вырезами', 'emerald-green high-cut one-piece swimsuit with a plunging neckline and deep side '
+                  'cutouts, wet and clinging')),
+    'sauna_spa': (('Длинное полотенце', 'long white waffle-cotton spa towel wrapped from chest to knees, warm rosy skin'),
+                  ('Короткое полотенце', 'very short white sauna towel tucked loosely across her bust, flushed glistening skin '
+                   'with a light sweat sheen')),
+    'restaurant_date': (('Алое платье миди', 'deep crimson satin midi dress with a modest boat neckline and sleeves, delicate '
+                         'gold chain necklace'),
+                        ('Алое платье с разрезом', 'deep crimson silk slip dress with a plunging cowl neckline and a high '
+                         'thigh slit, glossy lips')),
+    'night_club': (('Атласный топ и кожаная юбка', 'black fitted satin top and a dark faux-leather midi skirt, a cropped blazer '
+                    'over her shoulders'),
+                   ('Тугой корсет и мини', 'tight black satin corset pushing up her cleavage and a very short black '
+                    'faux-leather mini skirt')),
+    'car_night': (('Косуха и джинсы', 'black leather biker jacket zipped halfway over a cream ribbed top, slim dark indigo jeans'),
+                  ('Косуха и кроп-топ', 'cropped black leather biker jacket open over a tiny cream crop top, low-rise dark jeans')),
+    'park_walk': (('Сарафан и кардиган', 'blush-pink floral midi sundress with a light white cardigan, white sneakers'),
+                  ('Короткий сарафан', 'short blush-pink floral wrap sundress with a deep sweetheart neckline, the light skirt '
+                   'fluttering above bare thighs')),
+    'rooftop_city': (('Платье и тренч', 'black midi dress with sleeves under a beige trench coat belted at the waist, windblown hair'),
+                     ('Мини-платье и тренч', 'short black silk slip dress with one strap slipping off the shoulder, the beige '
+                      'trench coat falling open off bare shoulders')),
+    'office_desk': (('Блузка и юбка-миди', 'pearl-white silk blouse buttoned up, black tailored midi skirt'),
+                    ('Блузка нараспашку и юбка', 'white silk blouse unbuttoned low showing deep cleavage, tight black pencil '
+                     'skirt with a high slit')),
+    'hotel_night': (('Шёлковая пижама', 'black silk pyjama shirt and long black silk pyjama trousers, the shirt buttoned'),
+                    ('Кружевное боди и халат', 'black lace bodysuit under a sheer black silk kimono robe sliding off her shoulders')),
+    'rain_window': (('Свитер и леггинсы', 'warm dove-grey cashmere knit sweater and soft charcoal leggings, knit socks'),
+                    ('Только свитер и гольфы', 'oversized dove-grey knit sweater as her only top (a sweater, not a dress), '
+                     'hem just covering her hips, sliding off one bare shoulder, soft knit thigh-high socks, bare thighs')),
+    'cafe_morning': (('Кардиган и юбка-миди', 'warm sand-beige ribbed cardigan buttoned up over a white top, champagne satin '
+                      'midi skirt'),
+                     ('Кардиган и мини-юбка', 'sand-beige cardigan unbuttoned low over a lace-trimmed silk camisole, short '
+                      'champagne satin skirt')),
+    'private_bedroom': (('Шёлковая пижама', 'black silk pyjama camisole and long black silk trousers'),
+                        ('Кружево, пояс и чулки', 'sheer black lace balconette bra, matching lace garter belt and sheer '
+                         'lace-top thigh-high stockings, dim candlelight')),
+}
+# the level where the next look opens: step -> level (romance), 18+ -> the 18+ look from level 3
+STEP_LEVEL = {1: 1, 2: 3, 3: 6, 4: 3}
+
+
+def look_step(level: int | None, spicy: bool) -> int:
+    """1..4 for a closeness level; None = no level known (the card look / the 18+ look, as before V3.116.30)."""
+    if level is None:
+        return 4 if spicy else 2
+    lv = max(1, int(level or 1))
+    if spicy:
+        return 3 if lv <= 2 else 4
+    return 1 if lv <= 2 else (2 if lv <= 5 else 3)
+
+
+def level_look(scene_id: str, step: int) -> tuple[str, str]:
+    """(outfit_en, name_ru) of a scene at a look step."""
+    sc = SCENE_PHOTO_OUTFITS[scene_id]
+    if step >= 4:
+        return sc['outfit_prompt_spicy_en'], sc['outfit_name_ru'] + ' (18+)'
+    pair = LEVEL_LOOKS.get(scene_id)
+    if step == 2 or not pair:
+        return sc['outfit_prompt_en'], sc['outfit_name_ru']
+    name, en = pair[0] if step <= 1 else pair[1]
+    return en, name
+
+
+def next_look(scene_id: str, step: int, spicy: bool) -> tuple[str, int]:
+    """(name_ru, level) of the look the next closeness level opens, ('', 0) at the top."""
+    nxt = step + 1
+    if nxt > 4 or (not spicy and nxt > 3):
+        return '', 0
+    return level_look(scene_id, nxt)[1], STEP_LEVEL[nxt]
+
+
 SCENE_PHOTO_OUTFITS: dict[str, dict] = {
     sid: {
         'scene_id': sid,
@@ -191,6 +296,7 @@ def resolve_scene_outfit(
     world_id: str | None = None,
     unlocked_outfit_ids: set[str] | None = None,
     force_nude: bool = False,
+    level: int | None = None,
 ) -> tuple[str, str, bool]:
     """Return ``(outfit_prompt_en, outfit_label_ru, is_outdoor)``.
 
@@ -227,15 +333,17 @@ def resolve_scene_outfit(
         suffix = (WORLD_WET_SOFT if world_id in SOFT_WORLD_WET else WET_SUFFIX) if wet else ''
         return item['prompt_en'] + suffix, item['button_label'], outdoor
 
-    # 4. «✨ Одежда под сцену» in the ordinary chat.
-    if spicy:
-        return sc['outfit_prompt_spicy_en'], sc['outfit_name_ru'] + ' (18+)', outdoor
-    return sc['outfit_prompt_en'], sc['outfit_name_ru'], outdoor
+    # 4. «✨ Одежда под сцену» in the ordinary chat — V3.116.30: by closeness level.
+    outfit, name = level_look(scene_id, look_step(level, spicy))
+    return outfit, name, outdoor
 
 
-def scene_outfit_label(scene_id: str, world_id: str | None = None) -> str:
+def scene_outfit_label(scene_id: str, world_id: str | None = None, level: int | None = None,
+                       spicy: bool = False) -> str:
     """The «Образ: …» line for a scene card in scene_auto mode."""
     sc = SCENE_PHOTO_OUTFITS[scene_id]
+    if not (world_id and world_id in WORLD_SCENE_OUTFIT_MAP) and level is not None:
+        return level_look(scene_id, look_step(level, spicy))[1]
     if world_id and world_id in WORLD_SCENE_OUTFIT_MAP:
         mapped = WORLD_SCENE_OUTFIT_MAP[world_id][sc['archetype']]
         lab = WARDROBE_CATALOG[mapped]['button_label']

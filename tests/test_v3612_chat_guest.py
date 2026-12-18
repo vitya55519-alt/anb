@@ -61,5 +61,5 @@ def test_joint_photo_request_takes_the_guest():
     assert req.with_guest == 'vika_01'
     assert attach_guest(PhotoRequest(scene='selfie'), 777002, 'anna_01', 'пришли селфи').with_guest == ''
     block = _guest_photo_block('anna_01', 'vika_01')
-    assert 'images 3–4' in block and 'TWO ADULT WOMEN' in block
+    assert 'reference image 2' in block and 'TWO ADULT WOMEN' in block
     cgs.set_guest(777002, 'anna_01', None)
