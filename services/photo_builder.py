@@ -174,8 +174,8 @@ def outfits(world: dict | None, character_id: str = '') -> list[dict]:
         # other worlds: their own wardrobe as one «образы мира» category by tier
         from services import my_world_wear
         for n, x in enumerate(my_world_wear.wardrobe_items(world)):
-            if x.get('locked'):
-                continue
+            if x.get('locked') or (x.get('paid_only') and not x.get('owned')):
+                continue   # V3.116.26: a world look sold in Магазин shows here once it is his
             out.append({'id': 'mw_' + x['id'], 'cat': 'casual', 'level': min(3, 1 + n // 3), 'title': x['name'],
                         'prompt': x['prompt'], 'underwear': True})
     for r in _custom_rows(_world_id(world), character_id):

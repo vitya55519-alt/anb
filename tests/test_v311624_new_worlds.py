@@ -24,13 +24,13 @@ def _w(wid, n=0, key=''):
 
 
 def test_worlds_are_in_the_catalog_with_a_new_badge():
-    assert xw.NEW_IDS == IDS
+    assert xw.V24_IDS == IDS   # V3.116.26: the «NEW» badge moved to the seven newer worlds
     i = mw.PRESET_ORDER.index('zombie')
     assert mw.PRESET_ORDER[i + 1:i + 4] == list(IDS) and mw.PRESET_ORDER[-1] == 'custom'
     cat = {c['id']: c for c in mw.catalog('ru')}
     assert cat['stalker']['name'] == 'Сталкер: Зона' and cat['arctic']['name'] == 'Зимовка: Арктика'
     assert cat['heatwave']['name'] == 'Пекло +52' and cat['heatwave']['emoji'] == '🔥'
-    assert all(cat[w]['new'] for w in IDS) and not cat['zombie']['new']
+    assert not any(cat[w]['new'] for w in IDS) and not cat['zombie']['new']
     assert mw.world_name('arctic', 'en') == '🧊 Arctic Station'
     assert '.plotitem .wnew' in HTML and '(w.new ? \'<span class="wnew">NEW</span>\'' in HTML
     assert 'Сталкер, Зимовка, Пекло +52' in HTML
@@ -117,7 +117,7 @@ def test_photo_tags_dressed_tier_private_and_negatives():
 
 def test_modern_clothes_survive_the_scrubber():
     assert "keep_outfit=_w.get('world_id') in my_world.KEEP_OUTFIT_WORLDS" in SEEDREAM
-    assert set(IDS) | {'zombie'} == set(mw.KEEP_OUTFIT_WORLDS)
+    assert set(IDS) | {'zombie'} <= set(mw.KEEP_OUTFIT_WORLDS)
     line = 'OUTFIT (fits this world): a tight black tank top, denim shorts, a bikini top.'
     assert ww.scrub_modern(line, keep_outfit=True) == line and 'denim' not in ww.scrub_modern(line)
 

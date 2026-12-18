@@ -106,13 +106,16 @@ def _world_rule(world: dict | None) -> str:
         base = my_world.WORLDS.get(world.get('world_id') or '') or {}
         title = base.get('ru') or ('свой мир' if world.get('world_id') == 'custom' else '')
         no_civ = (world.get('world_id') or '') in getattr(my_world, 'NO_CIVILIZATION_WORLDS', ())
+        everyday = (world.get('world_id') or '') in getattr(my_world, 'EVERYDAY_WORLDS', ())
     except Exception:
-        no_civ = False
+        no_civ = everyday = False
     setting = re.sub(r'\s+', ' ', str(world.get('setting') or '')).strip()[:300]
     rule = (f' WORLD LOCK: the scene is in the world «{title or "active world"}»'
             + (f' ({setting})' if setting else '')
-            + '. Every [NPC] line of his belongs 100% to this world, its era, dangers and objects; '
-              'he lives there, not in a modern flat.')
+            + ('. Every [NPC] line of his belongs 100% to this world and its twist (today\'s city: phones, '
+               'offices and flats are normal here).' if everyday else
+               '. Every [NPC] line of his belongs 100% to this world, its era, dangers and objects; '
+               'he lives there, not in a modern flat.'))
     if no_civ or world.get('historical'):
         rule += (' He never mentions peaceful modern life: ' + ', '.join(_NO_PEACE) + ' — none of it exists here.')
     return rule

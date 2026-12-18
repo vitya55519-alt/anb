@@ -504,7 +504,28 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
                 t = titles[ch - 1][2 if lang == 'en' else 1]
                 row['unlock'] = f'Opens in chapter {ch} «{t}»' if lang == 'en' else f'Откроется в главе {ch} «{t}»'
             rows.append(row)
+    # V3.116.26: «🌍 Наряды мира» — bought for good with paid peaches; what is his and what she has on now
+    from services import world_wear_shop as _ws
+    if rows and _ws.applies(wid):
+        have = _ws.owned_ids(world['uid'], wid) if world.get('uid') else set()
+        for r in rows:
+            r['paid_only'] = True
+            r['owned'] = r['id'] in have
+            r['worn'] = r['owned'] and r['id'] == world.get('worn_outfit')
     return rows
+
+
+def wear_prompt(world_id: str | None, item_id: str | None) -> str:
+    """V3.116.26: the photo prompt of a world look by its wardrobe id ('w3' / 'c1'); '' if unknown."""
+    item_id = str(item_id or '')
+    try:
+        if item_id[:1] == 'w':
+            return WARDROBE.get(world_id or '', [])[int(item_id[1:])][4]
+        if item_id[:1] == 'c':
+            return CHAPTER_WARDROBE.get(world_id or '', [])[int(item_id[1:])][5]
+    except (ValueError, IndexError):
+        return ''
+    return ''
 
 
 def scene_items(world: dict | None, lang: str = 'ru') -> list[dict]:

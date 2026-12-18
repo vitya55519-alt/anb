@@ -19085,8 +19085,9 @@ def _world_lang(telegram_id) -> str:
 
 
 async def _deliver_world_outfit_photo(telegram_id: int, character_id: str, uid: int, name: str, prompt: str,
-                                      price: int) -> None:
-    """V3.75.2: the try-on photo of a «Мой мир» outfit; the whole price goes back if the render fails."""
+                                      price: int, release: tuple | None = None) -> None:
+    """V3.75.2: the try-on photo of a «Мой мир» outfit; the whole price goes back if the render fails.
+    V3.116.26: ``release`` = (world_id, item_id, character_ids) — a look bought in Магазин is handed back too."""
     from services import my_world
     my_world.OVERRIDE.set({'outfit': prompt})
     data = None
@@ -19108,6 +19109,10 @@ async def _deliver_world_outfit_photo(telegram_id: int, character_id: str, uid: 
     def _sorry():
         if price and telegram_id not in ADMIN_TELEGRAM_IDS:
             add_peaches(telegram_id, price)
+        if release:   # V3.116.26: no photo — no purchase: the look goes back with the peaches
+            from services import world_wear_shop
+            world_wear_shop.release(telegram_id, release[0], release[1])
+            my_world.set_worn(telegram_id, release[2], '')
         save_message(uid, character_id, 'assistant',
                      'фото сейчас не получилось 🙈 ' + (f'вернула тебе {price} 🍑' if price and telegram_id not in ADMIN_TELEGRAM_IDS else ''))
     await asyncio.to_thread(_sorry)
@@ -19140,11 +19145,52 @@ async def _webapp_api_world_outfit(request: web.Request) -> web.Response:
         return web.json_response({'ok': False, 'error': 'private_only'}, status=403)
     price = int(item['price'])
     admin = telegram_id in ADMIN_TELEGRAM_IDS
-    if not admin and not await asyncio.to_thread(spend_peaches, telegram_id, price):
-        return web.json_response({'ok': False, 'error': 'insufficient_peaches', 'cost': price}, status=402)
+    _ids = [character_id] + ([str(body.get('guest_id'))[:64]] if body.get('guest_id') else [])
+    from services import world_wear_shop
+    if world_wear_shop.applies(w):
+        # V3.116.26: «🌍 Наряды мира» — bought for good with PAID peaches; she puts it on at once and sends the photo;
+        # an owned look is put on / taken off for free
+        action = str(body.get('action') or '')[:8]
+        lang = _world_lang(telegram_id)
+
+        async def _fresh():
+            return my_world_wear.wardrobe_items(await asyncio.to_thread(my_world.get_world, telegram_id, character_id),
+                                                lang)
+        if action == 'off':
+            await asyncio.to_thread(my_world.set_worn, telegram_id, _ids, '')
+            return web.json_response({'ok': True, 'worn': '', 'wardrobe': await _fresh()})
+        if item.get('owned'):
+            await asyncio.to_thread(my_world.set_worn, telegram_id, _ids, outfit_id)
+            return web.json_response({'ok': True, 'worn': outfit_id, 'photo_pending': False, 'wardrobe': await _fresh()})
+        res = await asyncio.to_thread(world_wear_shop.buy, telegram_id, character_id, w['world_id'], outfit_id, price,
+                                      free=admin)
+        if not res.get('ok'):
+            return web.json_response({'ok': False, 'error': 'insufficient_peaches' if res.get('status') == 'no_paid'
+                                      else 'error', 'cost': price, 'paid_only': True,
+                                      'message': res.get('message', ''), 'show_topup': bool(res.get('show_topup'))},
+                                     status=int(res.get('http') or 500))
+        await asyncio.to_thread(my_world.set_worn, telegram_id, _ids, outfit_id)
+        if res.get('status') == 'already_owned':   # a double tap: already his — just put it on
+            return web.json_response({'ok': True, 'worn': outfit_id, 'photo_pending': False, 'wardrobe': await _fresh()})
+        uid = await asyncio.to_thread(ensure_user, telegram_id)
+        try:
+            track_event(uid, 'world_outfit_buy', character_id=character_id,
+                        metadata={'world': w['world_id'], 'outfit': outfit_id, 'price': 0 if admin else price,
+                                  'shop': True})
+        except Exception:
+            pass
+        _spawn_background(_deliver_world_outfit_photo(telegram_id, character_id, uid, item['name'], item['prompt'],
+                                                      0 if admin else price, (w['world_id'], outfit_id, _ids)))
+        return web.json_response({'ok': True, 'photo_pending': True, 'bought': item['name'], 'worn': outfit_id,
+                                  'paid_peaches_balance': res.get('paid_peaches_balance'),
+                                  'credits': await asyncio.to_thread(get_photo_credits, telegram_id),
+                                  'wardrobe': await _fresh()})
+    # V3.116.26: every world look is paid with PAID peaches only (bonus peaches never buy clothes)
+    if not admin and not await asyncio.to_thread(spend_peaches, telegram_id, price, paid_only=True):
+        return web.json_response({'ok': False, 'error': 'insufficient_peaches', 'cost': price, 'paid_only': True},
+                                 status=402)
     refund = price
     if item.get('buy'):   # V3.116.11: «Новый Свет» — the look is bought for good; the try-on photo is a bonus
-        _ids = [character_id] + ([str(body.get('guest_id'))[:64]] if body.get('guest_id') else [])
         await asyncio.to_thread(my_world.unlock_outfit, telegram_id, _ids, outfit_id)
         refund = 0
         if item.get('private'):   # the gold-and-lace look is nude: it is kept, the photo waits for a private 18+ frame
@@ -19182,6 +19228,7 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
             'world': ({'id': w['world_id'], 'name': my_world.world_name(w['world_id'], lang),
                        'buttons': my_world.location_buttons(w, lang), 'chapter': my_world.chapter_info(w, lang),
                        'actions': world_places.world_actions(w, lang),
+                       'everyday': w['world_id'] in my_world.EVERYDAY_WORLDS,   # V3.116.26: modern shop tabs fit here
                        'new_chapter': await asyncio.to_thread(my_world.take_new_chapter, telegram_id, character_id)} if w else
                       {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
             'wardrobe': my_world_wear.wardrobe_items(w, lang), 'scenes': my_world_wear.scene_items(w, lang),

@@ -13,7 +13,8 @@ def _tg():
 
 def test_presets_and_names():
     assert mw.PRESET_ORDER == ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'new_world_colonies', 'zombie',
-                               'stalker', 'arctic', 'heatwave', 'japan', 'ottoman', 'custom']   # V3.116.24: +3 worlds
+                               'stalker', 'arctic', 'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number',
+                               'closet', 'lottery', 'no_rules', 'japan', 'ottoman', 'custom']   # V3.116.24 +3, V3.116.26 +7
     assert mw.world_name('medieval', 'en').endswith('Medieval') and 'Средневековье' in mw.world_name('medieval')
     assert mw.world_name('default', 'en') == 'Real World'
     assert mw.CUSTOM_CHIPS['en'][0] == 'Victorian Era' and len(mw.CUSTOM_CHIPS['ru']) == 5
