@@ -445,7 +445,10 @@ _MODERN_SUBS: list[tuple[re.Pattern, str]] = [
     (re.compile(r'(^|:)\s*,\s*'), r'\1 '),
 ]
 _DROP_LINES = ('WARDROBE:', 'HAIRSTYLE:', 'UNDER-CLOTHING REALISM:', 'STYLING DETAILS:',
-               'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'Location:')
+               'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'Location:',
+               # V3.116.28 (owner: «гардероб апокалипсиса»): the real-world gift / level garment («latex mini dress,
+               # garter belt») fought the world look; in a world only photo_tags' OUTFIT line dresses her
+               'OUTFIT PRIORITY:')
 _OUTFIT_LABEL = re.compile(r'^(?:lingerie|outfit|clothing|clothes|bra|set|top|bottom)\s*:', re.I)
 _MODERN_WORD = re.compile(r'\b(?:lingerie|bralette|bra|thong|panties|g-string|garter|stockings|pantyhose|tights|latex|vinyl|pvc|'
                           r'jeans|denim|hoodie|sneakers|leggings|bikini|t-shirt|sweater|crop top|tank top|yoga pants)\b', re.I)

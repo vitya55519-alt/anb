@@ -45,6 +45,24 @@ STORY_WORLDS = frozenset({'new_world_colonies'})   # worlds whose looks open wit
 TAB_TITLES = {'base': 'Одежда', 'lingerie': 'Бельё', 'shop': 'Магазин 💎', 'world': 'Наряды мира'}
 
 NO_PAID_TEXT = 'Этот образ продаётся только за платные персики 💎🍑. Сейчас доступно: {n}'
+# V3.116.28 (owner: «гардероб апокалипсиса»): inside a themed world the modern catalog is closed
+WORLD_ONLY_TEXT = ('В этом мире — только его наряды: открой «🌍 Наряды мира» в Магазине. '
+                   'Современная одежда — дома, в обычном мире.')
+
+
+def modern_closed(world: dict | None) -> bool:
+    """V3.116.28: a themed world is on (zombie, medieval, island…) — no modern base / lingerie / shop looks.
+    Today's-city worlds («Невидимка», «Шкаф», «Жребий»…) keep them."""
+    if not isinstance(world, dict):
+        return False
+    wid = str(world.get('world_id') or '')
+    if wid in ('', 'default'):
+        return False
+    try:
+        from services import my_world
+        return wid not in my_world.EVERYDAY_WORLDS
+    except Exception:
+        return True
 
 SOLO_NEGATIVE = 'two people, man in frame, male body, extra hands, distorted face, missing neck'
 MODERN_NEGATIVE = ('modern clothes, modern swimwear, sneakers, sunglasses, plastic, electric light, modern furniture, '
@@ -190,7 +208,8 @@ def is_allowed(outfit_id: str, unlocked: set[str], active_world: str | None) -> 
 
 # ── money ─────────────────────────────────────────────────────────────────
 
-def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool = True) -> dict:
+def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool = True,
+        world: dict | None = None) -> dict:
     """Buy an outfit for PAID peaches only. One transaction: the ownership row (the PK refuses a duplicate)
     and a conditional UPDATE of ``photo_credits``; either both land or neither.
 
@@ -203,6 +222,8 @@ def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool =
         return {'ok': False, 'status': 'not_for_sale', 'http': 400}
     if it['category'] == 'lingerie' and not adult_ok:
         return {'ok': False, 'status': 'adult', 'http': 403}
+    if it['category'] != 'world' and modern_closed(world):
+        return {'ok': False, 'status': 'world_only', 'http': 409, 'message': WORLD_ONLY_TEXT}
     price = int(it['price_peaches'])
     tid = int(telegram_id)
     paid = func.coalesce(User.photo_credits, 0)
@@ -329,6 +350,12 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
                                'Наряды мира появятся, когда вы войдёте в мир: Средневековье, Новый Свет, Киберпанк, '
                                'Космос, Тёмное фэнтези или Японию.')
         tabs.append(tab)
+    closed = modern_closed(world)
+    if closed:   # V3.116.28: old clients drew these tabs in the zombie world — the server sends them empty
+        for tab in tabs:
+            if tab['key'] != 'world':
+                tab['items'] = []
+                tab['hint'] = WORLD_ONLY_TEXT
     # whatever world looks he owns from other worlds — wearable anywhere
     other = [WC.WARDROBE_CATALOG[o] for o in WC.WARDROBE_CATALOG if o in have
              and WC.WARDROBE_CATALOG[o]['category'] == 'world' and WC.WARDROBE_CATALOG[o]['world_id'] != cw]
@@ -340,7 +367,7 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
     return {
         'ok': True, 'tabs': tabs, 'current_outfit_id': st['current'], 'current_label': WC.label_ru(st['current']),
         'photo_outfit_mode': st['mode'], 'paid_peaches_balance': int(paid), 'bonus_peaches_balance': int(bonus),
-        'world_id': cw or '',
+        'world_id': cw or '', 'world_only': closed,
     }
 
 
