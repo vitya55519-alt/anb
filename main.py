@@ -21298,7 +21298,11 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         # access, daily allowance) but a close-up of the frame as it is, so the
         # «already naked» and «finish the stage» shortcuts belong to «Раздеть» only.
         _closeup = action in ('butt', 'chest')
-        if not _closeup and (frame_nude or undress_nudity.is_nude(telegram_id, character_id)):
+        # V3.116.34 (owner): «Раздеть» under a «Грудь» / «Попа» close-up undresses only that zone (top or
+        # bottoms), so the 24-hour «already naked» window does not stop it; the nude frame itself still does.
+        from services import undress_stages as _ust
+        _zone_flow = action == 'undress' and bool(_ust.zone_of(stage_box[1]))
+        if not _closeup and (frame_nude or (not _zone_flow and undress_nudity.is_nude(telegram_id, character_id))):
             return uid, None, 'already'
         # V3.74.5: a Premium user finishing a frame he already started («Раздеть ещё») is not asked for a
         # second daily allowance; the first stage was the counted one.
@@ -21339,6 +21343,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         return web.json_response({'ok': True, 'kind': '', 'url': '', 'content': content,
                                   'already_nude': True})
     revealed = False
+    _zone = ''   # V3.116.34: 'chest' | 'butt' — the zone this frame undresses next
+    _cross = False
     mood_lift = False
     try:
         if action == 'animate':
@@ -21377,27 +21383,43 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 # V3.84.2: a close-up of the frame he tapped: same woman, clothes and place.
                 new_stage = stage_box[0]
                 _variant = _ctx.get('variant') or ''
+                # V3.116.34: the close-up remembers its zone. A frame undressed in the OTHER zone is still dressed
+                # here (topless still wears her jeans), so this zone starts again from step 0.
+                _zone = action
+                _cross = undress_stages.zone_of(stage_box[1]) not in ('', action)
+                if _cross:
+                    new_stage = 0
                 try:
                     _explicit_scene = bool(scenes_open_in_explicit_mode(telegram_id))
                 except Exception:
                     _explicit_scene = False
                 prompt = undress_stages.closeup_prompt(action, location=_ctx.get('location', ''),
                                                        outfit=_ctx.get('outfit', ''), explicit=_explicit_scene,
-                                                       nude=bool(frame_box[0]), mood=_mood_now)
+                                                       nude=bool(frame_box[0]) and not _cross, mood=_mood_now)
                 # V3.84.7: the close-up is the SAME frame: only his photo is the reference. The canonical
                 # portrait as a second image dragged her into a bedroom, loose hair and a latex top.
                 refs = refs[:1]
             else:
                 new_stage = undress_stages.next_stage(stage_box[0], nude=False)
-                _variant = _ctx.get('variant') or (undress_stages.pick_variant(_ctx.get('outfit', '')) if new_stage == 1 else '')
-                prompt = undress_stages.stage_prompt(new_stage, location=_ctx.get('location', ''),
-                                                     outfit=_ctx.get('outfit', ''), variant=_variant,
-                                                     mood=_mood_now)
+                _zone = undress_stages.zone_of(stage_box[1])
+                if _zone:
+                    # V3.116.34 (owner): after «Грудь» the top comes off (bra, then topless); after «Попа» the
+                    # bottoms (panties, then bare) — same pose, same frame.
+                    _variant = _ctx.get('variant') or ''
+                    prompt = undress_stages.zone_prompt(_zone, new_stage, location=_ctx.get('location', ''),
+                                                        outfit=_ctx.get('outfit', ''), mood=_mood_now)
+                else:
+                    # V3.116.34 (owner): plain «Раздеть» — another pose in her lingerie first, then nude in it
+                    _variant = _ctx.get('variant') or ('lingerie' if new_stage == 1 else '')
+                    prompt = undress_stages.stage_prompt(new_stage, location=_ctx.get('location', ''),
+                                                         outfit=_ctx.get('outfit', ''), variant=_variant,
+                                                         mood=_mood_now)
             secret = False
             if new_stage == 2 and action == 'undress':
                 _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
                 prompt += _extra
-            revealed = new_stage == 2 and action == 'undress' or (action in ('butt', 'chest') and bool(frame_box[0]))
+            revealed = new_stage == 2 and action == 'undress' or (action in ('butt', 'chest') and bool(frame_box[0])
+                                                                   and not _cross)
             data = None
             # V3.77.5: Undress stays on Seedream (owner); Qwen Image Edit Spicy is only for «Фантазия» photos
             if not data:
@@ -21412,7 +21434,9 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 raise PhotoGenerationError('spicyapi', spicyapi_last_error() or 'empty_result')
             ext, mime, kind = 'jpg', 'image/jpeg', 'photo'
             content = (random.choice(CLOSEUP_LINES[action]) if action in ('butt', 'chest')
-                       else random.choice(UNDRESS_SECRET_LINES if secret else UNDRESS_LINES))
+                       else random.choice(UNDRESS_SECRET_LINES) if secret
+                       # V3.116.34: her line says what came off (top / bottoms / down to the lingerie)
+                       else (undress_stages.zone_line(_zone or _variant, new_stage) or random.choice(UNDRESS_LINES)))
             if _mvis.is_sulky(_mood_now):
                 content = _mvis.grumpy_line()
                 mood_lift = True
@@ -21422,7 +21446,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 _wline = ''
             if _wline:
                 content = _wline
-            _stage_ctx = undress_stages.dump_ctx(_ctx.get('location', ''), _ctx.get('outfit', ''), _variant)
+            _stage_ctx = undress_stages.dump_ctx(_ctx.get('location', ''), _ctx.get('outfit', ''), _variant, _zone)
     except Exception as exc:
         logger.exception('photo action failed user=%s action=%s', telegram_id, action)
         await asyncio.to_thread(webapp_service.record_generation_failure, telegram_id, action,
@@ -21448,7 +21472,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             # closes she is already naked in this dialog, so the next tap offers
             # a new shot instead of charging for the same nudity again.
             from services import undress_nudity
-            if new_stage == 2 and action == 'undress':
+            # V3.116.34: only the fully nude frame opens the window; topless / bare from behind does not
+            if new_stage == 2 and action == 'undress' and not _zone:
                 undress_nudity.mark(telegram_id, character_id)
             if pay in ('free', 'trial'):
                 note_today(uid, f'undress_{pay}', character_id)
@@ -21462,6 +21487,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                 undress_credits.spend(telegram_id)
         return {'ok': True, 'kind': kind, 'url': url, 'content': content, 'nude': bool(revealed),
                 'stage': (new_stage if action in ('undress', 'butt', 'chest') else 0),
+                'zone': (_zone if action in ('undress', 'butt', 'chest') else ''),
                 'credits_left': get_photo_credits(telegram_id), 'mood_lift': mood_lift,
                 'mood_lift_label': '🎁 Поднять настроение' if mood_lift else ''}
 
