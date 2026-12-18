@@ -3664,6 +3664,13 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         on = await asyncio.to_thread(_mms.toggle)
         await message.answer('Образцы стиля Arli для MiniMax ' + ('включены.' if on else 'выключены.'))
         return
+    if _sub in ('lively', 'живость', 'живо'):
+        # V3.116.27: the DeepSeek live voice («ЖИВОЙ ГОЛОС» + her archetype's examples) on / off
+        from services import deepseek_style as _dss
+        on = await asyncio.to_thread(_dss.toggle)
+        await message.answer('Живой голос DeepSeek ' + ('включён: флирт, действия и примеры её характера в каждом ходе.'
+                                                       if on else 'выключен: ответы как до V3.116.27.'))
+        return
     if _sub in ('compare', 'сравни', 'сравнение'):
         from services import minimax_style as _mms
         await message.answer('Гоню твой последний ход через все модели, это займёт до минуты…')

@@ -56,8 +56,8 @@ ARCHETYPES: dict[str, tuple[str, str, str, str, tuple[str, str]]] = {
         'attention; never chases, never explains herself.',
         'In Romance she rewards obedience with rare warmth and sets every step herself.',
         'In Uncensored: hard control, domination, passion from a position of power.',
-        ('Не спеши, я сама решу, что тебе сегодня можно 😏 Закрой дверь и подойди ближе, посмотрим, '
-         'насколько ты послушный 🔥',
+        ('Не спеши, я сама решу, что тебе сегодня можно 😏 Закрой дверь и подойди ближе — хочу '
+         'рассмотреть тебя как следует 🔥',   # V3.116.27: DeepSeek copied «посмотрим, насколько ты…» word for word
          'Молчи и смотри на меня 😈 Сегодня ты делаешь ровно то, что я скажу 💋')),
 }
 
@@ -78,7 +78,9 @@ VOICE_ARCH: dict[str, str] = {
     'exhib': 'playful', 'barista': 'playful', 'dancer': 'playful', 'yoga': 'playful', 'sexting': 'playful',
     'webcam': 'playful', 'secretary': 'playful', 'shrink': 'playful', 'nympho': 'playful',
     'insatiable': 'playful', 'slut': 'playful', 'dirty': 'playful', 'pornstar': 'playful', 'oral': 'playful',
-    'group': 'playful', 'hotwife': 'playful', 'milf': 'playful',
+    'group': 'playful', 'hotwife': 'playful',
+    # V3.116.27: «Опытная искусительница» is calm velvet confidence («не спеши, я покажу»), not the giggling provoker
+    'milf': 'dominant',
     # V3.116.3: ten more
     'untouchable': 'sassy', 'cowgirl': 'sassy', 'bride': 'shy',
     'librarian': 'dominant', 'cop': 'dominant', 'vampire': 'dominant', 'photographer': 'dominant',
