@@ -225,7 +225,7 @@ SAFE_POSES = [
     'standing with one hand on the back of a chair, the other relaxed at her side',
     'holding a mug in both hands, standing and looking at the camera',
     'holding a glass in one hand, the other resting at her waist, three-quarter view',
-    'turning slightly over her shoulder to look at the camera, hands relaxed at her sides',
+    'facing the camera with a slight turn of the hips, hands relaxed at her sides',
     'sitting cross-legged on the floor, hands resting on her knees',
     'standing with her weight on one leg, one hand fixing a strand of hair behind her ear',
     'leaning forward slightly with both palms on a table, looking up at the camera',
@@ -241,7 +241,7 @@ SPORT_POSES = {
         'a pilates reformer exercise with a straight back, face visible',
     ],
     'gym': [
-        'a barbell squat in a power rack, side or three-quarter rear view, athletic toned glutes, face turned toward the camera',
+        'a barbell squat in a power rack, side view, athletic toned legs, face turned toward the camera',
         'a Romanian deadlift with a straight back, side view, face visible',
         'a walking lunge with dumbbells, three-quarter view',
         'a glute bridge on a mat, side view',

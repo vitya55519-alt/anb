@@ -1002,6 +1002,11 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
     from services import my_world_wear as _w
     # V3.116.42: a world may give the photo only its places («Гоблины»: the frame shows only her, not the clan)
     _set = (WORLDS.get(world.get('world_id') or '') or {}).get('photo_setting') or world.get('setting')
+    if (not edit and _set and ':' in _set and (WORLDS.get(world.get('world_id') or '') or {}).get('photo_setting')
+            and ((OVERRIDE.get() or {}).get('location') or location_key(world))):
+        # V3.116.49 (owner: «Кровать в кафе»): «today's big city: a flat, an office, a café, a hotel room…» — with his
+        # place picked, the list of the other places leaves; the world's look (before the colon) stays
+        _set = _set.split(':', 1)[0].strip()
     pos = [f"SETTING: {_set}." if _set else '', GLAMOUR_POSITIVE + '.']
     if not edit:   # an Undress edit keeps the reference photo's own place, clothes and hair — the same setting
         ov = OVERRIDE.get() or {}

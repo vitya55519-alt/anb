@@ -36,9 +36,11 @@ def test_voices_are_real_gemini_voices():
         assert f"'{voice}'" in pool
 
 
-def test_everyday_packs_include_a_rear_view():
+def test_everyday_packs_face_the_camera():
+    # V3.116.49 (owner: «все фото модель попой стоит в камеру — чтоб передом стояла»): the V3.122.0 rear frames of the
+    # everyday packs turn to the camera; a rear view comes only from his ask («сзади», «Попа», the ✨ Фигура rear shot)
     from services import photo_service as ps
     rear = [k for k, v in ps.SHOT_VARIANTS.items() if any('over her shoulder' in s and 'from behind' in s or 'back half-turned' in s or 'three-quarters away' in s for s in v)]
     for scene in ('park', 'mirror', 'outfit', 'gym', 'embankment'):
-        assert scene in rear, scene
-    assert any('three-quarters away' in p for p in ps.POSE_POOL)
+        assert scene not in rear, scene
+    assert not any('three-quarters away' in p for p in ps.POSE_POOL)

@@ -178,7 +178,8 @@ def test_photo_setting_keeps_the_frame_to_her_alone():
         w = mw.WORLDS[wid]
         assert creature.search(w['setting']) and not creature.search(w['photo_setting']), wid
         pos, neg = mw.photo_tags(_w(wid))
-        assert f"SETTING: {w['photo_setting']}." in pos and w['setting'] not in pos
+        # V3.116.49: with his place picked only the world's look (before the colon) stays, never the list of places
+        assert f"SETTING: {w['photo_setting'].split(':')[0]}." in pos and w['setting'] not in pos
         for b in w['buttons']:
             assert not creature.search(b[2]), b
         for s in ww.SCENES[wid]:

@@ -672,7 +672,7 @@ def _pose_pool_for(place: str) -> list:
 PRIVATE_POSE_POOL = [
     'lying on her side, propped on one elbow, looking at the camera',
     'sitting on the edge of the bed, legs crossed, slight head tilt',
-    'standing with her back half-turned, over-the-shoulder glance back at camera',
+    'standing facing the camera with a playful glance, one hand on her hip',
     'reclining against pillows, arms stretched above head',
     'sitting on the floor leaning against the wall, knees up',
     'standing in front of a mirror, her reflection at eye level',
@@ -684,7 +684,7 @@ PRIVATE_POSE_POOL = [
     'kneeling on the bed, turning to face the camera',
     # V3.59.3: self-touch poses (owner request) — hands on her own body.
     'gently cupping her breasts with both hands without pressing them, lips parted, eyes on the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
-    'body turned three-quarters away, face turned back to the camera over her shoulder, one hand gripping her own bottom — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
+    'standing facing the camera, hips cocked to one side, one hand on her hip and the other on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'reclining propped on one elbow facing the camera, one hand on her breast, the other sliding down her stomach — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'kneeling with her arms pushing her breasts together, leaning toward the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing side-on to a mirror, face to the camera, one hand resting on her own bottom — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
