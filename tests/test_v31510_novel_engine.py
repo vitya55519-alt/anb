@@ -243,7 +243,7 @@ def test_app_voice_and_call_never_speak_the_thought():
 
 
 def test_webapp_draws_one_pink_message_without_a_recording_delay():
-    assert '.thcard .th-h { color: #FF4D8D; font-weight: 700' in WEBAPP
+    assert '.thcard .th-h { color: #c9a45c; font-weight: 700' in WEBAPP  # V3.116.39 gold
     assert '.thcard .th-b { font-style: normal' in WEBAPP
     assert 'function parseThought(' in WEBAPP and 'function messageCard(' in WEBAPP
     assert 'function thoughtCard(' not in WEBAPP

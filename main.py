@@ -15025,7 +15025,7 @@ async def _webapp_locked_card(request: web.Request) -> web.Response:
 
 
 _WEBAPP_ART_DIR = Path(__file__).resolve().parent / 'webapp' / 'art'
-_WEBAPP_ART_RE = re.compile(r'^[a-z0-9_]{1,40}\.(jpg|png|webp)$')
+_WEBAPP_ART_RE = re.compile(r'^[a-z0-9_]{1,40}\.(jpg|png|webp|woff2)$')  # V3.116.39: + the bundled heading font
 
 
 async def _webapp_art(request: web.Request) -> web.Response:
@@ -15037,9 +15037,9 @@ async def _webapp_art(request: web.Request) -> web.Response:
     path = _WEBAPP_ART_DIR / name
     if not path.is_file():
         return web.Response(status=404)
-    ctype = {'jpg': 'image/jpeg', 'png': 'image/png', 'webp': 'image/webp'}[name.rsplit('.', 1)[1]]
+    ctype = {'jpg': 'image/jpeg', 'png': 'image/png', 'webp': 'image/webp', 'woff2': 'font/woff2'}[name.rsplit('.', 1)[1]]
     return web.Response(body=await asyncio.to_thread(path.read_bytes), content_type=ctype,
-                        headers={'Cache-Control': 'public, max-age=86400'})
+                        headers={'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*'})
 
 
 async def _webapp_duo_teaser(request: web.Request) -> web.Response:
