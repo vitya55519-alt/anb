@@ -427,6 +427,9 @@ class PrivatePhotoRequest:
     theme: str = ''
     # V3.116.30: a duo chat frame — the guest's face rides as reference image 2 (it used to be invented)
     guest_id: str = ''
+    # V3.116.40: a strip-game round (0 dressed, 1 one piece off, 2 the paid final) — ``theme`` then carries the
+    # round's own STRIP GAME SCENE / CLOTHES lines and none of the fetish lines (nipples, NSFW) ride along
+    game_stage: int = -1
 
 
 @dataclass
@@ -752,7 +755,10 @@ def build_private_photo_prompt(
     # Обстановка
     location = next((loc for loc in LOCATIONS if loc["id"] == request.location_id), None)
     place_typed = request.category in PLACE_TYPED_CATEGORIES
-    if request.theme:
+    game = request.game_stage >= 0
+    if game:
+        pass   # V3.116.40: the STRIP GAME SCENE line names the place (she sits opposite him)
+    elif request.theme:
         # V3.165.0 (#104): his theme line names the room and the wardrobe itself,
         # so the wizard's Location must not fight it — but she never stands in the
         # old black void either (V3.60.1).
@@ -812,7 +818,10 @@ def build_private_photo_prompt(
         # his own words) decides her wardrobe and what she does. It comes after the
         # wardrobe lines so it outvotes them. One woman is in the frame: a second
         # body written into a prompt is what produced the owner's «третья рука» (#99).
-        if request.theme:
+        if game:
+            # V3.116.40: the round's own lines (scene + clothes) — short, never trimmed, positive wording only
+            parts.append(request.theme.strip())
+        elif request.theme:
             parts.append(
                 f"THEME (he chose it himself, 18+ confirmed): {request.theme}. "
                 "She is the only person in this picture — no second body, no extra limbs."
@@ -826,6 +835,11 @@ def build_private_photo_prompt(
                 'this photo: this is a new photo of the same woman, nude as described, her body exactly as declared '
                 'in BODY IDENTITY.'
             )
+        elif game and use_reference:
+            parts.append(
+                'REFERENCE IMAGE 1 gives ONLY her face, hair and skin tone: her clothes, pose and place come from the '
+                'STRIP GAME SCENE and CLOTHES lines, her body from BODY IDENTITY.'
+            )
         elif request.theme and use_reference:
             parts.append(
                 'REFERENCE IMAGE 1 gives ONLY her face, hair and skin tone. Whatever she wears in that photo is not '
@@ -836,7 +850,10 @@ def build_private_photo_prompt(
         # engine paints smooth featureless chests unless the anatomy is said
         # plainly — so it is said for every uncensored render (nude categories
         # and his own theme/fantasy frames).
-        if request.theme and theme_is_dense_clothing(request.theme):
+        if game:
+            if request.game_stage >= 2 and 'bare breasts' in request.theme:
+                parts.append('ANATOMY: her bare chest is drawn with real adult anatomy — natural nipples and areolae.')
+        elif request.theme and theme_is_dense_clothing(request.theme):
             parts.append(
                 'CLOTHING PRIORITY: she wears exactly what his THEME line says, nothing else — no random lingerie, '
                 'no sheer or transparent fabric, no visible nipples through clothes. '
@@ -878,7 +895,9 @@ def build_private_photo_prompt(
     elif not request.theme:
         parts.append(f"POSE: {pose}, natural for this place — "
                      "every object in the frame belongs to the same place.")
-    if picked_angle:
+    if game:
+        pass   # V3.116.40: the round's scene line already says where the camera is (his eyes, across the table)
+    elif picked_angle:
         parts.append(f"CAMERA (he chose it): {picked_angle}.")
     else:
         parts.append(f"CAMERA: {random.choice(FETISH_CAMERA_POOL if request.theme else PRIVATE_CAMERA_POOL)}.")
@@ -899,7 +918,9 @@ def build_private_photo_prompt(
     from services.photo_expression_service import expression_description, shuffled_private_sensual_keys
     mood_faces = _MOOD_EXPRESSIONS.get(request.mood_id)
     face_key = random.choice(mood_faces) if mood_faces else shuffled_private_sensual_keys()[0]
-    if _pmood is not None and _mv.norm(_pmood) != 'neutral':
+    if game:
+        pass   # V3.116.40: the round's scene line carries her face (playful at the table, bold at the final)
+    elif _pmood is not None and _mv.norm(_pmood) != 'neutral':
         parts.append(f"EXPRESSION (her current mood): {_mv.layer(_pmood, 'emotion')}.")
     else:
         # V3.116.28 («убери уже 3 руки»): the POSE line already spends both hands — the face never adds a hand gesture
@@ -932,7 +953,10 @@ def build_private_photo_prompt(
     # generation came back empty («одетая полностью не генерируется»).
     # V3.165.0 (#104): his fetish theme rides the same uncensored engine — the
     # owner's rule for «фото по фетишу» is that nothing filters the prompt.
-    if request.category in ADULT_RENDER_CATEGORIES or request.theme:
+    if game:
+        if request.game_stage >= 2:   # V3.116.40: only the paid final of the game is uncensored
+            parts.append("NSFW content allowed, uncensored generation")
+    elif request.category in ADULT_RENDER_CATEGORIES or request.theme:
         parts.append("NSFW content allowed, uncensored generation")
     elif request.category == "suggestive":
         parts.append("Clothed and non-explicit: her bra may show as described, no nudity")
@@ -1039,7 +1063,8 @@ _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # 
                      # V3.116.31: his «📸 Фото» builder / scene choice (place, outfit, pose) — the WARDROBE line is
                      # dropped in that mode, so a trimmed head left the photo with no outfit and a random pose
                      'PHOTO BUILDER (', 'PHOTO SCENE (',
-                     'REAR VIEW FRAME')   # V3.116.38: the rear shot that shows her bought butt
+                     'REAR VIEW FRAME',   # V3.116.38: the rear shot that shows her bought butt
+                     'STRIP GAME SCENE', 'TWO PLAYERS:')   # V3.116.40: the game round — where she sits, the camera
 # V3.116.32 (owner: «исправьте» — on a long prompt the length cap cut PHOTO IDENTITY down to «Create the SAME …
 # character, Milana, age 26.», her face / eyes / hair traits gone): her trait list is never trimmed off the identity
 # line, and these whole lines (a duplicate, a contradiction, details) step out before her identity tier is touched.

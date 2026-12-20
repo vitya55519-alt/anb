@@ -16,27 +16,26 @@ def test_all_games_are_covered_by_one_builder():
     assert src.count('sg.stage_prompt(') == 1  # every round kind renders through it
 
 
-def test_start_frame_seated_opaque_no_sheer():
+def test_start_frame_seated_opposite_and_dressed():
+    # V3.116.40 (owner: «она сидит напротив, одета сексуально, для всех игр»): one dressed start for every round kind
     for _kind in sg.ROUND_KINDS:
         p = sg.stage_prompt(0, BUNDLE)
-        assert 'sitting on a bed or soft couch facing the camera' in p
-        assert 'leaning slightly forward' in p and 'cozy bedroom lighting' in p
-        assert 'opaque thick fabric, fully covered chest, modest opaque top' in p
-        for w in ('sheer fabric', 'see-through', 'visible nipples', 'pokies', 'transparent clothing',
-                  'completely naked', 'full nudity'):
-            assert w in p.split('Do not show:')[1]
-        assert 'wardrobe' not in p.lower() and 'standing' not in p.lower()
+        assert 'she sits opposite him' in p and 'facing the camera' in p and 'the camera is his eyes' in p
+        clothes = p.split('CLOTHES:')[1]
+        assert 'fully dressed, sexy and fitted' in clothes and 'thick opaque fabric' in clothes
+        assert not BAD.search(p) and 'nipple' not in p.lower() and 'bare' not in p.lower()
+        assert 'Do not show' not in p and 'wardrobe' not in p.lower()
 
 
 def test_partial_strip_one_garment_only():
     top = sg.stage_prompt(1, BUNDLE, 'top')
     bottom = sg.stage_prompt(1, BUNDLE, 'bottom')
-    assert 'topless, bare upper body, STILL WEARING tight opaque mini shorts' in top
-    assert 'STILL WEARING opaque fitted crop top covering chest completely, no visible nipples' in bottom
+    t, b, bra, panties = sg.LOOKS[0]
+    assert 'took off her ' + t[2:] in top and bra[2:] in top and 'the bra fully on' in top
+    assert 'took off her ' + b[2:] in bottom and panties in bottom and 'the top fully on' in bottom
     for p in (top, bottom):
-        assert 'NOT fully naked' in p
-        assert 'completely naked, full nudity, fully undressed' in p.split('Do not show:')[1]
-        assert 'sitting on a bed' in p
+        assert not BAD.search(p) and 'nipple' not in p.lower()
+        assert 'she sits opposite him' in p
 
 
 def test_full_nudity_only_in_final_and_no_mood_leak():

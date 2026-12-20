@@ -6,7 +6,7 @@ SRC = (Path(__file__).resolve().parents[1] / 'main.py').read_text()
 
 
 def test_duo_note_is_adult_and_balanced():
-    assert 'both adults' in sg.DUO_NOTE and 'never one fully covered' in sg.DUO_NOTE
+    assert 'both adults' in sg.DUO_NOTE and 'exactly the same stage of the game' in sg.DUO_NOTE
 
 
 def test_strip_render_uses_guest_and_skips_solo_cache():

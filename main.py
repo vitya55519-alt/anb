@@ -20548,7 +20548,7 @@ def _hot_scene_is_nude(scene) -> bool:
 @_world_ctx
 async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, cosplay: bool = False,
                             theme_text: str = '', series: bool = False, wish: bool = False, theme_max: int = 0,
-                            duo_guest: str = ''):
+                            duo_guest: str = '', game_stage: int = -1):
     """V3.45: generate a private/cosplay photo via SpicyAPI.
 
     V3.165.0 (#104): ``series`` is one frame of «Серия кадров» — the caller bills
@@ -20618,7 +20618,10 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
             # No key = the theme running in this chat. Unknown/refused theme: no
             # render at all, so nobody is charged for a frame nobody asked for.
             from services import fetish_mode
-            theme_item = (fetish_mode.photo_theme_text(theme_text, max_len=fetish_mode.WISH_MAX if not theme_max else theme_max)
+            # V3.116.40: a strip-game round brings its own STRIP GAME SCENE / CLOTHES lines — no «his own fantasy»
+            # wrapper, no fetish filter (the text is ours), and the fetish lines stay out (game_stage below)
+            theme_item = ({'key': 'strip_game', 'visual': theme_text} if game_stage >= 0 and theme_text else
+                          fetish_mode.photo_theme_text(theme_text, max_len=fetish_mode.WISH_MAX if not theme_max else theme_max)
                           if wish else
                           fetish_mode.photo_theme_text(theme_text) if theme_text
                           else fetish_mode.photo_theme(telegram_id, character_id, type_id))
@@ -20630,7 +20633,8 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
             type_id = types[0]['id'] if types else 'default'
         req = PrivatePhotoRequest(category=cat_id, type_id=type_id, location_id=loc_id,
                                   mood_id=mood_id, character_id=character_id,
-                                  color=color_id or None, theme=theme, pose_id=pose_id, angle_id=angle_id)
+                                  color=color_id or None, theme=theme, pose_id=pose_id, angle_id=angle_id,
+                                  game_stage=game_stage if cat_id == 'fetish' else -1)
     # V3.45.23: nude categories cannot be produced by image-to-image edit (the
     # model keeps a clothed reference clothed) — render them via text-to-image
     # instead, anchoring identity with the text visual-lock only.
@@ -20652,7 +20656,9 @@ async def _webapp_media_hot(telegram_id: int, character_id: str, category: str, 
     # Check cache
     from services import scene_photo as _scp_hot
     _live_scene = _scp_hot.active()   # V3.116.12: a live scene / POV frame never comes from the cache or the pool
-    cached = None if (series or _live_scene) else cache_get(prompt, character_id)
+    # V3.116.40: a strip-game round never takes the prompt-hash cache — its text is fixed per heroine, so the cache
+    # would hand him the very same frame every game (the paid final too); stage frames reuse the game's own pool
+    cached = None if (series or _live_scene or game_stage >= 0) else cache_get(prompt, character_id)
     if cached:
         if not free_used:
             spend_peaches(telegram_id, peach_cost, paid_only=True)
@@ -22650,9 +22656,13 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
         # V3.73.1: a round never inherits the mood look; the round rules alone set the frame.
         from services import mood_service as _mood_iso
         _mood_iso.PHOTO_MOOD.set(None)
+        # V3.116.40 (owner: «фото пришло сразу голой — что снимать? она сидит напротив, одета сексуально»):
+        # the round's own lines, dressed until the paid final; ``prev`` = the piece she took off at stage 1
         data, mime, ext = await _webapp_media_hot(telegram_id, character_id, 'fetish:custom',
-                                                  theme_text=sg.stage_prompt(stage, bundle, pick) + (sg.DUO_NOTE if duo_guest else ''),
-                                                  wish=True, theme_max=sg.GAME_MAX, duo_guest=duo_guest)
+                                                  theme_text=sg.stage_prompt(stage, bundle, pick, st.get('pick') or '')
+                                                  + (sg.DUO_NOTE if duo_guest else sg.SOLO_NOTE),
+                                                  wish=True, theme_max=sg.GAME_MAX, duo_guest=duo_guest,
+                                                  game_stage=stage)
         _HOT_MEDIA_HINT.pop(telegram_id, None)
         if not data:
             raise RuntimeError('empty_photo')
@@ -22700,7 +22710,16 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
                 if st:
                     await asyncio.to_thread(sg.clear_state, telegram_id)
                 passion = await asyncio.to_thread(photo_service.scenes_open_in_explicit_mode, telegram_id)
-                bundle = sg.make_bundle(_strip_local_hour(telegram_id), bool(passion))
+                # V3.116.40: her game look is fixed per heroine; inside a world the world's outfit and place
+                _wline = ''
+                try:
+                    from services import my_world as _mw_b
+                    _wb = await asyncio.to_thread(_mw_b.get_world, telegram_id, character_id)
+                    _wline = _mw_b.photo_tags(_wb)[0] if _wb else ''
+                except Exception:
+                    logger.debug('strip world look failed', exc_info=True)
+                bundle = sg.make_bundle(_strip_local_hour(telegram_id), bool(passion), character_id=character_id,
+                                        world_line=_wline)
                 marital = await asyncio.to_thread(photo_service.marital_status_for, telegram_id, character_id)
                 key = sgp.key_for_status(marital)
                 st = sg.new_game(telegram_id, character_id, bundle, key, game_no=random.randrange(3))
