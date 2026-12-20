@@ -387,9 +387,23 @@ def test_html_bar_phone_and_hooks():
               "ask_cost: '❤️ −1 · подозрение +1'", "allow: '✅ Разрешаю'", "not_now: '✋ Не сейчас'"):
         assert s in HTML, s
     assert 'lifeApply(w);' in HTML and 'lifeApply(null); return; }' in HTML
-    assert "if (WORLD && WORLD.id === 'life') setTimeout(() => lifeRefresh(chatId), 1800);" in HTML
+    assert "function lifeAfterReply(chatId) {\n  if (WORLD && WORLD.id === 'life') setTimeout(() => lifeRefresh(chatId), 1800);" in HTML
+    assert 'lifeAfterReply(chatId);   // V3.116.44' in HTML
     assert "'/webapp/api/life?init_data='" in HTML and "localStorage.setItem(key, String(LIFE.window.n))" in HTML
     css = HTML.split('/* V3.116.44: 💍', 1)[1].split('</style>', 1)[0]
     for bad in ('#c06a8a', '#7a5b8a', 'pink', 'purple', 'violet'):
         assert bad not in css.lower(), bad
     assert '.lf-acts button.hot { background: var(--acg); color: var(--on);' in css
+
+
+def test_phone_times_are_moscow_and_never_in_the_future():
+    import random
+    # 18:16 UTC = 21:16 in Moscow: «today» messages may not be stamped 23:23
+    now = datetime(2026, 12, 20, 18, 16, 0)
+    for seed in range(40):
+        ts = ml._times(5, random.Random(seed), 18, 23, now)
+        assert ts == sorted(ts) and all('00:00' <= t <= '21:15' for t in ts), ts
+    # just after midnight in Moscow there is still a valid (early) time
+    early = datetime(2026, 12, 20, 21, 5, 0)   # 00:05 MSK
+    assert all(t <= '00:04' for t in ml._times(3, random.Random(1), 18, 23, early))
+    assert ml._msk(early).strftime('%Y-%m-%d') == '2026-12-21'

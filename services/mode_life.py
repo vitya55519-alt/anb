@@ -350,7 +350,7 @@ def him_chat(db_user_id: int, character_id: str, limit: int = 10) -> list[dict]:
             if not text:
                 continue
             out.append({'f': 'h' if role == 'assistant' else 'u', 'x': text[:160],
-                        't': at.strftime('%H:%M') if at else ''})
+                        't': (at + timedelta(hours=3)).strftime('%H:%M') if at else ''})
         return out[-limit:]
     except Exception:
         _log.warning('mode_life him chat failed', exc_info=True)
@@ -413,35 +413,44 @@ def _msg(frm: str, text: str, day: str, t: str) -> dict:
     return m
 
 
-def _times(n: int, rnd: random.Random, start=18, end=23) -> list[str]:
-    mins = sorted(rnd.randint(start * 60, end * 60 + 50) for _ in range(n))
+def _msk(now: datetime | None = None) -> datetime:
+    return (now or _now()) + timedelta(hours=3)
+
+
+def _times(n: int, rnd: random.Random, start=18, end=23, now: datetime | None = None) -> list[str]:
+    """n sorted «HH:MM» of today, never later than now (Moscow time — her phone shows local time)."""
+    msk = _msk(now)
+    cap = msk.hour * 60 + msk.minute - 1
+    hi = max(0, min(end * 60 + 50, cap))
+    lo = max(0, min(start * 60, hi - 150))
+    mins = sorted(rnd.randint(lo, hi) for _ in range(n))
     return [f'{m // 60:02d}:{m % 60:02d}' for m in mins]
 
 
 def seed_content(st: dict, chapter_idx: int, name: str, now: datetime | None = None) -> dict:
     """The fixed day of her phone (first open, and the fallback when the model is silent)."""
     now = now or _now()
-    day = now.strftime('%Y-%m-%d')
+    day = _msk(now).strftime('%Y-%m-%d')
     rnd = random.Random(f"{day}:{chapter_idx}:{st.get('pin')}")
     b = band(st['tempt'])
     nts = st.get('mode') == 'nts'
     rob = list(ROBERT[b]) + (list(ROBERT_NTS[b]) if nts else [])
     kat = list(KATYA[b])
     bd, bm = (st.get('bday') or [1, 1])[:2]
-    old = (now - timedelta(days=rnd.randint(9, 40))).strftime('%Y-%m-%d')
+    old = (_msk(now) - timedelta(days=rnd.randint(9, 40))).strftime('%Y-%m-%d')
     phone = st.get('phone') or {}
     chats = phone.get('chats') or {}
     if not chats.get('katya'):   # the birthday greeting is the clue to the hidden album's code
         chats['katya'] = [_msg('k', f'С днём рождения, зай!!! 🎂 {bd} {MONTHS[bm - 1]} — твой день, в субботу отрываемся 💃', old, '09:03'),
                           _msg('h', 'Спасибооо 🥰 люблю тебя', old, '09:15')]
     for cid, rows in (('robert', rob), ('katya', kat)):
-        ts = _times(len(rows), rnd)
+        ts = _times(len(rows), rnd, now=now)
         chats[cid] = (chats.get(cid) or []) + [_msg(f, x, day, t) for (f, x), t in zip(rows, ts)]
-    chats['office'] = (chats.get('office') or []) + [_msg('o', OFFICE[min(chapter_idx, len(OFFICE) - 1)], day, _times(1, rnd, 10, 17)[0])]
+    chats['office'] = (chats.get('office') or []) + [_msg('o', OFFICE[min(chapter_idx, len(OFFICE) - 1)], day, _times(1, rnd, 10, 17, now)[0])]
     if not chats.get('salon'):
-        chats['salon'] = [_msg('o', rnd.choice(SALON), (now - timedelta(days=1)).strftime('%Y-%m-%d'), '12:40')]
+        chats['salon'] = [_msg('o', rnd.choice(SALON), (_msk(now) - timedelta(days=1)).strftime('%Y-%m-%d'), '12:40')]
     if not chats.get('fitness'):
-        chats['fitness'] = [_msg('o', rnd.choice(FITNESS), (now - timedelta(days=2)).strftime('%Y-%m-%d'), '20:10')]
+        chats['fitness'] = [_msg('o', rnd.choice(FITNESS), (_msk(now) - timedelta(days=2)).strftime('%Y-%m-%d'), '20:10')]
     looper = list(phone.get('looper') or [])
     a, x, likes, comment, img = LOOPER[b]
     looper.insert(0, {'a': a, 'x': x, 'likes': likes, 'c': comment, 'img': img, 'd': day})
@@ -483,14 +492,14 @@ def _parse(raw: str) -> dict | None:
 def merge_generated(st: dict, data: dict, now: datetime | None = None) -> bool:
     """Append one generated day (validated) to the phone; False when there is nothing usable."""
     now = now or _now()
-    day = now.strftime('%Y-%m-%d')
+    day = _msk(now).strftime('%Y-%m-%d')
     rnd = random.Random(f'{day}:{len(json.dumps(data, ensure_ascii=False))}')
     phone = st.setdefault('phone', {})
     chats = phone.setdefault('chats', {})
     added = 0
     for cid, who in (('robert', ('r', 'h')), ('katya', ('k', 'h'))):
         rows = [r for r in (data.get(cid) or []) if isinstance(r, dict) and r.get('f') in who][:7]
-        ts = _times(len(rows), rnd)
+        ts = _times(len(rows), rnd, now=now)
         for r, t in zip(rows, ts):
             deleted = bool(r.get('del'))
             text = re.sub(r'\s+', ' ', str(r.get('x') or '')).strip()[:220]
@@ -502,7 +511,7 @@ def merge_generated(st: dict, data: dict, now: datetime | None = None) -> bool:
         chats[cid] = (chats.get(cid) or [])[-CHAT_CAP:]
     for line in (data.get('office') or [])[:1]:
         if isinstance(line, str) and line.strip():
-            chats.setdefault('office', []).append(_msg('o', line.strip()[:160], day, _times(1, rnd, 10, 17)[0]))
+            chats.setdefault('office', []).append(_msg('o', line.strip()[:160], day, _times(1, rnd, 10, 17, now)[0]))
             chats['office'] = chats['office'][-CHAT_CAP:]
     lp = data.get('looper')
     if isinstance(lp, dict) and str(lp.get('x') or '').strip():
@@ -517,7 +526,7 @@ def merge_generated(st: dict, data: dict, now: datetime | None = None) -> bool:
 
 
 def content_key(st: dict, chapter_idx: int, now: datetime | None = None) -> str:
-    return f"{(now or _now()).strftime('%Y-%m-%d')}:{chapter_idx}:{st.get('mode')}:{band(st['tempt'])}"
+    return f"{_msk(now).strftime('%Y-%m-%d')}:{chapter_idx}:{st.get('mode')}:{band(st['tempt'])}"
 
 
 async def refresh_content(telegram_id, character_id: str, name: str, history: list[str] | None = None) -> None:
@@ -581,8 +590,8 @@ async def wait_content(telegram_id, character_id: str, name: str, history: list[
 def phone_view(st: dict, photos: list[dict], him: list[dict], name: str, now: datetime | None = None) -> dict:
     """What the phone sheet shows: the chat list with messages, the gallery and the Looper feed."""
     now = now or _now()
-    today = now.strftime('%Y-%m-%d')
-    yday = (now - timedelta(days=1)).strftime('%Y-%m-%d')
+    today = _msk(now).strftime('%Y-%m-%d')
+    yday = (_msk(now) - timedelta(days=1)).strftime('%Y-%m-%d')
     phone = st.get('phone') or {}
     chats = dict(phone.get('chats') or {})
     chats['him'] = [dict(m, d=today) for m in him]

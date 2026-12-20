@@ -6614,6 +6614,7 @@ async function sendChat(retryText, eventAction, opts) {
     if (!j.ok) { toast(L.reply_err); return; }
     renderChatReply(j, chatId);
     noteMissionsDone(j);
+    lifeAfterReply(chatId);   // V3.116.44: her «в душ» opens the phone window
     return true;
   } catch (e) {
     toast(L.reply_err);
@@ -6663,7 +6664,6 @@ function renderChatReply(j, chatId) {
   // V3.116.36: «уломай меня» — he talked her into a new step: a small victory badge
   if (j.persuaded) toast('🔓 Уговорил: ' + j.persuaded);
   // V3.116.44: «Mode: Life» — after her reply the meters move; the shower / sleep moment brings «📱 Взять её телефон»
-  if (WORLD && WORLD.id === 'life') setTimeout(() => lifeRefresh(chatId), 1800);
   return afterDraft(j.draft, () => insertChatReply(j, chatId), chatId);
 }
 
@@ -7009,6 +7009,7 @@ async function sendChatVoice(blob, secs) {
     const tx = document.querySelector('#' + vid + ' .vtx');
     if (tx) tx.textContent = j.user_text || '';
     renderChatReply(j, chatId);
+    lifeAfterReply(chatId);
   } catch (e) {
     toast(L.mic_err);
   } finally {
@@ -11884,6 +11885,9 @@ function lifeNote(cid) {
   box.querySelectorAll('[data-lftake]').forEach(el => el.onclick = () => openPhone());
   box.scrollTop = box.scrollHeight;
 }
+function lifeAfterReply(chatId) {
+  if (WORLD && WORLD.id === 'life') setTimeout(() => lifeRefresh(chatId), 1800);
+}
 async function lifeRefresh(cid) {
   if (!lifeOn() || !sameChat(cid)) return;
   await lifeGet(cid);
@@ -11990,14 +11994,20 @@ function phRender() {
       + '<div class="lfp-susp" id="lfpSusp"></div></div>';
     body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => phKey(b.dataset.k));
     document.getElementById('lfpAsk').onclick = async () => {
+      if (PH.busy) return;
+      PH.busy = true;
       const j = await lifePost({ action: 'ask_pin' });
+      PH.busy = false;
       const r = (j && j.result) || {};
       if (r.changed) { phShow(false); toast(r.say || ''); return; }
       PH.say = r.say || ''; if (LIFE && LIFE.hint) PH.hint = LIFE.hint;
       phRender();
     };
     document.getElementById('lfpHint').onclick = async () => {
+      if (PH.busy) return;   // one request at a time: a late answer must not repaint an older hint
+      PH.busy = true;
       const j = await lifePost({ action: 'hint' });
+      PH.busy = false;
       PH.hint = ((j && j.result) || {}).hint || PH.hint;
       phRender();
     };
