@@ -26,7 +26,7 @@ def test_fewshot_shape_and_sampling(monkeypatch):
                                               world='medieval', chat=['ignored'], telegram_id=7))
     assert f.kw['temperature'] == 0.05 and f.kw['top_p'] == 0.5 and f.kw['max_tokens'] == 150
     roles = [m['role'] for m in f.msgs]
-    assert roles == ['system'] + ['user', 'assistant'] * 6 + ['user']
+    assert roles == ['system'] + ['user', 'assistant'] * 7 + ['user']   # V3.116.42: + the POV riding shot
     assert f.msgs[-1]['content'] == 'INPUT: раком на столе в чулках | WORLD: medieval'
     assert 'ignored' not in str(f.msgs)
     assert d['is_explicit'] and d['final_prompt'].startswith('brunette, green eyes, naked')  # anchor kwarg still honoured

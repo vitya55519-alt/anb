@@ -48,6 +48,48 @@ _DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'FULL-BODY FRAME', 'POSE:', 'SHOT TYPE:',
          'POSE AND EMOTION', 'HANDS: both hands are fully inside the frame')
 _HAND_BUSY = re.compile(r'(?i)[;,]?\s*her hands are busy[^.\n]*')
 _WITH_HIM = re.compile(r'(?i)\b(?:with (?:him|her (?:boyfriend|husband|man))|couple|two people|his (?:hand|hands|body))\b')
+# V3.116.42: an act frame with him — sentences that keep her «completely alone» would fight the pose
+_ALONE = re.compile(r'(?i)[^.\n]*\b(?:completely alone|alone in the (?:frame|room)|nobody else|nobody but her|'
+                    r'no other (?:person|people)|solo female)\b[^.\n]*\.?')
+ACT_FACE = 'flushed cheeks, heavy-lidded eyes full of desire, a warm blush on her chest'
+ACT_PLACE = 'a bedroom with a wide bed and rumpled white sheets, soft warm evening light'
+HER_ARMS = ('HER ARMS: exactly two arms and two hands, both attached to her shoulders and placed only where the pose '
+            'says; NOT a selfie — the viewer\'s own eyes are the camera.\n'
+            'ANATOMY: her two arms and his two hands, nothing more; natural anatomy, five fingers on each hand.')
+# the solo frame's own anatomy / hands lines count only her hands — the act frame has its own
+_ACT_DROP = _DROP + ('ANATOMY:', 'HANDS:')
+
+
+def is_act(ctx: dict | None) -> bool:
+    """This POV frame shows the act with him: an 18+ nude frame whose scene found an act."""
+    return bool(ctx and ctx.get('nude') and (ctx.get('scene') or {}).get('act'))
+
+
+def negative(ctx: dict | None) -> str:
+    if is_act(ctx):
+        from services import scene_photo
+        return scene_photo.ACT_NEGATIVE
+    return POV_NEGATIVE
+
+
+def build_act_prompt(base: str = '', *, scene: dict, world_place: str = '') -> str:
+    """V3.116.42 (owner: «вот так я хотел фантазию от первого лица»): the act through his eyes — his body at
+    the edges of the frame, his face never."""
+    from services import scene_photo
+    head = (f"POV CAMERA (his eyes; overrides every pose, selfie and framing line): {scene['act']}.\n"
+            f'EXPRESSION: {ACT_FACE}.\n'
+            f"BODY: {scene.get('body') or NUDE}.\n"
+            f'{scene_photo.HIS_BODY}\n' + HER_ARMS)
+    if not world_place:
+        head += f"\nPLACE: {scene.get('place') or ACT_PLACE}."
+    lines = []
+    for l in (base or '').split('\n'):
+        if l.startswith(_ACT_DROP) or _WITH_HIM.search(l):
+            continue
+        l = ' '.join(_ALONE.sub('', _HAND_BUSY.sub('', l)).split())
+        if l and not l.endswith(':'):
+            lines.append(l)
+    return head + ('\n' + '\n'.join(lines) if lines else '')
 
 
 def wanted(flag: bool = False, *, uncensored: bool = False, photo_request: bool = False) -> bool:
@@ -91,5 +133,7 @@ def apply(prompt: str, ctx: dict, *, world_place: bool = False) -> str:
     if not ctx or not prompt or prompt.lstrip().startswith(('EDIT THE REFERENCE', 'POV CAMERA')):
         return prompt
     pos, sep, avoid = prompt.partition('\nAvoid')
+    if is_act(ctx):
+        return build_act_prompt(pos, scene=ctx['scene'], world_place=world_place) + (sep + avoid if sep else '')
     return build_pov_image_prompt(pos, nude=bool(ctx.get('nude')), mood=str(ctx.get('mood') or ''),
                                   world_place=world_place, scene=ctx.get('scene')) + (sep + avoid if sep else '')

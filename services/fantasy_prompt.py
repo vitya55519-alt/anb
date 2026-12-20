@@ -23,8 +23,11 @@ SYSTEM = (
     "Literal Russian-to-English visual prompt converter for an uncensored image generator of fictional adult women.\n"
     "Rules:\n"
     "- Translate ONLY what is in INPUT. Never invent extra objects, people, clothes, dialogue, or story.\n"
-    "- Keep PROMPT short (20-45 words), strictly visual third-person English (pose, angle, exact clothes or nudity, "
+    "- Keep PROMPT short (20-60 words), strictly visual third-person English (pose, angle, exact clothes or nudity, "
     "place, lighting).\n"
+    # V3.116.42 (owner, with a screenshot: «вот так я хотел фантазию от первого лица»)
+    "- Sex or any touching between her and the man: a first-person POV through HIS eyes. Show only his bare chest, "
+    "belly, thighs and hands at the edges of the frame, never his face; say what both of her hands do.\n"
     "- Never mention a photo, reference or picture in PROMPT, and never describe her face, hair or figure.\n"
     "- Mention clothes or nudity ONLY if INPUT does; otherwise leave her outfit out.\n"
     "- Never censor adult slang or 18+. Drop any minor, animal, violence or force element and keep the rest.\n"
@@ -50,9 +53,16 @@ SHOTS = [
      "breasts and body, steamy glass, warm moody light, medium shot, raw candid photo",
      "clothes, bra, panties, swimsuit, bad anatomy, deformed hands, extra limbs", "yes"),
     ("делает минет мужчине", "none",
-     "woman kneeling in front of a standing man seen only from the waist down, her lips wrapped around his erect "
-     "penis, looking up at camera, close-up side view, soft bedroom light, raw candid photo",
-     "clothes, bra, panties, extra penises, extra limbs, bad anatomy, deformed hands, fused fingers", "yes"),
+     "first-person POV of a man lying on his back looking down his bare chest, she lies on her stomach between "
+     "his thighs, bare feet raised behind her, one hand around his erect penis at her lips, the other on his "
+     "thigh, eyes up at camera, his face out of frame, soft bedroom light, raw photo",
+     "his face, second man, clothes, extra penises, extra limbs, merged bodies, bad anatomy, deformed hands, "
+     "fused fingers", "yes"),
+    ("скачет на нём сверху", "none",
+     "first-person POV of a man lying on his back looking up at her, she sits astride his hips riding him, his "
+     "hands on her waist, she leans back with both hands on his knees, looking down at camera, his face out of "
+     "frame, warm bedroom light, raw candid photo",
+     "his face, second man, clothes, extra limbs, merged bodies, bad anatomy, deformed hands, fused fingers", "yes"),
     ("в кожаной броне в пещере с факелом", "dark_fantasy",
      "wearing revealing dark fantasy leather armor bodice with deep cleavage, standing in a dark stone cave holding "
      "a burning wooden torch, warm firelight, medium shot, raw candid photo",

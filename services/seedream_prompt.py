@@ -303,9 +303,9 @@ def finalize(prompt: str) -> str:
                 # nude only behind the private 18+ gate (PRIVATE_SCENE) or when the frame is already nude
                 from services import my_world as _mw3
                 _nude_ok = bool(_mw3.PRIVATE_SCENE.get() or re.search(r'(?i)(?<!no )(?<!not )\b(?:nude|naked|topless)\b', t.split('\nAvoid')[0]))
-                t = pov_photo.apply(t, {**_pov, 'nude': bool(_pov.get('nude')) and _nude_ok},
-                                    world_place='WORLD PLACE' in t)
-                extra_neg = (extra_neg + ', ' if extra_neg else '') + pov_photo.POV_NEGATIVE
+                _pov_eff = {**_pov, 'nude': bool(_pov.get('nude')) and _nude_ok}
+                t = pov_photo.apply(t, _pov_eff, world_place='WORLD PLACE' in t)
+                extra_neg = (extra_neg + ', ' if extra_neg else '') + pov_photo.negative(_pov_eff)
         except Exception:
             pass
         try:
