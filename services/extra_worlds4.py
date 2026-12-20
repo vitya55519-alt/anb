@@ -43,10 +43,10 @@ _x2._add('life', 'lf', into=_ME, world={
                 'courts her at the office and online (in her phone he is saved as «Бухгалтерия Р.»); her best friend '
                 'Катя eggs her on; his colleague Айви flirts with him; their life: work, dinners, the cinema, the park, '
                 'the gym, the office party, a business trip'),
-    # the photo prompt gets only the places: the frame shows only her
-    'photo_setting': ("today's big city: a cosy modern flat with warm lamps, a modern open-space office with glass "
-                      'meeting rooms, a corner café, a cinema hall, a city park with lanterns, a restaurant hall for an '
-                      'office party, a business hotel room'),
+    # the photo prompt gets only the look of the world, never a list of places (V3.116.49, owner: «Кровать в кафе» —
+    # «a corner café … a business hotel room» from this list landed in a photo at home); the place is the LOCATION line
+    'photo_setting': ("today's big city, modern everyday life: a real contemporary look, natural warm city light and "
+                      'tasteful modern interiors'),
     'outfits': ['a fitted white office blouse unbuttoned at the neck and a tight black pencil skirt, sheer tights, heels',
                 'an oversized soft knit sweater slipping off one shoulder and tiny cotton shorts, bare legs, at home',
                 'a little black cocktail dress with thin straps and a short hem, heels, a thin gold chain',

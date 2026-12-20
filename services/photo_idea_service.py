@@ -197,6 +197,15 @@ async def enrich_request_with_idea(telegram_id: int, request, *, character_id: s
     from services import scene_card_service
     if character_id and scene_card_service.scene_for(telegram_id, character_id):
         return request, None
+    # V3.116.49 (owner: «Кровать в кафе»): in a «Мой мир» world his place in the world bar is the background — a bank
+    # idea (a balcony, a café table, a window seat) left its camera line next to the world place
+    try:
+        from services import my_world as _mw
+        _w = _mw.WORLD_CTX.get()
+        if _w and (_w.get('world_id') or '') not in ('', 'default'):
+            return request, None
+    except Exception:
+        pass
 
     idea = pick_idea(telegram_id, scene)
     if not idea:

@@ -112,8 +112,11 @@ def pick(pool, key=None, rng: random.Random | None = None):
 
 
 def rear_pool(text: str):
-    """The auto rear shot: the bed set joins only when the frame is already in a bedroom."""
-    return ANY + BED if _BED_RE.search(text or '') else ANY
+    """The auto rear shot: the bed set joins only when the frame is already in a bedroom.
+    V3.116.49: in a world the WORLD PLACE line alone decides (a «hotel room» in the world's list put her on all fours
+    on a bed in the living room)."""
+    place = re.search(r'^WORLD PLACE[^\n]*', text or '', re.M)
+    return ANY + BED if _BED_RE.search(place.group(0) if place else (text or '')) else ANY
 
 
 def close_pool(nude: bool):

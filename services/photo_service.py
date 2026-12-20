@@ -458,10 +458,10 @@ POSE_POOL = [
     'one hand casually brushing her hair back',
     'relaxed arms with a natural weight shift onto one leg',
     'a hand resting lightly on her hip or in a pocket',
-    'a soft glance back over her shoulder',
-    # V3.122.0: owner noticed every heroine faces the camera; one everyday
-    # pose turns her back so the figure from behind shows up in packs too.
-    'body turned three-quarters away from the camera, looking back over her shoulder with a warm smile, her face clearly visible',
+    # V3.116.49 (owner 20.12: «все фото модель попой стоит в камеру — чтоб передом стояла»): the random pool
+    # faces the camera; a rear view comes only from his ask («сзади», «Попа», ✨ Фигура rear shot)
+    'facing the camera with a soft smile, chin slightly lowered, one shoulder a touch forward',
+    'standing facing the camera with her weight on one hip, both arms relaxed, a warm smile',
     'a mid-step walking pose with a natural stride',
     'seated with legs crossed and a relaxed open posture',
     'leaning lightly against a wall or railing',
@@ -492,7 +492,7 @@ POSE_POOL = [
 # каждая заметно отличается от соседней; работают в любой сцене (место решает
 # кнопка сцены, поза — только положение тела). Только взрослая, по согласию.
 SPICY_POSE_POOL = [
-    'standing with her back half-turned to the camera, looking over her shoulder with a teasing smile, one hand on her hip',
+    'standing facing the camera, one hand on her hip and the other at her collarbone, a teasing smile',
     'leaning forward with both hands on a surface in front of her, back arched, looking up into the lens',
     'sitting on the edge of a seat with legs crossed high, leaning back on one hand, chin slightly lowered',
     'kneeling upright, hands sliding through her hair, chest open to the camera, eyes half-closed',
@@ -505,7 +505,7 @@ SPICY_POSE_POOL = [
     'bending slightly at the waist adjusting a strap, glancing sideways at the camera with a sly smile',
     'lying on her back with her head toward the camera, hair spread out, one arm above her head, looking up into the lens',
     # V3.170 (владелец: «добавь позы и наряды сексуальные в режим без цензуры»)
-    'on all fours on a bed, looking back over her shoulder at the lens, back arched, hair falling to one side',
+    'on all fours on a bed facing the camera, leaning toward the lens, back arched, hair falling to one side',
     'straddling a chair backwards, forearms on the backrest, chin lowered, a hungry stare into the camera',
     'sitting on a countertop with her knees apart and her hands braced behind her, head tipped back, lips parted',
     'standing with one leg raised and resting on a chair, one hand sliding slowly up her thigh, eyes on the lens',
@@ -515,7 +515,7 @@ SPICY_POSE_POOL = [
     'curled on her side hugging a pillow between her knees, glancing up with a slow smile, hip as the main line',
     'standing at a window in profile, one arm braced above her head, back arched, the light on her skin',
     'sitting on the floor with her legs stretched out and slightly apart, leaning back on her hands, chin up',
-    'bent over a table with her forearms flat on it, looking back at the camera with a dare in her eyes',
+    'leaning over a table toward the camera with her forearms flat on it, a dare in her eyes',
     'lying on her stomach across the bed with her feet up behind her, one hand reaching toward the lens',
 ]
 SPICY_FIGURE_LOCK = (
@@ -528,7 +528,7 @@ SPICY_FIGURE_LOCK = (
 PRIVATE_POSE_POOL = [
     'lying on her side on the bed, propped on one elbow, looking into the camera',
     'seated on the edge of the bed with her back softly arched',
-    'half-turned away with a smirking glance back over her shoulder',
+    'facing the camera with a smirking glance, one shoulder dipped forward',
     'kneeling on the bed facing the camera, shoulders relaxed',
     'standing with one knee bent, both hands sliding into her hair',
     'a languid stretch with arms raised and eyes half-closed',
@@ -536,7 +536,7 @@ PRIVATE_POSE_POOL = [
     'sitting cross-legged on the bed, leaning slightly forward',
     # V3.59.3: self-touch poses the owner asked for (hands on her own body).
     'cupping her own breasts over her lingerie with both hands, chest pushed forward, looking into the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
-    'body turned three-quarters away, face turned back to the camera over her shoulder, one hand squeezing her own bottom — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
+    'standing facing the camera, hips cocked to one side, one hand on her hip and the other resting on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'kneeling on the bed, arms pressing her breasts together as she leans toward the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing with her hands sliding down her hips, thumbs hooked into the waistband of her panties, teasing — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'reclining propped on one elbow facing the camera, one hand on her breast and the other resting on her inner thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
@@ -546,7 +546,7 @@ PRIVATE_POSE_POOL = [
 # V3.59.3: passion-path poses for the everyday/public scenes — flirtatious and
 # clothed (it is a café, a street, a gym), still clearly hotter than POSE_POOL.
 PASSION_PUBLIC_POSE_POOL = [
-    'looking back over her shoulder with a smirk, one hand resting on her own bottom — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
+    'facing the camera with a smirk, hip pushed out, one hand on her hip and the other on her thigh — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'leaning toward the camera with her arms pressing her chest together, biting her lip — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'hip pushed out, one hand on her waist, the other playing with the neckline of her top — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'sitting with legs crossed high, hand sliding along her own thigh, sultry gaze — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
@@ -638,17 +638,17 @@ DAYLIGHT_POOL = [
 SHOT_VARIANTS = {
     'selfie': ['eye-level photo from a couple of metres away, natural eye contact', 'photo from a couple of metres away, spontaneous amateur perspective', 'best polished personal photo with flattering natural framing'],
     'home': ['front-camera selfie on the sofa, relaxed and smiling', 'candid photo sitting on the kitchen counter with a mug', 'full-body home photo in the living room with cozy evening lamps'],
-    'park': ['front-camera selfie on the park path with trees behind her', 'candid photo sitting on a park bench, three-quarter framing', 'full-body photo from behind on the path in golden-hour light, she looks back over her shoulder with a smile; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
+    'park': ['front-camera selfie on the park path with trees behind her', 'candid photo sitting on a park bench, three-quarter framing', 'full-body photo walking toward the camera on the path in golden-hour light, smiling at the lens'],
     'cafe': ['front-camera selfie at the cafe table with her coffee in frame', 'three-quarter photo by the window, cup in her hands', 'over-the-table photo with latte art and dessert in the foreground'],
     'street': ['front-camera selfie on a busy street', 'mid-step street-style photo, three-quarter framing', 'full-body street-style photo at a crosswalk'],
     'shop': ['fitting-room mirror selfie in a new outfit', 'photo between the clothing racks holding a dress up to herself', 'full-body boutique mirror photo with shopping bags'],
     'car': ['front-camera selfie in the driver seat', 'slightly high-angle selfie with the dashboard in frame', 'three-quarter photo leaning on the open car door'],
-    'gym': ['gym mirror selfie during a break', 'candid photo stretching on a mat', 'full-body gym mirror photo turned three-quarters away in her leggings, glancing back over her shoulder; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
-    'mirror': ['full-body mirror selfie, phone in hand', 'three-quarter mirror selfie turned slightly sideways', 'full-body mirror selfie standing with her back half-turned to the mirror, glancing over her shoulder at her reflection; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
-    'outfit': ['full-body hallway-mirror photo of today’s outfit', 'three-quarter outfit photo by the front door, bag in hand', 'full-body outfit photo from behind on the stairs outside her building, looking back over her shoulder; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
+    'gym': ['gym mirror selfie during a break', 'candid photo stretching on a mat', 'full-body gym mirror photo facing the mirror in her leggings, one hip pushed to the side'],
+    'mirror': ['full-body mirror selfie, phone in hand', 'three-quarter mirror selfie turned slightly sideways', 'full-body mirror photo facing the mirror, one hip pushed to the side, a confident smile'],
+    'outfit': ['full-body hallway-mirror photo of today’s outfit', 'three-quarter outfit photo by the front door, bag in hand', 'full-body outfit photo on the stairs outside her building, facing the camera mid-step'],
     'restaurant': ['front-camera selfie at the dinner table, candle in frame', 'three-quarter photo across the table with wine glass', 'photo of her laughing at the table, plates and candles in the foreground'],
     'cinema': ['front-camera selfie in the lobby with popcorn', 'three-quarter photo next to a movie poster', 'full-body photo by the neon cinema sign'],
-    'embankment': ['front-camera selfie with the river behind her', 'three-quarter photo leaning on the railing', 'full-body sunset photo from behind walking along the embankment, looking back over her shoulder with a smile; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
+    'embankment': ['front-camera selfie with the river behind her', 'three-quarter photo leaning on the railing', 'full-body sunset photo walking toward the camera along the embankment, smiling at the lens'],
     'evening': ['full-body mirror photo in her evening dress before going out', 'three-quarter portrait by the door, clutch in hand', 'elegant full-body photo in the lobby, warm evening light'],
     'fashion': ['full-body studio fashion shot against a plain backdrop', 'three-quarter editorial pose under softbox light', 'close fashion portrait with dramatic studio lighting'],
     'bar': ['front-camera selfie at the bar counter with a cocktail', 'three-quarter photo sitting on a bar stool', 'photo raising her cocktail toward the camera, warm amber bokeh'],
@@ -1919,7 +1919,7 @@ OPENAI_GENERAL_AUDIENCE_BLOCK = (
 HANDS_RULE = (
     'HANDS: she has exactly two arms and two hands, both naturally attached to her own shoulders — '
     'never a third hand, a third arm or a disembodied hand. Both hands do only what the pose says: if one '
-    'hand is at her lips or in her hair, the other rests on her lap, her hip or the bed — it never adds a '
+    'hand is at her lips or in her hair, the other rests on her lap or her hip — it never adds a '
     'second gesture and never reaches toward the viewer. Only the POSE NOTE (or the WARDROBE line when it '
     'places her hands) decides where her two hands are; the expression, jewellery and every other line never '
     'add a hand gesture. Count the arms before finishing: exactly two. '
@@ -4149,13 +4149,14 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     if spicy_level > 0 and not pinned_outfit:
         poses = list(SPICY_POSE_POOL)
     random.shuffle(poses)
-    poses = list(drop_bedding_poses(poses, location, request.scene))
+    _wplace = _world_place_text() if in_world else ''
+    poses = list(drop_bedding_poses(poses, location, request.scene, world_place=_wplace))
     pose_rotation = tuple(request.pose_rotation) or (
         _ordinary_pose_rotation(telegram_id, character_id)
         if ordinary_style and not passion and not tender and not request.angle and not (spicy_level > 0 and not pinned_outfit)
         else tuple(poses)
     )
-    pose_rotation = drop_bedding_poses(pose_rotation, location, request.scene)
+    pose_rotation = drop_bedding_poses(pose_rotation, location, request.scene, world_place=_wplace)
     # V3.167.14: логирование выбранных тегов для отладки разнообразия генерации.
     logging.info(
         f"[photo_service] character={character_id} scene={request.scene} "
@@ -4186,9 +4187,35 @@ def _public_place(location: str, scene: str = '') -> bool:
     return bool(loc) and not _HOMEY.search(loc) and scene not in {'personal', 'lingerie', 'private_fashion', 'tease', 'home'}
 
 
-def drop_bedding_poses(poses, location: str, scene: str = '') -> tuple:
-    """No pillow/blanket/bed pose outside a bedroom or home (café + pillow bug)."""
+def _world_place_text() -> str:
+    """V3.116.49: the background of a world photo (his place in the world bar), '' outside a world."""
+    try:
+        from services import my_world as _mw
+        w = _mw.WORLD_CTX.get()
+        if not w or (w.get('world_id') or '') in ('', 'default'):
+            return ''
+        ov = (_mw.OVERRIDE.get() or {}).get('location')
+        if ov:
+            return str(ov)
+        k = _mw.location_key(w)
+        return str(_mw.PLACE_WORLDS[w['world_id']][0][k][2]) if k else ''
+    except Exception:
+        return ''
+
+
+_BED_PLACE = re.compile(r'\b(?:bed|beds|bedroom|hotel room|boudoir)\b', re.I)
+
+
+def drop_bedding_poses(poses, location: str, scene: str = '', *, world_place: str = '') -> tuple:
+    """No pillow/blanket/bed pose outside a bedroom or home (café + pillow bug).
+    V3.116.49 (owner: «Кровать в кафе»): in a world the WORLD PLACE is the background — a bed pose only where it has a bed
+    (a living room with a sofa got a bed from the pose)."""
     poses = tuple(poses)
+    if world_place:
+        if _BED_PLACE.search(world_place):
+            return poses
+        kept = tuple(x for x in poses if not _BEDDING.search(x))
+        return kept or tuple(x for x in POSE_POOL if not _BEDDING.search(x))
     if not _public_place(location, scene):
         return poses
     kept = tuple(x for x in poses if not _BEDDING.search(x))

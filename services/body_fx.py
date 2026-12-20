@@ -856,7 +856,17 @@ def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
 # 3rd–4th photo is a three-quarter rear view: head to knees or feet, a glance back over her shoulder (her face stays
 # hers), the outfit snug over her hips. Never on an edit, a duo, a POV or an undress frame.
 REAR_MARK = 'REAR VIEW FRAME'
-REAR_GAP = (2, 3)        # ordinary photos between two rear shots
+# V3.116.49 (owner 20.12: «все фото модель попой стоит в камеру — чтоб передом стояла»): the rhythm was 2–3 and every
+# photo was counted twice (finalize runs in _build_prompt and again in the SpicyAPI render), so every 2nd frame was a
+# rear one. Now 5–7 front photos between two rear shots, each photo counted once, and a front frame says so.
+REAR_GAP = (5, 7)        # ordinary photos between two rear shots
+FRONT_MARK = 'FACING:'
+FRONT_LINE = ('FACING: she faces the camera — her face, her chest and the front of her body turn toward the lens; '
+              'her fuller figure reads from the front, in the wide round curve of her hips at her sides.')
+# the frame already turns her away (his «сзади», the «🍑 Дразнит» scene, a builder pose) — no front line, no count
+_REAR_INTENT = re.compile(r'from behind|rear[- ]view|back[- ]view|back three-quarter|with her back (?:half-)?(?:turned )?to'
+                          r'|(?:body |half-)turned (?:three-quarters )?away|(?:looks?|looking|glanc\w*|turn\w*) back\b'
+                          r'|(?:glance|glancing|looks?|looking) over (?:her|the) shoulder|away from the camera', re.I)
 # V3.116.41 (owner: «Все фото сзади сделай разные позиции»): the positions live in services/rear_poses.py — 12 for any
 # place plus 4 on the bed when the frame is already in a bedroom; none repeats within her last 4 rear photos
 from services import rear_poses as _rp
@@ -882,6 +892,9 @@ def rear_pick(t: str, rng: random.Random | None = None) -> bool:
     """Is this photo a rear shot? Counts the photo for her rhythm — call once per rendered prompt
     (``seedream_prompt.finalize``); a prompt that already carries the frame is never counted twice."""
     if not t or REAR_MARK in t or any(m in t for m in _REAR_SKIP):
+        return False
+    # V3.116.49: a front frame was already decided (the second finalize of one photo) or the pose turns her already
+    if FRONT_MARK in t or _REAR_INTENT.search(t.split('\nAvoid')[0]):
         return False
     fx = FX_CTX.get()
     level = int(((fx or {}).get('steps') or {}).get('butt') or 0)
@@ -943,6 +956,29 @@ def rear_apply(t: str, rng: random.Random | None = None) -> str:
              'clearly.')
     logger.info('[REAR_SHOT] position=%s', tag)
     return frame + '\n' + '\n'.join(out)
+
+
+def front_apply(t: str) -> str:
+    """V3.116.49: while a butt effect acts, every frame that is not a rear shot says she faces the camera — the BODY
+    CHANGE line («clearly visible at first glance») made the model turn her around to show it on its own."""
+    if not t or REAR_MARK in t or FRONT_MARK in t or any(m in t for m in _REAR_SKIP):
+        return t
+    if int(((FX_CTX.get() or {}).get('steps') or {}).get('butt') or 0) < 1:
+        return t
+    try:
+        from services import pov_photo
+        if pov_photo.POV.get():
+            return t
+    except Exception:
+        pass
+    if _REAR_INTENT.search(t.split('\nAvoid')[0]):
+        return t
+    lines = t.split('\n')
+    at = next((i for i, l in enumerate(lines) if l.startswith(('VIEWPOINT:', 'BODY CHANGE ('))), None)
+    if at is None:
+        at = next((i for i, l in enumerate(lines) if l.startswith('Avoid')), len(lines)) - 1
+    lines.insert(at + 1, FRONT_LINE)
+    return '\n'.join(lines)
 
 
 def chat_line(telegram_id: int, character_id: str, world: dict | None = None) -> str:

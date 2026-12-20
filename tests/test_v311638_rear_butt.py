@@ -63,7 +63,7 @@ def test_butt_ladder_is_natural_and_grows():
 
 # ── rhythm ──────────────────────────────────────────────────────────────
 
-def test_rear_rhythm_first_after_purchase_then_every_third_or_fourth(env):
+def test_rear_rhythm_first_after_purchase_then_every_sixth_to_eighth(env):
     from services import body_fx as B
     B.give(TG, 'clinic_butt')
     B.use(TG, CID, 'clinic_butt')
@@ -71,11 +71,11 @@ def test_rear_rhythm_first_after_purchase_then_every_third_or_fourth(env):
     def run():
         assert B.activate(TG, CID, None)['steps'] == {'butt': 3}
         rng = random.Random(7)
-        seq = [B.rear_pick(PLAIN, rng) for _ in range(12)]
+        seq = [B.rear_pick(PLAIN, rng) for _ in range(30)]
         assert seq[0] is True                                   # the first photo after the clinic shows it
         rears = [i for i, r in enumerate(seq) if r]
         gaps = [b - a for a, b in zip(rears, rears[1:])]
-        assert gaps and all(g in (3, 4) for g in gaps), seq    # 2 or 3 ordinary photos between rear ones
+        assert gaps and all(g in (6, 7, 8) for g in gaps), seq  # V3.116.49: 5–7 ordinary photos between rear ones
         with env() as s:
             row = s.get(BodyShot, (TG, CID))
             assert row.sig.startswith('3:') and row.gap in B.REAR_GAP and row.rear_at is not None

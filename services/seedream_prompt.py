@@ -325,6 +325,8 @@ def finalize(prompt: str) -> str:
                 extra_neg = (extra_neg + ', ' if extra_neg else '') + _fx_neg
             if _rear:
                 t = body_fx.rear_apply(t)
+            else:
+                t = body_fx.front_apply(t)   # V3.116.49: a butt effect no longer turns her around on its own
         except Exception:
             pass
         if 'contorted body' not in t:
