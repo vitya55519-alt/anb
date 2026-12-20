@@ -407,3 +407,21 @@ def test_phone_times_are_moscow_and_never_in_the_future():
     early = datetime(2026, 12, 20, 21, 5, 0)   # 00:05 MSK
     assert all(t <= '00:04' for t in ml._times(3, random.Random(1), 18, 23, early))
     assert ml._msk(early).strftime('%Y-%m-%d') == '2026-12-21'
+
+
+def test_a_mode_switch_does_not_repeat_the_day_and_the_clock_never_runs_back():
+    st = ml.default_state('dup')
+    st['tempt'] = 9
+    st['phone'] = ml.seed_content(st, 0, 'Анна', NOW)
+    st['mode'] = 'nts'                                    # same day, new key -> seeded again
+    st['phone'] = ml.seed_content(st, 0, 'Анна', NOW)
+    st['phone'] = ml.seed_content(st, 0, 'Анна', NOW)    # and once more: nothing new to add
+    for cid in ('robert', 'katya', 'office'):
+        rows = st['phone']['chats'][cid]
+        texts = [(m['d'], m['x']) for m in rows if m['x']]
+        assert len(texts) == len(set(texts)), cid
+        ts = [m['t'] for m in rows if m['d'] == rows[-1]['d']]
+        assert ts == sorted(ts), (cid, ts)
+    assert any('Он разрешил' in m['x'] or 'Муж в курсе' in m['x'] for m in st['phone']['chats']['robert'])
+    rob = [m['x'] for m in st['phone']['chats']['robert'] if m['x']]
+    assert len(rob) == len(set(rob))

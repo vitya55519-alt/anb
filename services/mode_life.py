@@ -385,9 +385,13 @@ OFFICE = ('Ирина: встречаем нового коллегу — Роб
 SALON = ('Ваша запись: суббота 12:00, укладка ✂️', 'Напоминаем: маникюр завтра в 18:30 💅')
 FITNESS = ('Завтра ноги и ягодицы 🍑', 'Отличная тренировка! Не забывай про воду 💧')
 LOOPER = (
-    ('robert_jay', 'Понедельник начинается с хорошего кофе и хорошей компании ☕', 23, '', False),
+    ('robert_jay', 'Утро начинается с хорошего кофе и хорошей компании ☕', 23, '', False),
     ('robert_jay', 'Вечер удался 🍷 кто-то сегодня в этом платье 😏', 48, '🙈🔥', True),
     ('robert_jay', 'Лучший вид из окна командировки 🌃 и не только 😉', 64, '😏', True),
+)
+LOOPER_OLD = (
+    ('robert_jay', 'Новый город, новая команда 📊 кто со мной на обед?', 17, ''),
+    ('robert_jay', 'Горы, тишина и ни одного отчёта ⛰', 41, 'Красота 😍'),
 )
 CCTV = (
     ('09:12', 'Камера 2 · Опенспейс', 'Она и Роберт у кофемашины. Он что-то рассказывает, она смеётся и касается его плеча.'),
@@ -427,6 +431,37 @@ def _times(n: int, rnd: random.Random, start=18, end=23, now: datetime | None = 
     return [f'{m // 60:02d}:{m % 60:02d}' for m in mins]
 
 
+
+def _add_day(chats: dict, cid: str, msgs: list[dict], rnd: random.Random, now: datetime | None,
+             start: int = 9) -> int:
+    """Append today's new messages to one chat: a line already shown today is not repeated (a mode
+    switch re-seeds the same day), and a later batch is stamped after the last message, so the
+    clock in her chat never runs backwards."""
+    day = _msk(now).strftime('%Y-%m-%d')
+    have = chats.get(cid) or []
+    seen = {m.get('x') for m in have if m.get('d') == day and m.get('x')}
+    new = [m for m in msgs if not m.get('x') or m['x'] not in seen]
+    if not new:
+        return 0
+    last = max((m.get('t') or '' for m in have if m.get('d') == day), default='')
+    if last:
+        msk = _msk(now)
+        hi = max(0, msk.hour * 60 + msk.minute - 1)
+        lo = min(int(last[:2]) * 60 + int(last[3:5]) + 1, hi)
+        ts = [f'{x // 60:02d}:{x % 60:02d}' for x in sorted(rnd.randint(lo, hi) for _ in new)]
+    else:
+        ts = _times(len(new), rnd, start, 23, now)
+    for m, t in zip(new, ts):
+        m['d'], m['t'] = day, t
+    chats[cid] = (have + new)[-CHAT_CAP:]
+    return len(new)
+
+def _ddmm(day: str | None) -> str:
+    """«2026-12-17» -> «17.12» (older posts show their date)."""
+    d = str(day or '')
+    return f'{d[8:10]}.{d[5:7]}' if len(d) == 10 else ''
+
+
 def seed_content(st: dict, chapter_idx: int, name: str, now: datetime | None = None) -> dict:
     """The fixed day of her phone (first open, and the fallback when the model is silent)."""
     now = now or _now()
@@ -444,15 +479,18 @@ def seed_content(st: dict, chapter_idx: int, name: str, now: datetime | None = N
         chats['katya'] = [_msg('k', f'С днём рождения, зай!!! 🎂 {bd} {MONTHS[bm - 1]} — твой день, в субботу отрываемся 💃', old, '09:03'),
                           _msg('h', 'Спасибооо 🥰 люблю тебя', old, '09:15')]
     for cid, rows in (('robert', rob), ('katya', kat)):
-        ts = _times(len(rows), rnd, now=now)
-        chats[cid] = (chats.get(cid) or []) + [_msg(f, x, day, t) for (f, x), t in zip(rows, ts)]
-    chats['office'] = (chats.get('office') or []) + [_msg('o', OFFICE[min(chapter_idx, len(OFFICE) - 1)], day, _times(1, rnd, 10, 17, now)[0])]
+        _add_day(chats, cid, [_msg(f, x, day, '') for f, x in rows], rnd, now)
+    _add_day(chats, 'office', [_msg('o', OFFICE[min(chapter_idx, len(OFFICE) - 1)], day, '')], rnd, now, 10)
     if not chats.get('salon'):
         chats['salon'] = [_msg('o', rnd.choice(SALON), (_msk(now) - timedelta(days=1)).strftime('%Y-%m-%d'), '12:40')]
     if not chats.get('fitness'):
         chats['fitness'] = [_msg('o', rnd.choice(FITNESS), (_msk(now) - timedelta(days=2)).strftime('%Y-%m-%d'), '20:10')]
     looper = list(phone.get('looper') or [])
     a, x, likes, comment, img = LOOPER[b]
+    if not looper:   # his feed was not born today: two older, harmless posts under the first one
+        for i, (a2, x2, l2, c2) in enumerate(LOOPER_OLD):
+            looper.append({'a': a2, 'x': x2, 'likes': l2, 'c': c2, 'img': False,
+                           'd': (_msk(now) - timedelta(days=3 + i * 4)).strftime('%Y-%m-%d')})
     looper.insert(0, {'a': a, 'x': x, 'likes': likes, 'c': comment, 'img': img, 'd': day})
     cctv = list(phone.get('cctv') or [])
     cctv.insert(0, {'t': CCTV[b][0], 'cam': CCTV[b][1], 'x': CCTV[b][2], 'd': day})
@@ -499,20 +537,17 @@ def merge_generated(st: dict, data: dict, now: datetime | None = None) -> bool:
     added = 0
     for cid, who in (('robert', ('r', 'h')), ('katya', ('k', 'h'))):
         rows = [r for r in (data.get(cid) or []) if isinstance(r, dict) and r.get('f') in who][:7]
-        ts = _times(len(rows), rnd, now=now)
-        for r, t in zip(rows, ts):
+        msgs = []
+        for r in rows:
             deleted = bool(r.get('del'))
             text = re.sub(r'\s+', ' ', str(r.get('x') or '')).strip()[:220]
             if not text and not deleted:
                 continue
-            m = _msg('del' if deleted else ('ph' if r.get('photo') and r['f'] == 'h' else r['f']), text, day, t)
-            chats.setdefault(cid, []).append(m)
-            added += 1
-        chats[cid] = (chats.get(cid) or [])[-CHAT_CAP:]
+            msgs.append(_msg('del' if deleted else ('ph' if r.get('photo') and r['f'] == 'h' else r['f']), text, day, ''))
+        added += _add_day(chats, cid, msgs, rnd, now)
     for line in (data.get('office') or [])[:1]:
         if isinstance(line, str) and line.strip():
-            chats.setdefault('office', []).append(_msg('o', line.strip()[:160], day, _times(1, rnd, 10, 17, now)[0]))
-            chats['office'] = chats['office'][-CHAT_CAP:]
+            _add_day(chats, 'office', [_msg('o', line.strip()[:160], day, '')], rnd, now, 10)
     lp = data.get('looper')
     if isinstance(lp, dict) and str(lp.get('x') or '').strip():
         phone['looper'] = ([{'a': 'robert_jay', 'x': str(lp['x']).strip()[:200], 'likes': rnd.randint(18, 90),
@@ -642,7 +677,7 @@ def phone_view(st: dict, photos: list[dict], him: list[dict], name: str, now: da
             tags.setdefault(img, 'Looper')
         looper.append({'a': p.get('a') or 'robert_jay', 'x': p.get('x', ''), 'likes': int(p.get('likes') or 0),
                        'c': p.get('c', ''), 'img': img, 'me': _handle(name),
-                       'w': 'сегодня' if p.get('d') == today else ('вчера' if p.get('d') == yday else '')})
+                       'w': 'сегодня' if p.get('d') == today else ('вчера' if p.get('d') == yday else _ddmm(p.get('d')))})
     hidden = nude[:6] if nude else (dressed[9:12] if band(st['tempt']) >= 1 else [])
     album_open = int(st.get('album_n') or 0) == int(st.get('win_n') or 0) > 0 or st.get('mode') == 'nts'
     gallery = {'recent': [{'url': u, 'tag': tags.get(u, '')} for u in dressed[:9] if u not in hidden],
