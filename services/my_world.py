@@ -439,6 +439,12 @@ def mech_line(world: dict | None) -> str:
         if look:
             parts.append(f'SHE IS WEARING the look he bought her in this world: {look}. She mentions it now and then '
                          '(how it fits, how it feels), until the story or a private scene takes it off.')
+    if world.get('world_id') == 'life':   # V3.116.44: MODE NTR | NTS, the meters, HE KNOWS
+        try:
+            from services import mode_life as _ml
+            parts.append(_ml.prompt_line(world))
+        except Exception:
+            pass
     return ' '.join(p for p in parts if p)
 
 
@@ -523,8 +529,11 @@ def _view(row) -> dict | None:
         'unlocked_outfits': [str(x) for x in (cfg.get('unlocked_outfits') or [])][:20],
         'worn_outfit': str(cfg.get('worn_outfit') or '')[:8],   # V3.116.26: a bought world look she has on
         'uid': str(row.telegram_id or ''),
+        'character_id': row.character_id,
         'msg_count': int(row.msg_count or 0),
         'started_at': row.started_at,
+        # V3.116.44: «Mode: Life» — NTR | NTS, the meters and what he read in her phone (the chat prompt line)
+        'life': (cfg.get('life') if isinstance(cfg.get('life'), dict) else {}) if row.world_id == 'life' else None,
     }
 
 

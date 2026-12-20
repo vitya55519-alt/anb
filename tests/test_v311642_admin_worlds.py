@@ -37,7 +37,7 @@ def _admin(monkeypatch):
 
 def test_catalog_hides_the_worlds_from_everyone_but_the_admin(monkeypatch):
     _admin(monkeypatch)
-    assert mw.ADMIN_ONLY_WORLDS == frozenset(IDS) == frozenset(xw.ADMIN_ONLY)
+    assert frozenset(IDS) <= mw.ADMIN_ONLY_WORLDS == frozenset(xw.ADMIN_ONLY)   # V3.116.44: + 💍 Mode: Life
     i = mw.PRESET_ORDER.index('dark_fantasy')
     assert mw.PRESET_ORDER[i + 1:i + 3] == list(IDS)
     plain = [c['id'] for c in mw.catalog('ru')]

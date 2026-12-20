@@ -19340,6 +19340,122 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
         'actions': world_places.world_actions(w, lang) if w else []}})
 
 
+def _life_name(character_id: str) -> str:
+    try:
+        from services.character_registry import get_character
+        return str(get_character(character_id).get('name') or '')
+    except Exception:
+        return ''
+
+
+async def _webapp_api_life(request: web.Request) -> web.Response:
+    """V3.116.44: 💍 «Mode: Life» — GET the meters / the phone window; POST the actions of «📱 Её телефон»
+    (mode, open, unlock, ask_pin, hint, content, tool, act, cctv, album, caught). Admin-only like the world."""
+    from services import my_world, mode_life as ml
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = webapp_service.init_data_user(pairs).get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    if not my_world.world_allowed(ml.WORLD_ID, telegram_id):
+        return web.json_response({'ok': False, 'error': 'admin_only'}, status=403)
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+    character_id = str((body.get('character_id') if body else '') or request.query.get('character_id', ''))[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+    if not w or w.get('world_id') != ml.WORLD_ID:
+        return web.json_response({'ok': False, 'error': 'not_life'}, status=409)
+    lang = _world_lang(telegram_id)
+    name = _life_name(character_id)
+
+    def run(fn):
+        return asyncio.to_thread(ml.update, telegram_id, character_id, fn)
+
+    async def state_out(extra: dict | None = None) -> web.Response:
+        st = await asyncio.to_thread(ml.get_state, telegram_id, character_id)
+        w2 = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+        out = {'ok': True, 'life': ml.public(st) if st else None, 'name': name,
+               'chapter': my_world.chapter_info(w2 or w, lang)}
+        out.update(extra or {})
+        return web.json_response(out)
+
+    if request.method == 'GET':
+        return await state_out()
+    action = str(body.get('action', ''))[:16]
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+
+    async def history() -> list[str]:
+        rows = await asyncio.to_thread(ml.him_chat, uid, character_id, 6)
+        return [('он: ' if r['f'] == 'u' else 'она: ') + r['x'] for r in rows]
+
+    if action == 'mode':
+        ok = await run(lambda st, row: ml.set_mode(st, str(body.get('mode', ''))))
+        return await state_out({'ok': bool(ok)})
+    if action == 'open':
+        ok = await run(lambda st, row: ml.phone_open_ok(st))
+        st = await asyncio.to_thread(ml.get_state, telegram_id, character_id)
+        if not ok or not st:
+            return await state_out({'ok': False, 'error': 'locked' if st and ml.locked_left(st) else 'no_window'})
+        ml.kick_content(telegram_id, character_id, name, await history())
+        photos = await asyncio.to_thread(ml.her_photos, uid, character_id)
+        return await state_out({'lock': None if ml.unlocked(st) else ml.lock_view(st, photos)})
+    if action == 'unlock':
+        res = await run(lambda st, row: ml.try_pin(st, str(body.get('pin', ''))[:8]))
+        return await state_out({'result': res or {'ok': False}})
+    if action == 'ask_pin':
+        res = await run(lambda st, row: ml.ask_pin(st)) or {'ok': False}
+        if res.get('ok') and str(res.get('say', '')).startswith('«'):   # the exchange stays in their chat
+            her = res['say'].split('»')[0].lstrip('«')
+            await asyncio.to_thread(save_message, uid, character_id, 'user', ml.ASK_PIN_LINE)
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', her)
+        return await state_out({'result': res})
+    if action == 'hint':
+        res = await run(lambda st, row: ml.take_hint(st))
+        return await state_out({'result': res or {'ok': False}})
+    if action in ('content', 'cctv'):
+        st = await asyncio.to_thread(ml.get_state, telegram_id, character_id)
+        if not st:
+            return web.json_response({'ok': False, 'error': 'failed'}, status=500)
+        if action == 'content' and not ml.unlocked(st):
+            return await state_out({'ok': False, 'error': 'locked'})
+        await ml.wait_content(telegram_id, character_id, name, await history())
+        st = await asyncio.to_thread(ml.get_state, telegram_id, character_id) or st
+        if action == 'cctv':
+            return await state_out({'cctv': list((st.get('phone') or {}).get('cctv') or [])[:6]})
+        photos = await asyncio.to_thread(ml.her_photos, uid, character_id)
+        him = await asyncio.to_thread(ml.him_chat, uid, character_id)
+        return await state_out({'phone': ml.phone_view(st, photos, him, name)})
+    if action == 'tool':
+        res = await run(lambda st, row: ml.tool(st, str(body.get('tool', ''))[:16], str(body.get('chat', ''))[:16],
+                                                str(body.get('url', ''))[:200]))
+        return await state_out({'result': res or {'ok': False}})
+    if action == 'act':
+        act = str(body.get('act', ''))[:16]
+        if act not in ml.ACT_GAIN:
+            return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+        gain = await run(lambda st, row: ml.apply_act(st, act)) or {}
+        from services import world_places
+        text = ml.ACT_TEXT.get(act) or world_places.MASSAGE.get(ml.WORLD_ID, world_places.MASSAGE_DEFAULT)[0]
+        return await state_out({'gain': gain, 'text': text})
+    if action == 'album':
+        res = await run(lambda st, row: ml.try_album(st, str(body.get('pin', ''))[:8]))
+        return await state_out({'result': res or {'ok': False}})
+    if action == 'caught':
+        res = await run(lambda st, row: ml.caught(st)) or {'ok': False}
+        if res.get('caught') and res.get('her'):
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', res['her'])
+            _app_ping(telegram_id, character_id, res['her'])
+        return await state_out({'result': res})
+    return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+
+
 
 async def _webapp_api_chat_level(request: web.Request) -> web.Response:
     """V3.60.9: the chat header's level panel — level, bond, bars toward the
@@ -24982,6 +25098,8 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/chat/level', _webapp_api_chat_level)
     app.router.add_get('/webapp/api/world', _webapp_api_world)
     app.router.add_post('/webapp/api/world', _webapp_api_world)
+    app.router.add_get('/webapp/api/life', _webapp_api_life)     # V3.116.44: 💍 Mode: Life — her phone
+    app.router.add_post('/webapp/api/life', _webapp_api_life)
     app.router.add_post('/webapp/api/world/outfit', _webapp_api_world_outfit)
     app.router.add_post('/webapp/api/d1/event', _webapp_api_d1_event)
     app.router.add_post('/webapp/api/chat/level/pick', _webapp_api_chat_level_pick)
