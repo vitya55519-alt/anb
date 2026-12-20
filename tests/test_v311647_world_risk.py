@@ -349,6 +349,6 @@ def test_mini_app_chip_thread_tip_and_cards():
               '.chat-field.rklock input::placeholder'):
         assert s in HTML, s
     assert HTML.count('riskAfterReply(chatId);') == 2
-    assert 'riskApply(null); lifeApply(null); return; }' in HTML and '  riskApply(w);   // V3.116.47' in HTML
+    assert 'riskApply(null); plotApply(null); lifeApply(null); return; }' in HTML and '  riskApply(w);   // V3.116.47' in HTML
     assert "if (riskLocked()) { toast(RK.lock); return; }" in HTML
     assert not re.search(r'#(?:ff69b4|e91e63|9c27b0|c2185b)', HTML.split('V3.116.47: «👁', 1)[1][:6000], re.I)

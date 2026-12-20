@@ -1926,6 +1926,53 @@
   .rkcard.crisis .q2 { font-size: 12.5px; text-align: center; color: #e9c9c6; margin-bottom: 4px; }
   .rkcard.crisis .rkopt { border-color: rgba(255,255,255,.08); }
   .chat-field.rklock input::placeholder { color: #ff9ea2; }
+  /* V3.116.48: ③ crossroads, the finale card, the album of endings, a new run */
+  .rkcard.plc .kick { color: var(--gold-hi); }
+  .rkcard.plc.final { border-color: var(--accent); box-shadow: 0 0 18px rgba(201,164,92,.18); }
+  .rkopt .a18 { flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: var(--on); background: var(--accent); border-radius: 6px; padding: 2px 5px; }
+  .rksys.ch { color: var(--gold-hi); font-family: var(--serif); font-size: 15px; font-weight: 700; }
+  .wfin { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.84); display: flex; flex-direction: column; padding: 14px 12px; overflow-y: auto; }
+  .wfin .card { margin: auto 0; border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid var(--accent); }
+  .wfin .art { position: relative; height: 260px; border-bottom: 1px solid var(--line); }
+  .wfin .art img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .wfin .art .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 12px 10px; background: linear-gradient(transparent, var(--card)); text-align: center; }
+  .wfin .art .ov small { color: var(--accent); font-weight: 700; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; }
+  .wfin .art .ov b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 700; line-height: 1.02; color: var(--text); }
+  .wfin .x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: rgba(12,11,10,.6); color: var(--text); font-size: 13px; }
+  .wfin .tags { text-align: center; font-size: 11.5px; color: var(--muted); padding: 2px 12px 0; }
+  .wfin .tags b { color: var(--accent); font-weight: 600; }
+  .wfin .ep { padding: 8px 16px 2px; font-family: var(--serif); font-size: 17px; line-height: 1.28; color: var(--text); }
+  .wfin .ep mark { background: none; color: var(--gold-hi); border-bottom: 1px solid var(--line); }
+  .wfin .rw { margin: 4px 14px 0; font-size: 12px; text-align: center; color: var(--muted); }
+  .wfin .rw b { color: var(--accent); }
+  .wfin .bt { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
+  .wfin .bt button, .wendbt button, .wrun .go { border: 1px solid var(--line); border-radius: 12px; padding: 10px; font: inherit; font-weight: 600; font-size: 13px; background: none; color: var(--text); cursor: pointer; }
+  .wfin .bt button.main, .wendbt button.main, .wrun .go { border: 0; background: linear-gradient(180deg, var(--gold-hi), var(--accent) 55%, var(--accent2)); color: var(--on); font-weight: 700; }
+  .wprog { display: flex; align-items: center; gap: 9px; margin: 0 2px 10px; font-size: 12px; color: var(--muted); }
+  .wprog b { font-family: var(--serif); font-size: 19px; color: var(--accent); }
+  .wprog .bar { flex: 1; height: 2px; background: rgba(234,215,168,.14); }
+  .wprog .bar i { display: block; height: 100%; background: var(--accent); }
+  .walb { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .wendc { position: relative; height: 190px; border-radius: 12px; overflow: hidden; border: 1px solid var(--accent); cursor: pointer; }
+  .wendc img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .wendc .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 8px 8px; background: linear-gradient(transparent, rgba(0,0,0,.92)); text-align: center; }
+  .wendc .ov small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .wendc .ov b { display: block; font-family: var(--serif); font-size: 17px; line-height: 1.04; color: #fff; }
+  .wendc.lock { border-color: rgba(234,215,168,.16); background: var(--card2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; cursor: default; }
+  .wendc.lock .seal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; border: 1px solid var(--accent); }
+  .wendc.lock b { font-family: var(--serif); font-size: 17px; margin-top: 8px; color: var(--text); }
+  .wendc.lock span { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.25; }
+  .wendbt { display: flex; gap: 7px; margin-top: 10px; }
+  .wendbt button { flex: 1; }
+  .wrun .kl { font-size: 12.5px; padding: 10px 4px; border-bottom: 1px solid rgba(234,215,168,.12); }
+  .wrun .kl b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 18px; color: var(--text); }
+  .wrun .kl div { margin: 3px 0; color: var(--muted); }
+  .wrun .kl.g b { color: var(--accent); }
+  .wrun .kl.dj { border: 0; }
+  .wrun .kl.dj div { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .wrun .tgl { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 11.5px; color: var(--muted); background: none; cursor: pointer; }
+  .wrun .tgl.on { color: var(--on); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .wrun .go { width: 100%; margin-top: 8px; }
   .plotbar .wbmem { padding: 4px 8px; font-size: 14px; line-height: 1; border-color: rgba(234,215,168,.45); }
   #memSheet .box { max-height: 84vh; }
   .memtabs { display: flex; margin: 0 2px 10px; border-bottom: 1px solid rgba(234,215,168,.16); }
@@ -2158,6 +2205,8 @@
   <div class="chat-msgs" id="chatMsgs"></div>
   <!-- V3.116.47: «👁 Риск разоблачения» — the open fork / crisis card of «Новый Свет» docks above the input -->
   <div class="riskdock" id="riskDock" style="display:none"></div>
+  <!-- V3.116.48: ③ the chapter's crossroads / the finale of «Новый Свет» (never locks the input) -->
+  <div class="riskdock" id="plotDock" style="display:none"></div>
   <!-- V3.55.6: one-time tender/passionate picker for premium characters -->
   <div id="personaBanner" style="display:none"></div>
   <div class="chat-input">
@@ -2241,6 +2290,11 @@
   <div class="cap-h" id="memTitle"></div><div class="cap-sub" id="memSub"></div>
   <div class="memtabs" id="memTabs"></div><div id="memBody"></div>
   <button class="cap-close" id="memClose" type="button">✕</button></div></div>
+<!-- V3.116.48: «🔁 Забег II» — what starts again and what stays for good; the finale of a run -->
+<div class="capsheet" id="runSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="runTitle"></div><div class="cap-sub" id="runSub"></div><div id="runBody"></div>
+  <button class="cap-close" id="runClose" type="button">✕</button></div></div>
+<div class="wfin" id="plotFin" style="display:none"></div>
 <!-- V3.73.0: tap on her mood in the header → the mood card with a vertical scale -->
 <div class="mm-back" id="moodModal" style="display:none"><div class="mm-card" id="moodModalCard"></div></div>
 <!-- V3.64.0: «✨ Возможности» — every chat feature with what it does -->
@@ -5535,6 +5589,7 @@ function openChat(c) {
   ph.src = c.photo;
   document.getElementById('chatText').placeholder = L.input_ph;
   try { RISK = null; riskRender(); } catch (e) {}   // V3.116.47: another chat — her world's risk loads with the world bar
+  try { PLOT = null; plotRender(); document.getElementById('plotFin').style.display = 'none'; } catch (e) {}   // V3.116.48
   document.getElementById('recHint').textContent = L.rec_hint;
   document.getElementById('recCancel').textContent = L.rec_cancel;
   syncSendBtn();
@@ -6702,6 +6757,7 @@ async function sendChat(retryText, eventAction, opts) {
     noteMissionsDone(j);
     lifeAfterReply(chatId);   // V3.116.44: her «в душ» opens the phone window
     riskAfterReply(chatId);   // V3.116.47: 👁 the thread moved with his message
+    plotAfterReply(chatId);   // V3.116.48: a crossroads may open, the finale card shows after her reply
     return true;
   } catch (e) {
     toast(L.reply_err);
@@ -7098,6 +7154,7 @@ async function sendChatVoice(blob, secs) {
     renderChatReply(j, chatId);
     lifeAfterReply(chatId);
     riskAfterReply(chatId);
+    plotAfterReply(chatId);
   } catch (e) {
     toast(L.mic_err);
   } finally {
@@ -11802,7 +11859,7 @@ function applyWorldBar(w) {
   WORLD = w || { id: 'default' };
   const bar = document.getElementById('worldBar'), q = document.getElementById('worldQuick');
   if (!bar) return;
-  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; riskApply(null); lifeApply(null); return; }
+  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; riskApply(null); plotApply(null); lifeApply(null); return; }
   const ch = w.chapter;
   // V3.116.25 «Пульт мира» (variant A): one line «Мир · Гл. 3 · 📍 место  [Мир ▾]»; a tap opens the pult
   worldBarLine(w);
@@ -11853,6 +11910,7 @@ function applyWorldBar(w) {
   document.getElementById('worldBarExit').onclick = (e) => { if (e) e.stopPropagation(); openPult(); };
   lifeApply(w);   // V3.116.44: 💍 Mode: Life — the meters bar and her phone
   riskApply(w);   // V3.116.47: 👁 «Новый Свет» — the risk thread, fork and crisis
+  plotApply(w);   // V3.116.48: ③ the chapter's crossroads, the finale and the album of endings
   WORLD_EXIT = async () => {
     if (!CHAT) return;
     document.getElementById('pultSheet').style.display = 'none';
@@ -12015,6 +12073,185 @@ async function riskPick(card, opt) {
   riskRender(true);
   if (j.say) sendChat(j.say);
 }
+// ── V3.116.48: ③ «Новый Свет» — a crossroads at the end of every chapter, the finale, «🏆 Концовки» and «🔁 Забег II» ──
+const PLT = LANG === 'ru' ? {
+  gone: 'Этот выбор уже сделан', end: 'Концовка', ch6: 'Концовка · Глава VI', opened: (a, b) => 'открыто ' + a + ' из ' + b,
+  reward: n => 'Награда: <b>+' + n + ' 🍑</b> · арт в альбоме', again: 'Эта концовка уже была открыта — персики только за первую',
+  toAlb: '🖼 Открыть в альбоме', toRun: '🔁 Пройти на другую концовку', toWorld: '🌍 Выбрать другой мир', close: 'Закрыть',
+  tab: '🏆 Концовки', open: 'Открыто', albNote: n => 'За первое открытие концовки — +' + n + ' 🍑. Повторное открытие той же концовки не даёт персики второй раз',
+  again2: '🔁 Пройти снова', other: '🌍 Другой мир', run: 'Забег ', runSub: 'Новый Свет · с главы I',
+  anew: 'Начнётся заново', anew1: '📜 Глава 1/6, риск 10%, развилки', anew2: '📖 События, персонажи и главы этого забега',
+  keep: 'Останется навсегда', keep1: '👗 Все открытые наряды', keep2: (a, b) => '🏆 Концовки ' + a + ' из ' + b + ' и их арты',
+  keep3: '💬 Что она знает о тебе: имя, вкусы, границы', keep4: '🍑 Баланс и покупки', deja: 'Дежавю',
+  dejaT: 'Она смутно «помнит» прошлый забег', on: 'вкл', off: 'выкл', go: n => '🔁 Начать забег ' + n, started: n => 'Забег ' + n + ' начался — с главы I'
+} : {
+  gone: 'That choice is already made', end: 'Ending', ch6: 'Ending · Chapter VI', opened: (a, b) => a + ' of ' + b + ' opened',
+  reward: n => 'Reward: <b>+' + n + ' 🍑</b> · art in the album', again: 'This ending was opened before — peaches only for the first time',
+  toAlb: '🖼 Open in the album', toRun: '🔁 Play for another ending', toWorld: '🌍 Pick another world', close: 'Close',
+  tab: '🏆 Endings', open: 'Opened', albNote: n => 'The first opening of an ending gives +' + n + ' 🍑. Opening the same ending again gives no peaches',
+  again2: '🔁 Play again', other: '🌍 Another world', run: 'Run ', runSub: 'New World · from chapter I',
+  anew: 'Starts again', anew1: '📜 Chapter 1/6, risk 10%, the crossroads', anew2: '📖 Events, people and chapters of this run',
+  keep: 'Stays for good', keep1: '👗 All unlocked outfits', keep2: (a, b) => '🏆 Endings ' + a + ' of ' + b + ' and their art',
+  keep3: '💬 What she knows about you: name, tastes, limits', keep4: '🍑 Balance and purchases', deja: 'Déjà vu',
+  dejaT: 'She vaguely «remembers» the last run', on: 'on', off: 'off', go: n => '🔁 Start run ' + n, started: n => 'Run ' + n + ' started — from chapter I'
+};
+const PLT_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+let PLOT = null, PLOT_DEJA = false;
+function plotOn() { return !!(WORLD && WORLD.id === 'new_world_colonies' && CHAT); }
+function plotUrl() { return '/webapp/api/world/plot?init_data=' + encodeURIComponent(tg.initData || ''); }
+async function plotGet(cid) {
+  try {
+    const j = await fetch(plotUrl() + '&character_id=' + encodeURIComponent(cid), { cache: 'no-store' }).then(r => r.json());
+    if (!sameChat(cid) || !plotOn()) return;
+    PLOT = j && j.ok && j.on ? j : null;
+    plotRender();
+  } catch (e) {}
+}
+function plotApply(w) {
+  if (!w || w.id !== 'new_world_colonies') { PLOT = null; plotRender(); return; }
+  if (CHAT) plotGet(CHAT.id);
+}
+function plotAfterReply(chatId) {
+  if (plotOn()) setTimeout(() => plotGet(chatId), 600);
+}
+function plotCardHtml(card, picked) {
+  const kick = picked ? card.kick.replace(LANG === 'ru' ? '· выбор' : '· choice', LANG === 'ru' ? '· выбор сделан' : '· choice made') : card.kick;
+  return '<div class="rkcard plc' + (card.kind === 'final' ? ' final' : '') + (picked ? ' done' : '') + '"><div class="kick">' + esc(kick)
+    + '</div><div class="q">' + esc(card.question) + '</div>' + (card.options || []).map(o => {
+    const st = picked ? (o.id === picked ? ' on' : ' off') : '';
+    return '<button type="button" class="rkopt' + st + '" data-po="' + esc(o.id) + '"><span>' + esc(o.label)
+      + (o.hint ? '<em>' + esc(o.hint) + '</em>' : '') + '</span>' + (o.adult && !picked ? '<span class="a18">18+</span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+function plotRender(holdFin) {
+  const dock = document.getElementById('plotDock');
+  if (!dock) return;
+  const card = PLOT && plotOn() ? PLOT.card : null;
+  if (!card) { dock.style.display = 'none'; dock.innerHTML = ''; dock.dataset.id = ''; }
+  else if (dock.dataset.id !== card.id || !dock.innerHTML) {
+    dock.dataset.id = card.id;
+    dock.innerHTML = plotCardHtml(card);
+    dock.style.display = '';
+    dock.querySelectorAll('[data-po]').forEach(el => el.onclick = () => plotPick(card, el.dataset.po));
+    const box = document.getElementById('chatMsgs');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+  if (!holdFin && PLOT && PLOT.fin && plotOn()) plotFin(PLOT.fin, false);
+}
+async function plotPick(card, opt) {
+  if (!CHAT || plotPick.busy) return;
+  const cid = CHAT.id, dock = document.getElementById('plotDock'), el = dock.querySelector('.rkcard');
+  plotPick.busy = true;
+  if (el) el.classList.add('busy');
+  let j = {};
+  try {
+    const r = await fetch(plotUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: cid, action: 'pick', card_id: card.id, option: opt }) });
+    j = await r.json().catch(() => ({}));
+  } catch (e) { j = {}; }
+  plotPick.busy = false;
+  if (el) el.classList.remove('busy');
+  if (!sameChat(cid)) return;
+  if (!j.ok) {
+    if (j.error === 'gone') { toast(PLT.gone); plotGet(cid); } else if (j.error !== 'busy') toast(L.reply_err);
+    return;
+  }
+  // the card stays in the chat as a record, the chapter / outfit / memory lines follow, then his way goes to her
+  const box = document.getElementById('chatMsgs');
+  box.insertAdjacentHTML('beforeend', plotCardHtml(card, opt) + (j.sys || []).map(t => '<div class="rksys' + (t.indexOf('📜') === 0 ? ' ch' : '') + '">' + esc(t) + '</div>').join(''));
+  box.scrollTop = box.scrollHeight;
+  if ((j.unlocked || []).length || j.ending) celebrate(j.ending ? ['🏆', '✨', '🌅'] : ['👗', '🌴', '✨']);
+  PLOT = j.on ? j : null;
+  plotRender(true);   // the finale card waits for her reply
+  if (j.jump || (j.unlocked || []).length) refreshWorldBar(cid);
+  if (j.say) sendChat(j.say);
+}
+function plotEp(t) { return esc(t || '').replace(/⟦([^⟧]+)⟧/g, '<mark>$1</mark>'); }
+function plotFin(f, replay) {
+  const ov = document.getElementById('plotFin');
+  if (!ov || !f) return;
+  if (!replay) {
+    if (ov.dataset.key === f.key && ov.style.display !== 'none') return;
+    if (CHAT) fetch(plotUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: CHAT.id, action: 'seen' }) }).catch(() => {});
+    if (PLOT) PLOT.fin = null;
+  }
+  ov.dataset.key = f.key;
+  ov.innerHTML = '<div class="card"><div class="art"><img src="' + esc(f.art) + '" alt=""><button type="button" class="x" data-ff="x" aria-label="' + esc(PLT.close) + '">✕</button>'
+    + '<div class="ov"><small>' + esc(PLT.ch6) + '</small><b>' + esc(f.title) + '</b></div></div>'
+    + '<div class="tags">' + esc(f.emoji + ' ' + f.tag) + (f.total ? ' · <b>' + esc(PLT.opened(f.open, f.total)) + '</b>' : '') + '</div>'
+    + '<div class="ep">' + plotEp(f.epilogue) + '</div>'
+    + (replay ? '' : '<div class="rw">' + (f.reward ? PLT.reward(peachNum(f.reward)) : esc(PLT.again)) + '</div>')
+    + '<div class="bt">' + (replay ? '' : '<button type="button" class="main" data-ff="alb">' + esc(PLT.toAlb) + '</button>')
+    + '<button type="button" data-ff="run"' + (replay ? ' class="main"' : '') + '>' + esc(PLT.toRun) + '</button>'
+    + '<button type="button" data-ff="world">' + esc(PLT.toWorld) + '</button></div></div>';
+  ov.style.display = 'flex';
+  const close = () => { ov.style.display = 'none'; ov.innerHTML = ''; };
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.querySelectorAll('[data-ff]').forEach(b => b.onclick = () => {
+    const a = b.dataset.ff;
+    close();
+    if (a === 'alb') openMem('end');
+    else if (a === 'run') openRun();
+    else if (a === 'world') { document.getElementById('memSheet').style.display = 'none'; openWorldSheet(); }
+  });
+}
+function plotAlbumHtml(a) {
+  const pct = a.total ? Math.round(a.open * 100 / a.total) : 0;
+  return '<div class="wprog">' + esc(PLT.open) + ' <b>' + a.open + ' / ' + a.total + '</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>'
+    + '<div class="walb">' + (a.items || []).map(i => i.open
+      ? '<div class="wendc" data-ek="' + esc(i.key) + '"><img src="' + esc(i.art) + '" alt="" loading="lazy"><div class="ov"><small>' + esc(i.tag) + '</small><b>' + esc(i.title) + '</b></div></div>'
+      : '<div class="wendc lock"><div class="seal">' + esc(i.emoji) + '</div><b>' + esc(i.title) + '</b><span>' + esc(i.hint) + '</span></div>').join('') + '</div>'
+    + '<div class="memnote">' + esc(PLT.albNote(peachNum(a.reward || 0))) + '</div>'
+    + '<div class="wendbt"><button type="button" class="main" data-ern>' + esc(PLT.again2) + '</button><button type="button" data-eow>' + esc(PLT.other) + '</button></div>';
+}
+function plotAlbumBind(box) {
+  const a = (PLOT && PLOT.album) || {};
+  box.querySelectorAll('[data-ek]').forEach(el => el.onclick = () => {
+    const i = (a.items || []).find(x => x.key === el.dataset.ek);
+    if (i) plotFin({ key: i.key, emoji: i.emoji, tag: i.tag, title: i.title, art: i.art, epilogue: i.epilogue, open: a.open, total: a.total }, true);
+  });
+  const rn = box.querySelector('[data-ern]'); if (rn) rn.onclick = () => openRun();
+  const ow = box.querySelector('[data-eow]'); if (ow) ow.onclick = () => { document.getElementById('memSheet').style.display = 'none'; openWorldSheet(); };
+}
+function openRun() {
+  if (!CHAT || !plotOn()) return;
+  const run = (PLOT && PLOT.run) || (WORLD && WORLD.run) || 1, nx = PLT_ROMAN[run] || String(run + 1);
+  const a = (PLOT && PLOT.album) || { open: 0, total: 4 };
+  PLOT_DEJA = false;
+  document.getElementById('runTitle').textContent = PLT.run + nx;
+  document.getElementById('runSub').textContent = PLT.runSub;
+  const body = document.getElementById('runBody');
+  const draw = () => {
+    body.innerHTML = '<div class="wrun"><div class="kl"><b>' + esc(PLT.anew) + '</b><div>' + esc(PLT.anew1) + '</div><div>' + esc(PLT.anew2) + '</div></div>'
+      + '<div class="kl g"><b>' + esc(PLT.keep) + '</b><div>' + esc(PLT.keep1) + '</div><div>' + esc(PLT.keep2(a.open, a.total)) + '</div><div>' + esc(PLT.keep3) + '</div><div>' + esc(PLT.keep4) + '</div></div>'
+      + '<div class="kl dj"><b>' + esc(PLT.deja) + '</b><div>' + esc(PLT.dejaT) + '<button type="button" class="tgl' + (PLOT_DEJA ? ' on' : '') + '" data-dj>' + esc(PLOT_DEJA ? PLT.on : PLT.off) + '</button></div></div>'
+      + '<button type="button" class="go" data-rgo>' + esc(PLT.go(nx)) + '</button></div>';
+    body.querySelector('[data-dj]').onclick = () => { PLOT_DEJA = !PLOT_DEJA; draw(); };
+    body.querySelector('[data-rgo]').onclick = (e) => runGo(e.currentTarget, nx);
+  };
+  draw();
+  document.getElementById('runSheet').style.display = 'flex';
+}
+async function runGo(btn, nx) {
+  if (!CHAT) return;
+  const c = CHAT, guest = (c.guest && c.guest.id) ? c.guest.id : '';
+  btn.disabled = true;
+  try {
+    const r = await fetch('/webapp/api/world/replay?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: c.id, guest_id: guest, deja: PLOT_DEJA }) });
+    const k = await r.json().catch(() => ({}));
+    if (!k.ok) { toast(L.world_fail); return; }
+    ['runSheet', 'memSheet', 'pultSheet'].forEach(id => { const s = document.getElementById(id); if (s) s.style.display = 'none'; });
+    document.getElementById('plotFin').style.display = 'none';
+    const cc = CHARS.find(x => x.id === c.id) || c;
+    await openChat({ id: cc.id, name: cc.name, photo: cc.photo, emoji: cc.emoji, status: cc.status, custom: !!cc.custom, selected: !!cc.selected });
+    toast(PLT.started(nx));
+  } catch (e) { toast(L.world_fail); }
+  finally { btn.disabled = false; }
+}
+document.getElementById('runClose').addEventListener('click', () => { document.getElementById('runSheet').style.display = 'none'; });
+document.getElementById('runSheet').addEventListener('click', (e) => { if (e.target.id === 'runSheet') e.target.style.display = 'none'; });
 // ── V3.116.44: 💍 «Mode: Life» — NTR | NTS, the ❤️ 😈 🔥 meters and «📱 Её телефон» ──
 const LF = LANG === 'ru' ? {
   love: '❤️ Любовь', tempt: '😈 Соблазн', lust: '🔥 Похоть', phone: '📱 Её телефон', cam: '📹 Камера офиса', cinema: '🎬 Кино',
@@ -12410,11 +12647,19 @@ function memRender() {
   document.getElementById('memTitle').textContent = ru ? 'Память' : 'Memory';
   document.getElementById('memSub').textContent = [(m.world && m.world.name) || w.name || '', (ru ? 'забег #' : 'run #') + (m.run || w.run || 1),
     ch ? (ru ? 'глава ' : 'chapter ') + ch.n + '/' + ch.total : ''].filter(Boolean).join(' \u00b7 ');
-  const tabs = [['ev', ru ? 'События' : 'Events'], ['npc', ru ? 'Персонажи' : 'People'], ['ch', ru ? 'Главы' : 'Chapters']];
+  const tabs = [['ev', ru ? 'События' : 'Events'], ['npc', ru ? 'Персонажи' : 'People'], ['ch', ru ? 'Главы' : 'Chapters']]
+    .concat(plotOn() ? [['end', PLT.tab]] : []);   // V3.116.48: the album of endings («Новый Свет»)
+  if (MEM_TAB === 'end' && !plotOn()) MEM_TAB = 'ev';
   const tb = document.getElementById('memTabs');
   tb.innerHTML = tabs.map(([k, t]) => '<button type="button" data-mt="' + k + '" class="' + (k === MEM_TAB ? 'on' : '') + '">' + esc(t) + '</button>').join('');
   tb.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { MEM_TAB = b.dataset.mt; memRender(); });
   const box = document.getElementById('memBody');
+  if (MEM_TAB === 'end') {
+    if (!PLOT || !PLOT.album) { box.innerHTML = '<div class="memempty">' + esc(L.loading) + '</div>'; if (CHAT) plotGet(CHAT.id).then(() => { if (PLOT && PLOT.album && MEM_TAB === 'end') memRender(); }); return; }
+    box.innerHTML = plotAlbumHtml(PLOT.album);
+    plotAlbumBind(box);
+    return;
+  }
   if (!MEM) { box.innerHTML = '<div class="memempty">' + esc(L.loading) + '</div>'; return; }
   if (m.err || !m.world) { box.innerHTML = '<div class="memempty">' + esc(m.err ? L.load_failed : (ru ? 'Память появится, когда вы начнёте историю в мире' : 'Memory starts with your story in a world')) + '</div>'; return; }
   const note = t => '<div class="memnote">' + esc(t) + '</div>';

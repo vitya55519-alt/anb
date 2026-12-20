@@ -323,6 +323,11 @@ def choose(telegram_id, character_id: str, card_id: str, opt: str, *, free: bool
 
     def apply(st, row, cfg):
         _resolve(st, opt)
+        try:   # V3.116.48: a bold stay leans the ending to passion, a bribe to the secret; the epilogue remembers it
+            from services import world_plot as _wp
+            _wp.on_risk(cfg, opt, pend.get('k') or _place(cfg))
+        except Exception:
+            _log.debug('world_plot risk link failed', exc_info=True)
         return _place(cfg)
     k = _update(telegram_id, character_id, apply) or pend.get('k') or 'havana_tavern'
     _remember(telegram_id, character_id, pend, opt, price if not free else 0)

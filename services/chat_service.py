@@ -1756,6 +1756,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                     _world['risk_state'] = _wr.turn(user_id, character_id, _world, user_text)
                 except Exception:
                     _logger.debug('world risk turn failed user=%s', user_id, exc_info=True)
+                try:   # V3.116.48: the chapter's crossroads / the finale opens, or an ignored one takes its own way
+                    from services import world_plot as _wpl
+                    _world['plot_state'] = _wpl.turn(user_id, character_id, _world)
+                except Exception:
+                    _logger.debug('world plot turn failed user=%s', user_id, exc_info=True)
             messages.append({'role': 'system', 'content': my_world.prompt_block(_world)})
             _ch0 = my_world.chapter_of(_world)
             _due_w = my_world.bump_and_due(user_id, character_id)

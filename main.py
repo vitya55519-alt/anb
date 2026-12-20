@@ -19925,6 +19925,98 @@ async def _webapp_api_world_risk(request: web.Request) -> web.Response:
     return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
 
 
+async def _webapp_api_world_plot(request: web.Request) -> web.Response:
+    """V3.116.48: the plot of «Новый Свет». GET ?character_id= — an open crossroads / finale card, the final card
+    (once) and the album of endings; POST {character_id, action: 'pick', card_id, option} — his way (the next
+    chapter starts now); POST {character_id, action: 'seen'} — the final card was shown. Any other world →
+    {ok: true, on: false}."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+    character_id = str(body.get('character_id') or request.query.get('character_id') or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import explicit_mode, my_world, world_plot
+    lang = 'en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru'
+    action = str(body.get('action') or 'pick')[:8]
+
+    def _do():
+        adult = explicit_mode.is_on_for(int(telegram_id))
+        if request.method == 'POST' and action == 'seen':
+            world_plot.seen(telegram_id, character_id)
+            return world_plot.view(telegram_id, character_id, lang, adult=adult) or {'ok': True, 'on': False}
+        if request.method == 'POST':
+            res = world_plot.choose(telegram_id, character_id, str(body.get('card_id') or '')[:16],
+                                    str(body.get('option') or '')[:16], adult=adult, lang=lang)
+            if res.get('ok'):
+                my_world.track(telegram_id, 'world_plot_choice', option=res.get('picked'))
+            return res
+        return world_plot.view(telegram_id, character_id, lang, adult=adult) or {'ok': True, 'on': False}
+    try:
+        res = await asyncio.to_thread(_do)
+    except Exception:
+        logger.warning('world plot api failed user=%s', telegram_id, exc_info=True)
+        res = {'ok': False, 'error': 'failed'}
+    if res.get('ok') and res.get('jump'):
+        # the crossroads opened the next chapter: its line in «📖 Память» and the retelling of the one that ended
+        try:
+            from services import world_story
+            from services.memory_service import get_recent_messages
+            uid = await asyncio.to_thread(ensure_user, telegram_id)
+            hist = [{'role': m.role, 'content': m.content}
+                    for m in await asyncio.to_thread(get_recent_messages, uid, character_id, 30) if (m.content or '').strip()]
+            asyncio.create_task(world_story.chapter_turn(telegram_id, character_id, hist,
+                                                         world_story.her_name(character_id)))
+        except Exception:
+            logger.warning('world plot chapter turn failed user=%s', telegram_id, exc_info=True)
+    err = res.get('error')
+    status = (200 if res.get('ok') else 409 if err in ('gone', 'busy') else 400 if err == 'bad_option' else 500)
+    return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
+
+
+async def _webapp_api_world_replay(request: web.Request) -> web.Response:
+    """V3.116.48: «🔁 Начать забег II» — the same world from chapter I (risk 10 %, the forks, a clean «📖 Память»);
+    the outfits, the endings, what she knows about him and the balance stay. POST {character_id, guest_id, deja}."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json() or {}
+    except Exception:
+        body = {}
+    character_id = str(body.get('character_id') or '')[:64]
+    guest_id = str(body.get('guest_id') or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import my_world, world_plot
+    lang = _world_lang(telegram_id)
+    cfg = await asyncio.to_thread(world_plot.replay_config, telegram_id, character_id, bool(body.get('deja')))
+    if cfg is None:
+        return web.json_response({'ok': False, 'error': 'not_in_world'}, status=409)
+    roles = cfg.pop('_roles', '')
+    ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
+    ok = await asyncio.to_thread(my_world.set_world, telegram_id, ids, world_plot.WORLD_ID, roles=roles,
+                                 config=cfg, lang=lang)
+    if not ok:
+        return web.json_response({'ok': False, 'error': 'failed'}, status=500)
+    my_world.track(telegram_id, 'world_replay', deja=bool(cfg.get('deja')))
+    intro = my_world.intro_text(world_plot.WORLD_ID, lang)
+    uid = await asyncio.to_thread(ensure_user, telegram_id)
+    await asyncio.to_thread(save_message, uid, character_id, 'assistant', intro)
+    _app_ping(telegram_id, character_id, intro)
+    w = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
+    return web.json_response({'ok': True, 'intro': intro, 'run': (w or {}).get('run') or 1},
+                             headers={'Cache-Control': 'no-store'})
+
+
 async def _webapp_api_chat_npc_partner(request: web.Request) -> web.Response:
     """V3.116.1: «🎭 Партнёр участвует в диалоге» — the switch and its scene format (secret / watching)."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
@@ -25170,6 +25262,9 @@ async def _start_web_server() -> None:
     app.router.add_delete('/webapp/api/world/story/{event_id}', _webapp_api_world_story)
     app.router.add_get('/webapp/api/world/risk', _webapp_api_world_risk)    # V3.116.47: «👁 Риск разоблачения»
     app.router.add_post('/webapp/api/world/risk', _webapp_api_world_risk)
+    app.router.add_get('/webapp/api/world/plot', _webapp_api_world_plot)    # V3.116.48: forks, the finale, the album
+    app.router.add_post('/webapp/api/world/plot', _webapp_api_world_plot)
+    app.router.add_post('/webapp/api/world/replay', _webapp_api_world_replay)   # V3.116.48: a new run (забег)
     app.router.add_post('/webapp/api/world', _webapp_api_world)
     app.router.add_get('/webapp/api/life', _webapp_api_life)     # V3.116.44: 💍 Mode: Life — her phone
     app.router.add_post('/webapp/api/life', _webapp_api_life)
