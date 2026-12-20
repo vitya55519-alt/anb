@@ -1888,6 +1888,44 @@
   .lfp-msg b { color: var(--gold-hi, #ead7a8); }
   .lfp-empty { padding: 30px 16px; text-align: center; color: #7b7366; font-size: 13px; }
   /* V3.116.46: «📖 Память» — the world run's events, people and chapters (noir-gold, as in the mockup) */
+  /* V3.116.47: «👁 Риск разоблачения» — the thread under the world bar, the eye chip, its tip, fork / crisis cards */
+  #worldBar { position: relative; --r-calm: #7fc8a0; --r-alert: #e6c36a; --r-danger: #ec8d4f; --r-crit: #e5484d; }
+  .plotbar .wbeye { position: relative; border-color: transparent; background: none; padding: 4px 4px; font-weight: 700; letter-spacing: .01em; color: var(--c, #7fc8a0); }
+  .plotbar .wbeye.hot { border-color: #e5484d; animation: rkHot 1s infinite; }
+  @keyframes rkHot { 0%,100% { box-shadow: 0 0 0 0 rgba(229,72,77,.6); } 60% { box-shadow: 0 0 0 7px rgba(229,72,77,0); } }
+  .plotbar .wbeye .dl { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); font-size: 9.5px; font-weight: 700; white-space: nowrap; color: var(--c); animation: rkUp 2.6s ease forwards; pointer-events: none; }
+  @keyframes rkUp { 0% { opacity: 0; transform: translate(-50%, 4px); } 15%,70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
+  .rkthread { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: rgba(234,215,168,.1); pointer-events: none; }
+  .rkthread i { display: block; height: 100%; border-radius: 0 2px 2px 0; background: var(--c); box-shadow: 0 0 8px var(--c); transition: width .6s ease; }
+  .rktip { position: absolute; top: calc(100% + 8px); right: 8px; width: 250px; border-radius: 14px; padding: 11px 13px 10px; z-index: 30; font-size: 12px; color: var(--text); background: var(--card2); border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(0,0,0,.6); cursor: default; }
+  .rktip .ts { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .rktip .tt { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.05; margin: 1px 0 7px; }
+  .rktip .r { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); margin: 3px 0; }
+  .rktip .r em { font-style: normal; color: var(--text); font-weight: 600; text-align: right; }
+  .rktip .nt { margin-top: 7px; font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .rksys { align-self: center; margin: 4px auto; font-size: 11.5px; color: var(--muted); text-align: center; max-width: 92%; padding: 2px 10px; border-top: 1px solid rgba(234,215,168,.12); border-bottom: 1px solid rgba(234,215,168,.12); }
+  .riskdock { padding: 6px 10px 4px; }
+  .rkcard { border-radius: 14px; padding: 11px 10px 10px; background: var(--card); border: 1px solid var(--line); margin: 6px 10px; }
+  .riskdock .rkcard { margin: 0; }
+  .rkcard .kick { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); text-align: center; }
+  .rkcard .q { font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.1; text-align: center; margin: 3px 4px 8px; color: var(--text); }
+  .rkopt { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border-radius: 11px; padding: 8px 10px; margin-top: 6px; font: inherit; font-size: 13px; color: var(--text); background: none; border: 1px solid rgba(234,215,168,.14); transition: opacity .2s; cursor: pointer; }
+  .rkopt > span:first-child { flex: 1; min-width: 0; }
+  .rkopt em { display: block; font-style: normal; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .rkopt .pr { flex: none; color: var(--accent); font-weight: 700; font-size: 12px; }
+  .rkopt .fr { flex: none; color: var(--muted); font-size: 10.5px; }
+  .rkopt.on { border-color: var(--accent); }
+  .rkopt.on::after { content: "\2713"; flex: none; color: var(--accent); font-weight: 800; }
+  .rkopt.off { opacity: .3; pointer-events: none; }
+  .rkcard.busy .rkopt { pointer-events: none; }
+  .rkcard.crisis { background: #1f080b; border-color: rgba(229,72,77,.55); animation: rkCr 1.3s infinite; }
+  .rkcard.crisis.done { animation: none; }
+  @keyframes rkCr { 0%,100% { box-shadow: 0 0 0 0 rgba(229,72,77,.45); } 60% { box-shadow: 0 0 0 8px rgba(229,72,77,0); } }
+  .rkcard.crisis .kick { color: #ff8e93; }
+  .rkcard.crisis .q { color: #ffe6df; font-size: 23px; margin-bottom: 2px; }
+  .rkcard.crisis .q2 { font-size: 12.5px; text-align: center; color: #e9c9c6; margin-bottom: 4px; }
+  .rkcard.crisis .rkopt { border-color: rgba(255,255,255,.08); }
+  .chat-field.rklock input::placeholder { color: #ff9ea2; }
   .plotbar .wbmem { padding: 4px 8px; font-size: 14px; line-height: 1; border-color: rgba(234,215,168,.45); }
   #memSheet .box { max-height: 84vh; }
   .memtabs { display: flex; margin: 0 2px 10px; border-bottom: 1px solid rgba(234,215,168,.16); }
@@ -2112,12 +2150,14 @@
   <!-- V3.78.0: the running storyline: act, level and «Без ролей» -->
   <div class="plotbar" id="plotBar" style="display:none"><span class="pbt" id="plotBarText"></span><button id="plotBarExit" type="button"></button></div>
   <!-- V3.75.0: «🌍 Мой мир» — the active world and the way back -->
-  <div class="plotbar" id="worldBar" style="display:none"><span class="pbt" id="worldBarText"></span><button id="worldBarMem" class="wbmem" type="button" aria-label="📖">📖</button><button id="worldBarExit" type="button"></button></div>
+  <div class="plotbar" id="worldBar" style="display:none"><span class="pbt" id="worldBarText"></span><button id="worldBarEye" class="wbeye" type="button" style="display:none"></button><button id="worldBarMem" class="wbmem" type="button" aria-label="📖">📖</button><button id="worldBarExit" type="button"></button></div>
   <div class="chat-offer" id="worldQuick" style="display:none"></div>
   <div class="lifebar" id="lifeBar" style="display:none"><div class="lf-row"><div class="lf-meters" id="lifeMeters"></div><div class="lf-pill" id="lifePill"><button type="button" data-lm="ntr">NTR</button><button type="button" data-lm="nts">NTS</button></div></div><div class="lf-acts" id="lifeActs"></div></div>
   <!-- V3.166.10: «Анна написала» — пуш внутри приложения, тап уводит в её чат -->
   <div class="arrivedbar" id="arrivedBar" style="display:none"></div>
   <div class="chat-msgs" id="chatMsgs"></div>
+  <!-- V3.116.47: «👁 Риск разоблачения» — the open fork / crisis card of «Новый Свет» docks above the input -->
+  <div class="riskdock" id="riskDock" style="display:none"></div>
   <!-- V3.55.6: one-time tender/passionate picker for premium characters -->
   <div id="personaBanner" style="display:none"></div>
   <div class="chat-input">
@@ -5494,6 +5534,7 @@ function openChat(c) {
   ph.onerror = () => { ph.style.display = 'none'; em.style.display = 'flex'; };
   ph.src = c.photo;
   document.getElementById('chatText').placeholder = L.input_ph;
+  try { RISK = null; riskRender(); } catch (e) {}   // V3.116.47: another chat — her world's risk loads with the world bar
   document.getElementById('recHint').textContent = L.rec_hint;
   document.getElementById('recCancel').textContent = L.rec_cancel;
   syncSendBtn();
@@ -6581,6 +6622,7 @@ async function sendChat(retryText, eventAction, opts) {
     const typed = (input.value || '').trim();
     if (!typed) return;
     if (!tg.initData) { toast(L.auth_short); return; }
+    if (riskLocked()) { toast(RK.lock); return; }   // V3.116.47: the crisis card waits for his exit first
     input.value = '';
     syncSendBtn();
     queueChatText(typed);
@@ -6659,6 +6701,7 @@ async function sendChat(retryText, eventAction, opts) {
     renderChatReply(j, chatId);
     noteMissionsDone(j);
     lifeAfterReply(chatId);   // V3.116.44: her «в душ» opens the phone window
+    riskAfterReply(chatId);   // V3.116.47: 👁 the thread moved with his message
     return true;
   } catch (e) {
     toast(L.reply_err);
@@ -7054,6 +7097,7 @@ async function sendChatVoice(blob, secs) {
     if (tx) tx.textContent = j.user_text || '';
     renderChatReply(j, chatId);
     lifeAfterReply(chatId);
+    riskAfterReply(chatId);
   } catch (e) {
     toast(L.mic_err);
   } finally {
@@ -11758,7 +11802,7 @@ function applyWorldBar(w) {
   WORLD = w || { id: 'default' };
   const bar = document.getElementById('worldBar'), q = document.getElementById('worldQuick');
   if (!bar) return;
-  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; lifeApply(null); return; }
+  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; riskApply(null); lifeApply(null); return; }
   const ch = w.chapter;
   // V3.116.25 «Пульт мира» (variant A): one line «Мир · Гл. 3 · 📍 место  [Мир ▾]»; a tap opens the pult
   worldBarLine(w);
@@ -11808,6 +11852,7 @@ function applyWorldBar(w) {
   });
   document.getElementById('worldBarExit').onclick = (e) => { if (e) e.stopPropagation(); openPult(); };
   lifeApply(w);   // V3.116.44: 💍 Mode: Life — the meters bar and her phone
+  riskApply(w);   // V3.116.47: 👁 «Новый Свет» — the risk thread, fork and crisis
   WORLD_EXIT = async () => {
     if (!CHAT) return;
     document.getElementById('pultSheet').style.display = 'none';
@@ -11826,6 +11871,149 @@ async function refreshWorldBar(cid) {
   if (!CHAT || CHAT.id !== cid) return;
   applyWorldBar(j ? Object.assign({}, j.world, { wardrobe: j.wardrobe || [], scenes: j.scenes || [], gifts: j.gifts || [] }) : null);
   invBadge(cid);
+}
+// ── V3.116.47: «👁 Риск разоблачения» («Новый Свет») — the thread, the 👁 chip, a fork at 60% and the crisis at 100% ──
+const RK = LANG === 'ru' ? {
+  title: 'Риск разоблачения', threat: '👁 Угроза', sus: 'Подозревает тебя', where: 'Где вы', place: 'Место', shield: '🛡 Защита', none: 'нет',
+  turns: n => n + (n === 1 ? ' ход' : n < 5 ? ' хода' : ' ходов'), free: 'бесплатно', lock: '🚨 Сначала выбери, как выкрутиться', lockPh: '🚨 Сначала выбери выход',
+  crisis: 'Вас почти поймали!', need: (n, h) => 'Нужно ' + n + ' 🍑, у тебя ' + h, gone: 'Этот момент уже прошёл',
+  note: 'Растёт, когда вы близки там, где людно. «Тише», свеча, укрытие и пустынный берег — снижают. В 60% — выбор, в 100% — вас почти поймали.'
+} : {
+  title: 'Risk of being caught', threat: '👁 Threat', sus: 'Suspects you', where: 'Where', place: 'Place', shield: '🛡 Cover', none: 'none',
+  turns: n => n + (n === 1 ? ' turn' : ' turns'), free: 'free', lock: '🚨 First choose how to get out of it', lockPh: '🚨 Pick a way out first',
+  crisis: 'You were almost caught!', need: (n, h) => 'Need ' + n + ' 🍑, you have ' + h, gone: 'That moment has passed',
+  note: 'Grows when you get close where people are. «Quiet», a candle out, cover and an empty shore bring it down. 60% — a choice, 100% — almost caught.'
+};
+const RK_C = { calm: '#7fc8a0', alert: '#e6c36a', danger: '#ec8d4f', critical: '#e5484d', caught: '#e5484d' };
+let RISK = null;
+function riskOn() { return !!(WORLD && WORLD.id === 'new_world_colonies' && CHAT); }
+function riskUrl(q) { return '/webapp/api/world/risk?init_data=' + encodeURIComponent(tg.initData || '') + (q || ''); }
+async function riskGet(cid, flash) {
+  try {
+    const r = await fetch(riskUrl('&character_id=' + encodeURIComponent(cid)));
+    const j = await r.json();
+    if (!sameChat(cid) || !riskOn()) return;
+    RISK = j && j.ok && j.on ? j : null;
+    riskRender(flash);
+  } catch (e) {}
+}
+function riskApply(w) {
+  if (!w || w.id !== 'new_world_colonies') { RISK = null; riskRender(); return; }
+  if (CHAT) riskGet(CHAT.id, false);
+}
+function riskAfterReply(chatId) {
+  if (riskOn()) setTimeout(() => riskGet(chatId, true), 400);
+}
+function riskLock(on) {
+  const inp = document.getElementById('chatText');
+  if (!inp) return;
+  const f = inp.closest('.chat-field');
+  if (f) f.classList.toggle('rklock', !!on);
+  inp.placeholder = on ? RK.lockPh : L.input_ph;
+}
+function riskLocked() { return !!(RISK && RISK.lock && riskOn()); }
+function riskWho(r) {
+  const n = r.threat || '', role = r.role || '';
+  return role && !role.toLowerCase().startsWith(n.toLowerCase()) ? n + ', ' + role : (role ? role.charAt(0).toUpperCase() + role.slice(1) : n);
+}
+function riskCardHtml(card, picked) {
+  const crisis = card.kind === 'crisis';
+  const head = crisis
+    ? '<div class="kick">' + esc(card.kick) + '</div><div class="q">' + esc(RK.crisis) + '</div><div class="q2">' + esc(card.question) + '</div>'
+    : '<div class="kick">' + esc(card.kick) + '</div><div class="q">' + esc(card.question) + '</div>';
+  return '<div class="rkcard' + (crisis ? ' crisis' : '') + (picked ? ' done' : '') + '">' + head + (card.options || []).map(o => {
+    const st = picked ? (o.id === picked ? ' on' : ' off') : '';
+    const right = picked ? '' : (o.price ? '<span class="pr">' + peachNum(o.price) + ' 🍑</span>' : '<span class="fr">' + RK.free + '</span>');
+    return '<button type="button" class="rkopt' + st + '" data-ro="' + esc(o.id) + '"><span>' + esc(o.label)
+      + (o.hint ? '<em>' + esc(o.hint) + '</em>' : '') + '</span>' + right + '</button>';
+  }).join('') + '</div>';
+}
+function riskTip(refresh) {
+  const bar = document.getElementById('worldBar');
+  const old = bar && bar.querySelector('.rktip');
+  if (!bar || (old && !refresh) || !RISK) { if (old) old.remove(); return; }
+  const c = RK_C[RISK.level] || RK_C.calm;
+  const html = '<div class="ts">' + RK.title + '</div><div class="tt" style="color:' + c + '">' + esc(RISK.label) + ' · ' + RISK.v + '%</div>'
+    + '<div class="r">' + RK.threat + '<em>' + esc(riskWho(RISK)) + '</em></div>'
+    + (RISK.suspicion != null ? '<div class="r">' + RK.sus + '<em>' + RISK.suspicion + '%</em></div>' : '')
+    + '<div class="r">' + RK.where + '<em>' + esc(RISK.place) + '</em></div>'
+    + '<div class="r">' + RK.place + '<em>' + esc(RISK.crowd) + '</em></div>'
+    + '<div class="r">' + RK.shield + '<em>' + (RISK.shield ? RK.turns(RISK.shield) : RK.none) + '</em></div>'
+    + '<div class="nt">' + RK.note + '</div>';
+  if (old) { old.innerHTML = html; return; }
+  const t = document.createElement('div');
+  t.className = 'rktip';
+  t.id = 'riskTip';
+  t.innerHTML = html;
+  t.onclick = (e) => { e.stopPropagation(); t.remove(); };
+  bar.appendChild(t);
+  setTimeout(() => document.addEventListener('click', () => t.remove(), { once: true }), 0);
+}
+function riskRender(flash) {
+  const eye = document.getElementById('worldBarEye'), bar = document.getElementById('worldBar'), dock = document.getElementById('riskDock');
+  if (!eye || !bar || !dock) return;
+  let th = bar.querySelector('.rkthread');
+  const hideCard = () => { dock.style.display = 'none'; dock.innerHTML = ''; dock.dataset.id = ''; riskLock(false); };
+  if (!RISK) {
+    eye.style.display = 'none';
+    if (th) th.remove();
+    riskTip(false);
+    hideCard();
+    return;
+  }
+  const c = RK_C[RISK.level] || RK_C.calm;
+  eye.style.display = '';
+  eye.style.setProperty('--c', c);
+  eye.classList.toggle('hot', RISK.level === 'caught' || RISK.level === 'critical');
+  eye.innerHTML = (flash && RISK.delta ? '<span class="dl">' + (RISK.delta > 0 ? '+' : '') + RISK.delta + '%</span>' : '')
+    + '👁 ' + RISK.v + '%' + (RISK.shield ? ' · 🛡' + RISK.shield : '');
+  eye.title = RK.title;
+  eye.onclick = (e) => { e.stopPropagation(); riskTip(false); };
+  if (!th) { th = document.createElement('div'); th.className = 'rkthread'; th.innerHTML = '<i></i>'; bar.appendChild(th); }
+  th.style.setProperty('--c', c);
+  th.firstChild.style.width = Math.max(2, RISK.v) + '%';
+  if (bar.querySelector('.rktip')) riskTip(true);
+  const card = RISK.card;
+  if (!card) { hideCard(); return; }
+  riskLock(!!RISK.lock);
+  if (dock.dataset.id === card.id && dock.innerHTML) return;
+  dock.dataset.id = card.id;
+  dock.innerHTML = riskCardHtml(card);
+  dock.style.display = '';
+  dock.querySelectorAll('[data-ro]').forEach(el => el.onclick = () => riskPick(card, el.dataset.ro));
+  const box = document.getElementById('chatMsgs');
+  if (box) box.scrollTop = box.scrollHeight;
+}
+async function riskPick(card, opt) {
+  if (!CHAT || riskPick.busy) return;
+  const cid = CHAT.id, dock = document.getElementById('riskDock'), el = dock.querySelector('.rkcard');
+  riskPick.busy = true;
+  if (el) el.classList.add('busy');
+  let r = null, j = {};
+  try {
+    r = await fetch(riskUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: cid, card_id: card.id, option: opt }) });
+    j = await r.json().catch(() => ({}));
+  } catch (e) { j = {}; }
+  riskPick.busy = false;
+  if (el) el.classList.remove('busy');
+  if (!sameChat(cid)) return;
+  if (r && r.status === 402) {
+    toast(RK.need(peachNum(j.need), peachNum(j.have)));
+    if (j.show_topup !== false) quickBuy('peaches');
+    return;
+  }
+  if (!j.ok) {
+    if (j.error === 'gone') { toast(RK.gone); riskGet(cid, false); } else if (j.error !== 'busy') toast(L.reply_err);
+    return;
+  }
+  // the card stays in the chat as a record (picked ✓, the rest dimmed), the system lines follow, then his move goes to her
+  const box = document.getElementById('chatMsgs');
+  box.insertAdjacentHTML('beforeend', riskCardHtml(card, opt) + (j.sys || []).map(t => '<div class="rksys">' + esc(t) + '</div>').join(''));
+  box.scrollTop = box.scrollHeight;
+  RISK = j.on ? j : null;
+  riskRender(true);
+  if (j.say) sendChat(j.say);
 }
 // ── V3.116.44: 💍 «Mode: Life» — NTR | NTS, the ❤️ 😈 🔥 meters and «📱 Её телефон» ──
 const LF = LANG === 'ru' ? {

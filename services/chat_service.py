@@ -1748,6 +1748,14 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         from services import my_world
         _world = my_world.get_world(user_id, character_id)
         if _world:
+            # V3.116.47: «👁 Риск разоблачения» («Новый Свет») — his message moves the thread first, so her reply
+            # already hears the steps at the door / the fork / the crisis and what he chose a moment ago
+            if _world.get('world_id') == 'new_world_colonies':
+                try:
+                    from services import world_risk as _wr
+                    _world['risk_state'] = _wr.turn(user_id, character_id, _world, user_text)
+                except Exception:
+                    _logger.debug('world risk turn failed user=%s', user_id, exc_info=True)
             messages.append({'role': 'system', 'content': my_world.prompt_block(_world)})
             _ch0 = my_world.chapter_of(_world)
             _due_w = my_world.bump_and_due(user_id, character_id)

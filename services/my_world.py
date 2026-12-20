@@ -535,6 +535,9 @@ def _view(row) -> dict | None:
         'run': max(1, int(cfg.get('run') or 1)),   # V3.116.46: the run (забег) number — «📖 Память» per run
         # V3.116.44: «Mode: Life» — NTR | NTS, the meters and what he read in her phone (the chat prompt line)
         'life': (cfg.get('life') if isinstance(cfg.get('life'), dict) else {}) if row.world_id == 'life' else None,
+        # V3.116.47: «👁 Риск разоблачения» of «Новый Свет» (the run's thread, fork and crisis)
+        'risk': (cfg.get('risk') if isinstance(cfg.get('risk'), dict) else None)
+                if row.world_id == _nw.WORLD_ID else None,
     }
 
 
@@ -790,6 +793,10 @@ def prompt_block(world: dict) -> str:
         parts.append(mech_line(world))
     if world.get('world_id') == _nw.WORLD_ID:   # V3.116.11: the shore's lore and who the [NPC] is there
         parts.append(_nw.prompt_lines(world))
+        from services import world_risk as _wr   # V3.116.47: «👁 Риск разоблачения» — steps at the door, fork, crisis
+        _rl = _wr.prompt_line(world, world.get('risk_state') or world.get('risk'))
+        if _rl:
+            parts.append(_rl)
     elif location_key(world):
         _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
         parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
