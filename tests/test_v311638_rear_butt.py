@@ -134,7 +134,7 @@ FRONT = '\n'.join([
     'POSE NOTE: hands on her chest.',
     'POSE: leaning forward towards the lens.',
     'CAMERA: waist-up framing',
-    'NO HANDHELD CAMERA: a third-person photo of her taken by him from about two metres in front of her at chest height.',
+    'VIEWPOINT: a third-person photo of her, seen from about two metres in front of her at chest height.',
     'BODY CHANGE (now part of her BODY IDENTITY): her butt is clearly BIGGER.',
     'Avoid: blur',
 ])
@@ -145,7 +145,7 @@ def test_rear_apply_replaces_every_front_camera_line():
     out = B.rear_apply(FRONT, random.Random(1))
     lines = out.split('\n')
     assert lines[0].startswith('REAR VIEW FRAME (overrides every other camera, framing and pose line)')
-    assert 'three-quarter rear view' in lines[0] and 'over her shoulder' in lines[0]
+    assert 'a rear view of her' in lines[0] and 'POSITION: ' in lines[0] and 'looks back' in lines[0]
     assert any(p in lines[0] for p in B.REAR_POSES)
     for gone in ('CAMERA/POSE:', 'POSE NOTE:', 'POSE: leaning', 'CAMERA: waist-up', 'kneeling', 'in front of her'):
         assert gone not in out, gone

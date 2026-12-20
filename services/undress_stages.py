@@ -168,10 +168,19 @@ def chest_hands(state: str = 'dressed', rng: random.Random | None = None) -> str
 
 
 def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit: bool = False,
-                   nude: bool = False, mood: str | None = None, rng: random.Random | None = None) -> str:
-    """«Попа» / «Грудь»: the same woman, hair, place and light, re-framed close. The mode decides how much is shown."""
+                   nude: bool = False, mood: str | None = None, rng: random.Random | None = None,
+                   who=None) -> str:
+    """«Попа» / «Грудь»: the same woman, hair, place and light, re-framed close. The mode decides how much is shown.
+    ``who`` = (telegram_id, character_id): a «Попа» position does not repeat within her last few."""
     spec = CLOSEUP_FOCUS.get(kind, CLOSEUP_FOCUS['chest'])
     focus = spec['nude'] if nude else (spec['open'] if explicit else spec['mild'])
+    butt_hands = ''
+    if kind == 'butt':
+        # V3.116.41 (owner: «Все фото сзади сделай разные позиции»): a random position and a job for both hands
+        from services import rear_poses as _rp
+        _tag, body, hands = _rp.pick(_rp.close_pool(nude), key=(tuple(who) + ('close',)) if who else None, rng=rng)
+        focus = focus.replace('turned away', f'turned away, {body},', 1)
+        butt_hands = '\n' + _rp.hands_line(hands)
     if mood is not None:
         # V3.114.0: the camera angle stays, her look over the shoulder and her face carry the mood
         from services import mood_visual as _mv
@@ -185,7 +194,7 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
     if mood is not None:
         from services import mood_visual as _mv
         guard = f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
-    hands = ('\n' + chest_hands('bare' if nude else 'dressed', rng)) if kind == 'chest' else ''
+    hands = ('\n' + chest_hands('bare' if nude else 'dressed', rng)) if kind == 'chest' else butt_hands
     return seedream_prompt.finalize(
         f'{KEEP_SCENE}\n{wear}Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}{hands}\n'
         f'{EXTRA_NEGATIVE}{guard}')
@@ -241,7 +250,7 @@ UNDRESS_POSES = (
     'sitting on the nearest seat or edge, legs crossed, leaning back on both hands',
     'standing with her legs apart and her hands sliding down her own hips, head tilted, a slow teasing look',
 )
-POSE_CAMERA = ('a new shot of the same moment from a camera on a tripod about two metres away at eye level, '
+POSE_CAMERA = ('a new shot of the same moment seen from about two metres away at eye level, '
                'her whole body from head to knees in the frame')
 # the bra / panties are the one change of a zone step, so «new outfit» is not in this list
 ZONE_NEGATIVE = ('Avoid: completely different location, different room, different background, different pose, '

@@ -20933,8 +20933,8 @@ UNDRESS_SHOT_PLACE = (
     'office, gym, mall or any public venue — and it is not the room of image 1.'
 )
 UNDRESS_SHOT_POSE = (
-    'SHOT POSE: in the new photo she is {pose}. This is a different pose from image 1, and the camera stands '
-    'outside her body at another height and distance; both her hands belong to her own shoulders.'
+    'SHOT POSE: in the new photo she is {pose}. This is a different pose from image 1, and she is seen from '
+    'another height and distance; both her hands belong to her own shoulders.'
 )
 UNDRESS_PROMPT = (
     'A new photo of the same woman as in image 1, her clothing gone. Her face also matches image 2. '
@@ -21421,7 +21421,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                     _explicit_scene = False
                 prompt = undress_stages.closeup_prompt(action, location=_ctx.get('location', ''),
                                                        outfit=_ctx.get('outfit', ''), explicit=_explicit_scene,
-                                                       nude=bool(frame_box[0]) and not _cross, mood=_mood_now)
+                                                       nude=bool(frame_box[0]) and not _cross, mood=_mood_now,
+                                                       who=(telegram_id, character_id))
                 # V3.84.7: the close-up is the SAME frame: only his photo is the reference. The canonical
                 # portrait as a second image dragged her into a bedroom, loose hair and a latex top.
                 refs = refs[:1]

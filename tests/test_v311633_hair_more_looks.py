@@ -127,7 +127,7 @@ def test_built_prompts_carry_no_selfie_framing():
         prompt = ps._build_prompt(ps.PhotoRequest(scene=scene), 0, seedream=True, relationship_level=6,
                                   character_id='anna_01')
         assert not _SELFIE_CUES.findall(prompt), (scene, _SELFIE_CUES.findall(prompt))
-    assert 'tripod' in ps.NO_PHONE_LOCK and 'third-person' in ps.NO_PHONE_LOCK
+    assert 'two metres' in ps.NO_PHONE_LOCK and 'third-person' in ps.NO_PHONE_LOCK and 'tripod' not in ps.NO_PHONE_LOCK
     assert 'photo of herself' not in ps.AMATEUR_HOT_FRAME_LOCK + ps.STARTER_AMATEUR_LOCK
 
 

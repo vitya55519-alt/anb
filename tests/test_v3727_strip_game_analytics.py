@@ -32,7 +32,7 @@ def test_bundle_locks_one_room_outfit_lingerie_and_slot():
     p0, p1 = sg.stage_prompt(0, b), sg.stage_prompt(1, b, 'top')
     # V3.116.40: one fixed scene for every round — she sits opposite him across the low table
     assert 'she sits opposite him on a soft sofa' in p0 and 'she sits opposite him on a soft sofa' in p1
-    assert 'the camera is his eyes' in p0 and 'fictional adult' in p0
+    assert 'seen through his eyes' in p0 and 'fictional adult' in p0
 
 
 def test_final_poses_chest_vs_butt():
@@ -40,7 +40,7 @@ def test_final_poses_chest_vs_butt():
     chest = sg.stage_prompt(2, b, 'chest')
     butt = sg.stage_prompt(2, b, 'butt')
     assert 'bare breasts' in chest and 'panties still on' in chest and 'REAR VIEW FRAME' not in chest
-    assert 'REAR VIEW FRAME' in butt and 'turns her back' in butt and 'still on' in butt
+    assert 'REAR VIEW FRAME' in butt and 'looking back over her shoulder' in butt and 'still on' in butt
     assert sg.stage_prompt(1, b, 'bottom') != sg.stage_prompt(1, b, 'top')
 
 
@@ -176,7 +176,7 @@ def test_full_game_flow_charges_only_paid_steps(monkeypatch):
     assert j['phase'] == 'final'
     st, j = call('final', 'butt')
     assert st == 200 and j['photo_url'] and _credits(tid) == 750      # 250 charged
-    assert 'REAR VIEW FRAME' in calls[-1] and 'turns her back' in calls[-1]
+    assert 'REAR VIEW FRAME' in calls[-1] and 'looking back over her shoulder' in calls[-1]
 
 
 def test_final_render_failure_refunds_250(monkeypatch):

@@ -39,7 +39,7 @@ def test_dressed_rounds_carry_no_fetish_lines_and_keep_their_clothes():
         scene = next(l for l in fit.split('\n') if l.startswith('STRIP GAME SCENE'))
         clothes = next(l for l in fit.split('\n') if l.startswith('CLOTHES:'))
         assert scene in raw and clothes in raw          # the length cap never cuts the round's own lines
-        assert 'she sits opposite him' in scene and 'the camera is his eyes' in scene
+        assert 'she sits opposite him' in scene and 'seen through his eyes' in scene
         assert 'PLACE: a closed, private room' not in fit and 'THEME (he chose it' not in fit
 
 

@@ -143,9 +143,9 @@ SEAT = ('she sits opposite him on a soft sofa across a low coffee table, facing 
 SEAT_WORLD = ('she sits opposite him across a small low table in this place — {place} — facing the camera, leaning '
               'slightly forward, ' + SEAT_HANDS + '; a pair of dice and a deck '
               'of cards lie on the table between them')
-CAMERA = ('the camera is his eyes from his seat across the table: seated eye level about two metres away, her whole '
+CAMERA = ('seen through his eyes from his seat across the table: seated eye level about two metres away, her whole '
           'seated figure from head to knees in the frame, her face large, sharp and lit')
-REAR_CAMERA = ('the camera is his eyes from his seat: her back and bare butt toward the camera at hip height, her face '
+REAR_CAMERA = ('seen through his eyes from his seat: her back and bare butt toward the camera at hip height, her face '
                'turned back over her shoulder, sharp and lit')
 FACE = {0: 'a playful confident smile, eyes on the camera, daring him to win the next round',
         1: 'a playful, slightly shy smile and a light blush, eyes on the camera',
@@ -201,8 +201,11 @@ def stage_prompt(stage: int, bundle: dict, pick: str = '', prev: str = '', rng=N
     if stage >= 2 and pick == 'butt':
         upper = bra if prev == 'top' else top
         lower = bottom + ' and ' + panties if prev != 'bottom' else panties
-        return (f'REAR VIEW FRAME — {head}The final of the game: she stands up beside the sofa and turns her back to '
-                f'him, looking back over her shoulder; {REAR_CAMERA}. Her face: {FACE[2]}.\n'
+        # V3.116.41 (owner: «Все фото сзади сделай разные позиции»): the butt final takes one of four positions
+        from services import rear_poses
+        _tag, act = rear_poses.pick(rear_poses.GAME, rng=rng)
+        return (f'REAR VIEW FRAME — {head}The final of the game: {act}, looking back over her shoulder; '
+                f'{REAR_CAMERA}. Her face: {FACE[2]}.\n'
                 f'CLOTHES: {lower} pulled down to her thighs, her bare round butt to the camera, {upper} still on.')
     if stage >= 2:
         lower = bottom if prev == 'top' else panties

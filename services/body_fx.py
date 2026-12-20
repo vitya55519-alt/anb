@@ -838,15 +838,13 @@ def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
 # hers), the outfit snug over her hips. Never on an edit, a duo, a POV or an undress frame.
 REAR_MARK = 'REAR VIEW FRAME'
 REAR_GAP = (2, 3)        # ordinary photos between two rear shots
-REAR_POSES = (
-    'she walks away from the camera mid-step and glances back at it over her shoulder, both arms relaxed and '
-    'swinging naturally at her sides',
-    'she stands with her back three-quarters to the camera, her weight on one leg so her hip curves out, and looks '
-    'back at the camera over her shoulder, one hand resting on her hip and the other arm relaxed at her side',
-)
-REAR_NO_PHONE = ('NO HANDHELD CAMERA: a third-person photo of her taken by him from about two metres behind her at hip '
-                 'height. No device appears in her hands, anywhere in the picture or in a mirror. She has exactly two '
-                 'arms, both attached to her own shoulders and fully inside the picture, and both hands are free to pose.')
+# V3.116.41 (owner: «Все фото сзади сделай разные позиции»): the positions live in services/rear_poses.py — 12 for any
+# place plus 4 on the bed when the frame is already in a bedroom; none repeats within her last 4 rear photos
+from services import rear_poses as _rp
+REAR_POSES = tuple(p[1] for p in _rp.ANY + _rp.BED)
+REAR_NO_PHONE = ('VIEWPOINT: a third-person photo of her seen from about two metres behind her at hip height. Both her '
+                 'hands are empty and free to pose. She has exactly two arms, both attached to her own shoulders and '
+                 'fully inside the picture.')
 _REAR_SKIP = ('EDIT THE REFERENCE', 'TWO WOMEN IN FRAME', 'TWO WOMEN REFS', 'BOTH of them', 'UNDRESS REVEAL:')
 _REAR_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'POSE:', 'CAMERA:', 'POSE (he chose it)', 'CAMERA (he chose it)',
               'FULL-BODY FRAME:', 'SHOT POSE:')
@@ -905,22 +903,26 @@ def rear_apply(t: str, rng: random.Random | None = None) -> str:
     """The rear frame leads the prompt; every other camera / pose / framing line leaves."""
     if not t or REAR_MARK in t:
         return t
-    pose = (rng or random).choice(REAR_POSES)
+    key = _ACTIVE.get()
+    tag, pose = _rp.pick(_rp.rear_pool(t), key=(tuple(key) + ('rear',)) if key else None, rng=rng)
+    from services.seedream_prompt import HANDS_POSE_LINE
     out = []
     for line in t.split('\n'):
         if line.startswith(_REAR_DROP):
             continue
         if line.startswith(('PHOTO SCENE (', 'PHOTO BUILDER (')):
             line = _HEAD_POSE_RE.sub('', line, count=1)
-        elif line.startswith('NO HANDHELD CAMERA:'):
+        elif line.startswith(('VIEWPOINT:', 'NO HANDHELD CAMERA:')):
             line = REAR_NO_PHONE
+        elif line.startswith('HANDS:'):      # the position already says what both hands do
+            line = HANDS_POSE_LINE
         out.append(line)
-    frame = (f'{REAR_MARK} (overrides every other camera, framing and pose line): a three-quarter rear view of her, '
-             'taken by him from about two metres behind her at hip height, her whole figure from her head down to her '
-             f'knees or her feet in the frame. Pose: {pose}. Her face is clearly visible in three-quarter profile as '
-             'she looks back over her shoulder at the camera. Her back, narrow waist, round butt, hips and thighs are '
-             'the focus of the frame; whatever she wears fits snugly over her hips and butt, so their round shape '
-             'reads clearly.')
+    frame = (f'{REAR_MARK} (overrides every other camera, framing and pose line): a rear view of her, seen from about '
+             f'two metres behind her at hip height. POSITION: {pose}. Her face is clearly visible in profile or '
+             'three-quarter profile as she looks back. Her back, narrow waist, round butt, hips and thighs are the '
+             'focus of the frame; whatever she wears fits snugly over her hips and butt, so their round shape reads '
+             'clearly.')
+    logger.info('[REAR_SHOT] position=%s', tag)
     return frame + '\n' + '\n'.join(out)
 
 

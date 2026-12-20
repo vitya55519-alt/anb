@@ -41,4 +41,5 @@ def test_request_body_uses_fitted_prompt():
     src = inspect.getsource(pps._spicyapi_render_once)
     # V3.166.12: the selfie-free rewrite runs inside the fitter call, so no
     # frame — scene, «Наедине», «Раздеть», живая ситуация — can skip it.
-    assert '"prompt": _fit_spicy_prompt(no_phone_frame(prompt))' in src
+    # V3.116.41: the device scrub (camera_free) wraps it, still inside the fitter call
+    assert '"prompt": _fit_spicy_prompt(_camera_free(no_phone_frame(prompt)))' in src

@@ -94,13 +94,13 @@ logger.info(
 SCENES = {
     'selfie': 'a believable personal smartphone selfie made specifically to send to the person she is chatting with',
     'home': 'a spontaneous smartphone photo she takes at home on a lazy day: sitting on the sofa or the kitchen counter in cozy home clothes, soft throw pillows, a mug or a book nearby, real lived-in apartment details',
-    'park': 'a smartphone photo during her walk in a green city park: tree-lined path, benches, sunlight through leaves, her camera propped on a park bench or set by a countdown timer',
+    'park': 'a smartphone photo during her walk in a green city park: tree-lined path, benches, sunlight through leaves',
     'cafe': 'a smartphone photo she takes sitting at a window table in a cozy modern cafe: a latte with foam art and a dessert on the table, warm wooden interior, soft daylight from the window',
     'street': 'a candid street-style smartphone photo while she walks through a lively city neighborhood: shop windows, crosswalk, city buildings, she glances into the camera mid-step',
     'shop': 'a shopping-day photo she takes in a boutique fitting-room mirror or between clothing racks, shopping bags in hand, trying on something new to show you',
     'car': 'a selfie she takes in the driver seat of her parked car: seatbelt off, sunglasses pushed up into her hair, soft daylight through the windshield, steering wheel and dashboard visible',
     'gym': 'a gym mirror selfie during a workout break: fitted sports top and leggings, water bottle, training equipment behind her, slight healthy glow on her skin',
-    'mirror': 'a full-body mirror photo in her bedroom or hallway, the camera stood on a chair below the mirror edge and not visible in the reflection, showing her whole figure and outfit from head to toe',
+    'mirror': 'a full-body mirror photo in her bedroom or hallway, showing her whole figure and outfit from head to toe',
     'outfit': 'a full-body photo showing what she is wearing today before going out — standing at the hallway mirror, shoes on, bag in hand',
     'restaurant': 'an evening photo she takes at a dinner table in a stylish restaurant: candlelight, wine glass, elegant plates, warm low light, she is dressed up for dinner',
     'cinema': 'a casual photo in a modern cinema lobby before the movie: popcorn and a drink in her hands, movie posters and neon signage behind her',
@@ -636,14 +636,14 @@ DAYLIGHT_POOL = [
 
 
 SHOT_VARIANTS = {
-    'selfie': ['photo from a camera propped at eye level, natural eye contact', 'slightly high-angle photo from a camera on a shelf, spontaneous amateur perspective', 'best polished personal photo with flattering natural framing from a propped camera'],
-    'home': ['front-camera selfie on the sofa, relaxed and smiling', 'self-timer photo sitting on the kitchen counter with a mug', 'full-body home photo in the living room with cozy evening lamps'],
-    'park': ['front-camera selfie on the park path with trees behind her', 'self-timer photo sitting on a park bench, three-quarter framing', 'full-body photo from behind on the path in golden-hour light, she looks back over her shoulder with a smile; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
+    'selfie': ['eye-level photo from a couple of metres away, natural eye contact', 'photo from a couple of metres away, spontaneous amateur perspective', 'best polished personal photo with flattering natural framing'],
+    'home': ['front-camera selfie on the sofa, relaxed and smiling', 'candid photo sitting on the kitchen counter with a mug', 'full-body home photo in the living room with cozy evening lamps'],
+    'park': ['front-camera selfie on the park path with trees behind her', 'candid photo sitting on a park bench, three-quarter framing', 'full-body photo from behind on the path in golden-hour light, she looks back over her shoulder with a smile; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
     'cafe': ['front-camera selfie at the cafe table with her coffee in frame', 'three-quarter photo by the window, cup in her hands', 'over-the-table photo with latte art and dessert in the foreground'],
     'street': ['front-camera selfie on a busy street', 'mid-step street-style photo, three-quarter framing', 'full-body street-style photo at a crosswalk'],
     'shop': ['fitting-room mirror selfie in a new outfit', 'photo between the clothing racks holding a dress up to herself', 'full-body boutique mirror photo with shopping bags'],
     'car': ['front-camera selfie in the driver seat', 'slightly high-angle selfie with the dashboard in frame', 'three-quarter photo leaning on the open car door'],
-    'gym': ['gym mirror selfie during a break', 'self-timer photo stretching on a mat', 'full-body gym mirror photo turned three-quarters away in her leggings, glancing back over her shoulder; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
+    'gym': ['gym mirror selfie during a break', 'candid photo stretching on a mat', 'full-body gym mirror photo turned three-quarters away in her leggings, glancing back over her shoulder; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
     'mirror': ['full-body mirror selfie, phone in hand', 'three-quarter mirror selfie turned slightly sideways', 'full-body mirror selfie standing with her back half-turned to the mirror, glancing over her shoulder at her reflection; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
     'outfit': ['full-body hallway-mirror photo of today’s outfit', 'three-quarter outfit photo by the front door, bag in hand', 'full-body outfit photo from behind on the stairs outside her building, looking back over her shoulder; her face stays clearly visible over her shoulder, exactly the same face as reference image 1, and her hips and the back of her outfit show her curvy figure'],
     'restaurant': ['front-camera selfie at the dinner table, candle in frame', 'three-quarter photo across the table with wine glass', 'photo of her laughing at the table, plates and candles in the foreground'],
@@ -655,10 +655,10 @@ SHOT_VARIANTS = {
     'karaoke': ['front-camera selfie with the microphone', 'photo singing mid-song under neon lights', 'three-quarter photo laughing with the mic, lyrics screen behind'],
     'rooftop': ['front-camera selfie with the skyline behind her', 'three-quarter photo by the rooftop railing, city lights', 'full-body evening photo with the glowing skyline'],
     'club': ['front-camera selfie on the dance floor', 'three-quarter photo under colored club lights', 'full-body party photo with haze and lights behind her'],
-    'personal': ['tasteful seated lingerie portrait with natural eye contact, non-explicit', 'polished mirror or self-timer lingerie fashion portrait, non-explicit', 'premium private lingerie-fashion portrait with elegant opaque coverage, non-explicit'],
+    'personal': ['tasteful seated lingerie portrait with natural eye contact, non-explicit', 'polished mirror or candid lingerie fashion portrait, non-explicit', 'premium private lingerie-fashion portrait with elegant opaque coverage, non-explicit'],
     'lingerie': ['tasteful adult glamour portrait, non-explicit', 'more polished mirror-style lingerie fashion portrait, non-explicit', 'premium tasteful boudoir-fashion portrait with opaque garment coverage'],
     'private_fashion': ['tasteful private fashion portrait with opaque coverage', 'more polished private fashion portrait with confident styling', 'premium personalized private fashion portrait, non-explicit and opaque'],
-    'nude': ['at-home mirror photo, the camera stood on the sink below the mirror edge: she stands at her bedroom or bathroom mirror and pulls her thin tank top up with one hand so her bare breasts are visible, playful confident look into the mirror, real home interior', 'confident seated nude with soft shadows and relaxed posture', 'premium artistic nude with elegant composition and warm tones'],
+    'nude': ['at-home mirror photo: she stands at her bedroom or bathroom mirror and pulls her thin tank top up with one hand so her bare breasts are visible, playful confident look into the mirror, real home interior', 'confident seated nude with soft shadows and relaxed posture', 'premium artistic nude with elegant composition and warm tones'],
     'tease': ['playful rear-view teasing photo with a glance over the shoulder', 'confident from-behind pose with relaxed posture and soft light', 'premium sensual back-view portrait with warm tones'],
     # V3.44.2: new adult scene angles
     'shower': ['natural shower selfie with steam', 'stylish three-quarter shower portrait with water droplets', 'premium artistic shower photo with warm bathroom light'],
@@ -666,7 +666,7 @@ SHOT_VARIANTS = {
     'bedroom_intimate': ['sexy bedroom selfie in lace lingerie on the bed', 'seductive three-quarter portrait in expensive lingerie with garter belt, candlelight', 'premium erotic bedroom photo in beautiful black or red lace lingerie, stockings, confident pose'],
     'morning_nude': ['natural morning nude with window light', 'stylish three-quarter morning portrait', 'premium artistic morning nude with soft daylight'],
     'changing_room': ['natural changing room selfie', 'stylish three-quarter changing portrait', 'premium candid changing room photo'],
-    'topless': ['at-home mirror photo, the camera stood on the sink below the mirror edge: she stands at her bedroom or bathroom mirror and pulls her thin tank top up with one hand so her bare breasts are visible, playful confident look into the mirror, real home interior', 'stylish three-quarter topless portrait', 'premium artistic topless photo with elegant composition'],
+    'topless': ['at-home mirror photo: she stands at her bedroom or bathroom mirror and pulls her thin tank top up with one hand so her bare breasts are visible, playful confident look into the mirror, real home interior', 'stylish three-quarter topless portrait', 'premium artistic topless photo with elegant composition'],
     'explicit': ['natural explicit selfie', 'stylish three-quarter explicit portrait', 'premium explicit photo with intimate composition'],
     # V3.44.1: new trending scene angles
     'forest': ['natural selfie on the forest trail with pines behind', 'three-quarter photo leaning on a birch trunk', 'full-body photo on the path with sun rays through the trees'],
@@ -1758,7 +1758,7 @@ def _character_identity_lock(character_id: str, seedream: bool = False, expressi
             return (
                 SEEDREAM_IDENTITY_LOCK,
                 'This is a tasteful adult fashion/glamour photo made specifically to send to someone she is chatting with. '
-                'The photo must plausibly be made by Anna herself with the camera propped on a shelf, fixed on a small tripod or set by a countdown timer; no invisible photographer and nothing held in her hands. '
+                'It is a third-person photo of Anna seen from a couple of metres away; both her hands are empty and free. '
                 'Keep the styling polished and personal while remaining non-explicit.',
                 'Tasteful adult fashion/editorial styling only. No nudity, no exposed nipples or genitals. '
                 'For personal or lingerie scenes, use elegant adult lingerie with opaque garment coverage; preserve identity above styling.',
@@ -1767,7 +1767,7 @@ def _character_identity_lock(character_id: str, seedream: bool = False, expressi
         return (
             OPENAI_IDENTITY_LOCK,
             'This should feel like a normal personal photo Anna has just taken herself to send to someone she is chatting with. '
-            'Every frame must plausibly be made by Anna herself with the camera propped on a shelf, fixed on a small tripod or set by a countdown timer; no invisible photographer and nothing held in her hands. '
+            'Every frame is a third-person photo of Anna seen from a couple of metres away; both her hands are empty and free. '
             'Use believable smartphone framing and a natural expression. The result should feel Pinterest-like and intentionally styled, '
             'but still like a real personal lifestyle photo rather than a studio glamour shoot.',
             OPENAI_GENERAL_AUDIENCE_BLOCK,
@@ -1836,7 +1836,7 @@ def _character_identity_lock(character_id: str, seedream: bool = False, expressi
     identity += _duo_identity_line(character_id, name)
     personal = (
         f'This should feel like a normal personal photo {name} has just taken to send to someone {pronoun} is chatting with. '
-        f'Every frame must plausibly be made by {pronoun} with the camera propped on a shelf, fixed on a small tripod or set by a countdown timer; no invisible photographer, and both hands stay free. '
+        f'Every frame is a third-person photo of her seen from a couple of metres away; both her hands stay free. '
         f'Use believable smartphone framing and a natural expression. Keep it natural and lifestyle-like.'
     )
     safety = (
@@ -1891,9 +1891,9 @@ def real_skin_lock(character_id: str | None) -> str:
 
 
 QUALITY_BLOCK = (
-    'Photorealistic lifestyle photography from a camera on a tripod a couple of metres away, authentic candid amateur photo feel, realistic skin texture with natural pores and micro-imperfections, '
+    'Photorealistic lifestyle photography seen from a couple of metres away, authentic candid amateur photo feel, realistic skin texture with natural pores and micro-imperfections, '
     'realistic fabric texture and clothing wrinkles, realistic hands and anatomy, natural hair strands, coherent perspective, '
-    'ordinary camera detail (not a studio or beauty retouch), shallow depth of field where appropriate. '
+    'ordinary amateur photo detail (not a studio or beauty retouch), shallow depth of field where appropriate. '
     'Absolutely no CGI, 3D render, doll-like or airbrushed look.'
 )
 OPENAI_GENERAL_AUDIENCE_BLOCK = (
@@ -1942,10 +1942,10 @@ NEGATIVE_BLOCK = (
 # Written without the words the rewriter below replaces, so it survives its own
 # pass, and registered as a last-trimmed tier in private_photo_service._SPICY_TIERS.
 NO_PHONE_LOCK = (
-    'NO HANDHELD CAMERA: a third-person photo of her. The camera stands on a small tripod about two metres in '
-    'front of her at chest height and shoots her at eye level from that distance. '
-    'No device appears in her hands, anywhere in the picture or in a mirror. She has exactly two arms, both '
-    'attached to her own shoulders and fully inside the picture, and both hands are free to pose.'
+    # V3.116.41 (owner: «убери из промта фотоаппарат»): the viewpoint only — no tripod, no device named
+    'VIEWPOINT: a third-person photo of her, seen from about two metres in front of her at chest height, at her '
+    'eye level. Both her hands are empty and free to pose. She has exactly two arms, both attached to her own '
+    'shoulders and fully inside the picture.'
 )
 # V3.116.33 (владелец: «убрать 3 руку имитации селфи»): even with that lock the engine still drew a high-angle
 # selfie — an arm out to the lens on top of two hands on her chest. The cue was the wording around it: «photo of
@@ -1963,16 +1963,15 @@ _NO_PHONE_PHRASES = (
     (r'\bphoto of herself\b', 'photo of her'),
     (r'\bslightly high[- ]angle\b', 'eye-level angle'),
     (r'\bshot from above at a slight angle\b', 'shot from the side at bed height'),
-    (r'\bclose-up selfie from above\b', 'close-up from a tripod at eye level'),
+    (r'\bclose-up selfie from above\b', 'close-up at eye level'),
     (r'\bsmartphone[- ]style\b', 'candid'),
     (r'\bsmartphone[- ]photo\b', 'photo'),
     (r'\bsmartphone framing\b', 'third-person framing'),
     (r'\bsmartphone\b', 'camera'),
-    (r'\ba (?:propped camera|camera propped)\b', 'a camera on a small tripod'),
-    (r'first[- ]person phone selfie', 'photo from a camera propped nearby'),
-    (r'phone POV selfie angle', 'camera propped at eye level'),
-    (r'front[- ]camera selfie at arm[’\']s length', 'photo from a camera propped at eye level'),
-    (r'selfie at arm[’\']s length', 'photo from a camera propped at eye level'),
+    (r'first[- ]person phone selfie', 'photo seen from a short distance'),
+    (r'phone POV selfie angle', 'eye-level view from a short distance'),
+    (r'front[- ]camera selfie at arm[’\']s length', 'eye-level photo from a short distance'),
+    (r'selfie at arm[’\']s length', 'eye-level photo from a short distance'),
     (r'phone held at arm[’\']s length in one hand', 'both hands free'),
     (r'both hands holding a phone or a cup', 'both hands holding a cup'),
     (r'(?:one hand|her other hand|a hand) holds (?:the|her) phone(?: low at [^.]{1,30}height)?(?: at (?:eye level|arm[’\']s length))?',
@@ -1984,8 +1983,8 @@ _NO_PHONE_PHRASES = (
     (r'phone in (?:one|her) hand', 'both hands free'),
     (r'phone in hand', 'both hands free'),
     (r'\(if she is holding a phone, it is the other hand[^)]*\)', ''),
-    (r'front[- ]camera selfie', 'photo from a propped camera'),
-    (r'\bhandheld\b', 'propped'),
+    (r'front[- ]camera selfie', 'photo from a short distance'),
+    (r'\bhandheld\b', 'candid'),
     (r'\bselfies\b', 'photos'),
     (r'\bselfie\b', 'photo'),
     # leftovers of the rewrites above: no adjective of a device may survive.
@@ -2050,14 +2049,13 @@ def no_phone_frame(prompt: str) -> str:
 
 AMATEUR_HOT_FRAME_LOCK = (
     'AMATEUR HOT FRAME: this is a real candid photo of her, not a photoshoot. '
-    'The camera stands on a small tripod about two metres away at chest height, so it sits outside '
-    'the frame, she is seen from that distance and both her hands are free. The framing is slightly off, '
+    'She is seen from about two metres away at chest height, and both her hands are free. The framing is slightly off, '
     'one corner of the place cut off. V3.167.26: the background is exactly the place the SCENE or Location line '
     'names and nothing else — real, tidy and clean, with depth and '
     'ordinary small details; a bed appears only when that line itself names her bed. '
     'Natural light of that place, real skin with pores and soft shadows, nothing retouched. '
     'Never: a professional photoshoot, studio lighting, a posed editorial frame, an artificial or symmetrical '
-    'portrait, high-fashion styling, a photographer\u2019s camera or a clean seamless backdrop. '
+    'portrait, high-fashion styling or a clean seamless backdrop. '
     'Her face stays fully visible and recognizable from the references.'
 )
 
@@ -2077,11 +2075,11 @@ STARTER_FRAME_LOCK = (
 )
 STARTER_AMATEUR_LOCK = (
     'AMATEUR HOT FRAME: this is a real candid photo of her, not a photoshoot. Amateur '
-    'framing from a camera on a small tripod about two metres away, both her hands free, slightly off center, one corner of the room '
+    'framing seen from about two metres away, both her hands free, slightly off center, one corner of the room '
     'cut off, intimate low warm light from a lamp or a '
     'window, real skin with pores and soft shadows, nothing retouched. The room behind her is exactly the '
     'place the scene line names and nothing more. Never: a professional photoshoot, studio lighting, a posed '
-    'editorial frame, an artificial or symmetrical portrait, high-fashion styling, a photographer\u2019s camera '
+    'editorial frame, an artificial or symmetrical portrait, high-fashion styling '
     'or a clean seamless backdrop. Her face stays fully visible and recognizable from the references.'
 )
 # Офис и машина из её сценариев не могут остаться публичными местами — на этом
@@ -3001,7 +2999,7 @@ def parse_photo_request(text: str) -> Optional[PhotoRequest]:
         elif any(x in low for x in ('сбоку', 'профиль', 'side view')):
             angle = 'side three-quarter view'
         elif any(x in low for x in ('сверху', 'верхний ракурс', 'high angle')):
-            angle = 'high angle from a camera on a tall stand a few metres away, both her arms on her own body'
+            angle = 'high angle looking down at her from a few metres away, both her arms on her own body'
         elif 'полный рост' in low or 'full body' in low:
             angle = 'full-body framing'
 
