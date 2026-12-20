@@ -123,3 +123,22 @@ more defined». The result was heavy filler-style lips and thick lashes.
 ## Tests (part 3)
 - NEW `tests/test_v311642_pov_with_him.py` (8 tests).
 - `test_v3762_fantasy_director`: now 7 few-shot pairs.
+
+# Part 4 — lashes and red cheeks (owner: «ресницы надо сделать красивыми, что сделанные, а макияж — щёки красные»)
+- The «clown» part was red cheeks. Blush and «flushed cheeks» came from these sources:
+  - the makeup pools: «peachy blush», «light blush», «flushed cheeks», «warmed cheekbones»;
+  - 10 heroines' favourite makeup «pink lips, light blush»;
+  - the salon effect: «a light sweep of blush»;
+  - every face/expression line: aroused, shy, offended, POV, act frames, strip game, scene photo, private «Заведённое».
+  All of them are now «dewy glowing skin» / «an even matte complexion», with no cheek colour.
+- Lashes, on every photo: `MAKEUP_REAL` now asks for «beautiful long, fluffy, neatly separated lash extensions; an even,
+  matte, natural complexion».
+  - Salon effect: «beautiful salon-done eyelash extensions: long, full and fluffy, neatly separated, curled up …,
+    clearly visible».
+  - Favourites «pink lips, light blush» → «pink lips, long fluffy lash extensions».
+- Positive words only: in the Z-Image check, «Avoid: red cheeks, heavy blush» in the prompt text *drew* red cheeks.
+  Nothing about cheeks or blush is named anywhere now.
+- QA: /makeup42b.jpg (Z-Image, same seeds, БЫЛО/СТАЛО for salon and everyday).
+- Tests:
+  - `test_v311642_admin_worlds::test_lash_extensions_and_no_red_cheeks`;
+  - pins updated: `test_v3730` and `test_v3728`, aroused now gives «dewy glowing skin».

@@ -132,7 +132,7 @@ def test_expression_by_mood_state():
     for st in ('angry', 'offended'):
         e = mood.expression_for(st)
         assert 'glare' in e or 'pouting' in e
-    assert 'parted lips' in mood.expression_for('aroused') and 'flushed' in mood.expression_for('aroused')
+    assert 'parted lips' in mood.expression_for('aroused') and 'dewy glowing skin' in mood.expression_for('aroused')  # V3.116.42: no red cheeks
     assert 'genuine smile' in mood.expression_for('happy')
     assert 'half-smile' in mood.expression_for('calm')
 

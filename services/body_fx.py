@@ -159,11 +159,12 @@ ORDINARY = [
     # V3.116.42 (owner: «макияж … как клоун»): thick dark lashes + smoky shimmer + contour + glossy plump lips stacked
     # into stage makeup — now the salon look is fresh and visible, but soft and blended like a real salon job
     _it('salon', '', '💄', 'Салон: ресницы, макияж, губы', 200, 'salon', {'lips': 1},
-        extra_en=('long, fluffy, natural-looking eyelash extensions that frame her eyes, visible in a close shot; '
-                  'a light golden tan'),
+        # owner: «ресницы надо сделать красивыми, что сделанные» — salon-done lashes, clearly visible
+        extra_en=('beautiful salon-done eyelash extensions: long, full and fluffy, neatly separated, curled up and '
+                  'framing her eyes, clearly visible; a light golden tan'),
         extra_ru='наращённые ресницы, салонный макияж и лёгкий загар', note='7 дней',
         makeup_en=('fresh salon makeup, soft and expertly blended: groomed brows, a warm brown haze on the lids, '
-                   'lash extensions, a light sweep of blush and a sheer nude gloss on her natural lip line')),
+                   'beautiful long fluffy lash extensions, an even matte complexion and a sheer nude gloss on her natural lip line')),
     _it('clinic_lips', '', '💋', 'Клиника: губы', 800, 'perm', {'lips': 3}, note='её решение · навсегда, можно вернуть'),
     # V3.116.30 (owner: «Клиника грудь»)
     _it('clinic_bust', '', '🩺', 'Клиника: грудь', 1200, 'perm', {'bust': 3}, note='её решение · навсегда, можно вернуть'),

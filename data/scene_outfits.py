@@ -110,7 +110,7 @@ _ROWS = (
     ('cafe_morning', 'outdoor_walk', '☕ В кофейне', False, False, 'Кардиган и юбка',
      'warm sand-beige fitted ribbed cardigan lightly buttoned, smooth champagne bias-cut satin midi skirt',
      'the sand-beige cardigan unbuttoned low over a delicate ivory lace bralette, short champagne satin skirt, soft '
-     'morning blush',
+     'morning glow',
      'cozy European corner cafe marble table with ceramic coffee cup, sunlit glass window framing soft street bokeh'),
     ('private_bedroom', 'spicy_intimate', '🔥 Спальня / Ночь', False, False, 'Пояс, кружево и чулки',
      'black satin balconette bra, matching lace garter belt and sheer black lace-top thigh-high stockings',

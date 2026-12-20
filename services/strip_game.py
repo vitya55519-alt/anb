@@ -148,7 +148,7 @@ CAMERA = ('seen through his eyes from his seat across the table: seated eye leve
 REAR_CAMERA = ('seen through his eyes from his seat: her back and bare butt toward the camera at hip height, her face '
                'turned back over her shoulder, sharp and lit')
 FACE = {0: 'a playful confident smile, eyes on the camera, daring him to win the next round',
-        1: 'a playful, slightly shy smile and a light blush, eyes on the camera',
+        1: 'a playful, slightly shy smile, lashes lowered, eyes on the camera',
         2: 'a bold sultry smile, lips softly parted, eyes on the camera'}
 # V3.75.5: appended to the round prompt when the chat is a duo — both girls play, same stage of the game.
 DUO_NOTE = ('\nTWO PLAYERS: both women sit opposite him side by side and play together, both adults, both willing '

@@ -25,11 +25,11 @@ DRESSED = ('wearing her current outfit or delicate lace lingerie, no full nudity
            'flushed warm skin, natural body proportions')
 MOOD_FACE = {
     'aroused': 'sultry half-lidded bedroom eyes, slightly parted lips, breathy aroused expression, '
-               'warm blush on cheeks and chest',
+               'a warm glow on her chest',
     'happy': 'playful affectionate smile, biting lower lip, sparkling eyes looking up at camera',
-    'offended': 'reluctant pouty lips, furrowed eyebrows, annoyed glare up at camera, flushed cheeks, '
+    'offended': 'reluctant pouty lips, furrowed eyebrows, annoyed glare up at camera, '
                 'arms relaxed, the body not covered by hands',
-    'angry': 'reluctant pouty lips, furrowed eyebrows, annoyed glare up at camera, flushed cheeks, '
+    'angry': 'reluctant pouty lips, furrowed eyebrows, annoyed glare up at camera, '
              'arms relaxed, the body not covered by hands',
     'calm': 'soft warm gaze up at the camera, relaxed lips, a faint inviting smile',
 }
@@ -51,7 +51,7 @@ _WITH_HIM = re.compile(r'(?i)\b(?:with (?:him|her (?:boyfriend|husband|man))|cou
 # V3.116.42: an act frame with him — sentences that keep her «completely alone» would fight the pose
 _ALONE = re.compile(r'(?i)[^.\n]*\b(?:completely alone|alone in the (?:frame|room)|nobody else|nobody but her|'
                     r'no other (?:person|people)|solo female)\b[^.\n]*\.?')
-ACT_FACE = 'flushed cheeks, heavy-lidded eyes full of desire, a warm blush on her chest'
+ACT_FACE = 'dewy glowing skin, heavy-lidded eyes full of desire under long lashes, a warm glow on her chest'
 ACT_PLACE = 'a bedroom with a wide bed and rumpled white sheets, soft warm evening light'
 HER_ARMS = ('HER ARMS: exactly two arms and two hands, both attached to her shoulders and placed only where the pose '
             'says; NOT a selfie — the viewer\'s own eyes are the camera.\n'
@@ -108,7 +108,7 @@ def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = ''
         # V3.116.35 (owner: «эмоция с губами одна и та же»): a fresh face of her mood on every POV frame
         try:
             from services import mood_visual as _mvf
-            face = f'{_mvf.face(mood)}, looking up into the camera, a warm blush on her cheeks'
+            face = f'{_mvf.face(mood)}, looking up into the camera through long lashes'
         except Exception:
             pass
     scene = scene or {}

@@ -133,7 +133,7 @@ _x2._add('goblins', 'gb', into=_ME, world={
     ('🗡', 'Кожаный доспех разведчицы', 'Scout leather armour', 400, 'a tight black leather scout armour with a deep laced neckline, a short leather skirt, thigh-high boots, a dagger on her thigh'),
 ], chapter_wardrobe=[
     (2, '🏟', 'Доспех для поединка', 'Duel armour', 450, 'a light silver duel cuirass with open shoulders, a short chainmail skirt, leather bracers, a sword in her hand, torchlight'),
-    (2, '🩹', 'После поединка', 'After the duel', 400, 'her breastplate unbuckled and hanging loose over a damp white linen shirt, a short battle skirt, flushed cheeks, a loose braid'),
+    (2, '🩹', 'После поединка', 'After the duel', 400, 'her breastplate unbuckled and hanging loose over a damp white linen shirt, a short battle skirt, dewy glowing skin, a loose braid'),
     (3, '🎲', 'Ставка в таверне', 'Tavern wager', 450, 'a white linen shirt unlaced low, a leather corset, a short skirt, one armoured boot still on, dice in her hand'),
     (3, '🍷', 'Наряд игрока', 'Gambler look', 400, 'a dark green velvet bodice with a deep neckline, a short black skirt, silver rings, riding boots'),
     (4, '🪶', 'Наряд для шатра', 'Tent night look', 500, 'a short sheer white silk shift with thin straps, a fur cloak over her shoulders, a bone necklace, barefoot on furs, brazier light'),

@@ -238,3 +238,22 @@ def test_makeup_is_soft_and_blended():
     fx = {'steps': {'lips': 1}, 'extra': [], 'worn_parts': set(), 'makeup': it['makeup_en']}
     t, _ = B.apply_prompt('PHOTO IDENTITY: x.\nBODY IDENTITY: y.\nMAKEUP: m.\nAvoid: z.', fx)
     assert "soft like a real woman's makeup" in t and 'clearly visible in this photo' not in t
+
+
+def test_lash_extensions_and_no_red_cheeks():
+    """Owner: «ресницы надо сделать красивыми, что сделанные, а макияж — щёки красные вот что я имел в виду»."""
+    from services import character_preferences as cp
+    from services import mood_service, mood_visual, photo_expression_service, pov_photo, scene_photo, seedream_prompt
+    from services import photo_service as ps
+    red = re.compile(r'\bblush\b(?!-)|blushing smile|flushed cheeks|rosy cheeks|warmed cheekbones|rouge', re.I)
+    pools = ps.MAKEUP_POOL + ps.MAKEUP_POOL_EXTENDED + ps.MAKEUP_LIGHT + ps.MAKEUP_LIGHT_GLAM + ps.MAKEUP_EVENING
+    assert not [m for m in pools if red.search(m)]
+    assert not [p.get('preferred_makeup') for p in cp.CHARACTER_PREFERENCES.values()
+                if red.search(str(p.get('preferred_makeup') or ''))]
+    assert 'lash extensions' in ps.MAKEUP_REAL and 'even, matte, natural complexion' in ps.MAKEUP_REAL
+    assert not re.search(r'cheek|blush', ps.MAKEUP_REAL)              # naming them in the prompt draws them
+    assert 'lash extensions' in B.item('salon')['makeup_en'] and not red.search(B.item('salon')['makeup_en'])
+    for src in (mood_service, mood_visual, photo_expression_service, pov_photo, scene_photo):
+        assert not red.search(Path(src.__file__).read_text(encoding='utf-8')), src.__name__
+    assert not re.search(r'cheek|blush|clown', seedream_prompt.UNIFIED_NEGATIVE)
+    assert 'salon-done eyelash extensions' in B.item('salon')['extra_en']

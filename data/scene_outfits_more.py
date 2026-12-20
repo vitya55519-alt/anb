@@ -79,7 +79,7 @@ ROWS_MORE = (
      'modern airport terminal, big windows with planes outside, soft daylight'),
     ('winter_snow', 'outdoor_walk', '❄️ Зимняя прогулка', True, False, 'Белая шуба и шапка',
      'short white faux-fur coat, cream turtleneck, light jeans, white knitted hat, snowflakes in her hair',
-     'the white faux-fur coat open over a tight cream crop turtleneck, light skinny jeans, rosy cheeks',
+     'the white faux-fur coat open over a tight cream crop turtleneck, light skinny jeans, a bright frosty smile',
      'snowy city park in winter, white trees, falling snow and soft lantern light'),
     ('autumn_park', 'outdoor_walk', '🍂 Осенний парк', True, False, 'Тренч и свитер',
      'beige trench coat over a burgundy knit sweater, black skirt, knee-high boots',

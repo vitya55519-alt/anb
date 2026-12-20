@@ -20,7 +20,7 @@ MOOD_VISUAL_MODIFIERS = {
         'undress_pose_and_emotion': (
             'extremely seductive and uninhibited exposed pose, arching back or leaning provocatively toward camera, '
             'subtle warm flush on cheeks and chest, eager passionate body language'),
-        'emotion_only': 'sultry aroused facial expression, subtle warm blush, relaxed seductive body tension',
+        'emotion_only': 'sultry aroused facial expression, dewy glowing skin, relaxed seductive body tension',
     },
     'happy': {
         'full_pose_and_emotion': (
@@ -41,7 +41,7 @@ MOOD_VISUAL_MODIFIERS = {
             'natural upright posture with clear neck and jawline, cold distant offended expression'),
         'undress_pose_and_emotion': (
             'natural upright posture with clear neck and jawline, completely nude, bare breasts, arms relaxed at '
-            'sides without covering body, unamused offended expression, subtle blush of annoyance'),
+            'sides without covering body, unamused offended expression, a sulky pout'),
         'emotion_only': 'offended expression, closed-off guarded body language',
     },
     'angry': {
@@ -61,7 +61,7 @@ FACES = {
         'half-lidded bedroom eyes and slightly parted glossy lips',
         'biting her lower lip, a hungry gaze straight into the camera',
         'a slow knowing smirk with heavy-lidded eyes',
-        'her mouth softly open as if catching her breath, flushed cheeks, eyes locked on the camera',
+        'her mouth softly open as if catching her breath, dewy glowing skin, eyes locked on the camera',
         'the tip of her tongue touching her upper lip, a teasing look',
         'a sultry closed-lip smile, eyes narrowed with desire',
         'a confident seductive smile showing her teeth, a smouldering stare',
@@ -74,7 +74,7 @@ FACES = {
         'a sly one-sided smirk and one raised eyebrow, mischievous eyes',
         'a playful wink with a cheeky grin',
         'lips softly pursed in an air kiss toward the camera, smiling eyes',
-        'a shy smile, eyes lowered for a moment, a light blush',
+        'a shy smile, eyes lowered for a moment, lashes fluttering',
         'the tip of her tongue peeking between her teeth in a playful grin',
     ),
     'neutral': (

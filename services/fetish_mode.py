@@ -96,7 +96,7 @@ PHOTO_THEMES: dict[str, str] = {
     'dom_her': "a black latex harness over a lace bra set and high heels, one heel planted on the mattress, "
                "she looks down the lens with her chin up, in charge",
     'sub_her': "she kneels on the rug, back straight, head tilted up past the camera, hands open on her thighs, "
-               "plain nude-tone bra and panties, blushing and obedient",
+               "plain nude-tone bra and panties, shy and obedient",
     'bondage': "her wrists loosely bound above her head with a wide silk ribbon, a soft blindfold over her eyes, "
                "wearing only black panties, calm and trusting",
     'spank': "she bends over the edge of the bed, a pleated skirt lifted a hand's width, her flushed bare skin "

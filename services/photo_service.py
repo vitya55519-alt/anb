@@ -569,14 +569,14 @@ TENDER_POSE_POOL = [
     f'wearing an oversized boyfriend shirt, sleeves over her hands, shy happy smile — {_HANDS_FACE}',
     f'hugging a pillow on a sunlit morning bed, sleepy tender look into the camera — {_HANDS_FACE}',
     f'chin resting on her hand, dreamy soft gaze, warm window light — {_HANDS_FACE}',
-    f'tucking a strand of hair behind her ear, blushing smile, romantic soft focus — {_HANDS_FACE}',
+    f'tucking a strand of hair behind her ear, shy smile, romantic soft focus — {_HANDS_FACE}',
     f'holding a bouquet of flowers close to her face, gentle laugh — {_HANDS_FACE}',
     f'wrapped in a cozy knit cardigan by the window with fairy lights behind her, calm loving smile — {_HANDS_FACE}',
 ]
 
 MAKEUP_POOL = [
     'fresh everyday makeup with soft nude lips',
-    'natural glow makeup with peachy blush',
+    'natural glow makeup with long fluffy lash extensions',
     'soft evening makeup with subtle smokey eyes',
     'romantic makeup with rosy lips and light shimmer',
     'clean minimal makeup with groomed brows',
@@ -1353,9 +1353,9 @@ MAKEUP_POOL_EXTENDED = [
     'a soft red lip and a thin winged liner',
     'natural makeup, glossy lips',
     'soft smokey eyes blended to a haze',
-    'pink lips, light blush',
+    'pink lips, long fluffy lash extensions',
     'no makeup, natural',
-    'a little shimmer on the lids, softly lengthened lashes',
+    'a little shimmer on the lids, long fluffy lash extensions',
     'a soft matte rose lip on her natural lip line',
     'light makeup with an emphasis on her eyes',
     'nude makeup, natural tones',
@@ -1372,7 +1372,7 @@ MAKEUP_LIGHT = [
     'light waterproof makeup: groomed brows, a coat of mascara and a sheer tinted lip balm',
     'fresh dewy skin, softly defined lashes and a tinted rosy lip gloss',
     'sun-kissed bronzer, waterproof mascara and a glossy nude lip',
-    'barely-there makeup with groomed brows, flushed cheeks and clear lip gloss',
+    'barely-there makeup with groomed brows, lash extensions and clear lip gloss',
 ]
 MAKEUP_LIGHT_GLAM = [
     'long-wear glam: defined brows, waterproof winged liner, lifted lashes and a glossy nude lip',
@@ -1381,15 +1381,18 @@ MAKEUP_LIGHT_GLAM = [
 ]
 MAKEUP_EVENING = [
     'evening makeup with a thin winged liner and a classic soft red lip',
-    'soft brown smoky eyes blended to a haze, lengthened lashes and a glossy nude lip',
+    'soft brown smoky eyes blended to a haze, long lash extensions and a glossy nude lip',
     'a wash of champagne shimmer on the lids, defined lashes and a soft berry lip',
     'a sleek winged liner and a muted rose-red lip',
-    'bronze smoky eyes with a touch of gold, softly warmed cheekbones and a nude lip',
-    'soft glam: rosy shimmer on the lids, fluttery lashes and a sheer plum gloss',
+    'bronze smoky eyes with a touch of gold, softly sculpted cheekbones and a nude lip',
+    'soft glam: champagne shimmer on the lids, fluttery lash extensions and a sheer plum gloss',
     'soft plum smoky eyes, defined lashes and a muted wine lip',
 ]
-# V3.116.42: how makeup sits on her face in every photo — one soft accent on a blended, true-to-life base
-MAKEUP_REAL = 'Soft, blended, true-to-life makeup: her skin texture shows, her lips keep their natural line.'
+# V3.116.42: how makeup sits on her face in every photo — one soft accent on a blended, true-to-life base.
+# Owner: «ресницы надо сделать красивыми, что сделанные, а макияж — щёки красные»: salon lash extensions always,
+# the red blush patches were the clown part. Positive words only: «Avoid: red cheeks» in the prompt text drew them
+MAKEUP_REAL = ('Soft, blended, true-to-life makeup with beautiful long, fluffy, neatly separated lash extensions; '
+               'an even, matte, natural complexion; her skin texture shows, her lips keep their natural line.')
 _MAKEUP_BARE = re.compile(r'\b(no makeup|nude makeup|barely-there|minimal)\b', re.I)
 _MAKEUP_GLAM_ID = re.compile(r'\b(glam\w*|smok(?:y|ey)|winged|full makeup|eyeshadow|liner)\b', re.I)
 _MAKEUP_WORD = re.compile(r'\b(?:makeup|make-up|eyeshadow|eye shadow|eyeliner|liner|lipstick|mascara|false lashes)\b',

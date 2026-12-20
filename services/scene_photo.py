@@ -29,7 +29,7 @@ POSE_KNEEL = ('first-person POV looking down at her kneeling on her knees, looki
 POSE_TOP = ('first-person POV looking up at her straddling and leaning forward over camera, arched back, hair falling '
             'over bare shoulders, intense passionate gaze')
 POSE_BEHIND = ('first-person POV from behind, kneeling on all fours looking back over her shoulder at camera with '
-               'parted lips and flushed cheeks, arched lower back')
+               'parted lips and dewy glowing skin, arched lower back')
 POSE_LYING = ('first-person POV looking down at her lying back on bed, head tilted back on pillow, flushed chest, '
               'half-lidded eyes looking up at viewer')
 # order matters: all fours / behind is checked first because «на четвереньках» often comes with «колени»

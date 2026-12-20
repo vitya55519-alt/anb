@@ -102,7 +102,7 @@ ALBUM_SAY = {'ru': 'вот он — наш альбом. шесть момент
 ALBUM_PROMPT = (
     'her bedroom late at night, one small warm lamp on the nightstand, sheer silk '
     'slip dress, hair down and a little tangled, first-person phone selfie taken in '
-    'the wardrobe mirror, flushed cheeks, soft proud smile, six small printed photos '
+    'the wardrobe mirror, soft proud smile, six small printed photos '
     'of their story taped on the mirror around her')
 
 

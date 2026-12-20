@@ -87,7 +87,7 @@ MORNING_SITUATIONS = (
 DAY_SITUATIONS = (
     Situation(key='bus', place='в душной маршрутке в пробке',
               seed='стою в пробке в битком набитой маршрутке, расстегнула верхнюю пуговицу, кто-то прижался сзади',
-              image='crowded city bus in a traffic jam, daytime, candid photo of her, blouse with the top button undone, hand on the metal rail, flushed cheeks, strangers blurred in the background'),
+              image='crowded city bus in a traffic jam, daytime, candid photo of her, blouse with the top button undone, hand on the metal rail, a shy smile, strangers blurred in the background'),
     Situation(key='office', place='в женском туалете офиса',
               seed='сбежала с планёрки в женский туалет, закрылась в крайней кабинке, сижу на корточках',
               image="office women's restroom, closed stall, candid photo of her, sitting low, pencil skirt pulled tight, blouse untucked, heels off, nervous glance at the door"),
