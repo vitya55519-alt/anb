@@ -144,6 +144,7 @@ GEMINI_TTS_VOICES = {
     'olesya_01': 'Autonoe',
     'zhanna_01': 'Sulafat',
     'stasya_01': 'Pulcherrima',
+    'mirra_01': 'Sulafat',
 }
 GEMINI_FEMALE_VOICES = (
     'Leda', 'Kore', 'Aoede', 'Achernar', 'Autonoe',
@@ -224,6 +225,7 @@ GEMINI_TTS_MANNER = {
     'olesya_01': 'bright, warm and bubbly, frequent soft laughter, sincere and close, ',
     'zhanna_01': 'low, warm and sultry, slow confident mature pace, a knowing smile in the voice, ',
     'stasya_01': 'bright, bold and playful young voice, quick confident pace, a cheeky laugh in it, ',
+    'mirra_01': 'warm, low and velvety, unhurried, with a soft smile in the voice, ',
 }
 _DEFAULT_GEMINI_TTS_VOICE = GEMINI_TTS_VOICES['anna_01']
 
@@ -232,6 +234,7 @@ _DEFAULT_GEMINI_TTS_VOICE = GEMINI_TTS_VOICES['anna_01']
 GROK_ARA_CHARACTERS = frozenset({
     'maria_01', 'darina_01', 'erika_01', 'kristina_01', 'rex_01', 'veronika_01', 'violetta_01', 'nika_01', 'margo_01', 'rin_01', 'milana_01',
     'zhanna_01',  # V3.116.20
+    'mirra_01',  # V3.116.45: warm, low and velvety
 })
 
 
