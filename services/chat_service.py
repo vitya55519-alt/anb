@@ -1743,6 +1743,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         messages.append({'role': 'system', 'content': long_form.LONG_FORM_BLOCK})
         token_budget = max(token_budget, long_form.LONG_FORM_TOKENS)
     # V3.75.0: «🌍 Мой мир» — the story world rule rides every turn; its memory is refreshed in the background.
+    _world = None
     try:
         from services import my_world
         _world = my_world.get_world(user_id, character_id)
@@ -2331,6 +2332,13 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         webapp_service.mark_chat_read(user_id, character_id)
     except Exception:
         pass
+    # V3.116.44: «Mode: Life» — she went to the shower / fell asleep → her phone is free for a few minutes (NTR)
+    if _world and _world.get('world_id') == 'life':
+        try:
+            from services import mode_life as _ml
+            _ml.after_turn(user_id, character_id, answer if isinstance(answer, str) else '')
+        except Exception:
+            _logger.debug('mode life after turn failed user=%s', user_id, exc_info=True)
     return answer
 
 

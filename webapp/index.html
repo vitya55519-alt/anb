@@ -1791,6 +1791,102 @@
   .ps-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
   .ps-top .featitem { margin: 0; justify-content: center; font-weight: 700; font-size: 14px; padding: 12px 8px;
     background: linear-gradient(135deg, rgba(201,164,92,.28), rgba(168,130,62,.22)); }
+  /* V3.116.44: 💍 «Mode: Life» — the meters bar under the world bar and «📱 Её телефон» (a light phone inside the noir app) */
+  .lifebar { padding: 6px 10px 7px; border-bottom: 1px solid rgba(234,215,168,.16); background: linear-gradient(180deg, #15120e, #0f0d0b); }
+  .lf-row { display: flex; align-items: center; gap: 6px; }
+  .lf-meters { display: flex; gap: 5px; flex: 1; min-width: 0; }
+  .lf-mt { flex: 1; min-width: 0; background: var(--card); border: 1px solid rgba(234,215,168,.16); border-radius: 10px; padding: 3px 6px; font-size: 11px; color: #ddd3c2; white-space: nowrap; overflow: hidden; }
+  .lf-mt i { display: block; height: 4px; border-radius: 3px; background: #2a2621; margin-top: 3px; overflow: hidden; }
+  .lf-mt i b { display: block; height: 100%; background: var(--acg); transition: width .4s; }
+  .lf-mt.r i b { background: linear-gradient(90deg, #e5484d, #a8323a); }
+  .lf-mt.f i b { background: linear-gradient(90deg, #f09a4a, #c9603a); }
+  .lf-pill { display: flex; flex: none; border: 1px solid rgba(201,164,92,.5); border-radius: 999px; overflow: hidden; }
+  .lf-pill button { border: 0; background: none; color: var(--muted); font: 800 11px system-ui, sans-serif; padding: 4px 9px; cursor: pointer; }
+  .lf-pill button.on { background: var(--acg); color: var(--on); }
+  .lf-acts { display: flex; gap: 5px; overflow-x: auto; margin-top: 6px; scrollbar-width: none; }
+  .lf-acts::-webkit-scrollbar { display: none; }
+  .lf-acts button { flex: none; background: var(--card2, #201d1a); border: 1px solid rgba(201,164,92,.5); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+  .lf-acts button.hot { background: var(--acg); color: var(--on); font-weight: 800; border-color: var(--gold-hi, #ead7a8); }
+  .lf-note { margin: 6px 10px; font-size: 12.5px; color: var(--muted); text-align: center; padding: 8px 10px; border: 1px dashed rgba(234,215,168,.3); border-radius: 12px; }
+  .lf-note b { color: var(--gold-hi, #ead7a8); }
+  .lf-note button { display: block; width: 100%; margin-top: 8px; border: 1px solid var(--gold-hi, #ead7a8); background: var(--acg); color: var(--on); font-weight: 800; border-radius: 14px; padding: 10px; font-size: 14px; cursor: pointer; }
+  .lfph { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.78); display: flex; justify-content: center; align-items: stretch; }
+  .lfp { position: relative; width: 100%; max-width: 430px; display: flex; flex-direction: column; background: #f4f1ec; color: #1c1b19; overflow: hidden; }
+  .lfp-bar { display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: #1a1714; color: var(--gold-hi, #ead7a8); font-size: 13px; font-weight: 700; }
+  .lfp-bar .bk { border: 1px solid rgba(201,164,92,.5); background: rgba(255,255,255,.06); color: var(--gold-hi, #ead7a8); border-radius: 9px; padding: 3px 9px; cursor: pointer; font-size: 14px; }
+  .lfp-bar .ti { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lfp-bar .x { border: 1px solid var(--gold-hi, #ead7a8); background: var(--acg); color: var(--on); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .lfp-timer { height: 4px; background: #2a2621; }
+  .lfp-timer b { display: block; height: 100%; background: linear-gradient(90deg, #e5484d, #f09a4a); transition: width 1s linear; }
+  .lfp-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+  .lfp-lock { flex: 1; position: relative; background: #000 center/cover no-repeat; color: #fff; display: flex; flex-direction: column; align-items: center; padding-bottom: 18px; }
+  .lfp-lock:before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,.2) 35%, rgba(0,0,0,.85)); }
+  .lfp-lock > * { position: relative; }
+  .lfp-clock { font-size: 60px; font-weight: 300; margin-top: 22px; letter-spacing: 1px; }
+  .lfp-date { font-size: 14px; opacity: .9; }
+  .lfp-notif { width: calc(100% - 36px); max-width: 330px; margin-top: 10px; background: rgba(30,28,26,.74); backdrop-filter: blur(8px); border-radius: 16px; padding: 9px 11px; font-size: 12.5px; }
+  .lfp-notif small { float: right; opacity: .7; }
+  .lfp-notif .blur { filter: blur(3.5px); }
+  .lfp-dots { display: flex; gap: 12px; margin: 16px 0 10px; }
+  .lfp-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #fff; }
+  .lfp-dots i.f { background: #fff; }
+  .lfp-dots.bad { animation: lfshake .35s; }
+  @keyframes lfshake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .lfp-pad { display: grid; grid-template-columns: repeat(3, 62px); gap: 10px 18px; }
+  .lfp-pad button { width: 62px; height: 62px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 24px; cursor: pointer; }
+  .lfp-pad button.e { background: none; font-size: 18px; }
+  .lfp-lbtn { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+  .lfp-lbtn button { border: 1px solid var(--gold-hi, #ead7a8); background: rgba(201,164,92,.92); color: var(--on); font-weight: 800; border-radius: 999px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; }
+  .lfp-lbtn button.g { background: rgba(255,255,255,.15); color: #fff; font-weight: 600; border-color: rgba(201,164,92,.5); }
+  .lfp-hint { margin-top: 9px; font-size: 12.5px; color: var(--gold-hi, #ead7a8); text-align: center; padding: 0 16px; }
+  .lfp-susp { margin-top: 6px; font-size: 11.5px; opacity: .9; }
+  .lfp-say { margin: 8px 16px 0; background: rgba(23,21,19,.92); border: 1px solid rgba(234,215,168,.3); border-radius: 12px; padding: 8px 11px; font-size: 13px; color: #f3ede2; }
+  .lfp-tabs { display: flex; border-bottom: 1px solid #ddd6ca; background: #fff; }
+  .lfp-tabs button { flex: 1; border: 0; background: none; padding: 10px 0; font-size: 13px; color: #7b7366; cursor: pointer; }
+  .lfp-tabs button.on { color: #1c1b19; font-weight: 800; border-bottom: 2.5px solid #a8823e; }
+  .lfp-row { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #eee8de; background: #fff; cursor: pointer; }
+  .lfp-row .av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; flex: none; color: #fff; font-weight: 800; }
+  .lfp-row .t { flex: 1; min-width: 0; }
+  .lfp-row .t b { display: block; font-size: 14px; }
+  .lfp-row .t small { display: block; color: #7b7366; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lfp-row .m { text-align: right; font-size: 11px; color: #9a9182; }
+  .lfp-row .m i { display: inline-block; min-width: 19px; padding: 1px 5px; border-radius: 10px; background: #a8823e; color: #fff; font-style: normal; font-weight: 800; margin-top: 3px; text-align: center; }
+  .lfp-row.sus { background: #fbf4e6; }
+  .lfp-chat { flex: 1; background: #e9e3d8; padding: 10px 9px; display: flex; flex-direction: column; gap: 7px; }
+  .lfp-hb { max-width: 80%; padding: 7px 10px; border-radius: 14px; font-size: 13.5px; background: #fff; }
+  .lfp-hb small { display: block; text-align: right; font-size: 10px; color: #9a9182; }
+  .lfp-hb.out { align-self: flex-end; background: #dcc89c; }
+  .lfp-hb.del { font-style: italic; color: #8a8273; background: transparent; border: 1px dashed #b9b0a1; }
+  .lfp-hb img { display: block; width: 150px; border-radius: 10px; margin-bottom: 3px; }
+  .lfp-tools { background: #1a1714; padding: 9px 9px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .lfp-tools button { background: #201d1a; border: 1px solid rgba(201,164,92,.5); color: #f3ede2; border-radius: 12px; padding: 9px 6px; font-size: 12.5px; cursor: pointer; }
+  .lfp-tools button.g { background: var(--acg); color: var(--on); font-weight: 800; border-color: var(--gold-hi, #ead7a8); }
+  .lfp-tools small { display: block; font-size: 10.5px; color: var(--muted); }
+  .lfp-tools button.g small { color: #3b2f14; }
+  .lfp-gal { background: #fff; padding: 8px; flex: 1; }
+  .lfp-gal h4 { margin: 6px 2px; font-size: 12.5px; color: #5d564b; }
+  .lfp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .lfp-grid div { position: relative; aspect-ratio: 2/3; background: #ccc center/cover; border-radius: 6px; overflow: hidden; }
+  .lfp-grid div.bl { background: linear-gradient(135deg, #b9ad98, #8a7d68); filter: blur(2px); }
+  .lfp-grid em { position: absolute; left: 3px; bottom: 3px; font-style: normal; font-size: 9.5px; background: rgba(26,20,7,.8); color: #ead7a8; padding: 1px 4px; border-radius: 5px; }
+  .lfp-alb { position: relative; }
+  .lfp-alb .ov { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; text-align: center; }
+  .lfp-alb .ov input { width: 120px; text-align: center; font-size: 18px; letter-spacing: 6px; border: 1px solid #a8823e; border-radius: 10px; padding: 5px; background: #fffdf8; color: #1c1b19; }
+  .lfp-alb .ov button { border: 1px solid var(--gold-hi, #ead7a8); background: var(--acg); color: var(--on); font-weight: 800; border-radius: 12px; padding: 6px 12px; cursor: pointer; }
+  .lfp-alb .ov small { background: rgba(255,253,248,.92); border-radius: 8px; padding: 3px 7px; color: #5d564b; font-size: 11px; max-width: 90%; }
+  .lfp-post { background: #fff; border-bottom: 1px solid #eee8de; padding-bottom: 8px; }
+  .lfp-post .ph { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 13px; }
+  .lfp-post .ph i { width: 30px; height: 30px; border-radius: 50%; background: #7a6a4a; color: #fff; display: grid; place-items: center; font-weight: 800; font-style: normal; }
+  .lfp-post img { width: 100%; max-height: 380px; object-fit: cover; display: block; }
+  .lfp-post .pa { padding: 6px 10px 0; font-size: 13px; }
+  .lfp-post .c { color: #7b7366; font-size: 12.5px; margin-top: 2px; }
+  .lfp-cctv { flex: 1; background: #0c0b0a; color: #ddd3c2; padding: 10px; display: flex; flex-direction: column; gap: 9px; font-family: ui-monospace, Menlo, monospace; }
+  .lfp-cctv div { border: 1px solid rgba(234,215,168,.2); border-radius: 10px; padding: 9px 10px; font-size: 12.5px; background: #12110f; }
+  .lfp-cctv b { color: #e5484d; }
+  .lfp-msg { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 2; background: rgba(23,21,19,.96); border: 1px solid rgba(234,215,168,.3); border-radius: 14px; padding: 10px 12px; font-size: 13px; color: #ddd3c2; display: none; }
+  .lfp-msg.show { display: block; }
+  .lfp-msg b { color: var(--gold-hi, #ead7a8); }
+  .lfp-empty { padding: 30px 16px; text-align: center; color: #7b7366; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -1979,6 +2075,7 @@
   <!-- V3.75.0: «🌍 Мой мир» — the active world and the way back -->
   <div class="plotbar" id="worldBar" style="display:none"><span class="pbt" id="worldBarText"></span><button id="worldBarExit" type="button"></button></div>
   <div class="chat-offer" id="worldQuick" style="display:none"></div>
+  <div class="lifebar" id="lifeBar" style="display:none"><div class="lf-row"><div class="lf-meters" id="lifeMeters"></div><div class="lf-pill" id="lifePill"><button type="button" data-lm="ntr">NTR</button><button type="button" data-lm="nts">NTS</button></div></div><div class="lf-acts" id="lifeActs"></div></div>
   <!-- V3.166.10: «Анна написала» — пуш внутри приложения, тап уводит в её чат -->
   <div class="arrivedbar" id="arrivedBar" style="display:none"></div>
   <div class="chat-msgs" id="chatMsgs"></div>
@@ -2056,6 +2153,7 @@
   <div class="cap-h" id="invTitle"></div><div class="cap-sub" id="invSub"></div>
   <div class="captabs" id="invTabs"></div><div id="invBody"></div>
   <button class="cap-close" id="invClose" type="button">✕</button></div></div>
+<div class="lfph" id="phoneSheet" style="display:none"><div class="lfp" id="phoneBox"><div class="lfp-bar"><button type="button" class="bk" id="lfpBack">‹</button><span class="ti" id="lfpTitle"></span><button type="button" class="x" id="lfpPut"></button></div><div class="lfp-timer" id="lfpTimer"><b></b></div><div class="lfp-body" id="lfpBody"></div><div class="lfp-msg" id="lfpMsg"></div></div></div>
 <div class="capsheet" id="pultSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
   <div class="cap-h" id="pultTitle"></div><div class="cap-sub" id="pultSub"></div><div id="pultBody"></div>
   <button class="cap-close" id="pultClose" type="button">✕</button></div></div>
@@ -6564,6 +6662,8 @@ function renderChatReply(j, chatId) {
   if (CHAT && !CHAT.custom && !CHAT.duo) refreshPlotBar(CHAT.id, true);
   // V3.116.36: «уломай меня» — he talked her into a new step: a small victory badge
   if (j.persuaded) toast('🔓 Уговорил: ' + j.persuaded);
+  // V3.116.44: «Mode: Life» — after her reply the meters move; the shower / sleep moment brings «📱 Взять её телефон»
+  if (WORLD && WORLD.id === 'life') setTimeout(() => lifeRefresh(chatId), 1800);
   return afterDraft(j.draft, () => insertChatReply(j, chatId), chatId);
 }
 
@@ -11613,7 +11713,7 @@ function applyWorldBar(w) {
   WORLD = w || { id: 'default' };
   const bar = document.getElementById('worldBar'), q = document.getElementById('worldQuick');
   if (!bar) return;
-  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; return; }
+  if (!w || w.id === 'default') { bar.style.display = 'none'; q.style.display = 'none'; q.innerHTML = ''; lifeApply(null); return; }
   const ch = w.chapter;
   // V3.116.25 «Пульт мира» (variant A): one line «Мир · Гл. 3 · 📍 место  [Мир ▾]»; a tap opens the pult
   worldBarLine(w);
@@ -11662,6 +11762,7 @@ function applyWorldBar(w) {
     sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : 'Let us go: ') + b.label);
   });
   document.getElementById('worldBarExit').onclick = (e) => { if (e) e.stopPropagation(); openPult(); };
+  lifeApply(w);   // V3.116.44: 💍 Mode: Life — the meters bar and her phone
   WORLD_EXIT = async () => {
     if (!CHAT) return;
     document.getElementById('pultSheet').style.display = 'none';
@@ -11680,6 +11781,326 @@ async function refreshWorldBar(cid) {
   if (!CHAT || CHAT.id !== cid) return;
   applyWorldBar(j ? Object.assign({}, j.world, { wardrobe: j.wardrobe || [], scenes: j.scenes || [], gifts: j.gifts || [] }) : null);
   invBadge(cid);
+}
+// ── V3.116.44: 💍 «Mode: Life» — NTR | NTS, the ❤️ 😈 🔥 meters and «📱 Её телефон» ──
+const LF = LANG === 'ru' ? {
+  love: '❤️ Любовь', tempt: '😈 Соблазн', lust: '🔥 Похоть', phone: '📱 Её телефон', cam: '📹 Камера офиса', cinema: '🎬 Кино',
+  date: '🕯 Свидание', massage: '💆 Массаж', photo: '📸 Фото', put: 'Положить на место', of: 'Телефон', chats: '💬 Чаты',
+  gal: '🖼 Галерея', looper: '🌀 Looper', ask_pin: '🔑 Попросить пароль', hint: '💡 Подсказка', susp: 'Подозрение',
+  out_in: 'она выйдет через', wakes: 'она может проснуться через', busy: 'Телефон у неё в руках. Дождись, пока она уйдёт в душ или уснёт 🚿😴',
+  locked: 'Она сменила пароль — телефон закрыт. Откроется через ', h: 'ч', min: 'мин',
+  note_shower: '🚿 Она в душе ~8 минут. Её телефон лежит на тумбочке <b>экраном вниз</b> и только что завибрировал.',
+  note_sleep: '😴 Она уснула. Её телефон заряжается на тумбочке с её стороны и только что засветился.', take: '📱 Взять её телефон',
+  save: '📸 Сохранить фото', remember: '📋 Запомнить', ask: '💬 Спросить её', ask_cost: '❤️ −1 · подозрение +1', back_put: '📵 Положить на место',
+  allow: '✅ Разрешаю', allow_ds: '😈 +1', not_now: '✋ Не сейчас', not_now_ds: '❤️ +1', discuss: '💬 Обсудить с ней',
+  recent: 'Недавние', hidden: '🔒 Скрытое', album_need: '🔑 Пароль альбома', open: 'Открыть', no_photos: 'Фото пока нет — она ещё ничего не присылала',
+  cctv_t: '📹 Камера офиса', cctv_empty: 'Записей пока нет', caught_t: '⏳ Не успел', mode_ntr: 'NTR: всё за твоей спиной — пароль, время и подозрение',
+  mode_nts: 'NTS: она сама даст тебе телефон и спросит разрешения', loading: 'Открываю…', cant: 'Не получилось, попробуй ещё раз',
+  no_reply: 'Ответить нельзя — это её телефон', saved_n: 'сохранено',
+} : {
+  love: '❤️ Love', tempt: '😈 Temptation', lust: '🔥 Lust', phone: '📱 Her phone', cam: '📹 Office camera', cinema: '🎬 Movies',
+  date: '🕯 Date', massage: '💆 Massage', photo: '📸 Photo', put: 'Put it back', of: 'Phone', chats: '💬 Chats',
+  gal: '🖼 Gallery', looper: '🌀 Looper', ask_pin: '🔑 Ask for the code', hint: '💡 Hint', susp: 'Suspicion',
+  out_in: 'she is back in', wakes: 'she may wake up in', busy: 'Her phone is in her hands. Wait until she showers or falls asleep 🚿😴',
+  locked: 'She changed the code — the phone is closed. Opens in ', h: 'h', min: 'min',
+  note_shower: '🚿 She is in the shower for ~8 minutes. Her phone lies on the nightstand <b>face down</b> and just buzzed.',
+  note_sleep: '😴 She fell asleep. Her phone is charging on her side of the bed and just lit up.', take: '📱 Take her phone',
+  save: '📸 Save the photo', remember: '📋 Remember', ask: '💬 Ask her', ask_cost: '❤️ −1 · suspicion +1', back_put: '📵 Put it back',
+  allow: '✅ I allow it', allow_ds: '😈 +1', not_now: '✋ Not now', not_now_ds: '❤️ +1', discuss: '💬 Talk to her',
+  recent: 'Recent', hidden: '🔒 Hidden', album_need: '🔑 Album code', open: 'Open', no_photos: 'No photos yet — she has not sent any',
+  cctv_t: '📹 Office camera', cctv_empty: 'No records yet', caught_t: '⏳ Too late', mode_ntr: 'NTR: all behind your back — the code, the time and her suspicion',
+  mode_nts: 'NTS: she hands you the phone herself and asks your permission', loading: 'Opening…', cant: 'Something went wrong, try again',
+  no_reply: 'You cannot reply — it is her phone', saved_n: 'saved',
+};
+let LIFE = null, LIFE_AT = 0, LIFE_NAME = '';
+const PH = { view: 'lock', lock: null, data: null, chat: null, tab: 'chats', pin: '', say: '', hint: '', cctv: null, tick: null, busy: false };
+function lifeUrl() { return '/webapp/api/life?init_data=' + encodeURIComponent(tg.initData || '') + (CHAT ? '&character_id=' + encodeURIComponent(CHAT.id) : ''); }
+function lifeMedia(u) { return u ? u + '?init_data=' + encodeURIComponent(tg.initData || '') : ''; }
+function lifeOn() { return !!(WORLD && WORLD.id === 'life' && CHAT); }
+function lifeTake(j) {
+  if (j && j.life) { LIFE = j.life; LIFE_AT = Date.now(); }
+  if (j && j.name) LIFE_NAME = j.name;
+  lifeRenderBar();
+  return j;
+}
+async function lifeGet(cid) {
+  try { return lifeTake(await fetch(lifeUrl(), { cache: 'no-store' }).then(r => r.json())); } catch (e) { return null; }
+}
+async function lifePost(body) {
+  if (!CHAT) return null;
+  try {
+    const r = await fetch(lifeUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ character_id: CHAT.id }, body)) });
+    return lifeTake(await r.json().catch(() => null));
+  } catch (e) { return null; }
+}
+function lifeLeft() {   // seconds of the phone window left now (NTR)
+  if (!LIFE || !LIFE.window || !LIFE.window.open) return 0;
+  return Math.max(0, LIFE.window.left - Math.floor((Date.now() - LIFE_AT) / 1000));
+}
+function lifeClock(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function lifeRenderBar() {
+  const bar = document.getElementById('lifeBar');
+  if (!bar) return;
+  if (!lifeOn() || !LIFE) { bar.style.display = 'none'; return; }
+  bar.style.display = '';
+  const mt = (cls, label, v) => '<div class="lf-mt' + cls + '">' + label + ' ' + v + '<i><b style="width:' + (v * 10) + '%"></b></i></div>';
+  document.getElementById('lifeMeters').innerHTML = mt('', LF.love, LIFE.love) + mt(' r', LF.tempt, LIFE.tempt) + mt(' f', LF.lust, LIFE.lust);
+  document.querySelectorAll('#lifePill [data-lm]').forEach(b => {
+    b.classList.toggle('on', b.dataset.lm === LIFE.mode);
+    b.onclick = async () => {
+      if (b.dataset.lm === LIFE.mode) return;
+      const j = await lifePost({ action: 'mode', mode: b.dataset.lm });
+      if (j && j.ok) toast(LIFE.mode === 'nts' ? LF.mode_nts : LF.mode_ntr);
+    };
+  });
+  const acts = [['phone', LF.phone, 'hot'], ['cctv', LF.cam], ['cinema', LF.cinema], ['date', LF.date], ['massage', LF.massage], ['photo', LF.photo]];
+  const box = document.getElementById('lifeActs');
+  box.innerHTML = acts.map(a => '<button type="button" data-la="' + a[0] + '"' + (a[2] ? ' class="hot"' : '') + '>' + a[1] + '</button>').join('');
+  box.querySelectorAll('[data-la]').forEach(el => el.onclick = () => lifeAct(el.dataset.la));
+}
+async function lifeAct(id) {
+  if (!lifeOn()) return;
+  if (id === 'phone') return openPhone();
+  if (id === 'cctv') return openCctv();
+  if (id === 'photo') { requestMedia('photo', 'selfie', {}); return; }
+  const j = await lifePost({ action: 'act', act: id });
+  if (!j || !j.ok) { toast(LF.cant); return; }
+  const g = j.gain || {};
+  const parts = Object.keys(g).map(k => ({ love: '❤️', tempt: '😈', lust: '🔥' }[k] || k) + (g[k] > 0 ? ' +' : ' ') + g[k]);
+  if (parts.length) toast(parts.join('  '));
+  if (j.text) sendChat(j.text);
+}
+function lifeNote(cid) {
+  // the shower / sleep moment: a note and «📱 Взять её телефон», once per window
+  if (!LIFE || LIFE.mode !== 'ntr' || !LIFE.window || !LIFE.window.open || !sameChat(cid)) return;
+  const key = 'lifeNote:' + cid;
+  if (String(localStorage.getItem(key) || '') === String(LIFE.window.n)) return;
+  localStorage.setItem(key, String(LIFE.window.n));
+  const box = document.getElementById('chatMsgs');
+  if (!box) return;
+  box.insertAdjacentHTML('beforeend', '<div class="lf-note">' + (LIFE.window.reason === 'sleep' ? LF.note_sleep : LF.note_shower)
+    + '<button type="button" data-lftake="1">' + LF.take + '</button></div>');
+  box.querySelectorAll('[data-lftake]').forEach(el => el.onclick = () => openPhone());
+  box.scrollTop = box.scrollHeight;
+}
+async function lifeRefresh(cid) {
+  if (!lifeOn() || !sameChat(cid)) return;
+  await lifeGet(cid);
+  lifeNote(cid);
+}
+function lifeApply(w) {
+  if (!w || w.id !== 'life') { LIFE = null; lifeRenderBar(); return; }
+  if (CHAT) lifeRefresh(CHAT.id);
+}
+// ── the phone sheet ──
+function phMsg(html, ms) {
+  const el = document.getElementById('lfpMsg');
+  el.innerHTML = html;
+  el.classList.add('show');
+  clearTimeout(phMsg._t);
+  phMsg._t = setTimeout(() => el.classList.remove('show'), ms || 3200);
+}
+function phShow(on) {
+  if (on) phBind();
+  document.getElementById('phoneSheet').style.display = on ? 'flex' : 'none';
+  if (!on) { clearInterval(PH.tick); PH.tick = null; }
+}
+function phTimer() {
+  const t = document.getElementById('lfpTimer');
+  const ntr = LIFE && LIFE.mode === 'ntr';
+  t.style.display = ntr ? '' : 'none';
+  if (!ntr) return;
+  const left = lifeLeft();
+  t.querySelector('b').style.width = Math.round(100 * left / 480) + '%';
+  const s = document.getElementById('lfpSusp');
+  if (s) s.textContent = LF.susp + ': ' + '●'.repeat(LIFE.susp) + '○'.repeat(Math.max(0, LIFE.susp_max - LIFE.susp))
+    + ' · ⏳ ' + (LIFE.window.reason === 'sleep' ? LF.wakes : LF.out_in) + ' ' + lifeClock(left);
+  if (left <= 0 && document.getElementById('phoneSheet').style.display !== 'none') phCaught();
+}
+async function phCaught() {
+  clearInterval(PH.tick); PH.tick = null;
+  const j = await lifePost({ action: 'caught' });
+  const r = (j && j.result) || {};
+  if (r.caught) {
+    phMsg('<b>' + LF.caught_t + '.</b> ' + esc(r.say || ''), 3600);
+    setTimeout(() => {
+      phShow(false);
+      const box = document.getElementById('chatMsgs');
+      if (r.her && box && CHAT) { box.insertAdjacentHTML('beforeend', chatBubble('bot', r.her, null)); box.scrollTop = box.scrollHeight; }
+    }, 2600);
+  } else phShow(false);
+}
+async function openPhone() {
+  if (!lifeOn()) return;
+  if (!LIFE) await lifeGet(CHAT.id);
+  if (!LIFE) { toast(LF.cant); return; }
+  if (LIFE.mode === 'ntr' && !LIFE.phone_ok) {
+    const l = LIFE.locked_left || 0;
+    toast(l ? LF.locked + (l >= 3600 ? Math.ceil(l / 3600) + ' ' + LF.h : Math.ceil(l / 60) + ' ' + LF.min) : LF.busy);
+    return;
+  }
+  PH.say = ''; PH.pin = ''; PH.chat = null; PH.tab = 'chats'; PH.hint = LIFE.hint || '';
+  document.getElementById('lfpTitle').textContent = '📱 ' + LF.of + (LIFE_NAME ? ' · ' + LIFE_NAME : '');
+  document.getElementById('lfpPut').textContent = LF.put;
+  document.getElementById('lfpBody').innerHTML = '<div class="lfp-empty">' + LF.loading + '</div>';
+  phShow(true);
+  const j = await lifePost({ action: 'open' });
+  if (!j || !j.ok) { phShow(false); toast(LIFE && LIFE.locked_left ? LF.locked : LF.busy); return; }
+  PH.lock = j.lock;
+  if (!PH.tick) PH.tick = setInterval(phTimer, 1000);
+  phTimer();
+  if (j.lock) { PH.view = 'lock'; phRender(); } else phContent();
+}
+async function phContent() {
+  document.getElementById('lfpBody').innerHTML = '<div class="lfp-empty">' + LF.loading + '</div>';
+  const j = await lifePost({ action: 'content' });
+  if (!j || !j.ok || !j.phone) { if (j && j.error === 'locked') { PH.view = 'lock'; phRender(); } else phShow(false); return; }
+  PH.data = j.phone; PH.view = PH.chat ? 'chat' : 'list';
+  phRender();
+}
+async function openCctv() {
+  if (!lifeOn()) return;
+  document.getElementById('lfpTitle').textContent = LF.cctv_t;
+  document.getElementById('lfpPut').textContent = '✕';
+  document.getElementById('lfpTimer').style.display = 'none';
+  document.getElementById('lfpBody').innerHTML = '<div class="lfp-cctv"><div>' + LF.loading + '</div></div>';
+  PH.view = 'cctv';
+  phShow(true);
+  const j = await lifePost({ action: 'cctv' });
+  const rows = (j && j.cctv) || [];
+  document.getElementById('lfpBody').innerHTML = '<div class="lfp-cctv">' + (rows.length ? rows.map(c =>
+    '<div><b>● REC</b> ' + esc(c.cam || '') + ' · ' + esc(c.t || '') + '<br>' + esc(c.x || '') + '</div>').join('')
+    : '<div>' + LF.cctv_empty + '</div>') + '</div>';
+}
+function phRender() {
+  const body = document.getElementById('lfpBody');
+  const back = document.getElementById('lfpBack');
+  back.style.visibility = PH.view === 'chat' ? 'visible' : 'hidden';
+  if (PH.view === 'lock') {
+    const L0 = PH.lock || {};
+    body.innerHTML = '<div class="lfp-lock" style="background-image:url(\'' + esc(lifeMedia(L0.wallpaper)) + '\')">'
+      + '<div class="lfp-clock">' + esc(L0.clock || '') + '</div><div class="lfp-date">' + esc(L0.date || '') + '</div>'
+      + (L0.notifs || []).map(n => '<div class="lfp-notif"><b>' + esc(n.app) + '</b><small>' + esc(n.w) + '</small><div' + (n.blur ? ' class="blur"' : '') + '>' + esc(n.x) + '</div></div>').join('')
+      + '<div class="lfp-dots" id="lfpDots">' + [0, 1, 2, 3].map(i => '<i' + (i < PH.pin.length ? ' class="f"' : '') + '></i>').join('') + '</div>'
+      + '<div class="lfp-pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k ? '<button type="button" data-k="' + k + '"' + (k === '⌫' ? ' class="e"' : '') + '>' + k + '</button>' : '<span></span>').join('') + '</div>'
+      + '<div class="lfp-lbtn"><button type="button" id="lfpAsk">' + LF.ask_pin + '</button><button type="button" class="g" id="lfpHint">' + LF.hint + '</button></div>'
+      + (PH.hint ? '<div class="lfp-hint">' + esc(PH.hint) + '</div>' : '')
+      + (PH.say ? '<div class="lfp-say">' + esc(PH.say) + '</div>' : '')
+      + '<div class="lfp-susp" id="lfpSusp"></div></div>';
+    body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => phKey(b.dataset.k));
+    document.getElementById('lfpAsk').onclick = async () => {
+      const j = await lifePost({ action: 'ask_pin' });
+      const r = (j && j.result) || {};
+      if (r.changed) { phShow(false); toast(r.say || ''); return; }
+      PH.say = r.say || ''; if (LIFE && LIFE.hint) PH.hint = LIFE.hint;
+      phRender();
+    };
+    document.getElementById('lfpHint').onclick = async () => {
+      const j = await lifePost({ action: 'hint' });
+      PH.hint = ((j && j.result) || {}).hint || PH.hint;
+      phRender();
+    };
+    phTimer();
+    return;
+  }
+  const D = PH.data || { chats: [], gallery: {}, looper: [] };
+  if (PH.view === 'chat') {
+    const c = (D.chats || []).find(x => x.id === PH.chat);
+    if (!c) { PH.view = 'list'; return phRender(); }
+    document.getElementById('lfpTitle').textContent = c.title;
+    const nts = LIFE && LIFE.mode === 'nts';
+    const img = (c.rows || []).filter(r => r.img).map(r => r.img).pop() || '';
+    const tools = c.id === 'him' ? [] : (nts
+      ? [['allow', LF.allow, LF.allow_ds, 'g'], ['not_now', LF.not_now, LF.not_now_ds], ['ask', LF.discuss], ['remember', LF.remember]]
+      : [['save', LF.save, '', img ? '' : 'off'], ['remember', LF.remember], ['ask', LF.ask, LF.ask_cost, 'g'], ['put_back', LF.back_put]]);
+    body.innerHTML = '<div class="lfp-chat">' + (c.rows || []).map(r => {
+      if (r.del) return '<div class="lfp-hb del' + (r.f === 'h' ? ' out' : '') + '">🗑 ' + (LANG === 'ru' ? 'Сообщение удалено' : 'Message deleted') + '<small>' + esc(r.w || '') + '</small></div>';
+      const out = r.f === 'h';   // her own lines go out (in «Любимый ❤️» his lines come in)
+      return '<div class="lfp-hb' + (out ? ' out' : '') + '">' + (r.img ? '<img src="' + esc(lifeMedia(r.img)) + '" alt="">' : '')
+        + esc(r.x || '') + '<small>' + esc(r.w || '') + (out ? ' ✓✓' : '') + '</small></div>';
+    }).join('') + '</div>' + (tools.length ? '<div class="lfp-tools">' + tools.filter(t => t[3] !== 'off').map(t =>
+      '<button type="button" data-tool="' + t[0] + '"' + (t[3] === 'g' ? ' class="g"' : '') + '>' + t[1] + (t[2] ? '<small>' + t[2] + '</small>' : '') + '</button>').join('') + '</div>' : '');
+    body.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => phTool(b.dataset.tool, c.id, img));
+    body.scrollTop = body.scrollHeight;
+    return;
+  }
+  document.getElementById('lfpTitle').textContent = '📱 ' + LF.of + (LIFE_NAME ? ' · ' + LIFE_NAME : '');
+  const tabs = '<div class="lfp-tabs">' + [['chats', LF.chats], ['gal', LF.gal], ['looper', LF.looper]].map(t =>
+    '<button type="button" data-tab="' + t[0] + '"' + (PH.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('') + '</div>';
+  let inner = '';
+  if (PH.tab === 'chats') {
+    inner = (D.chats || []).map(c => '<div class="lfp-row' + (c.sus ? ' sus' : '') + '" data-chat="' + esc(c.id) + '"><div class="av" style="background:' + esc(c.color) + '">' + esc(c.av) + '</div>'
+      + '<div class="t"><b>' + esc(c.title) + '</b><small>' + esc(c.last) + '</small></div><div class="m">' + esc(c.w || '') + (c.unread ? '<br><i>' + c.unread + '</i>' : '') + '</div></div>').join('');
+  } else if (PH.tab === 'gal') {
+    const g = D.gallery || {};
+    const rec = g.recent || [];
+    inner = '<div class="lfp-gal"><h4>' + LF.recent + '</h4>' + (rec.length ? '<div class="lfp-grid">' + rec.map(p =>
+      '<div style="background-image:url(\'' + esc(lifeMedia(p.url)) + '\')">' + (p.tag ? '<em>' + esc(p.tag) + '</em>' : '') + '</div>').join('') + '</div>'
+      : '<div class="lfp-empty">' + LF.no_photos + '</div>');
+    if (g.hidden_count) {
+      inner += '<h4>' + LF.hidden + ' · ' + g.hidden_count + '</h4>';
+      inner += g.album_open
+        ? '<div class="lfp-grid">' + (g.hidden || []).map(u => '<div style="background-image:url(\'' + esc(lifeMedia(u)) + '\')"></div>').join('') + '</div>'
+        : '<div class="lfp-alb"><div class="lfp-grid">' + Array.from({ length: Math.min(3, g.hidden_count) }, () => '<div class="bl"></div>').join('') + '</div>'
+          + '<div class="ov"><input id="lfpAlb" inputmode="numeric" maxlength="4" placeholder="••••"><button type="button" id="lfpAlbGo">' + LF.album_need + '</button>'
+          + (g.album_hint ? '<small>' + esc(g.album_hint) + '</small>' : '') + '</div></div>';
+    }
+    inner += '</div>';
+  } else {
+    inner = (D.looper || []).map(p => '<div class="lfp-post"><div class="ph"><i>' + esc((p.a || 'r')[0].toUpperCase()) + '</i><b>' + esc(p.a) + '</b><span style="color:#9a9182;margin-left:auto">' + esc(p.w || '') + '</span></div>'
+      + (p.img ? '<img src="' + esc(lifeMedia(p.img)) + '" alt="">' : '')
+      + '<div class="pa"><b>♡ ' + (p.likes || 0) + '</b> · ' + esc(p.x) + (p.c ? '<div class="c"><b>' + esc(p.me || '') + '</b> ' + esc(p.c) + '</div>' : '') + '</div></div>').join('')
+      || '<div class="lfp-empty">—</div>';
+  }
+  body.innerHTML = tabs + '<div style="flex:1;background:#fff">' + inner + '</div>';
+  body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { PH.tab = b.dataset.tab; phRender(); });
+  body.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { PH.chat = b.dataset.chat; PH.view = 'chat'; phRender(); });
+  const go = document.getElementById('lfpAlbGo');
+  if (go) go.onclick = async () => {
+    const v = (document.getElementById('lfpAlb').value || '').replace(/\D/g, '');
+    const j = await lifePost({ action: 'album', pin: v });
+    const r = (j && j.result) || {};
+    if (r.ok) phContent(); else phMsg(esc(r.note || LF.cant));
+  };
+}
+async function phKey(k) {
+  if (PH.busy) return;
+  if (k === '⌫') { PH.pin = PH.pin.slice(0, -1); return phRender(); }
+  if (PH.pin.length >= 4) return;
+  PH.pin += k;
+  phRender();
+  if (PH.pin.length < 4) return;
+  PH.busy = true;
+  const j = await lifePost({ action: 'unlock', pin: PH.pin });
+  PH.busy = false;
+  const r = (j && j.result) || {};
+  if (r.ok) { PH.pin = ''; phContent(); return; }
+  PH.pin = '';
+  if (r.changed) { phShow(false); toast(r.note || ''); return; }
+  phRender();
+  const d = document.getElementById('lfpDots');
+  if (d) d.classList.add('bad');
+  phMsg(esc(r.note || LF.cant), 2200);
+}
+async function phTool(name, chat, url) {
+  const j = await lifePost({ action: 'tool', tool: name, chat: chat, url: url });
+  const r = (j && j.result) || {};
+  if (!r.ok) { phMsg(LF.cant); return; }
+  if (r.toast && !r.close) phMsg(esc(r.toast), 2000);
+  if (r.close) {
+    phShow(false);
+    if (r.toast) toast(r.toast);
+    if (r.send) sendChat(r.send);
+  }
+}
+function phBind() {
+  const put = document.getElementById('lfpPut'), back = document.getElementById('lfpBack');
+  put.onclick = async () => {
+    if (PH.view === 'cctv' || !LIFE || LIFE.mode !== 'ntr') { phShow(false); return; }
+    phTool('put_back', PH.chat || '', '');
+  };
+  back.onclick = () => { PH.chat = null; PH.view = 'list'; phRender(); };
 }
 // ── V3.116.25: «Пульт мира» — places, actions, 🔦 Вылазка, the world's bag, exit ──
 let WORLD_EXIT = null, PULT_RAID = null;
@@ -11939,7 +12360,7 @@ function figTabLabel(wid) {
               heatwave: '🌶 Находки', pirates: '🧰 Находки', new_world_colonies: '🌿 Находки', japan: '🌸 Находки', ottoman: '💎 Находки',
               island: '🌴 Находки', pompeii: '🏺 Снадобья', invisible: '🧴 Косметичка', wrong_number: '🧴 Косметичка',
               closet: '🎭 Гримёрка', lottery: '💼 Бонусы', no_rules: '🍸 Ночные штучки',
-              goblins: '🦴 Снадобья', virus: '🧪 Сыворотки' };   // V3.116.42
+              goblins: '🦴 Снадобья', virus: '🧪 Сыворотки', life: '🧴 Косметичка' };   // V3.116.42, V3.116.44
   return (wid && m[wid]) || '✨ Фигура';
 }
 async function shopRender(reload) {

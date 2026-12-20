@@ -12,7 +12,7 @@ def _tg():
 
 
 def test_presets_and_names():
-    assert mw.PRESET_ORDER == ['default', 'medieval', 'dark_fantasy', 'goblins', 'virus', 'space', 'cyberpunk', 'pirates', 'new_world_colonies', 'zombie',
+    assert mw.PRESET_ORDER == ['default', 'medieval', 'dark_fantasy', 'goblins', 'virus', 'life', 'space', 'cyberpunk', 'pirates', 'new_world_colonies', 'zombie',
                                'stalker', 'arctic', 'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number',
                                'closet', 'lottery', 'no_rules', 'japan', 'ottoman', 'custom']   # V3.116.24 +3, V3.116.26 +7
     assert mw.world_name('medieval', 'en').endswith('Medieval') and 'Средневековье' in mw.world_name('medieval')

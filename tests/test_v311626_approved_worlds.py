@@ -42,7 +42,7 @@ def _utc(*a):
 # ── the seven worlds ──────────────────────────────────────────────────────
 
 def test_worlds_are_in_the_catalog_with_a_new_badge():
-    assert xw.NEW_IDS == IDS and len(xw.WORLDS) == 12   # V3.116.42: +🦴 ☣️ (admin only)
+    assert xw.NEW_IDS == IDS and len(xw.WORLDS) == 13   # V3.116.42: +🦴 ☣️ (admin only), V3.116.44: +💍
     i = mw.PRESET_ORDER.index('heatwave')
     assert mw.PRESET_ORDER[i + 1:i + 8] == list(IDS) and mw.PRESET_ORDER[-1] == 'custom'
     cat = {c['id']: c for c in mw.catalog('ru')}
