@@ -1060,6 +1060,8 @@ _SPICY_TIERS = (
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
 _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # V3.116.28: her bought figure
                      'HAIRCUT:', 'HAIR STYLING:',   # V3.116.31: his «💇 Причёска» choice
+                     # V3.116.46: a world frame — the world outfit and his hair pick (photo_tags lines)
+                     'HAIRSTYLE (', 'OUTFIT (',
                      # V3.116.31: his «📸 Фото» builder / scene choice (place, outfit, pose) — the WARDROBE line is
                      # dropped in that mode, so a trimmed head left the photo with no outfit and a random pose
                      'PHOTO BUILDER (', 'PHOTO SCENE (',

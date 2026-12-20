@@ -1749,10 +1749,21 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _world = my_world.get_world(user_id, character_id)
         if _world:
             messages.append({'role': 'system', 'content': my_world.prompt_block(_world)})
-            if my_world.bump_and_due(user_id, character_id):
+            _ch0 = my_world.chapter_of(_world)
+            _due_w = my_world.bump_and_due(user_id, character_id)
+            # V3.116.46: «📖 Память» — a new chapter gets its line and the closed one a retelling; every
+            # MEMORY_EVERY messages the chat digest adds promises / secrets / the people and what they know
+            _ch1 = my_world.chapter_of({**_world, 'msg_count': int(_world.get('msg_count') or 0) + 1})
+            if _due_w or _ch1 > _ch0:
                 _hist_w = [{'role': m.role, 'content': m.content}
-                           for m in get_recent_messages(db_user_id, character_id, 18) if (m.content or '').strip()]
-                asyncio.create_task(my_world.refresh_memory(user_id, character_id, _hist_w))
+                           for m in get_recent_messages(db_user_id, character_id, 30) if (m.content or '').strip()]
+                from services import world_story as _ws
+                _her_w = _ws.her_name(character_id)
+                if _ch1 > _ch0:
+                    asyncio.create_task(_ws.chapter_turn(user_id, character_id, _hist_w, _her_w))
+                if _due_w:
+                    asyncio.create_task(my_world.refresh_memory(user_id, character_id, _hist_w[-18:]))
+                    asyncio.create_task(_ws.digest(user_id, character_id, _hist_w[-18:], _her_w))
     except Exception:
         _logger.warning('my world block failed user=%s', user_id, exc_info=True)
     # V3.143.0: owner ТЗ — the dialogue is sampled cooler than MiniMax's chat
@@ -2009,6 +2020,12 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         except Exception:
             _logger.warning('npc split failed user=%s', user_id, exc_info=True)
             _npcs = []
+    if _npcs and _world:   # V3.116.46: every named side character joins the run's cast in «📖 Память»
+        try:
+            from services import world_story as _ws
+            asyncio.create_task(asyncio.to_thread(_ws.note_npc_lines, user_id, character_id, _world, list(_npcs)))
+        except Exception:
+            _logger.warning('world_story npc note failed user=%s', user_id, exc_info=True)
     _scene_state = ''
     if '[' in (r.text or '') and 'SCENE' in (r.text or '').upper():
         try:

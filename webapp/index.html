@@ -1887,6 +1887,45 @@
   .lfp-msg.show { display: block; }
   .lfp-msg b { color: var(--gold-hi, #ead7a8); }
   .lfp-empty { padding: 30px 16px; text-align: center; color: #7b7366; font-size: 13px; }
+  /* V3.116.46: «📖 Память» — the world run's events, people and chapters (noir-gold, as in the mockup) */
+  .plotbar .wbmem { padding: 4px 8px; font-size: 14px; line-height: 1; border-color: rgba(234,215,168,.45); }
+  #memSheet .box { max-height: 84vh; }
+  .memtabs { display: flex; margin: 0 2px 10px; border-bottom: 1px solid rgba(234,215,168,.16); }
+  .memtabs button { flex: 1; background: none; border: 0; padding: 8px 2px 9px; font: inherit; font-size: 13px; color: var(--muted); position: relative; cursor: pointer; }
+  .memtabs button.on { color: var(--text); font-weight: 700; }
+  .memtabs button.on::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 2px; background: var(--accent); }
+  .memstat { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 0 2px 6px; }
+  .mev { display: flex; gap: 10px; padding: 10px 2px; align-items: flex-start; border-bottom: 1px solid rgba(234,215,168,.1); }
+  .mev .ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; border: 1px solid rgba(234,215,168,.18); }
+  .mev.pin .ic { border-color: var(--accent); box-shadow: 0 0 8px rgba(201,164,92,.25); }
+  .mev .t { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text); }
+  .mev .t small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+  .mev.pin .t small { color: var(--accent); }
+  .mev .t .src { font-size: 9.5px; border: 1px solid rgba(234,215,168,.25); border-radius: 5px; padding: 0 4px; margin-left: 5px; text-transform: none; letter-spacing: 0; color: var(--gold-hi); }
+  .mev img { width: 40px; height: 54px; border-radius: 8px; object-fit: cover; flex: none; border: 1px solid rgba(234,215,168,.2); }
+  .mev .pd { flex: none; width: 8px; height: 8px; margin: 11px 9px 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px rgba(201,164,92,.6); }
+  .mev .dx { flex: none; width: 26px; height: 26px; padding: 0; border-radius: 8px; border: 1px solid rgba(234,215,168,.2); background: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+  .mnpc { padding: 11px 2px; border-bottom: 1px solid rgba(234,215,168,.1); }
+  .mnpc .h { display: flex; align-items: center; gap: 10px; }
+  .mnpc .av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; border: 1px solid var(--accent); }
+  .mnpc .h b { flex: 1; min-width: 0; font-family: var(--serif); font-size: 19px; line-height: 1.05; color: var(--gold-hi); }
+  .mnpc .h small { display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .mnpc .st { flex: none; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .mnpc .st.no { color: #7fc8a0; } .mnpc .st.sus { color: #ec8d4f; } .mnpc .st.know { color: #e5484d; }
+  .mnpc .sb2 { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .mnpc .sb2 .bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(234,215,168,.14); overflow: hidden; }
+  .mnpc .sb2 .bar i { display: block; height: 100%; }
+  .mnpc .sb2 b { color: var(--text); }
+  .mnpc .nt { font-family: var(--serif); font-size: 16px; font-style: italic; color: var(--text); opacity: .88; margin-top: 6px; line-height: 1.2; }
+  .mchp { padding: 11px 2px; font-size: 13px; line-height: 1.4; border-bottom: 1px solid rgba(234,215,168,.1); color: var(--text); }
+  .mchp .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+  .mchp .h b { font-family: var(--serif); font-size: 19px; color: var(--gold-hi); }
+  .mchp .h b i { font-style: normal; color: var(--accent); margin-right: 7px; }
+  .mchp .tone { flex: none; font-size: 10.5px; color: var(--muted); letter-spacing: .04em; }
+  .mchp.now { color: var(--muted); }
+  .mchp.now .tone { color: var(--accent); }
+  .memnote { color: var(--muted); font-size: 11.5px; text-align: center; margin-top: 12px; line-height: 1.4; }
+  .memempty { color: var(--muted); font-size: 13px; text-align: center; padding: 26px 12px 8px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -2073,7 +2112,7 @@
   <!-- V3.78.0: the running storyline: act, level and «Без ролей» -->
   <div class="plotbar" id="plotBar" style="display:none"><span class="pbt" id="plotBarText"></span><button id="plotBarExit" type="button"></button></div>
   <!-- V3.75.0: «🌍 Мой мир» — the active world and the way back -->
-  <div class="plotbar" id="worldBar" style="display:none"><span class="pbt" id="worldBarText"></span><button id="worldBarExit" type="button"></button></div>
+  <div class="plotbar" id="worldBar" style="display:none"><span class="pbt" id="worldBarText"></span><button id="worldBarMem" class="wbmem" type="button" aria-label="📖">📖</button><button id="worldBarExit" type="button"></button></div>
   <div class="chat-offer" id="worldQuick" style="display:none"></div>
   <div class="lifebar" id="lifeBar" style="display:none"><div class="lf-row"><div class="lf-meters" id="lifeMeters"></div><div class="lf-pill" id="lifePill"><button type="button" data-lm="ntr">NTR</button><button type="button" data-lm="nts">NTS</button></div></div><div class="lf-acts" id="lifeActs"></div></div>
   <!-- V3.166.10: «Анна написала» — пуш внутри приложения, тап уводит в её чат -->
@@ -2157,6 +2196,11 @@
 <div class="capsheet" id="pultSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
   <div class="cap-h" id="pultTitle"></div><div class="cap-sub" id="pultSub"></div><div id="pultBody"></div>
   <button class="cap-close" id="pultClose" type="button">✕</button></div></div>
+<!-- V3.116.46: «📖 Память» of the world run — События / Персонажи / Главы -->
+<div class="capsheet" id="memSheet" style="display:none"><div class="box"><div class="cap-grip"></div>
+  <div class="cap-h" id="memTitle"></div><div class="cap-sub" id="memSub"></div>
+  <div class="memtabs" id="memTabs"></div><div id="memBody"></div>
+  <button class="cap-close" id="memClose" type="button">✕</button></div></div>
 <!-- V3.73.0: tap on her mood in the header → the mood card with a vertical scale -->
 <div class="mm-back" id="moodModal" style="display:none"><div class="mm-card" id="moodModalCard"></div></div>
 <!-- V3.64.0: «✨ Возможности» — every chat feature with what it does -->
@@ -11726,7 +11770,7 @@ function applyWorldBar(w) {
   }
   document.getElementById('worldBarExit').textContent = LANG === 'ru' ? 'Мир \u25be' : 'World \u25be';
   bar.style.display = '';
-  bar.onclick = (e) => { if (e.target && e.target.id === 'worldBarExit') return; openPult(); };
+  bar.onclick = (e) => { if (e.target && (e.target.id === 'worldBarExit' || e.target.id === 'worldBarMem')) return; openPult(); };
   const btns = w.buttons || [];
   // V3.116.6: medieval places carry a key; the picked one is saved and lit, and becomes the photo background
   const _keyed = btns.some(b => b.key);
@@ -12138,7 +12182,8 @@ function pultRender() {
     + acts.map((a, i) => '<button type="button" data-pa="' + i + '">' + esc(a.label) + '</button>').join('');
   const raid = PULT_RAID;
   h += '<button type="button" data-praid="1"' + (raid && raid.raid_ready === false ? ' disabled style="opacity:.55"' : '') + '>\ud83d\udd26 ' + esc(ru ? 'Вылазка' : 'Search') + (raid && raid.raid_ready === false ? ' \u00b7 ' + esc(ru ? 'завтра' : 'tomorrow') : '') + '</button>';
-  h += '<button type="button" data-pbag="1">' + esc((raid && raid.bag) || '\ud83c\udf92 ' + (ru ? 'Рюкзак' : 'Bag')) + (raid && raid.count ? ' \u00b7 ' + raid.count : '') + '</button></div>';
+  h += '<button type="button" data-pbag="1">' + esc((raid && raid.bag) || '\ud83c\udf92 ' + (ru ? 'Рюкзак' : 'Bag')) + (raid && raid.count ? ' \u00b7 ' + raid.count : '') + '</button>';
+  h += '<button type="button" data-pmem="1">\ud83d\udcd6 ' + esc(ru ? 'Память' : 'Memory') + '</button></div>';   // V3.116.46
   h += '<button type="button" class="pultexit" data-pexit="1">\ud83d\udeaa ' + esc(ru ? 'Выйти в наш мир' : 'Back to our world') + '</button>';
   const box = document.getElementById('pultBody');
   box.innerHTML = h;
@@ -12148,8 +12193,85 @@ function pultRender() {
   box.querySelectorAll('[data-pa]').forEach(el => el.onclick = () => { const src = q.querySelector('[data-wa="' + el.dataset.pa + '"]'); close(); if (src) src.click(); });
   const rb = box.querySelector('[data-praid]'); if (rb) rb.onclick = () => worldRaid();
   box.querySelector('[data-pbag]').onclick = () => { close(); openInv('fig'); };
+  box.querySelector('[data-pmem]').onclick = () => { close(); openMem('ev'); };
   box.querySelector('[data-pexit]').onclick = () => { if (WORLD_EXIT) WORLD_EXIT(); };
 }
+// ── V3.116.46: «📖 Память» — the world run: events, the people and what they know, the chapter retellings ──
+let MEM = null, MEM_TAB = 'ev';
+const MEM_ST = { no: '#7fc8a0', sus: '#ec8d4f', know: '#e5484d' };
+function memUrl(id) {
+  return '/webapp/api/world/story' + (id ? '/' + encodeURIComponent(id) : '') + '?init_data=' + encodeURIComponent(tg.initData || '')
+    + '&character_id=' + encodeURIComponent(CHAT ? CHAT.id : '');
+}
+async function openMem(tab) {
+  if (!CHAT || !worldOn()) return;
+  MEM_TAB = tab || 'ev';
+  MEM = null;
+  const sheet = document.getElementById('memSheet');
+  sheet.style.display = 'flex';
+  memRender();
+  try {
+    const j = await fetch(memUrl(), { cache: 'no-store' }).then(r => r.json());
+    MEM = j && j.ok ? j : { err: 1 };
+  } catch (e) { MEM = { err: 1 }; }
+  if (sheet.style.display !== 'none') memRender();
+}
+function memRender() {
+  const ru = LANG === 'ru', m = MEM || {}, w = WORLD || {};
+  const ch = m.chapter || w.chapter;
+  document.getElementById('memTitle').textContent = ru ? 'Память' : 'Memory';
+  document.getElementById('memSub').textContent = [(m.world && m.world.name) || w.name || '', (ru ? 'забег #' : 'run #') + (m.run || w.run || 1),
+    ch ? (ru ? 'глава ' : 'chapter ') + ch.n + '/' + ch.total : ''].filter(Boolean).join(' \u00b7 ');
+  const tabs = [['ev', ru ? 'События' : 'Events'], ['npc', ru ? 'Персонажи' : 'People'], ['ch', ru ? 'Главы' : 'Chapters']];
+  const tb = document.getElementById('memTabs');
+  tb.innerHTML = tabs.map(([k, t]) => '<button type="button" data-mt="' + k + '" class="' + (k === MEM_TAB ? 'on' : '') + '">' + esc(t) + '</button>').join('');
+  tb.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { MEM_TAB = b.dataset.mt; memRender(); });
+  const box = document.getElementById('memBody');
+  if (!MEM) { box.innerHTML = '<div class="memempty">' + esc(L.loading) + '</div>'; return; }
+  if (m.err || !m.world) { box.innerHTML = '<div class="memempty">' + esc(m.err ? L.load_failed : (ru ? 'Память появится, когда вы начнёте историю в мире' : 'Memory starts with your story in a world')) + '</div>'; return; }
+  const note = t => '<div class="memnote">' + esc(t) + '</div>';
+  let h = '';
+  if (MEM_TAB === 'ev') {
+    const evs = m.events || [];
+    h = '<div class="memstat"><span>' + esc((ru ? 'Забег #' : 'Run #') + (m.run || 1) + ' \u00b7 ' + evs.length + (ru ? ' событ.' : ' events')) + '</span><span>\ud83d\udccc ' + (m.pinned || 0) + '</span></div>'
+      + evs.map(e => '<div class="mev' + (e.pinned ? ' pin' : '') + '"><div class="ic">' + esc(e.icon) + '</div><div class="t"><small>'
+        + esc((e.chapter ? (ru ? 'Гл. ' : 'Ch. ') + e.chapter + ' \u00b7 ' : '') + e.label) + (e.chat ? '<span class="src">' + esc(ru ? 'из чата' : 'from chat') + '</span>' : '')
+        + '</small>' + esc(e.text) + '</div>'
+        + (e.photo ? '<img src="' + esc(e.photo + '?init_data=' + encodeURIComponent(tg.initData || '')) + '" alt="" loading="lazy">' : '')
+        + (e.pinned ? '<span class="pd" title="' + esc(ru ? 'не удаляется' : 'kept') + '"></span>'
+          : '<button type="button" class="dx" data-mdel="' + esc(String(e.id)) + '" aria-label="✕">✕</button>') + '</div>').join('')
+      + note(ru ? 'Выборы, кризисы и подкупы не удаляются — на них держится история. Что удалишь ✕ — она забудет'
+        : 'Choices, close calls and bribes stay — the story rests on them. What you remove with ✕ she forgets');
+  } else if (MEM_TAB === 'npc') {
+    const ps = m.npcs || [];
+    h = ps.length ? ps.map(p => '<div class="mnpc"><div class="h"><div class="av">' + esc(p.emoji) + '</div><b>' + esc(p.name)
+        + (p.role ? '<small>' + esc(p.role) + '</small>' : '') + '</b><span class="st ' + esc(p.status) + '">' + esc(p.status_label) + '</span></div>'
+        + '<div class="sb2">' + esc(ru ? 'Подозрение' : 'Suspicion') + '<div class="bar"><i style="width:' + (+p.suspicion || 0) + '%;background:' + (MEM_ST[p.status] || MEM_ST.no) + '"></i></div><b>' + (+p.suspicion || 0) + '%</b></div>'
+        + (p.bribes ? '<div class="sb2">\ud83e\ude99 ' + esc(ru ? 'Подкупов: ' : 'Bribes: ') + p.bribes + '×</div>' : '')
+        + (p.quote ? '<div class="nt">«' + esc(p.quote) + '»</div>' : '') + '</div>').join('')
+      : '<div class="memempty">' + esc(ru ? 'Пока никого. Люди мира появятся здесь, когда заговорят в чате' : 'Nobody yet. People of the world appear here once they speak in the chat') + '</div>';
+    h += note(ru ? 'У каждого своё подозрение — что он знает, помнит и она' : 'Everyone has their own suspicion — what they know, she remembers too');
+  } else {
+    const cs = m.chapters || [];
+    h = cs.map(c => '<div class="mchp' + (c.now ? ' now' : '') + '"><div class="h"><b><i>' + esc(c.roman) + '</i>' + esc(c.title) + '</b><span class="tone">'
+        + esc(c.now ? (ru ? 'идёт сейчас' : 'now') : (c.tone || '')) + '</span></div>'
+        + esc(c.summary || (c.now ? (ru ? 'Пересказ появится, когда глава закончится.' : 'The retelling appears when the chapter ends.') : '…')) + '</div>').join('')
+      + note(ru ? 'Пересказ пишется сам после каждой главы — его видит модель, чтобы помнить сюжет' : 'A retelling is written after every chapter — the model reads it to keep the plot');
+  }
+  box.innerHTML = h;
+  box.querySelectorAll('[data-mdel]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const j = await fetch(memUrl(b.dataset.mdel), { method: 'DELETE' }).then(r => r.json());
+      if (j && j.ok) { MEM = j; memRender(); return; }
+    } catch (e) {}
+    b.disabled = false;
+    toast(L.load_failed);
+  });
+}
+document.getElementById('memClose').addEventListener('click', () => { document.getElementById('memSheet').style.display = 'none'; });
+document.getElementById('memSheet').addEventListener('click', (e) => { if (e.target.id === 'memSheet') e.target.style.display = 'none'; });
+document.getElementById('worldBarMem').addEventListener('click', (e) => { e.stopPropagation(); openMem('ev'); });
 async function loadWorldRow(c) {
   const row = document.getElementById('charWorld');
   if (!row || c.custom) return;

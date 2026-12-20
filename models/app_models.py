@@ -1324,3 +1324,61 @@ class UserMemory(Base):
     last_mentioned_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class WorldEvent(Base):
+    """V3.116.46 (ТЗ ①, «📖 Память → События»): world_event_log — what happened in one run (забег) of a world for a
+    (user, girl) pair: places, outfits, chapters, chat promises / secrets, photo moments; later choices, bribes and
+    crises. ``pinned`` rows (choice / bribe / crisis / chapter) are never deleted — the ending stands on them."""
+    __tablename__ = "world_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[str] = mapped_column(String(32), index=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    world_id: Mapped[str] = mapped_column(String(24), default="")
+    run: Mapped[int] = mapped_column(Integer, default=1)
+    chapter: Mapped[int] = mapped_column(Integer, default=0)
+    kind: Mapped[str] = mapped_column(String(16), default="event")
+    text: Mapped[str] = mapped_column(String(240), default="")
+    photo: Mapped[str] = mapped_column(String(255), default="")
+    src: Mapped[str] = mapped_column(String(8), default="sys")
+    pinned: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class NpcMemory(Base):
+    """V3.116.46 (ТЗ ①, «📖 Память → Персонажи»): npc_memory_state — what one side character of a world run knows
+    about the two of them: status no / sus / know, suspicion 0–100, bribes taken, a short quote about him."""
+    __tablename__ = "npc_memory"
+    __table_args__ = (UniqueConstraint("telegram_id", "character_id", "world_id", "run", "npc_key", name="uq_npc_memory"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[str] = mapped_column(String(32), index=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    world_id: Mapped[str] = mapped_column(String(24), default="")
+    run: Mapped[int] = mapped_column(Integer, default=1)
+    npc_key: Mapped[str] = mapped_column(String(40), default="")
+    name: Mapped[str] = mapped_column(String(40), default="")
+    emoji: Mapped[str] = mapped_column(String(8), default="")
+    role: Mapped[str] = mapped_column(String(80), default="")
+    status: Mapped[str] = mapped_column(String(8), default="no")
+    suspicion: Mapped[int] = mapped_column(Integer, default=0)
+    bribes: Mapped[int] = mapped_column(Integer, default=0)
+    seen: Mapped[int] = mapped_column(Integer, default=0)
+    quote: Mapped[str] = mapped_column(String(200), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class ChapterSummary(Base):
+    """V3.116.46 (ТЗ ①, «📖 Память → Главы»): chapter_summaries — a short retelling written when a chapter of a world
+    run ends; the chat prompt reads them so she remembers the plot."""
+    __tablename__ = "chapter_summaries"
+    __table_args__ = (UniqueConstraint("telegram_id", "character_id", "world_id", "run", "n", name="uq_chapter_summary"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[str] = mapped_column(String(32), index=True)
+    character_id: Mapped[str] = mapped_column(String(64), index=True)
+    world_id: Mapped[str] = mapped_column(String(24), default="")
+    run: Mapped[int] = mapped_column(Integer, default=1)
+    n: Mapped[int] = mapped_column(Integer, default=1)
+    title: Mapped[str] = mapped_column(String(80), default="")
+    tone: Mapped[str] = mapped_column(String(24), default="")
+    summary: Mapped[str] = mapped_column(String(600), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
