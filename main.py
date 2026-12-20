@@ -19885,6 +19885,46 @@ async def _webapp_api_world_story(request: web.Request) -> web.Response:
     return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
 
 
+async def _webapp_api_world_risk(request: web.Request) -> web.Response:
+    """V3.116.47: «👁 Риск разоблачения» of «Новый Свет». GET ?character_id= — the thread, the tip card and an open
+    fork / crisis card; POST {character_id, card_id, option} — his exit (a paid one takes 🍑, bonus first; the
+    owner's admin ids play free). Any other world → {ok: true, on: false}."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    body = {}
+    if request.method == 'POST':
+        try:
+            body = await request.json() or {}
+        except Exception:
+            body = {}
+    character_id = str(body.get('character_id') or request.query.get('character_id') or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import my_world, world_risk
+    lang = 'en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru'
+
+    def _do():
+        if request.method == 'POST':
+            res = world_risk.choose(telegram_id, character_id, str(body.get('card_id') or '')[:16],
+                                    str(body.get('option') or '')[:16], free=my_world.is_admin(telegram_id),
+                                    lang=lang)
+            if res.get('ok'):
+                my_world.track(telegram_id, 'world_risk_choice', option=res.get('picked'))
+            return res
+        return world_risk.view(telegram_id, character_id, lang) or {'ok': True, 'on': False}
+    try:
+        res = await asyncio.to_thread(_do)
+    except Exception:
+        logger.warning('world risk api failed user=%s', telegram_id, exc_info=True)
+        res = {'ok': False, 'error': 'failed'}
+    err = res.get('error')
+    status = (200 if res.get('ok') else 402 if err == 'insufficient_peaches' else
+              409 if err in ('gone', 'busy') else 400 if err == 'bad_option' else 500)
+    return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
+
+
 async def _webapp_api_chat_npc_partner(request: web.Request) -> web.Response:
     """V3.116.1: «🎭 Партнёр участвует в диалоге» — the switch and its scene format (secret / watching)."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
@@ -25128,6 +25168,8 @@ async def _start_web_server() -> None:
     app.router.add_get('/webapp/api/world', _webapp_api_world)
     app.router.add_get('/webapp/api/world/story', _webapp_api_world_story)   # V3.116.46: «📖 Память»
     app.router.add_delete('/webapp/api/world/story/{event_id}', _webapp_api_world_story)
+    app.router.add_get('/webapp/api/world/risk', _webapp_api_world_risk)    # V3.116.47: «👁 Риск разоблачения»
+    app.router.add_post('/webapp/api/world/risk', _webapp_api_world_risk)
     app.router.add_post('/webapp/api/world', _webapp_api_world)
     app.router.add_get('/webapp/api/life', _webapp_api_life)     # V3.116.44: 💍 Mode: Life — her phone
     app.router.add_post('/webapp/api/life', _webapp_api_life)
