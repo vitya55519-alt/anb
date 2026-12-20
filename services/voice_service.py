@@ -143,6 +143,7 @@ GEMINI_TTS_VOICES = {
     'dilara_01': 'Gacrux',
     'olesya_01': 'Autonoe',
     'zhanna_01': 'Sulafat',
+    'stasya_01': 'Pulcherrima',
 }
 GEMINI_FEMALE_VOICES = (
     'Leda', 'Kore', 'Aoede', 'Achernar', 'Autonoe',
@@ -222,6 +223,7 @@ GEMINI_TTS_MANNER = {
     'dilara_01': 'low, calm and velvety, slow confident pace, a warm smile in the voice, ',
     'olesya_01': 'bright, warm and bubbly, frequent soft laughter, sincere and close, ',
     'zhanna_01': 'low, warm and sultry, slow confident mature pace, a knowing smile in the voice, ',
+    'stasya_01': 'bright, bold and playful young voice, quick confident pace, a cheeky laugh in it, ',
 }
 _DEFAULT_GEMINI_TTS_VOICE = GEMINI_TTS_VOICES['anna_01']
 

@@ -1314,5 +1314,5 @@ UNCENSORED_OTO_PHOTOS = int(os.getenv("UNCENSORED_OTO_PHOTOS", "5"))
 UNCENSORED_OTO_MINUTES = int(os.getenv("UNCENSORED_OTO_MINUTES", "15"))
 # V3.114.0: offended/angry no longer refuses hot frames — she does it with a grumpy face (owner ТЗ). 1 = old refusal.
 MOOD_BLOCKS_PHOTOS = os.getenv("MOOD_BLOCKS_PHOTOS", "0").strip().lower() in ("1", "true", "yes", "on")
-# V3.116.0: heroines tagged NEW in the catalog (shown first under the girl of the day); V3.116.20: + Жанна
-NEW_HEROINE_IDS = frozenset(x.strip() for x in os.getenv("NEW_HEROINE_IDS", "zhanna_01,esenia_01,dilara_01,olesya_01").split(",") if x.strip())
+# V3.116.0: heroines tagged NEW in the catalog (shown first under the girl of the day); V3.116.20: + Жанна; V3.116.43: + Стася
+NEW_HEROINE_IDS = frozenset(x.strip() for x in os.getenv("NEW_HEROINE_IDS", "stasya_01,zhanna_01,esenia_01,dilara_01,olesya_01").split(",") if x.strip())
