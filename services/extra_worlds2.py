@@ -14,6 +14,7 @@ no slaves; danger stays off-screen and non-graphic; nude only in the private (18
 """
 from __future__ import annotations
 
+import sys
 import zlib
 from datetime import datetime, timedelta, timezone
 
@@ -46,23 +47,26 @@ def _bagless(prompt: str) -> str:
 
 
 def _add(wid: str, pfx: str, *, world: dict, chapters, hair, wardrobe, chapter_wardrobe, tiers, scenes, places,
-         massage, hot) -> None:
+         massage, hot, into=None) -> None:
     """One world in the extra_worlds format: buttons give the locations, six dressed + six private (18+) scenes,
-    the first place is the default one."""
+    the first place is the default one. ``into`` — another data module with the same dicts (V3.116.42:
+    extra_worlds3); this module by default."""
+    ns = into if into is not None else sys.modules[__name__]
     w = dict(world)
     w['locations'] = [b[2] for b in w['buttons']]
     w['intro_ru'], w['intro_en'] = w['intros_ru'][0], w['intros_en'][0]
-    WORLDS[wid] = w
-    CHAPTERS[wid] = [(n,) + tuple(c) for n, c in zip(_STEPS, chapters)]
-    HAIRSTYLES[wid] = list(hair)
-    WARDROBE[wid] = [tuple(r[:4]) + (_bagless(r[4]),) for r in wardrobe]
-    CHAPTER_WARDROBE[wid] = [tuple(r[:5]) + (_bagless(r[5]),) for r in chapter_wardrobe]
-    OUTFIT_TIERS[wid] = [list(t) for t in tiers]
-    SCENES[wid] = [(f'w_{pfx}_{s[0]}', s[1], s[2] + (' (18+)' if i >= 6 else ''), s[3] + (' (18+)' if i >= 6 else ''),
-                    i >= 6, s[4]) for i, s in enumerate(scenes)]
-    PLACES[wid] = {f'{pfx}_{k}': (f'{em} {ru}', f'{em} {en}', bg, story, out) for k, em, ru, en, bg, story, out in places}
-    MASSAGE[wid] = tuple(massage)
-    HOT_START[wid] = hot
+    ns.WORLDS[wid] = w
+    ns.CHAPTERS[wid] = [(n,) + tuple(c) for n, c in zip(_STEPS, chapters)]
+    ns.HAIRSTYLES[wid] = list(hair)
+    ns.WARDROBE[wid] = [tuple(r[:4]) + (_bagless(r[4]),) for r in wardrobe]
+    ns.CHAPTER_WARDROBE[wid] = [tuple(r[:5]) + (_bagless(r[5]),) for r in chapter_wardrobe]
+    ns.OUTFIT_TIERS[wid] = [list(t) for t in tiers]
+    ns.SCENES[wid] = [(f'w_{pfx}_{s[0]}', s[1], s[2] + (' (18+)' if i >= 6 else ''),
+                       s[3] + (' (18+)' if i >= 6 else ''), i >= 6, s[4]) for i, s in enumerate(scenes)]
+    ns.PLACES[wid] = {f'{pfx}_{k}': (f'{em} {ru}', f'{em} {en}', bg, story, out)
+                      for k, em, ru, en, bg, story, out in places}
+    ns.MASSAGE[wid] = tuple(massage)
+    ns.HOT_START[wid] = hot
 
 
 # ═════════════════════════ 🏝 Остров ═════════════════════════
