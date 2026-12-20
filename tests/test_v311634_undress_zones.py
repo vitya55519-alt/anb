@@ -63,7 +63,7 @@ def test_plain_undress_is_a_new_pose_in_lingerie_then_nude_in_it():
         assert 'NEW POSE:' in one and 'lace bra and lace panties' in one
         assert any(pose in one for pose in us.UNDRESS_POSES)
         assert 'NOT naked yet' in one and 'completely nude' not in one
-        assert f'same {LOC} background' in one and 'tripod' in one
+        assert f'same {LOC} background' in one and 'two metres away' in one and 'tripod' not in one
         assert not CYR.search(one)
     two = us.stage_prompt(2, location=LOC, variant='lingerie', mood='happy')
     assert 'completely nude' in two and 'the SAME POSE' in two and 'bra and panties' in two

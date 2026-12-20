@@ -65,6 +65,50 @@ def _translit(word: str) -> str:
     return out[:1].upper() + out[1:] if word[:1].isupper() else out
 
 
+# V3.116.41 (owner: «убери из промта фотоаппарат»): «a camera on a small tripod», «the camera propped on a shelf», «a
+# countdown timer», «a photographer's camera» made the engine draw the device itself — a tripod or a camera in the
+# room. Every frame now names only the viewpoint (how far, how high); camera_free() rewrites what the banks, the
+# scene lines and the LLM still write, right before the prompt goes to the engine. «facing the camera» / «looking at
+# the camera» stay — that is where she looks, not an object in the room.
+_CAMERA_DEVICE = (
+    (r"\b(?:a |the )?photographer[’']s camera(?:\s*,|\s+or)?\s*", ''),
+    (r',?\s*(?:or |and )?(?:set|taken) (?:by|with) a (?:countdown |self-)timer', ''),
+    (r',?\s*\bor (?:set by )?a (?:countdown |self-)timer\b', ''),
+    (r'\b(?:a )?(?:countdown |self-)timer\b', 'candid'),
+    (r'\bself-timer\b', 'candid'),
+    # «photo from a camera propped on the table beside the sofa», «the camera stood on the sink below the mirror edge
+    # and not visible in the reflection», «her camera propped on a park bench» — the whole placement clause
+    (r'\b(?:from |with )?(?:a|the|her) camera (?:is |was )?(?:propped|stood|standing|fixed|set|placed|resting)'
+     r'(?: up)?(?: (?:on|at|against|by|nearby|in)\b[^,.;:\n]*)?', 'seen from a short distance'),
+    (r'\b(?:the |a )?camera (?:stands|sits|is|was) (?:fixed )?(?:on|in) (?:a|the) (?:small |tall |low )?'
+     r'(?:tripod|stand|shelf|chair|table)\b', 'seen from'),
+    (r'\bfrom a camera on a (?:small |tall |low )?(?:tripod|stand|shelf)\b', 'from a short distance'),
+    (r'\b(?:a )?camera on a (?:small |tall |low )?(?:tripod|stand|shelf)\b', 'viewpoint'),
+    (r'\s*\b(?:from|on|with|fixed on) a (?:small |tall |low )?tripod\b', ''),
+    (r'\b(?:a )?tripod\b', 'a short distance'),
+    (r'\b(?:a |the )?propped camera\b', 'a short distance'),
+    (r'\bcamera propped\b', 'viewpoint'),
+    (r'\b(?:camera|propped) (?=(?:photo|shot|picture|snap)s?\b)', ''),
+    # a story scene line can still arrive in Russian («её спальня, камера на штативе», «комната со штативом»)
+    (r',?\s*(?:камер\w*|телефон\w*)\s+на\s+штатив\w*', ''),
+    (r'\s*\bсо\s+штативом\s+и\s+', ' с '),
+    (r',?\s*(?:со\s+|с\s+|на\s+)?штатив\w*', ''),
+)
+_CAMERA_TIDY = ((r'[ \t]{2,}', ' '), (r'\s+([,.;])', r'\1'), (r',\s*,', ','), (r'\(\s*\)', ''))
+
+
+def camera_free(text: str) -> str:
+    """The device leaves the prompt; only the viewpoint stays."""
+    t = text or ''
+    if not t:
+        return t
+    for pattern, repl in _CAMERA_DEVICE:
+        t = re.sub(pattern, repl, t, flags=re.IGNORECASE)
+    for pattern, repl in _CAMERA_TIDY:
+        t = re.sub(pattern, repl, t)
+    return t
+
+
 def to_english(text: str) -> str:
     """No Cyrillic in the result. Dictionary stems first, capitalised leftovers (names) transliterated,
     other leftover words dropped."""

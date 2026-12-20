@@ -38,7 +38,7 @@ def test_selfie_only_for_selfie_scenes():
     assert not sv.allow_selfie('park')
     park = sv.enrich_scene_prompt('park', 1, 'c', 'base')
     # V3.116.33: the camera is described (a tripod two metres away) instead of «no selfie» — the word drew the arm
-    assert 'candid third-person photograph' in park and 'tripod' in park and 'selfie' not in park.lower()
+    assert 'candid third-person photograph' in park and 'two metres away' in park and 'tripod' not in park and 'selfie' not in park.lower()
     assert 'candid third-person' not in sv.enrich_scene_prompt('selfie', 1, 'c', 'base')
 
 

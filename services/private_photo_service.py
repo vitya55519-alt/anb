@@ -364,7 +364,7 @@ HOT_POSES = [
 ]
 HOT_ANGLES = [
     {"id": "eye", "name_ru": "👁 На уровне глаз", "name_en": "Eye level", "prompt": "camera at her eye level, natural perspective"},
-    {"id": "top", "name_ru": "⬇️ Сверху", "name_en": "From above", "prompt": "high angle shot from a camera on a tall stand above her, looking down at her, both her arms resting on her own body inside the frame"},
+    {"id": "top", "name_ru": "⬇️ Сверху", "name_en": "From above", "prompt": "high angle shot looking down at her from above, both her arms resting on her own body inside the frame"},
     {"id": "low", "name_ru": "⬆️ Снизу", "name_en": "From below", "prompt": "low angle shot from below, looking up at her, making her legs look long"},
     {"id": "side", "name_ru": "↔️ Сбоку", "name_en": "From the side", "prompt": "side profile shot, her silhouette and curves in profile"},
     {"id": "behind", "name_ru": "🔙 Сзади", "name_en": "From behind", "prompt": "shot from behind at hip height, her back and butt in focus"},
@@ -675,7 +675,7 @@ PRIVATE_POSE_POOL = [
     'standing with her back half-turned, over-the-shoulder glance back at camera',
     'reclining against pillows, arms stretched above head',
     'sitting on the floor leaning against the wall, knees up',
-    'standing in front of a mirror, the camera propped at eye level',
+    'standing in front of a mirror, her reflection at eye level',
     'kneeling on the bed facing the camera, leaning slightly forward',
     'sitting in a chair, legs draped over one armrest',
     'lying on her back, both arms resting beside her, shot from the side at bed height',
@@ -697,7 +697,7 @@ PRIVATE_POSE_POOL = [
 PRIVATE_CAMERA_POOL = [
     'three-quarter framing from the knees up, eye level, her face large and sharp',
     'waist-up framing at eye level, her face sharp and well lit',
-    'eye-level framing from the thighs up, camera on a tripod about two metres away, face turned to the camera',
+    'eye-level framing from the thighs up, seen from about two metres away, face turned to the camera',
     'mirror framing from the thighs up, her face clearly visible in the mirror',
     'close medium shot from the hips up, soft light on her face',
 ]
@@ -938,7 +938,7 @@ def build_private_photo_prompt(
     parts.append(ANATOMY_RULE)
     parts.append(f"AVOID: {ANATOMY_NEGATIVE}.")
     # Общие правила
-    parts.append("High quality realistic candid photo from a camera on a tripod, natural skin, detailed")
+    parts.append("High quality realistic candid third-person photo, natural skin, detailed")
     if use_reference:
         # V3.60.1: last line wins the most attention — her face goes here, after
         # the outfit/pose/location text that used to drown it out.
@@ -1055,7 +1055,7 @@ _SPICY_TIERS = (
      'TIME OF DAY:', 'POSE (he chose it)', 'CAMERA (he chose it)'),   # V3.94.0: a night request never loses its night to the length cap
     ('PHOTO IDENTITY:', 'HARD SUBJECT LOCK:'),
     ('TWO WOMEN IN FRAME:', 'AMATEUR HOT FRAME:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'HANDS:', 'STARTER FRAME:',
-     'NO HANDHELD CAMERA:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
+     'VIEWPOINT:', 'NEW SHOT LOCK:', 'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'CLOTHES:'),
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
 _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # V3.116.28: her bought figure
@@ -1290,6 +1290,7 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
     _spicy_note_error('')
     try:
         from services.photo_service import no_phone_frame
+        from services.seedream_prompt import camera_free as _camera_free
         if _raw_edit:
             no_phone_frame = lambda p: p  # noqa: E731 - the converter's edit prompt goes out as written
         input_block: Dict[str, Any] = {
@@ -1297,7 +1298,8 @@ async def _spicyapi_render_once(model: str, prompt: str, image_urls: Optional[Li
             # SpicyAPI draws — photo, «Наедине», «Раздеть», живая ситуация — goes
             # through here, so the selfie wording is rewritten and the
             # camera-outside-her-body lock becomes the first line in one place.
-            "prompt": _fit_spicy_prompt(no_phone_frame(prompt)),
+            # V3.116.41 (owner: «убери из промта фотоаппарат»): no tripod / propped camera / timer reaches the engine
+            "prompt": _fit_spicy_prompt(_camera_free(no_phone_frame(prompt))),
             # V3.58.2: Seedream 5.0 Pro schema — an unknown field (the old
             # "size") is a 400, so only documented fields are sent.
             "aspect_ratio": "3:4",  # portrait
@@ -1458,8 +1460,7 @@ async def generate_private_photo_nude(request: PrivatePhotoRequest, prompt: str)
 
 LIVE_IDENTITY_LOCK = (
     'IDENTITY: the woman in the reference photo is her — keep her face, hair and '
-    'body exactly as in the reference. A real candid photo of her, taken with the camera propped or a countdown '
-    'timer, one '
+    'body exactly as in the reference. A real candid third-person photo of her, one '
     'head, two arms, no duplicated limbs, no text and no watermark on the frame.'
 )
 

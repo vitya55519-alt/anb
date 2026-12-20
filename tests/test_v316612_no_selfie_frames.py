@@ -43,31 +43,31 @@ def test_lock_is_the_first_line_of_a_built_scene_prompt():
         prompt = ps._build_prompt(ps.PhotoRequest(scene=scene), 0, seedream=True,
                                   relationship_level=6, character_id='anna_01')
         assert prompt.startswith(ps.NO_PHONE_LOCK), scene
-        assert 'NO HANDHELD CAMERA:' in prompt
+        assert 'VIEWPOINT:' in prompt
 
 
 def test_lock_never_pushes_down_the_duo_and_place_head_lines():
     duo = ps.PhotoRequest(scene='selfie', location='a sunny cafe terrace', with_guest='kamila_01')
     prompt = ps._build_prompt(duo, 0, seedream=True, relationship_level=2, character_id='anna_01')
     assert prompt.startswith('TWO WOMEN IN FRAME:')
-    assert 'NO HANDHELD CAMERA:' in prompt
+    assert 'VIEWPOINT:' in prompt
     office = ps._build_prompt(ps.PhotoRequest(scene='selfie',
                                               location='her office desk at the end of the workday'),
                               0, seedream=True, relationship_level=6, character_id='anna_01')
     assert office.startswith('PRIVATE PLACE OVERRIDE:')
-    assert 'NO HANDHELD CAMERA:' in office
+    assert 'VIEWPOINT:' in office
 
 
 def test_lock_is_trimmed_last_by_the_spicy_fitter():
     filler = ' '.join(['Filler sentence number %d keeps this over the cap.' % i for i in range(400)])
     fitted = pps._fit_spicy_prompt('\n'.join(['SCENE: a cafe. ' + filler, ps.NO_PHONE_LOCK]))
     assert len(fitted) <= pps.SPICYAPI_PROMPT_MAX
-    assert 'NO HANDHELD CAMERA:' in fitted
+    assert 'VIEWPOINT:' in fitted
 
 
 def test_both_render_guards_call_the_sanitizer():
     assert 'no_phone_frame(' in PHOTO and '_finalize(no_phone_frame(' in PHOTO
-    assert '"prompt": _fit_spicy_prompt(no_phone_frame(prompt))' in PRIVATE
+    assert '"prompt": _fit_spicy_prompt(_camera_free(no_phone_frame(prompt)))' in PRIVATE
 
 
 # ── 2. старые строки с телефоном в руке убраны из промпта ──────────────────

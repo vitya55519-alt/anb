@@ -20,7 +20,7 @@ def test_start_frame_seated_opposite_and_dressed():
     # V3.116.40 (owner: «она сидит напротив, одета сексуально, для всех игр»): one dressed start for every round kind
     for _kind in sg.ROUND_KINDS:
         p = sg.stage_prompt(0, BUNDLE)
-        assert 'she sits opposite him' in p and 'facing the camera' in p and 'the camera is his eyes' in p
+        assert 'she sits opposite him' in p and 'facing the camera' in p and 'seen through his eyes' in p
         clothes = p.split('CLOTHES:')[1]
         assert 'fully dressed, sexy and fitted' in clothes and 'thick opaque fabric' in clothes
         assert not BAD.search(p) and 'nipple' not in p.lower() and 'bare' not in p.lower()

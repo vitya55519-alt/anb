@@ -50,7 +50,7 @@ def test_fitter_keeps_hands_lock_in_an_overflowing_prompt():
 
 def test_no_phone_arm_lock_is_trimmed_last_too():
     tier_of_lock = [n for n, prefixes in enumerate(pps._SPICY_TIERS, 1)
-                    if 'NO HANDHELD CAMERA:' in prefixes]
+                    if 'VIEWPOINT:' in prefixes]
     assert tier_of_lock == [len(pps._SPICY_TIERS)]
 
 
@@ -76,7 +76,7 @@ def test_wardrobe_tryon_scene_lingerie_is_covered():
     assert [i for i in ITEMS if i.tryon == 'lingerie']
     prompt = ps._build_prompt(ps.PhotoRequest(scene='lingerie'), 0, seedream=True,
                               relationship_level=5, character_id='anna_01')
-    assert 'NO HANDHELD CAMERA:' in prompt
+    assert 'VIEWPOINT:' in prompt
     assert 'her other hand holds the phone' not in prompt
     body = prompt.replace(ps.NO_PHONE_LOCK, '').lower().replace('smartphone', '')
     assert 'phone' not in body and 'selfie' not in body
