@@ -42,7 +42,7 @@ def test_legal_service_documents_exist():
     # the documents are dated and identify the service
     assert "LEGAL_VERSION = '2026-10-06'" in LEGAL
     assert 'LEGAL_DATE_RU' in LEGAL
-    assert "os.getenv('LEGAL_BOT_USERNAME', '@Anna67901_bot')" in LEGAL
+    assert "os.getenv('LEGAL_BOT_USERNAME', '@Anna_AI_Chat_app')" in LEGAL   # V3.116.37
     # V3.55.4: liability clauses for uploaded face photos, refusal to render,
     # complaint review, and the one-shot handling of reference images
     for clause in (

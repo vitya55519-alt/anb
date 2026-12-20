@@ -14437,7 +14437,7 @@ async def _seo_page(request: web.Request) -> web.Response:
     if page is None:
         raise web.HTTPNotFound()
     from config import BOT_USERNAME
-    body = seo_landing.render_page(page, bot_username=BOT_USERNAME or 'Anna67901_bot',
+    body = seo_landing.render_page(page, bot_username=BOT_USERNAME or 'Anna_AI_Chat_app',
                                    base_url=PUBLIC_BASE_URL)
     return web.Response(text=body, content_type='text/html', charset='utf-8',
                         headers={'Cache-Control': 'public, max-age=3600'})
@@ -25190,7 +25190,10 @@ async def _run_support_bot() -> None:
 # + RU). Two writers raced on every deploy: this one put the RU text into the
 # default locale, apply_bot_descriptions() the EN text, and the old «8 levels»
 # era copy kept coming back. Here only the display NAME is kept.
-BRAND_NAME = 'Амура · ИИ девушки'
+# V3.116.37 (owner: organic traffic): Telegram search matches the display NAME and the @username, never the
+# description — the top query «ии девушка» (singular) and «виртуальная подруга» lead, the brand stays inside.
+BRAND_NAME = 'ИИ девушка Амура 💋 виртуальная подруга'
+BRAND_NAME_EN = 'AI Girlfriend Amura 💋 virtual girl chat'
 # V3.171.5 (owner: rebrand «Амура · ИИ девушки», a catalog of 50 girls): the name is
 # written from code in every locale on each start (only when Telegram has another
 # one — setMyName is rate-limited). The old BOT_NAME_DEFAULT / BOT_NAME_RU /
@@ -25198,9 +25201,9 @@ BRAND_NAME = 'Амура · ИИ девушки'
 # so they are no longer read. BOT_PROFILE_FROM_CODE=0 hands the name back to BotFather.
 BOT_PROFILE = {
     'ru': {'name': BRAND_NAME},
-    'en': {'name': BRAND_NAME},
+    'en': {'name': BRAND_NAME_EN},
 }
-_BOT_NAME_FALLBACK = {'': BRAND_NAME, 'ru': BRAND_NAME, 'en': BRAND_NAME}
+_BOT_NAME_FALLBACK = {'': BRAND_NAME, 'ru': BRAND_NAME, 'en': BRAND_NAME_EN}
 
 
 async def _apply_bot_name_overrides() -> None:

@@ -1171,7 +1171,9 @@ SUPPORT_BOT_USERNAME = os.getenv("SUPPORT_BOT_USERNAME", "Anna67901support_bot")
 # V3.44.21: THIS bot's own public @username (optional). /diagnostics shows it,
 # and the Platega payment redirects fall back to a t.me deep link when
 # PUBLIC_BASE_URL is not set. Empty default keeps every consumer optional.
-BOT_USERNAME = os.getenv("BOT_USERNAME", "Anna67901_bot").strip().lstrip('@')
+# V3.116.37: the owner made the collectible @Anna_AI_Chat_app the active username (the old @Anna67901_bot still
+# resolves, so every link already out there keeps working); new links use the pretty one.
+BOT_USERNAME = os.getenv("BOT_USERNAME", "Anna_AI_Chat_app").strip().lstrip('@')
 # V3.43.3: the support bot lives in this process too — when the (rotated)
 # token is set in the host env, a second aiogram bot polls it, answers /start
 # with SUPPORT_WELCOME_TEXT and forwards every appeal to the admins. The
