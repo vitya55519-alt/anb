@@ -1382,3 +1382,19 @@ class ChapterSummary(Base):
     tone: Mapped[str] = mapped_column(String(24), default="")
     summary: Mapped[str] = mapped_column(String(600), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class WorldEnding(Base):
+    """V3.116.48 (ТЗ ③, «🏆 Концовки»): an ending of a world he opened — kept for good across runs and heroines
+    (the album); the first opening of each one pays its reward once."""
+    __tablename__ = "world_endings"
+    __table_args__ = (UniqueConstraint("telegram_id", "world_id", "ending", name="uq_world_ending"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[str] = mapped_column(String(32), index=True)
+    world_id: Mapped[str] = mapped_column(String(24), default="")
+    ending: Mapped[str] = mapped_column(String(8), default="")
+    character_id: Mapped[str] = mapped_column(String(64), default="")
+    run: Mapped[int] = mapped_column(Integer, default=1)
+    title: Mapped[str] = mapped_column(String(80), default="")
+    epilogue: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

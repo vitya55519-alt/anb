@@ -40,6 +40,7 @@ KINDS = {
     'gift':    ('🎁', 'Подарок', 'Gift', False),
     'event':   ('✨', 'Событие', 'Event', False),
     'meet':    ('👤', 'Знакомство', 'New face', False),
+    'ending':  ('🏆', 'Концовка', 'Ending', True),   # V3.116.48: the run's ending («🏆 Концовки»)
 }
 CHAT_KINDS = ('promise', 'secret', 'gift', 'event')
 STATUS = {'no': ('Не знает', 'Unaware'), 'sus': ('Подозревает', 'Suspects'), 'know': ('Знает тайну', 'Knows')}

@@ -538,6 +538,9 @@ def _view(row) -> dict | None:
         # V3.116.47: «👁 Риск разоблачения» of «Новый Свет» (the run's thread, fork and crisis)
         'risk': (cfg.get('risk') if isinstance(cfg.get('risk'), dict) else None)
                 if row.world_id == _nw.WORLD_ID else None,
+        # V3.116.48: the plot of «Новый Свет» (forks, the ending) and «Дежавю» of a new run
+        'plot': (cfg.get('plot') if isinstance(cfg.get('plot'), dict) else None) if row.world_id == _nw.WORLD_ID else None,
+        'deja': (cfg.get('deja') if isinstance(cfg.get('deja'), dict) else None) if row.world_id == _nw.WORLD_ID else None,
     }
 
 
@@ -797,6 +800,10 @@ def prompt_block(world: dict) -> str:
         _rl = _wr.prompt_line(world, world.get('risk_state') or world.get('risk'))
         if _rl:
             parts.append(_rl)
+        from services import world_plot as _wpl   # V3.116.48: the crossroads, the finale, the epilogue, «Дежавю»
+        _pl = _wpl.prompt_line(world, world.get('plot_state'))
+        if _pl:
+            parts.append(_pl)
     elif location_key(world):
         _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
         parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
