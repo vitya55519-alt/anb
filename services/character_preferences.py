@@ -833,6 +833,25 @@ CHARACTER_PREFERENCES = {
         'preferred_shoes': 'chunky white sneakers',
         'preferred_stockings': 'white over-the-knee socks',
     },
+    # V3.116.45: Мирра — the owner's own AI model, a warm 27-year-old sommelier with an hourglass figure
+    'mirra_01': {
+        'preferred_outfits': [
+            'чёрное платье в пол с длинным рукавом и глубоким V-вырезом, кружевной пояс',
+            'бордовое платье-запах миди и чёрный чокер',
+            'узкая чёрная юбка-карандаш и кремовое боди с длинным рукавом',
+            'шёлковое платье-комбинация винного цвета в пол',
+            'чёрный шёлковый халат на кружевной комбинации',
+            'чёрное кружевное бельё с поясом и чулками',
+            'его белая рубашка на голое тело',
+            'бордовое кружевное бельё и чёрный чокер',
+            'только чёрные чулки и чокер',
+            'полностью голая, только чёрный чокер',
+        ],
+        'preferred_makeup': 'soft glowy skin, long fluffy lash extensions, a soft brown winged liner and a dusty-rose gloss',
+        'preferred_accessories': 'a black double-strap choker, thin gold rings',
+        'preferred_shoes': 'black heeled pumps',
+        'preferred_stockings': 'sheer black stockings with lace tops',
+    },
 }
 
 
