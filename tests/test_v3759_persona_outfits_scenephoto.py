@@ -34,7 +34,8 @@ def test_override_prompt_has_no_default_style(monkeypatch):
 
 def test_presets_are_hard_instructions_and_ui_is_dark():
     assert all(len(t) > 250 for _, _, t in po.PRESETS)
-    assert 'linear-gradient(90deg,#8e44ff,#ff4fa3)' in HTML and 'background:#1b1230' in HTML
+    # V3.116.39: «Чёрное золото» — gold save button, warm-black field.
+    assert 'linear-gradient(90deg,#a8823e,#c9a45c)' in HTML and 'background:#181512' in HTML
 
 
 def test_twelve_outfits_per_world_and_last_four_skipped():

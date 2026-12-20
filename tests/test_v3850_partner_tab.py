@@ -23,7 +23,7 @@ def test_partner_art_served_and_present():
         assert (ROOT / 'webapp' / 'art' / name).is_file(), name
         assert name in INDEX
     assert "app.router.add_get('/webapp/art/{name}', _webapp_art)" in MAIN
-    assert "_WEBAPP_ART_RE = re.compile(r'^[a-z0-9_]{1,40}\\.(jpg|png|webp)$')" in MAIN
+    assert "_WEBAPP_ART_RE = re.compile(r'^[a-z0-9_]{1,40}\\.(jpg|png|webp|woff2)$')" in MAIN
 
 
 def test_partner_payload_carries_friend_rule():
