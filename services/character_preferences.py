@@ -814,6 +814,25 @@ CHARACTER_PREFERENCES = {
         'preferred_shoes': 'strappy sandals',
         'preferred_stockings': 'black stockings with a garter belt',
     },
+    # V3.116.43: Стася — the owner's own AI model, a bold 25-year-old blonde streamer
+    'stasya_01': {
+        'preferred_outfits': [
+            'розовый укороченный топ и широкие серые треники',
+            'оверсайз худи с открытым плечом и велосипедки',
+            'белая футболка в обтяжку и плиссированная мини-юбка',
+            'чёрный корсет и мини-юбка, гольфы выше колена',
+            'розовое кружевное бельё и белые гольфы',
+            'оверсайз футболка на голое тело, кружевные трусики',
+            'приспущенные треники, топ без белья',
+            'только розовые кружевные трусики и гольфы',
+            'прозрачная белая майка без белья',
+            'полностью голая, только золотые серьги-кольца',
+        ],
+        'preferred_makeup': 'soft glowy skin, long fluffy lash extensions, a thin brown liner and a pink-nude gloss',
+        'preferred_accessories': 'thin gold hoop earrings, thin gold rings, a small navel piercing',
+        'preferred_shoes': 'chunky white sneakers',
+        'preferred_stockings': 'white over-the-knee socks',
+    },
 }
 
 
