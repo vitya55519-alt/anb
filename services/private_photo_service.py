@@ -1038,7 +1038,8 @@ _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # 
                      'HAIRCUT:', 'HAIR STYLING:',   # V3.116.31: his «💇 Причёска» choice
                      # V3.116.31: his «📸 Фото» builder / scene choice (place, outfit, pose) — the WARDROBE line is
                      # dropped in that mode, so a trimmed head left the photo with no outfit and a random pose
-                     'PHOTO BUILDER (', 'PHOTO SCENE (')
+                     'PHOTO BUILDER (', 'PHOTO SCENE (',
+                     'REAR VIEW FRAME')   # V3.116.38: the rear shot that shows her bought butt
 # V3.116.32 (owner: «исправьте» — on a long prompt the length cap cut PHOTO IDENTITY down to «Create the SAME …
 # character, Milana, age 26.», her face / eyes / hair traits gone): her trait list is never trimmed off the identity
 # line, and these whole lines (a duplicate, a contradiction, details) step out before her identity tier is touched.

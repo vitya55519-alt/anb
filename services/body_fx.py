@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from models.app_models import BodyEffect, BodyRaid, User, UserBodyItem, utcnow
+from models.app_models import BodyEffect, BodyRaid, BodyShot, User, UserBodyItem, utcnow
 from services.db import SessionLocal
 
 logger = logging.getLogger(__name__)
@@ -54,14 +54,18 @@ STEP_EN = {
                 'augmentation: very large, full, heavy and round, high and firm, with a deep cleavage',
              4: 'her breasts are enormously BIGGER than in the reference images — four cup sizes larger: huge, heavy, '
                 'round augmented breasts, high and firm, with a very deep cleavage'},
-    'butt': {1: 'her butt is clearly BIGGER and rounder than in the reference images — fuller, higher glutes and '
-                'curvier, wider hips',
-             2: 'her butt is dramatically BIGGER than in the reference images — a large, very round, lifted bubble '
-                'butt with wide curvy hips',
-             3: 'her butt is hugely BIGGER than in the reference images — after a butt augmentation: a very large, '
-                'round, high, lifted bubble butt with wide curvy hips',
-             4: 'her butt is enormously BIGGER than in the reference images — a huge, very round, lifted bubble butt '
-                'with very wide curvy hips'},
+    # V3.116.38 (owner's reference screenshot, 20.12): 1–2 «чуть круглее», 3 (clinic) = the screenshot — a full,
+    # round, high, firm «gym» bubble butt with a sharp waist-to-hip curve; 4 a little bigger, just as natural.
+    # «huge / enormously» drew a cartoon; the wording stays positive (a «not inflated» pulled it back, V3.116.28).
+    'butt': {1: 'her butt is a little rounder and higher than in the reference images — firmer, lifted, toned glutes',
+             2: 'her butt is rounder and higher than in the reference images — firm, lifted, toned glutes and '
+                'slightly curvier hips',
+             3: 'her butt is clearly BIGGER than in the reference images — after a butt augmentation: a full, '
+                'perfectly round, high, lifted bubble butt, firm and athletic like a fitness model\'s, with a sharp '
+                'curve from her narrow waist into wide hips and full thighs; natural, real and believable',
+             4: 'her butt is clearly BIGGER than in the reference images, a little bigger still than after a butt '
+                'augmentation — a large, perfectly round, high, lifted bubble butt, firm and athletic, with a sharp '
+                'curve from her narrow waist into wide hips and thick thighs; natural, real and believable'},
     'waist': {1: 'her waist is clearly NARROWER than in the reference images — a tighter, more defined hourglass',
               2: 'her waist is dramatically NARROWER than in the reference images — a tiny cinched waist and a strong '
                  'hourglass silhouette',
@@ -78,8 +82,8 @@ STEP_EN = {
 STEP_RU = {
     'bust': {1: 'грудь пышнее и выше', 2: 'грудь заметно пышнее, высокая и округлая',
              3: 'грудь больше на три размера, высокая и упругая', 4: 'грудь больше на четыре размера'},
-    'butt': {1: 'попа круглее и выше', 2: 'попа заметно круглее, бёдра шире',
-             3: 'попа намного больше, круглая и высокая', 4: 'очень большая круглая попа, широкие бёдра'},
+    'butt': {1: 'попа чуть круглее и выше', 2: 'попа круглее и подтянутее',
+             3: 'попа как после клиники: круглая, высокая, упругая', 4: 'попа ещё чуть больше — круглая, высокая, упругая'},
     'waist': {1: 'талия тоньше', 2: 'очень тонкая талия, фигура «песочные часы»',
               3: 'осиная талия', 4: 'очень узкая осиная талия'},
     'lips': {1: 'губы пухлее', 2: 'губы заметно пухлее', 3: 'губы намного пухлее, как после филлера',
@@ -825,6 +829,99 @@ def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
         lines = [l for l in lines if not l.startswith('MAKEUP:')]
         lines.insert(at + 2, mk)
     return '\n'.join(lines), ', '.join(neg)
+
+
+# ── V3.116.38: the rear shot ─────────────────────────────────────────────
+# Owner (20.12, a reference screenshot «вот как должна выглядеть накачанная попа»): a bought butt never showed —
+# most frames are front and waist-up. While a butt effect acts, the first photo after it changes and then every
+# 3rd–4th photo is a three-quarter rear view: head to knees or feet, a glance back over her shoulder (her face stays
+# hers), the outfit snug over her hips. Never on an edit, a duo, a POV or an undress frame.
+REAR_MARK = 'REAR VIEW FRAME'
+REAR_GAP = (2, 3)        # ordinary photos between two rear shots
+REAR_POSES = (
+    'she walks away from the camera mid-step and glances back at it over her shoulder, both arms relaxed and '
+    'swinging naturally at her sides',
+    'she stands with her back three-quarters to the camera, her weight on one leg so her hip curves out, and looks '
+    'back at the camera over her shoulder, one hand resting on her hip and the other arm relaxed at her side',
+)
+REAR_NO_PHONE = ('NO HANDHELD CAMERA: a third-person photo of her taken by him from about two metres behind her at hip '
+                 'height. No device appears in her hands, anywhere in the picture or in a mirror. She has exactly two '
+                 'arms, both attached to her own shoulders and fully inside the picture, and both hands are free to pose.')
+_REAR_SKIP = ('EDIT THE REFERENCE', 'TWO WOMEN IN FRAME', 'TWO WOMEN REFS', 'BOTH of them', 'UNDRESS REVEAL:')
+_REAR_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'POSE:', 'CAMERA:', 'POSE (he chose it)', 'CAMERA (he chose it)',
+              'FULL-BODY FRAME:', 'SHOT POSE:')
+# the pose clause inside a «📸 Фото» builder / scene head — up to the next CAPS label
+_HEAD_POSE_RE = re.compile(r'\s*\bPOSE: .*?(?=\s+[A-Z][A-Z ]{2,20}:|$)')
+
+
+def _butt_sig(telegram_id: int, character_id: str, level: int) -> str:
+    now = _now()
+    ids = [int(e.id or 0) for e in _effects(telegram_id, character_id)
+           if _live(e, now) and 'butt' in ((item(e.item_id) or {}).get('fx') or {})]
+    return f'{level}:{max(ids) if ids else 0}'
+
+
+def rear_pick(t: str, rng: random.Random | None = None) -> bool:
+    """Is this photo a rear shot? Counts the photo for her rhythm — call once per rendered prompt
+    (``seedream_prompt.finalize``); a prompt that already carries the frame is never counted twice."""
+    if not t or REAR_MARK in t or any(m in t for m in _REAR_SKIP):
+        return False
+    fx = FX_CTX.get()
+    level = int(((fx or {}).get('steps') or {}).get('butt') or 0)
+    key = _ACTIVE.get()
+    if level < 1 or not key:
+        return False
+    try:
+        from services import pov_photo
+        if pov_photo.POV.get():
+            return False
+    except Exception:
+        pass
+    rng = rng or random
+    sig = _butt_sig(key[0], key[1], level)
+    try:
+        with SessionLocal() as s:
+            row = s.get(BodyShot, (key[0], key[1]))
+            if row is None:
+                row = BodyShot(telegram_id=key[0], character_id=key[1], sig='', since=0, gap=rng.choice(REAR_GAP))
+                s.add(row)
+            rear = row.sig != sig or int(row.since or 0) >= int(row.gap or REAR_GAP[-1])
+            if rear:
+                row.sig, row.since, row.gap, row.rear_at = sig, 0, rng.choice(REAR_GAP), utcnow()
+            else:
+                row.since = int(row.since or 0) + 1
+            s.commit()
+    except IntegrityError:   # two photos of one set raced on the first row — the other one decides
+        return False
+    except Exception:
+        logger.exception('body_fx rear pick failed user=%s', key[0])
+        return False
+    if rear:
+        logger.info('[REAR_SHOT] user=%s char=%s butt=%s sig=%s', key[0], key[1], level, sig)
+    return rear
+
+
+def rear_apply(t: str, rng: random.Random | None = None) -> str:
+    """The rear frame leads the prompt; every other camera / pose / framing line leaves."""
+    if not t or REAR_MARK in t:
+        return t
+    pose = (rng or random).choice(REAR_POSES)
+    out = []
+    for line in t.split('\n'):
+        if line.startswith(_REAR_DROP):
+            continue
+        if line.startswith(('PHOTO SCENE (', 'PHOTO BUILDER (')):
+            line = _HEAD_POSE_RE.sub('', line, count=1)
+        elif line.startswith('NO HANDHELD CAMERA:'):
+            line = REAR_NO_PHONE
+        out.append(line)
+    frame = (f'{REAR_MARK} (overrides every other camera, framing and pose line): a three-quarter rear view of her, '
+             'taken by him from about two metres behind her at hip height, her whole figure from her head down to her '
+             f'knees or her feet in the frame. Pose: {pose}. Her face is clearly visible in three-quarter profile as '
+             'she looks back over her shoulder at the camera. Her back, narrow waist, round butt, hips and thighs are '
+             'the focus of the frame; whatever she wears fits snugly over her hips and butt, so their round shape '
+             'reads clearly.')
+    return frame + '\n' + '\n'.join(out)
 
 
 def chat_line(telegram_id: int, character_id: str, world: dict | None = None) -> str:
