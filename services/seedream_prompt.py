@@ -140,10 +140,20 @@ def finalize(prompt: str) -> str:
         if not t:
             return t
         t = to_english(t)
+        # V3.116.38: while a butt effect acts, every 3rd–4th photo (and the first after a purchase) is a rear view —
+        # decided (and counted) here once, applied at the end; a rear frame is never cropped to the waist
+        _rear = False
+        try:
+            from services import body_fx as _bfr
+            _rear = _bfr.rear_pick(t)
+        except Exception:
+            _rear = False
         positive = re.split(r'\nAvoid', t, maxsplit=1)[0]
         cam = [l for l in positive.split('\n') if l.startswith(('CAMERA/POSE:', 'POSE NOTE:'))]
         frame = '\n'.join(cam) or positive
-        if _WAIST_UP.search(frame) and not _FULL_BODY.search(frame):
+        if _rear or 'REAR VIEW FRAME' in t:
+            pass
+        elif _WAIST_UP.search(frame) and not _FULL_BODY.search(frame):
             t = crop_lower_body(t)
         elif _FULL_BODY.search(frame) and FULL_BODY_LINE not in t:
             t = t.rstrip() + '\n' + FULL_BODY_LINE
@@ -261,6 +271,8 @@ def finalize(prompt: str) -> str:
             t, _fx_neg = body_fx.apply_prompt(t)
             if _fx_neg:
                 extra_neg = (extra_neg + ', ' if extra_neg else '') + _fx_neg
+            if _rear:
+                t = body_fx.rear_apply(t)
         except Exception:
             pass
         if 'contorted body' not in t:

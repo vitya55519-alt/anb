@@ -2009,7 +2009,7 @@ _NO_PHONE_LEFTOVER = re.compile(
 # frame again, and what must never be trimmed away is the lock that keeps her the
 # same woman in the same private place, in the pose the pool just picked for her.
 _NO_PHONE_HEAD_KEEP = ('TWO WOMEN IN FRAME:', 'TWO WOMEN REFS:', 'PRIVATE PLACE OVERRIDE:', 'PLACE LOCK:', 'NEW SHOT LOCK:',
-                       'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:')
+                       'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'REAR VIEW FRAME')
 
 
 def no_phone_frame(prompt: str) -> str:
@@ -2017,17 +2017,26 @@ def no_phone_frame(prompt: str) -> str:
     text = (prompt or '').strip()
     if not text or NO_PHONE_LOCK in text:
         return text
+    # V3.116.38: a rear shot (body_fx.rear_apply) is taken from behind her — its own lock, never «in front of her»
+    lock = NO_PHONE_LOCK
+    if 'REAR VIEW FRAME' in text:
+        from services import body_fx as _bf
+        lock = _bf.REAR_NO_PHONE
+        if lock in text:     # rear_apply already swapped the lock in — «handheld» must not be rewritten in it
+            return text
     for pattern, replacement in _NO_PHONE_PHRASES:
         text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
     # a phrase the table missed never reaches the engine as an instruction —
     # the clause carrying it is dropped, the lock already says how the frame
     # is shot.
     text = _NO_PHONE_LEFTOVER.sub('', text)
+    if lock in text:
+        return text
     lines = text.split('\n')
     keep = 0
     while keep < len(lines) and lines[keep].startswith(_NO_PHONE_HEAD_KEEP):
         keep += 1
-    return '\n'.join(lines[:keep] + [NO_PHONE_LOCK] + lines[keep:])
+    return '\n'.join(lines[:keep] + [lock] + lines[keep:])
 
 
 # ── V3.152.1: owner ТЗ (Задачи 3, 4, 5) — три жёстких замка промпта ────────

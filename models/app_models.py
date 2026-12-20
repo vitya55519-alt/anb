@@ -972,6 +972,19 @@ class BodyEffect(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
+class BodyShot(Base):
+    """V3.116.38: the rear-shot rhythm per (user, girl) while a butt effect acts — ``sig`` is «level:newest effect id»
+    (a new purchase changes it and the next photo is a rear view), ``since`` counts photos after the last rear one,
+    ``gap`` is how many ordinary photos come before the next. Auto-created."""
+    __tablename__ = "body_shots"
+    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    sig: Mapped[str] = mapped_column(String(48), default='')
+    since: Mapped[int] = mapped_column(Integer, default=0)
+    gap: Mapped[int] = mapped_column(Integer, default=3)
+    rear_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class HairPick(Base):
     """V3.116.33: «💇 Причёска» on top of «📸 Фото» — the hairstyle / haircut he picked for this girl; it holds 24 h
     from set_at, then her usual rotation is back. Auto-created."""
