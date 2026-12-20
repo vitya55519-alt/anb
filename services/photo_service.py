@@ -580,10 +580,10 @@ MAKEUP_POOL = [
     'soft evening makeup with subtle smokey eyes',
     'romantic makeup with rosy lips and light shimmer',
     'clean minimal makeup with groomed brows',
-    'glamorous makeup with winged eyeliner and red lips',
-    'sun-kissed makeup with warm bronzer',
-    'elegant makeup with defined lashes and berry lips',
-    'playful makeup with glossy lips and a touch of glitter',
+    'elegant makeup with a thin winged liner and a soft red lip',
+    'sun-kissed makeup with a light touch of bronzer',
+    'elegant makeup with defined lashes and a soft berry lip',
+    'playful makeup with glossy lips and a hint of shimmer',
     'classic makeup in soft brown tones',
 ]
 
@@ -1347,19 +1347,21 @@ ACCESSORY_POOL_EXTENDED = [
 ]
 
 # V3.167.14: расширенная косметика
+# V3.116.42 (owner: «макияж … как клоун»): bold lipstick, dark shadow, glitter, false lashes and contour stacked on
+# her own full lips and lashes read as stage makeup — every look is now one soft accent on a blended base
 MAKEUP_POOL_EXTENDED = [
-    'bright red lipstick, winged eyeliner',
+    'a soft red lip and a thin winged liner',
     'natural makeup, glossy lips',
-    'smokey eyes, dark shadow',
+    'soft smokey eyes blended to a haze',
     'pink lips, light blush',
     'no makeup, natural',
-    'shimmer eyeshadow, long lashes',
-    'matte lipstick, defined lip line',
+    'a little shimmer on the lids, softly lengthened lashes',
+    'a soft matte rose lip on her natural lip line',
     'light makeup with an emphasis on her eyes',
     'nude makeup, natural tones',
     'evening makeup with the emphasis on her lips',
-    'light makeup with a little glitter',
-    'bold makeup with black winged eyeliner',
+    'light makeup with a hint of shimmer',
+    'a thin black winged liner and a nude lip',
 ]
 
 # V3.116.31 (owner: «ресницы и макияж не меняются»): her favourite makeup was the only one she ever wore, the MAKEUP
@@ -1378,14 +1380,16 @@ MAKEUP_LIGHT_GLAM = [
     'sun-kissed glam: warm bronzer, golden shimmer on the lids, waterproof lashes, a peachy gloss',
 ]
 MAKEUP_EVENING = [
-    'glamorous makeup with winged eyeliner and classic red lips',
-    'deep brown smoky eyes, long fluttery false lashes and glossy nude lips',
-    'shimmering champagne eyeshadow, long lashes and rich berry lips',
-    'bold black winged eyeliner and matte cherry-red lips',
-    'bronze smoky eyes with gold shimmer, sculpted contour and a nude lip',
-    'soft glam: rosy shimmer on the lids, wispy false lashes and plum gloss',
-    'sultry plum smoky eyes, voluminous lashes and a dark wine-red lip',
+    'evening makeup with a thin winged liner and a classic soft red lip',
+    'soft brown smoky eyes blended to a haze, lengthened lashes and a glossy nude lip',
+    'a wash of champagne shimmer on the lids, defined lashes and a soft berry lip',
+    'a sleek winged liner and a muted rose-red lip',
+    'bronze smoky eyes with a touch of gold, softly warmed cheekbones and a nude lip',
+    'soft glam: rosy shimmer on the lids, fluttery lashes and a sheer plum gloss',
+    'soft plum smoky eyes, defined lashes and a muted wine lip',
 ]
+# V3.116.42: how makeup sits on her face in every photo — one soft accent on a blended, true-to-life base
+MAKEUP_REAL = 'Soft, blended, true-to-life makeup: her skin texture shows, her lips keep their natural line.'
 _MAKEUP_BARE = re.compile(r'\b(no makeup|nude makeup|barely-there|minimal)\b', re.I)
 _MAKEUP_GLAM_ID = re.compile(r'\b(glam\w*|smok(?:y|ey)|winged|full makeup|eyeshadow|liner)\b', re.I)
 _MAKEUP_WORD = re.compile(r'\b(?:makeup|make-up|eyeshadow|eye shadow|eyeliner|liner|lipstick|mascara|false lashes)\b',
@@ -4432,7 +4436,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
            'never combine it with a second hairdo, extra braid, bun, wig or hairpiece.\n')
         + 
         f'MAKEUP: {request.makeup}. Today\'s makeup, lashes included — it replaces the makeup seen in her reference '
-        'images; her face itself stays exactly the same.\n'
+        f'images; her face itself stays exactly the same. {MAKEUP_REAL}\n'
         f'STYLING DETAILS: {request.accessory}.\n'
         + (f'STORY DETAIL: {request.story_detail}. Keep it small and natural; it never changes her face, body or outfit choice.\n'
            if request.story_detail else '')

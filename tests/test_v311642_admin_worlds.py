@@ -198,3 +198,43 @@ def test_body_packs_for_both_worlds():
     assert gb['items'] == ['gb_moss', 'gb_boar', 'gb_berry', 'gb_belt', 'gb_antidote']
     assert B.ITEMS['vr_antidote']['name'] == 'VirusClean IX' and B.ITEMS['vr_antidote']['kind'] == 'antidote'
     assert B.ITEMS['vr_peach']['fx'] == {'butt': 1} and B.ITEMS['gb_moss']['fx'] == {'bust': 1}
+
+
+# ── owner, same build: «обведи золотой линией все», «гардероб не найти», «макияж как клоун» ──────
+
+def test_every_sheet_button_wears_the_gold_line():
+    css = HTML.split('/* V3.116.42 (владелец: «кнопки', 1)[1].split('</style>', 1)[0]
+    for sel in ('.capsheet .captabs button', '.capsheet .duorow .dr-b', '.wd-tabs button', '.ps-chips button',
+                '.shopchips button', '.wd2-it', '.ps-card', '.featitem', '.capsheet .cap-close'):
+        assert sel in css, sel
+    assert 'border: 1px solid rgba(201,164,92,.5)' in css and '.hair-grid button { border-color: rgba(201,164,92,.5); }' in css
+    assert HTML.index('/* V3.116.42 (владелец: «кнопки') > HTML.index('.featitem { display: flex')   # wins the cascade
+
+
+def test_wardrobe_is_easy_to_find():
+    photo = HTML.split('id="photoList"', 1)[1].split('</div>', 1)[0]
+    assert 'id="phWardrobe" class="hot"' in photo and 'id="phBuild" class="hot"' in photo   # a pair under «Готовые сцены»
+    assert "g('lbPhWardrobe').textContent = ru ? 'Гардероб' : 'Wardrobe';" in HTML
+    assert "getElementById('phWardrobe').addEventListener('click', () => { closeCapSheet(); openWardrobe(); });" in HTML
+    sheet = HTML.split('function renderSceneSheet()', 1)[1].split('function pbOpenBuilder', 1)[0]
+    assert sheet.index('class="ps-top"') < sheet.index('data-psid=') and sheet.count('data-pswd="1"') == 1
+    assert "hairBtnHtml() + top + '<div class=\"featgroup\">'" in sheet and sheet.count('data-psbuild="1"') == 1
+
+
+def test_makeup_is_soft_and_blended():
+    from services import character_preferences as cp
+    from services import photo_service as ps
+    heavy = re.compile(r'false lashes|glitter|bold|cherry|dark shadow|dark eyeshadow|bright red|sculpted contour|'
+                       r'overlined|juicy|dramatic|voluminous', re.I)
+    for m in ps.MAKEUP_POOL + ps.MAKEUP_POOL_EXTENDED + ps.MAKEUP_LIGHT + ps.MAKEUP_LIGHT_GLAM + ps.MAKEUP_EVENING:
+        assert not heavy.search(m), m
+    favs = {str(p.get('preferred_makeup') or '') for p in cp.CHARACTER_PREFERENCES.values()}
+    assert favs and not any(heavy.search(f) for f in favs)
+    assert 'true-to-life makeup' in ps.MAKEUP_REAL and '{MAKEUP_REAL}' in (Path('services/photo_service.py')
+                                                                         .read_text(encoding='utf-8'))
+    it = B.item('salon')
+    assert not heavy.search(it['extra_en'] + it['makeup_en']) and 'natural lip line' in it['makeup_en']
+    assert all(not re.search(r'overlined|juicy', t) and 'natural' in t for t in B.STEP_EN['lips'].values())
+    fx = {'steps': {'lips': 1}, 'extra': [], 'worn_parts': set(), 'makeup': it['makeup_en']}
+    t, _ = B.apply_prompt('PHOTO IDENTITY: x.\nBODY IDENTITY: y.\nMAKEUP: m.\nAvoid: z.', fx)
+    assert "soft like a real woman's makeup" in t and 'clearly visible in this photo' not in t

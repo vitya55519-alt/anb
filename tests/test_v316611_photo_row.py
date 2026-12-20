@@ -44,7 +44,7 @@ def test_the_photo_row_is_back_in_the_sheet():
     assert _ids(moved) == list(MOVED)
     assert 'class="hot full gone"' in [l for l in rows if 'id="mediaPhoto"' in l][0]
     photo = INDEX.split('id="photoList"', 1)[1].split('</div>', 1)[0]
-    assert _ids([l for l in photo.splitlines() if '<button id=' in l]) == ['phScenes', 'phBuild', 'phHot', 'phCosplay']
+    assert _ids([l for l in photo.splitlines() if '<button id=' in l]) == ['phScenes', 'phBuild', 'phWardrobe', 'phHot', 'phCosplay']
 
 
 def test_it_leads_the_single_girl_rows_and_stays_after_the_guest_ones():

@@ -1780,6 +1780,17 @@
   .cv-mute.on span { background: #fff; color: #000; }
   .cv-skip { visibility: hidden; }
   .cv-skip.show { visibility: visible; }
+  /* V3.116.42 (владелец: «кнопки … обведи золотой линией все»): every button in the sheets wears the same thin gold
+     line as «Дуэт» / «Все девушки»; a solid gold (on) one gets a lighter line. Selected states keep their outline. */
+  .capsheet .captabs button, .capsheet .duorow .dr-b, .wd-tabs button, .ps-chips button, .shopchips button, .wd2-it, .ps-card,
+  .featitem, .capsheet .cap-close { border: 1px solid rgba(201,164,92,.5); }
+  .hair-grid button { border-color: rgba(201,164,92,.5); }
+  .hair-grid button.on { border-color: var(--accent); }
+  .capsheet .captabs button.on, .wd-tabs button.on, .ps-chips button.on, .shopchips button.on { border-color: var(--gold-hi); }
+  /* V3.116.42 (владелец: «этот гардероб вообще не найти»): «👗 Гардероб» and «🧩 Собрать своё» lead «Какое фото?» */
+  .ps-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+  .ps-top .featitem { margin: 0; justify-content: center; font-weight: 700; font-size: 14px; padding: 12px 8px;
+    background: linear-gradient(135deg, rgba(201,164,92,.28), rgba(168,130,62,.22)); }
 </style>
 </head>
 <body>
@@ -2093,7 +2104,8 @@
     </div>
     <div class="chat-media" id="photoList">
       <button id="phScenes" class="hot full"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbPhScenes"></span><span class="ds" id="dsPhScenes"></span></span></button>
-      <button id="phBuild" class="hot full"><span class="ic">🧩</span><span class="tx"><span class="lb" id="lbPhBuild"></span><span class="ds" id="dsPhBuild"></span></span></button>
+      <button id="phBuild" class="hot"><span class="ic">🧩</span><span class="tx"><span class="lb" id="lbPhBuild"></span><span class="ds" id="dsPhBuild"></span></span></button>
+      <button id="phWardrobe" class="hot"><span class="ic">👗</span><span class="tx"><span class="lb" id="lbPhWardrobe"></span><span class="ds" id="dsPhWardrobe"></span></span></button>
       <button id="phHot" class="hot"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbPhHot"></span><span class="ds" id="dsPhHot"></span></span></button>
       <button id="phCosplay" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbPhCosplay"></span><span class="ds" id="dsPhCosplay"></span></span></button>
     </div>
@@ -7966,7 +7978,10 @@ function renderSceneSheet() {
   const ru = LANG === 'ru';
   const keep = PS.photo_outfit_mode === 'keep_current';
   if (PS.hair !== undefined) HAIR_CUR = PS.hair || null;
-  let h = '<div class="featlist">' + hairBtnHtml() + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
+  // V3.116.42 (владелец: «этот гардероб вообще не найти»): «👗 Гардероб» and «🧩 Собрать своё» on top, not under 20 scenes
+  const top = '<div class="ps-top"><button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button>'
+    + '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button></div>';
+  let h = '<div class="featlist">' + hairBtnHtml() + top + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
     + '<div class="ps-chips"><button type="button" class="' + (keep ? '' : 'on') + '" data-psmode="scene_auto">' + esc(ru ? '✨ Одежда под сцену' : '✨ Dressed for the scene') + '</button>'
     + '<button type="button" class="' + (keep ? 'on' : '') + '" data-psmode="keep_current">' + esc(ru ? '👗 Мой текущий наряд' : '👗 My current outfit') + '</button></div>';
   if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : 'No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe') + '</div>';
@@ -7976,8 +7991,7 @@ function renderSceneSheet() {
     const nxt = (!keep && sc.outfit_next_ru && sc.next_level) ? '<i class="ps-next">' + esc((ru ? '🔓 с ур. ' : '🔓 from lvl ') + sc.next_level + ': ' + sc.outfit_next_ru) + '</i>' : '';
     return '<button type="button" class="ps-card" data-psid="' + esc(sc.scene_id) + '"><b>' + esc(sc.label) + '</b><span>' + esc(sub + (sc.is_wet ? ' 💧' : '')) + '</span>' + nxt + '</button>';
   }).join('') + '</div>';
-  h += '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button>';
-  h += '<button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button></div>';
+  h += '</div>';
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-psmode]').forEach(b => b.onclick = async () => {
     const mode = b.dataset.psmode;
@@ -11801,6 +11815,8 @@ function capLabels() {
   g('dsPhScenes').textContent = ru ? '20 сцен: душ, спортзал, кровать… она оденется под сцену' : '20 scenes: shower, gym, bed… she dresses for the scene';
   g('lbPhBuild').textContent = ru ? 'Собрать своё' : 'Build your own';
   g('dsPhBuild').textContent = ru ? 'место → одежда → 💇 причёска → поза' : 'place → outfit → 💇 hair → pose';
+  g('lbPhWardrobe').textContent = ru ? 'Гардероб' : 'Wardrobe';
+  g('dsPhWardrobe').textContent = ru ? 'купленное — надеть, новое — купить' : 'wear what you bought, buy new';
   g('lbPhHot').textContent = ru ? 'Наедине 18+' : 'Private 18+';
   g('dsPhHot').textContent = (ru ? 'откровенные фото · ' : 'explicit photos · ') + peachNum(PP('private')) + ' 🍑';
   g('lbPhCosplay').textContent = ru ? 'Косплей' : 'Cosplay';
@@ -11885,6 +11901,8 @@ document.getElementById('phFantasyTile').addEventListener('click', () => {
   if (fb.style.display === '') { const t = document.getElementById('wishText'); if (t) setTimeout(() => t.focus(), 60); }
 });
 document.getElementById('phScenes').addEventListener('click', () => { closeCapSheet(); openFeature('photo'); });
+// V3.116.42: «👗 Гардероб» right on the «📸 Фото» tab
+document.getElementById('phWardrobe').addEventListener('click', () => { closeCapSheet(); openWardrobe(); });
 document.getElementById('phBuild').addEventListener('click', () => {
   if (!CHAT) return;
   if (!tg.initData) { toast(L.auth_short); return; }
