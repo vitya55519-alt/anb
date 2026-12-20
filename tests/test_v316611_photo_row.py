@@ -17,7 +17,7 @@ INDEX = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
 MAIN = (ROOT / 'main.py').read_text(encoding='utf-8')
 
 # V3.75.0: «🌍 Мой мир» under the photo, Косплей moved up, «Горячее видео» retired.
-VISIBLE = ('mediaPhoto', 'featWorld', 'featUndress', 'featPlots', 'featCosplay', 'featWardrobe', 'featGifts', 'featMoodGift',
+VISIBLE = ('mediaPhoto', 'featWorld', 'featIntro', 'featUndress', 'featPlots', 'featCosplay', 'featWardrobe', 'featGifts', 'featMoodGift',
            'featFetish', 'featHot')
 GUEST = ('featDuoPhoto', 'featDuoUndress', 'featDuoVideo')
 GONE = ('featHotCircle', 'featQuest', 'featStory', 'featDate', 'featApt', 'featVideo')
