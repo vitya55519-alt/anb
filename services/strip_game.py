@@ -136,11 +136,12 @@ LOOKS = (   # (top, bottom, bra, panties) — two pieces, so one round takes exa
     ('a white fitted silk shirt unbuttoned to her cleavage, sleeves rolled up', 'a tight beige suede mini skirt',
      'a white lace bra', 'white lace panties'),
 )
+SEAT_HANDS = 'one hand on her knee and the other holding a playing card'
 SEAT = ('she sits opposite him on a soft sofa across a low coffee table, facing the camera, leaning slightly forward, '
-        'one hand on her knee and the other holding a playing card; a pair of dice, a deck of cards and two glasses '
+        f'{SEAT_HANDS}; a pair of dice, a deck of cards and two glasses '
         'of wine lie on the table between them; warm evening lamp light in a cozy living room')
 SEAT_WORLD = ('she sits opposite him across a small low table in this place — {place} — facing the camera, leaning '
-              'slightly forward, one hand on her knee and the other holding a playing card; a pair of dice and a deck '
+              'slightly forward, ' + SEAT_HANDS + '; a pair of dice and a deck '
               'of cards lie on the table between them')
 CAMERA = ('the camera is his eyes from his seat across the table: seated eye level about two metres away, her whole '
           'seated figure from head to knees in the frame, her face large, sharp and lit')
@@ -187,7 +188,7 @@ def _her(item: str) -> str:
     return re.sub(r'^(?:an?|the)\s+', 'her ', item or '', flags=re.I) if not item.startswith('her ') else item
 
 
-def stage_prompt(stage: int, bundle: dict, pick: str = '', prev: str = '') -> str:
+def stage_prompt(stage: int, bundle: dict, pick: str = '', prev: str = '', rng=None) -> str:
     """English lines for the renderer, shared by every round kind (rps, dice, truth_dare).
     stage 0 dressed, 1 one piece off (pick bottom = lower garment, else top) — her bra or panties show,
     2 the paid final (pick chest | butt; ``prev`` = what came off at stage 1): the only bare stage."""
@@ -206,8 +207,12 @@ def stage_prompt(stage: int, bundle: dict, pick: str = '', prev: str = '') -> st
     if stage >= 2:
         lower = bottom if prev == 'top' else panties
         took = bra if prev == 'top' else f'{top} and her bra'
+        # V3.116.40 (owner: «может она свою грудь сжать? … давай рандомно»): her hands do a random job on her breasts
+        from services import undress_stages
+        seat = seat.replace(SEAT_HANDS, 'her hands on her own bare breasts')
         return (f'{head}The final of the game: {seat}; {CAMERA}. Her face: {FACE[2]}.\n'
-                f'CLOTHES: she has taken off {took}: bare breasts with natural nipples, {lower} still on.')
+                f'CLOTHES: she has taken off {took}: bare breasts with natural nipples, {lower} still on.\n'
+                f'{undress_stages.chest_hands("bare", rng)}')
     if stage == 1 and pick == 'bottom':
         clothes = (f'she lost a round and took off {bottom}: now she sits in {top} and {panties}, '
                    'bare legs, the top fully on.')
