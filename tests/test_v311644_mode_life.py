@@ -172,9 +172,11 @@ def test_asking_for_the_pin():
 def test_caught_when_time_runs_out_once_per_window():
     st = ml.default_state('c')
     ml.open_window(st, 'shower', NOW)
-    r = ml.caught(st, NOW)
+    assert not ml.caught(st, NOW + timedelta(minutes=2))['caught'] and st['love'] == 6   # a stale client: she is still in the shower
+    later = NOW + timedelta(seconds=ml.WINDOW_SECONDS + 1)
+    r = ml.caught(st, later)
     assert r['caught'] and 'Шум воды стих' in r['say'] and r['her'] and st['love'] == 5 and st['susp'] == 1
-    assert not ml.caught(st, NOW)['caught'] and not ml.window_left(st, NOW)
+    assert not ml.caught(st, later)['caught'] and not ml.window_left(st, later)
 
 
 def test_tools_ntr_and_nts():
@@ -354,6 +356,10 @@ def test_api_flow_ntr(monkeypatch):
     assert s == 400
     s, j = _api(monkeypatch, tg, {'action': 'cctv'})
     assert j['cctv'] and j['cctv'][0]['cam'].startswith('Камера')
+    s, j = _api(monkeypatch, tg, {'action': 'caught'})
+    assert not j['result']['caught'] and j['life']['window']['open']     # the timer has not run out yet
+    _real_now = ml._now
+    monkeypatch.setattr(ml, '_now', lambda: _real_now() + timedelta(seconds=ml.WINDOW_SECONDS + 5))
     s, j = _api(monkeypatch, tg, {'action': 'caught'})
     assert j['result']['caught'] and not j['life']['window']['open']
     from services.memory_service import get_recent_messages

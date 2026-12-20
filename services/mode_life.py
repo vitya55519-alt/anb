@@ -814,6 +814,8 @@ def caught(st: dict, now: datetime | None = None) -> dict:
     now = now or _now()
     if st['mode'] != 'ntr' or int(st.get('caught_n') or 0) == int(st.get('win_n') or 0):
         return {'ok': True, 'caught': False}
+    if window_left(st, now) > 3:     # a stale client clock: her shower is not over yet
+        return {'ok': True, 'caught': False}
     st['caught_n'] = int(st.get('win_n') or 0)
     st['love'] = _clamp(st['love'] - 1)
     changed = add_susp(st, 1, now)
