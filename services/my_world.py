@@ -532,6 +532,7 @@ def _view(row) -> dict | None:
         'character_id': row.character_id,
         'msg_count': int(row.msg_count or 0),
         'started_at': row.started_at,
+        'run': max(1, int(cfg.get('run') or 1)),   # V3.116.46: the run (забег) number — «📖 Память» per run
         # V3.116.44: «Mode: Life» — NTR | NTS, the meters and what he read in her phone (the chat prompt line)
         'life': (cfg.get('life') if isinstance(cfg.get('life'), dict) else {}) if row.world_id == 'life' else None,
     }
@@ -570,6 +571,11 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
     tg = str(int(telegram_id))
     ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
     now = datetime.utcnow()
+    # V3.116.46: every pick of a world opens a new run (забег) with a clean «📖 Память»
+    runs = {}
+    if world_id != DEFAULT:
+        from services import world_story as _ws
+        runs = {cid: _ws.last_run(tg, cid, world_id) + 1 for cid in ids}
     try:
         with SessionLocal() as s:
             for cid in ids:
@@ -581,7 +587,10 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
                 row.world_id = world_id
                 row.roles = (roles or '')[:400]
                 row.world_custom_prompt = (custom_prompt or '')[:300]
-                row.custom_config_json = json.dumps(config or {}, ensure_ascii=False)
+                _cfg_new = dict(config or {})
+                if cid in runs:
+                    _cfg_new['run'] = runs[cid]
+                row.custom_config_json = json.dumps(_cfg_new, ensure_ascii=False)
                 row.world_memory = ''
                 row.msg_count = 0
                 row.lang = 'en' if lang == 'en' else 'ru'
@@ -597,6 +606,13 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
                 scene_memory.forget(uid, cid)
         except Exception:
             _log.warning('my_world scene forget failed', exc_info=True)
+        if runs:   # V3.116.46: the run's first lines in «📖 Память»
+            try:
+                from services import world_story as _ws
+                for cid in ids:
+                    _ws.run_started(tg, cid, get_world(tg, cid))
+            except Exception:
+                _log.warning('world_story start failed', exc_info=True)
         return True
     except Exception:
         _log.warning('my_world set failed', exc_info=True)
@@ -641,6 +657,13 @@ def set_location(telegram_id, character_ids, key: str) -> bool:
     except Exception:
         _log.warning('my_world set_location failed', exc_info=True)
         return False
+    if done:   # V3.116.46: «📍 Новое место» in «📖 Память» (the same place twice in a run is kept once)
+        try:
+            from services import world_story as _ws
+            for cid in ids:
+                _ws.place_visited(tg, cid, get_world(tg, cid), key)
+        except Exception:
+            _log.warning('world_story place failed', exc_info=True)
     # V3.116.23: the first visit to a New World shore opens its looks in the 180-outfit wardrobe for good
     for cid in _nw_cids:
         try:
@@ -676,6 +699,13 @@ def unlock_outfit(telegram_id, character_ids, outfit_id: str) -> bool:
     except Exception:
         _log.warning('my_world unlock_outfit failed', exc_info=True)
         return False
+    if done:   # V3.116.46: «👗 Наряд» in «📖 Память»
+        try:
+            from services import world_story as _ws
+            for cid in ids:
+                _ws.add_event(tg, cid, get_world(tg, cid), 'outfit', 'Новый наряд: ' + str(_nw.BY_ID[outfit_id][2]))
+        except Exception:
+            _log.warning('world_story outfit failed', exc_info=True)
     return done
 
 
@@ -893,6 +923,13 @@ def top_block(world: dict) -> str:
         parts.append(_wp.hot_start_line(world))
     if mech_line(world):
         parts.append(mech_line(world))
+    try:   # V3.116.46: «📖 Память» of this run — chapter retellings, key moments, the people and what they know
+        from services import world_story as _ws
+        _mem = _ws.prompt_lines(world)
+        if _mem:
+            parts.append('\n' + _mem)
+    except Exception:
+        _log.warning('world_story prompt lines failed', exc_info=True)
     return ' '.join(parts)
 
 
@@ -996,7 +1033,7 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
                        + outfit + '.')
         if hair:
             pos.append(('HAIRSTYLE (both women, hair colour unchanged): ' if duo else 'HAIRSTYLE (hair colour unchanged): ')
-                       + hair + '.')
+                       + hair + '.' + ('' if duo else ' This is her one and only hairstyle in the frame.'))
         if duo:
             pos.append('BOTH WOMEN keep their own faces from the references, with flawless glowing skin, a gorgeous '
                        'seductive face and large natural breasts; neither looks plain or like a peasant.')

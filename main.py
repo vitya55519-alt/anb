@@ -19856,6 +19856,35 @@ async def _webapp_api_character_memory(request: web.Request) -> web.Response:
     return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
 
 
+async def _webapp_api_world_story(request: web.Request) -> web.Response:
+    """V3.116.46: «📖 Память» of the world run. GET ?character_id= — events / people / chapters;
+    DELETE /webapp/api/world/story/{event_id}?character_id= — his ✕ on an unpinned line."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    character_id = str(request.query.get('character_id') or '')[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import my_world, world_story
+    lang = 'en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru'
+
+    def _do():
+        if request.method == 'DELETE':
+            if not world_story.delete_event(telegram_id, character_id, request.match_info.get('event_id', '')):
+                return {'ok': False, 'error': 'not_found'}
+        else:
+            my_world.track(telegram_id, 'world_story_open')
+        return world_story.view(telegram_id, character_id, lang)
+    try:
+        res = await asyncio.to_thread(_do)
+    except Exception:
+        logger.warning('world story api failed user=%s', telegram_id, exc_info=True)
+        res = {'ok': False, 'error': 'failed'}
+    status = 200 if res.get('ok') else (404 if res.get('error') == 'not_found' else 500)
+    return web.json_response(res, status=status, headers={'Cache-Control': 'no-store'})
+
+
 async def _webapp_api_chat_npc_partner(request: web.Request) -> web.Response:
     """V3.116.1: «🎭 Партнёр участвует в диалоге» — the switch and its scene format (secret / watching)."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
@@ -25097,6 +25126,8 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/guest', _webapp_api_chat_guest)
     app.router.add_get('/webapp/api/chat/level', _webapp_api_chat_level)
     app.router.add_get('/webapp/api/world', _webapp_api_world)
+    app.router.add_get('/webapp/api/world/story', _webapp_api_world_story)   # V3.116.46: «📖 Память»
+    app.router.add_delete('/webapp/api/world/story/{event_id}', _webapp_api_world_story)
     app.router.add_post('/webapp/api/world', _webapp_api_world)
     app.router.add_get('/webapp/api/life', _webapp_api_life)     # V3.116.44: 💍 Mode: Life — her phone
     app.router.add_post('/webapp/api/life', _webapp_api_life)

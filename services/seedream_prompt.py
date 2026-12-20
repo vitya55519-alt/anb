@@ -176,6 +176,14 @@ TRYON_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'OUTFIT FIT:', 
 
 WORLD_PLACE_DROP = ('SCENE:', 'SEASON/WEATHER:', 'PUBLIC DRESS CODE:', 'SHOT PLACE:', 'PLACE:', 'PLACE FROM HER MESSAGE:',
                     'TIME SETTING:', 'PLACE LOCK:', 'PRIVATE PLACE OVERRIDE:')
+# V3.116.46 (owner: «причёски на Мирру не подставляются в режиме Life»): photo_tags gives one long line
+# «SETTING: … OUTFIT (…): … HAIRSTYLE (…): … LOCATION: …»; the SpicyAPI length cap trims the longest line from its
+# tail, so on a long prompt the world outfit and his «💇 Причёска» pick were cut off. Each piece gets its own line.
+_TAG_SPLIT = re.compile(r' (?=(?:OUTFIT \(|HAIRSTYLE \(|LOCATION: |ERA STYLE: |BOTH WOMEN keep))')
+
+
+def split_world_tags(pos: str) -> str:
+    return _TAG_SPLIT.sub('\n', pos or '')
 
 
 def finalize(prompt: str) -> str:
@@ -227,7 +235,7 @@ def finalize(prompt: str) -> str:
                     if _tok is not None:
                         my_world.OVERRIDE.reset(_tok)
                 if _pos:
-                    t = t.rstrip() + '\n' + _pos
+                    t = t.rstrip() + '\n' + split_world_tags(_pos)
                 # V3.107.0 (owner: «фон фото не соответствует»): the world place was appended last, after the ordinary
                 # scene, season and dress-code lines, and the model drew those. They leave; the world place leads.
                 _loc = re.search(r'LOCATION: ([^\n]*?\.)(?= [A-Z]{3,}|$)', _pos or '')
@@ -253,7 +261,7 @@ def finalize(prompt: str) -> str:
                     TRYON_DROP + ('WARDROBE:', 'LOCATION:', 'OUTFIT')
                     # V3.116.35: the head owns the pose — a pool «POSE NOTE: …against a sofa» fought the kitchen
                     + (('POSE NOTE:',) if _spec.get('pose') else ())
-                    + (('HAIRSTYLE:', 'HAIRCUT:', 'HAIR STYLING:') if _spec.get('hair') else ())))
+                    + (('HAIRSTYLE:', 'HAIRSTYLE (', 'HAIRCUT:', 'HAIR STYLING:') if _spec.get('hair') else ())))
                 # V3.116.31: a short haircut (каре, пикси…) — her «very long hair» identity words leave the body
                 _short_cut = _pb.is_short_cut(_spec.get('hair'))
                 if _short_cut:
@@ -268,7 +276,7 @@ def finalize(prompt: str) -> str:
                         extra_neg = (extra_neg + ', ' if extra_neg else '') + _spec['negative']
             _ov = TRYON_OUTFIT.get() or (( _mw2.OVERRIDE.get() or {}).get('outfit') if _mw2.WORLD_CTX.get() else '')
             if _ov and not _spec and 'WARDROBE TRY-ON' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
-                t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP))
+                t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP + ('OUTFIT (',)))
                 t = (f'WARDROBE TRY-ON (overrides every other clothing line): she wears exactly this and nothing over it: {_ov}. '
                      'No coat, no jacket unless named, no scarf, no tights unless named, no bag, no winter layers. '
                      + ('Full-body photo in the WORLD PLACE named below' if _mw2.location_key(_mw2.WORLD_CTX.get()) else
