@@ -6,8 +6,9 @@ MAIN = (ROOT / 'main.py').read_text(encoding='utf-8')
 HTML = (ROOT / 'webapp' / 'index.html').read_text(encoding='utf-8')
 DESC = (ROOT / 'services' / 'bot_description.py').read_text(encoding='utf-8')
 
-NAME = 'Амура · ИИ девушки'
-SHORT = 'Каталог из 50 девушек на любой вкус. Откровенные диалоги без стоп-слов, голосовые и фото по фантазии.'
+# V3.116.37: SEO name / copy (the webapp <title> keeps the brand)
+NAME = 'ИИ девушка Амура 💋 виртуальная подруга'
+SHORT = 'ИИ девушка, которая пишет первой и помнит тебя. 50 героинь: флирт, ролевые сюжеты, голосовые и фото. На русском. 18+'
 
 
 def test_name_and_short_description_are_exact():

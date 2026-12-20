@@ -12,21 +12,21 @@ MAIN = (ROOT / 'main.py').read_text(encoding='utf-8')
 
 def test_descriptions_within_telegram_limits_and_marked_18plus():
     from services import bot_description as bd
-    for text in (bd.DESCRIPTION_DEFAULT, bd.DESCRIPTION_RU):
+    for text in (bd.DESCRIPTION_DEFAULT, bd.DESCRIPTION_RU, bd.DESCRIPTION_EN):
         assert 0 < len(text) <= 512
         assert '18+' in text
-    for text in (bd.SHORT_DESCRIPTION_DEFAULT, bd.SHORT_DESCRIPTION_RU):
+    for text in (bd.SHORT_DESCRIPTION_DEFAULT, bd.SHORT_DESCRIPTION_RU, bd.SHORT_DESCRIPTION_EN):
         assert 0 < len(text) <= 120
 
 
 def test_descriptions_pitch_the_catalog():
     from services import bot_description as bd
     # V3.171.5: rebrand «Амура · ИИ девушки», a catalog of 50 girls
-    assert bd.SHORT_DESCRIPTION_RU == ('Каталог из 50 девушек на любой вкус. Откровенные диалоги без стоп-слов, '
-                                       'голосовые и фото по фантазии.')
-    assert 'Амура · ИИ девушки' in bd.DESCRIPTION_RU and '50 девушек' in bd.DESCRIPTION_RU
-    assert 'голосов' in bd.DESCRIPTION_RU and 'фото' in bd.DESCRIPTION_RU
-    assert 'catalog of 50 girls' in bd.DESCRIPTION_DEFAULT and 'voice' in bd.DESCRIPTION_DEFAULT
+    # V3.116.37: SEO copy — «ИИ девушка» opens the short text, the hook «пишет первой и помнит»
+    assert bd.SHORT_DESCRIPTION_RU == 'ИИ девушка, которая пишет первой и помнит тебя. 50 героинь: флирт, ролевые сюжеты, голосовые и фото. На русском. 18+'
+    assert 'ИИ девушки' in bd.DESCRIPTION_RU and '50 героинь' in bd.DESCRIPTION_RU
+    assert 'Голосовые' in bd.DESCRIPTION_RU and 'фото' in bd.DESCRIPTION_RU
+    assert '50 girls' in bd.DESCRIPTION_EN and 'Voice' in bd.DESCRIPTION_EN
 
 
 def test_startup_applies_descriptions_before_polling():

@@ -38,6 +38,7 @@ def test_gif_file_id_is_cached():
 
 def test_owner_name_is_the_code_default():
     # V3.171.5: rebrand — the code default is «Амура · ИИ девушки» in every locale
-    assert "BRAND_NAME = 'Амура · ИИ девушки'" in MAIN
-    assert "_BOT_NAME_FALLBACK = {'': BRAND_NAME, 'ru': BRAND_NAME, 'en': BRAND_NAME}" in MAIN
+    # V3.116.37: SEO name, English for 'en'
+    assert "BRAND_NAME = 'ИИ девушка Амура 💋 виртуальная подруга'" in MAIN
+    assert "_BOT_NAME_FALLBACK = {'': BRAND_NAME, 'ru': BRAND_NAME, 'en': BRAND_NAME_EN}" in MAIN
     assert '_BOT_NAME_FALLBACK[code]' in MAIN
