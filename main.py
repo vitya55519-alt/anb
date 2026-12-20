@@ -17259,7 +17259,9 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
                     photo_request = _dcs.replace(photo_request, scene='personal')
                 from services import mood_service as _mds
                 nonlocal pov_ctx
-                pov_ctx = {'nude': _unc_mode, 'mood': _mds.get(uid, character_id)['state'], 'unc': _unc_mode}
+                pov_ctx = {'nude': _unc_mode, 'mood': _mds.get(uid, character_id)['state'], 'unc': _unc_mode,
+                           # V3.116.42: the act with him in the frame (his eyes) — rollout switch POV_WITH_HIM
+                           'him': _scp0.with_him_allowed(telegram_id, telegram_id in ADMIN_TELEGRAM_IDS)}
         except Exception:
             logger.warning('pov photo setup failed user=%s', telegram_id, exc_info=True)
         if not photo_request:
@@ -17295,7 +17297,11 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
             from services import scene_photo as _scp
             pov_ctx['scene'] = await _scp.prepare(uid, telegram_id, character_id, text,
                                                   uncensored=bool(pov_ctx.get('unc')),
-                                                  mood=str(pov_ctx.get('mood') or ''))
+                                                  mood=str(pov_ctx.get('mood') or ''),
+                                                  with_him=bool(pov_ctx.get('him')))
+            if pov_ctx['scene'].get('act'):
+                logger.info('[POV_ACT] user=%s character=%s act=%s', telegram_id, character_id,
+                            pov_ctx['scene'].get('act_key'))
         except Exception:
             logger.warning('scene photo prompt failed user=%s', telegram_id, exc_info=True)
         _pvp2.POV.set(pov_ctx)   # the background render task copies this context
@@ -19278,7 +19284,7 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
                       {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
             'wardrobe': my_world_wear.wardrobe_items(w, lang), 'scenes': my_world_wear.scene_items(w, lang),
             'gifts': my_world_wear.gift_items(w, lang),
-            'presets': my_world.catalog(lang), 'chips': my_world.CUSTOM_CHIPS[lang]})
+            'presets': my_world.catalog(lang, admin=my_world.is_admin(telegram_id)), 'chips': my_world.CUSTOM_CHIPS[lang]})
     try:
         body = await request.json()
     except Exception:
@@ -19304,6 +19310,8 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     world_id = str(body.get('world_id', '') or 'default')
     if not character_id or (world_id != 'default' and world_id not in my_world.WORLDS):
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    if not my_world.world_allowed(world_id, telegram_id):   # V3.116.42: 🦴 ☣️ are admin-only for now
+        return web.json_response({'ok': False, 'error': 'admin_only'}, status=403)
     ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
     if world_id == 'default':
         await asyncio.to_thread(my_world.set_world, telegram_id, ids, 'default', lang=lang)

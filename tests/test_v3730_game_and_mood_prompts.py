@@ -51,7 +51,7 @@ def test_mood_blocks_have_no_undress_words():
     assert set(mood.EXPRESSION) == {'aroused', 'happy', 'calm', 'offended', 'angry'}
     for st, txt in mood.MOOD_PHOTO_BLOCK.items():
         assert txt and not BAD.search(txt), st
-    assert 'flushed cheeks' in mood.expression_for('aroused')
+    assert 'dewy glowing skin' in mood.expression_for('aroused')  # V3.116.42: no red cheeks (owner)
     assert 'pouting lips' in mood.expression_for('offended')
     assert 'furrowed brows' in mood.expression_for('angry')
 

@@ -106,7 +106,7 @@ EXPRESSION = {
                 'cool muted lighting',
     'calm': 'calm natural expression, slight relaxed half-smile, casual everyday posture',
     'happy': 'warm genuine smile, playful sparkling eyes, open relaxed posture, soft natural lighting',
-    'aroused': 'flushed cheeks, parted lips, seductive gaze directly at camera, leaning closer, '
+    'aroused': 'dewy glowing skin, parted lips, seductive gaze directly at camera, leaning closer, '
                'warm dim atmospheric lighting',
 }
 MOOD_PHOTO_BLOCK = EXPRESSION

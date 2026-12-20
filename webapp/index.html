@@ -1780,6 +1780,17 @@
   .cv-mute.on span { background: #fff; color: #000; }
   .cv-skip { visibility: hidden; }
   .cv-skip.show { visibility: visible; }
+  /* V3.116.42 (владелец: «кнопки … обведи золотой линией все»): every button in the sheets wears the same thin gold
+     line as «Дуэт» / «Все девушки»; a solid gold (on) one gets a lighter line. Selected states keep their outline. */
+  .capsheet .captabs button, .capsheet .duorow .dr-b, .wd-tabs button, .ps-chips button, .shopchips button, .wd2-it, .ps-card,
+  .featitem, .capsheet .cap-close { border: 1px solid rgba(201,164,92,.5); }
+  .hair-grid button { border-color: rgba(201,164,92,.5); }
+  .hair-grid button.on { border-color: var(--accent); }
+  .capsheet .captabs button.on, .wd-tabs button.on, .ps-chips button.on, .shopchips button.on { border-color: var(--gold-hi); }
+  /* V3.116.42 (владелец: «этот гардероб вообще не найти»): «👗 Гардероб» and «🧩 Собрать своё» lead «Какое фото?» */
+  .ps-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+  .ps-top .featitem { margin: 0; justify-content: center; font-weight: 700; font-size: 14px; padding: 12px 8px;
+    background: linear-gradient(135deg, rgba(201,164,92,.28), rgba(168,130,62,.22)); }
 </style>
 </head>
 <body>
@@ -2093,7 +2104,8 @@
     </div>
     <div class="chat-media" id="photoList">
       <button id="phScenes" class="hot full"><span class="ic">🎬</span><span class="tx"><span class="lb" id="lbPhScenes"></span><span class="ds" id="dsPhScenes"></span></span></button>
-      <button id="phBuild" class="hot full"><span class="ic">🧩</span><span class="tx"><span class="lb" id="lbPhBuild"></span><span class="ds" id="dsPhBuild"></span></span></button>
+      <button id="phBuild" class="hot"><span class="ic">🧩</span><span class="tx"><span class="lb" id="lbPhBuild"></span><span class="ds" id="dsPhBuild"></span></span></button>
+      <button id="phWardrobe" class="hot"><span class="ic">👗</span><span class="tx"><span class="lb" id="lbPhWardrobe"></span><span class="ds" id="dsPhWardrobe"></span></span></button>
       <button id="phHot" class="hot"><span class="ic">💋</span><span class="tx"><span class="lb" id="lbPhHot"></span><span class="ds" id="dsPhHot"></span></span></button>
       <button id="phCosplay" class="hot"><span class="ic">🎭</span><span class="tx"><span class="lb" id="lbPhCosplay"></span><span class="ds" id="dsPhCosplay"></span></span></button>
     </div>
@@ -2204,6 +2216,8 @@
     <input id="worldCustom" maxlength="120" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid rgba(234,215,168,.25);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit">
     <div id="worldChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
   </div>
+  <div id="worldRoleBox" style="display:none;margin:8px 0 0"><div class="cap-sub" id="worldRoleCap" style="margin:0 0 6px"></div>
+    <div id="worldRoleChips" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
   <input id="worldRoles" maxlength="200" style="width:100%;box-sizing:border-box;margin:8px 0;background:var(--card);border:1px solid rgba(234,215,168,.25);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit">
   <button id="worldGo" class="btn-back" type="button" style="width:100%"></button>
   <button class="cap-close" id="worldClose" type="button"></button>
@@ -2559,7 +2573,7 @@ const L_EN = {
   gs_passion: n => `For ${n} of her replies she leads instead of holding back`,
   gs_photo: 'a try-on photo comes with it 📸', gs_progress: ' · and moves you a step closer',
   fet_cap: 'Secret Desires', fet_cap_ds: 'Your kink — she leads the scene', fet_h: '🎭 Secret Desires',
-  world_cap: '🌍 My World', world_cap_ds: 'Medieval, sci-fi, the Zone, an Arctic station, +52 heat, an island, Pompeii, the Wardrobe, the Lawless Night or your own world — she lives and sends photos from there', world_h: '🌍 My World', world_sub: 'Pick a world — she plays the story there and sends photos from it', world_roles: 'Who are you and where are you? You can skip', world_start: 'Start the story', world_custom_ph: 'Describe your world or era', world_back: 'Back to Real World', world_row: '🌍 My World', world_in: 'World', world_fail: 'Could not start the story, try again', fet_sub: 'Adults only, mutual play. Pick a theme, or write your own', fet_locked: '🎭 Fetish mode unlocks with Premium ⭐', fet_ph: 'Your own theme (up to 80 characters)', fet_go: 'Start', fet_off: '✖ Turn off the theme', fet_refused: 'This theme is not possible', fet_on: 'on', fet_set: 'Theme is on', fet_photo: 'Photo of this theme',  // V3.104.0: the locked sheet still shows her face (the task asked for «замазать фетиши» only where it is locked)...
+  world_cap: '🌍 My World', world_cap_ds: 'Medieval, sci-fi, the Zone, an Arctic station, +52 heat, an island, Pompeii, the Wardrobe, the Lawless Night or your own world — she lives and sends photos from there', world_h: '🌍 My World', world_sub: 'Pick a world — she plays the story there and sends photos from it', world_roles: 'Who are you and where are you? You can skip', world_role_pick: 'Who you play — pick one or write your own', world_start: 'Start the story', world_custom_ph: 'Describe your world or era', world_back: 'Back to Real World', world_row: '🌍 My World', world_in: 'World', world_fail: 'Could not start the story, try again', fet_sub: 'Adults only, mutual play. Pick a theme, or write your own', fet_locked: '🎭 Fetish mode unlocks with Premium ⭐', fet_ph: 'Your own theme (up to 80 characters)', fet_go: 'Start', fet_off: '✖ Turn off the theme', fet_refused: 'This theme is not possible', fet_on: 'on', fet_set: 'Theme is on', fet_photo: 'Photo of this theme',  // V3.104.0: the locked sheet still shows her face (the task asked for «замазать фетиши» only where it is locked)...
   // V3.157.0: owner ТЗ (Фогель, Модуль 6) — «Трофеи Страсти»: her album of six
   // lived-through fantasies on the character page.
   tr_head: '🏆 Open fantasies', tr_open: 'tap to hear what she admits', tr_replay: '▶ hear it again',
@@ -2923,7 +2937,7 @@ const L_RU = {
   gs_passion: n => `${n} её сообщений она ведёт сама, а не сдерживается`,
   gs_photo: 'с фото примерки 📸', gs_progress: ' · и шаг ближе к новому уровню',
   fet_cap: 'Тайные желания', fet_cap_ds: 'Твоя тема — она ведёт её сама', fet_h: '🎭 Тайные желания',
-  world_cap: '🌍 Мой мир', world_cap_ds: 'Средневековье, космос, Сталкер, Зимовка, Пекло +52, Остров, Помпеи, Шкаф, Ночь без правил или твой сюжет — она живёт и шлёт фото оттуда', world_h: '🌍 Мой мир', world_sub: 'Выбери мир — она играет историю там и присылает фото оттуда', world_roles: 'Кто вы и где находитесь? Можно пропустить', world_start: 'Начать историю', world_custom_ph: 'Опиши свой мир или эпоху', world_back: 'Выйти в наш мир', world_row: '🌍 Мой мир', world_in: 'Мир', world_fail: 'Не получилось начать историю, попробуй ещё раз', fet_sub: 'Только для взрослых и по взаимной игре. Выбери тему или напиши свою', fet_locked: '🎭 Режим фетишей открывается с Premium ⭐', fet_ph: 'Своя тема (до 80 символов)', fet_go: 'Начать', fet_off: '✖ Выключить тему', fet_refused: 'Такая тема невозможна', fet_on: 'идёт', fet_set: 'Тема включена', fet_photo: 'Фото по этой теме',
+  world_cap: '🌍 Мой мир', world_cap_ds: 'Средневековье, космос, Сталкер, Зимовка, Пекло +52, Остров, Помпеи, Шкаф, Ночь без правил или твой сюжет — она живёт и шлёт фото оттуда', world_h: '🌍 Мой мир', world_sub: 'Выбери мир — она играет историю там и присылает фото оттуда', world_roles: 'Кто вы и где находитесь? Можно пропустить', world_role_pick: 'Кем играешь ты — выбери или впиши своё', world_start: 'Начать историю', world_custom_ph: 'Опиши свой мир или эпоху', world_back: 'Выйти в наш мир', world_row: '🌍 Мой мир', world_in: 'Мир', world_fail: 'Не получилось начать историю, попробуй ещё раз', fet_sub: 'Только для взрослых и по взаимной игре. Выбери тему или напиши свою', fet_locked: '🎭 Режим фетишей открывается с Premium ⭐', fet_ph: 'Своя тема (до 80 символов)', fet_go: 'Начать', fet_off: '✖ Выключить тему', fet_refused: 'Такая тема невозможна', fet_on: 'идёт', fet_set: 'Тема включена', fet_photo: 'Фото по этой теме',
   tr_head: '🏆 Открытые фантазии', tr_open: 'нажми — и она признается', tr_replay: '▶ переслушать',
   tr_locked: '🔒 ещё закрыто', tr_busy: 'она вспоминает…', tr_failed: 'её голос не собрался — нажми ещё раз',
   tr_album: '🏆 Фото альбома', tr_album_hint: 'открой все шесть — и она снимет кадр только для этого',
@@ -7964,7 +7978,10 @@ function renderSceneSheet() {
   const ru = LANG === 'ru';
   const keep = PS.photo_outfit_mode === 'keep_current';
   if (PS.hair !== undefined) HAIR_CUR = PS.hair || null;
-  let h = '<div class="featlist">' + hairBtnHtml() + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
+  // V3.116.42 (владелец: «этот гардероб вообще не найти»): «👗 Гардероб» and «🧩 Собрать своё» on top, not under 20 scenes
+  const top = '<div class="ps-top"><button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button>'
+    + '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button></div>';
+  let h = '<div class="featlist">' + hairBtnHtml() + top + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
     + '<div class="ps-chips"><button type="button" class="' + (keep ? '' : 'on') + '" data-psmode="scene_auto">' + esc(ru ? '✨ Одежда под сцену' : '✨ Dressed for the scene') + '</button>'
     + '<button type="button" class="' + (keep ? 'on' : '') + '" data-psmode="keep_current">' + esc(ru ? '👗 Мой текущий наряд' : '👗 My current outfit') + '</button></div>';
   if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : 'No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe') + '</div>';
@@ -7974,8 +7991,7 @@ function renderSceneSheet() {
     const nxt = (!keep && sc.outfit_next_ru && sc.next_level) ? '<i class="ps-next">' + esc((ru ? '🔓 с ур. ' : '🔓 from lvl ') + sc.next_level + ': ' + sc.outfit_next_ru) + '</i>' : '';
     return '<button type="button" class="ps-card" data-psid="' + esc(sc.scene_id) + '"><b>' + esc(sc.label) + '</b><span>' + esc(sub + (sc.is_wet ? ' 💧' : '')) + '</span>' + nxt + '</button>';
   }).join('') + '</div>';
-  h += '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button>';
-  h += '<button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button></div>';
+  h += '</div>';
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-psmode]').forEach(b => b.onclick = async () => {
     const mode = b.dataset.psmode;
@@ -11728,14 +11744,33 @@ async function openWorldSheet(chat) {
   const j = await loadWorld(c.id, true);
   if (!j) { list.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
   let pick = j.world.id === 'default' ? 'medieval' : j.world.id;
+  if (!j.presets.some(w => w.id === pick)) pick = 'medieval';
+  let roleChip = '';   // V3.116.42: the text a role chip put into the roles field (cleared when the world changes)
+  const drawRoles = () => {
+    const pw = j.presets.find(w => w.id === pick) || {};
+    const roles = pw.roles || [];
+    g('worldRoleBox').style.display = roles.length ? '' : 'none';
+    g('worldRoleCap').textContent = L.world_role_pick || '';
+    const cur = g('worldRoles').value.trim();
+    g('worldRoleChips').innerHTML = roles.map(r => '<button type="button" class="mchip' + (cur && cur === r.v ? ' on' : '')
+      + '" style="width:auto;padding:7px 12px;font-size:13px" data-role="' + esc(r.v) + '">' + esc(r.t) + '</button>').join('');
+    g('worldRoleChips').querySelectorAll('[data-role]').forEach(b => b.onclick = () => {
+      roleChip = b.dataset.role; g('worldRoles').value = roleChip; drawRoles();
+    });
+  };
   const draw = () => {
     list.innerHTML = j.presets.map(w => '<button class="plotitem' + (pick === w.id ? ' on' : '') + '" data-w="' + esc(w.id) + '">'
       + '<span class="pe">' + esc(w.emoji) + '</span><span class="pt"><div class="pn">' + esc(w.name)
-      + (w.new ? '<span class="wnew">NEW</span>' : '') + '</div></span></button>').join('');
+      + (w.admin ? '<span class="wnew">ADMIN</span>' : (w.new ? '<span class="wnew">NEW</span>' : '')) + '</div></span></button>').join('');
     g('worldCustomBox').style.display = pick === 'custom' ? '' : 'none';
-    list.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { pick = b.dataset.w; draw(); });
+    drawRoles();
+    list.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+      if (b.dataset.w !== pick && roleChip && g('worldRoles').value.trim() === roleChip) { g('worldRoles').value = ''; roleChip = ''; }
+      pick = b.dataset.w; draw();
+    });
   };
   draw();
+  g('worldRoles').oninput = drawRoles;
   g('worldChips').innerHTML = (j.chips || []).map(t => '<button type="button" class="mchip" data-chip="' + esc(t) + '">' + esc(t) + '</button>').join('');
   g('worldChips').querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { g('worldCustom').value = b.dataset.chip; });
   g('worldClose').onclick = () => { sheet.style.display = 'none'; };
@@ -11780,6 +11815,8 @@ function capLabels() {
   g('dsPhScenes').textContent = ru ? '20 сцен: душ, спортзал, кровать… она оденется под сцену' : '20 scenes: shower, gym, bed… she dresses for the scene';
   g('lbPhBuild').textContent = ru ? 'Собрать своё' : 'Build your own';
   g('dsPhBuild').textContent = ru ? 'место → одежда → 💇 причёска → поза' : 'place → outfit → 💇 hair → pose';
+  g('lbPhWardrobe').textContent = ru ? 'Гардероб' : 'Wardrobe';
+  g('dsPhWardrobe').textContent = ru ? 'купленное — надеть, новое — купить' : 'wear what you bought, buy new';
   g('lbPhHot').textContent = ru ? 'Наедине 18+' : 'Private 18+';
   g('dsPhHot').textContent = (ru ? 'откровенные фото · ' : 'explicit photos · ') + peachNum(PP('private')) + ' 🍑';
   g('lbPhCosplay').textContent = ru ? 'Косплей' : 'Cosplay';
@@ -11864,6 +11901,8 @@ document.getElementById('phFantasyTile').addEventListener('click', () => {
   if (fb.style.display === '') { const t = document.getElementById('wishText'); if (t) setTimeout(() => t.focus(), 60); }
 });
 document.getElementById('phScenes').addEventListener('click', () => { closeCapSheet(); openFeature('photo'); });
+// V3.116.42: «👗 Гардероб» right on the «📸 Фото» tab
+document.getElementById('phWardrobe').addEventListener('click', () => { closeCapSheet(); openWardrobe(); });
 document.getElementById('phBuild').addEventListener('click', () => {
   if (!CHAT) return;
   if (!tg.initData) { toast(L.auth_short); return; }
@@ -11899,7 +11938,8 @@ function figTabLabel(wid) {
               medieval: '🧪 Зелья', dark_fantasy: '🧪 Зелья', custom: '🧪 Эликсиры', arctic: '❄️ Находки',
               heatwave: '🌶 Находки', pirates: '🧰 Находки', new_world_colonies: '🌿 Находки', japan: '🌸 Находки', ottoman: '💎 Находки',
               island: '🌴 Находки', pompeii: '🏺 Снадобья', invisible: '🧴 Косметичка', wrong_number: '🧴 Косметичка',
-              closet: '🎭 Гримёрка', lottery: '💼 Бонусы', no_rules: '🍸 Ночные штучки' };
+              closet: '🎭 Гримёрка', lottery: '💼 Бонусы', no_rules: '🍸 Ночные штучки',
+              goblins: '🦴 Снадобья', virus: '🧪 Сыворотки' };   // V3.116.42
   return (wid && m[wid]) || '✨ Фигура';
 }
 async function shopRender(reload) {

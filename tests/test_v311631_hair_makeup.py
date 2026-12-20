@@ -98,5 +98,5 @@ def test_salon_lashes_and_makeup_are_visible():
     assert B.makeup_of([eff], '') == it['makeup_en'] and B.makeup_of([eff], 'zombie') == ''
     fx = {'steps': {'lips': 1}, 'extra': [it['extra_en']], 'worn_parts': set(), 'makeup': it['makeup_en']}
     t, _neg = B.apply_prompt('PHOTO IDENTITY: x.\nBODY IDENTITY: y.\nMAKEUP: natural makeup, lip gloss.\nAvoid: z.', fx)
-    assert 'MAKEUP: natural makeup' not in t and 'MAKEUP: fresh salon glam makeup' in t
+    assert 'MAKEUP: natural makeup' not in t and 'MAKEUP: fresh salon makeup' in t
     assert 'eyelash extensions' in t.split('BODY CHANGE (')[1]

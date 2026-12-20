@@ -29,7 +29,7 @@ POSE_KNEEL = ('first-person POV looking down at her kneeling on her knees, looki
 POSE_TOP = ('first-person POV looking up at her straddling and leaning forward over camera, arched back, hair falling '
             'over bare shoulders, intense passionate gaze')
 POSE_BEHIND = ('first-person POV from behind, kneeling on all fours looking back over her shoulder at camera with '
-               'parted lips and flushed cheeks, arched lower back')
+               'parted lips and dewy glowing skin, arched lower back')
 POSE_LYING = ('first-person POV looking down at her lying back on bed, head tilted back on pillow, flushed chest, '
               'half-lidded eyes looking up at viewer')
 # order matters: all fours / behind is checked first because «на четвереньках» often comes with «колени»
@@ -43,6 +43,77 @@ POSES: list[tuple[str, re.Pattern]] = [
                          r'на спине|lying|missionary)')),
 ]
 POSE_TAGS = {'behind': POSE_BEHIND, 'kneel': POSE_KNEEL, 'top': POSE_TOP, 'lying': POSE_LYING}
+
+# V3.116.42 (owner, with a screenshot: «вот так я хотел фантазию от первого лица»): in «Без цензуры 18+» the act
+# itself is the frame, seen through HIS eyes — his chest, belly, thighs and hands at the edges of the frame, his face
+# never. Each act has a few compositions; every frame takes a random one. Her hands and his hands are always placed.
+ACT_BED = 'a bedroom with a wide bed and rumpled white sheets, soft warm evening light'
+ACTS: list[tuple[str, re.Pattern]] = [
+    ('oral', re.compile(r'(?i)(минет|отсос|сосу\b|сосёт|сосет|сосать|взяла? (?:его )?в рот|беру (?:его )?в рот|в ротик|'
+                        r'губами обхват|облизыва\w* (?:его|член|головк)|blowjob|blow job|\boral\b|suck)')),
+    ('ride', re.compile(r'(?i)(скачу на|скачет на|скакать на|наездниц|оседлал|насаживаю|насадил|'
+                        r'(?:сажусь|села|сяду|опускаюсь) на (?:тебя|него|твой член|член)|riding|cowgirl|ride you)')),
+    ('behind', re.compile(r'(?i)(раком|по-собачьи|doggy|(?:бери|возьми|трахни|трахаешь|входишь|вошёл|вошел)\w* '
+                          r'(?:меня )?сзади|сзади (?:в меня|меня трах|входишь)|from behind)')),
+    ('missionary', re.compile(r'(?i)(миссионер|missionary|(?:войди|входи|войдёшь|войдешь|вошёл|вошел|входишь) в меня|'
+                              r'раздвигаю (?:перед тобой )?ноги|раздвинула (?:перед тобой )?ноги|трахни меня|трахаешь меня|'
+                              r'fuck me|inside me)')),
+]
+ACT_POSES: dict[str, tuple[str, ...]] = {
+    'oral': (
+        # the owner's screenshot
+        'first-person POV of a man lying on his back on the bed, looking down along his own bare chest, belly and legs; '
+        'she lies on her stomach on the bed between his thighs, propped on her elbows, her lower legs raised behind her '
+        'with bare feet in the air; one hand wraps around his erect penis at her lips, her other hand rests on his '
+        'thigh; her eyes look up at the viewer',
+        'first-person POV of a man sitting on the edge of the bed, looking down past his bare chest at his thighs; she '
+        'kneels on the floor between his knees, both hands on his thighs, her lips around his erect penis, her eyes '
+        'looking up at the viewer',
+        'first-person POV of a man lying on his back on the bed, looking down along his bare chest; she kneels beside '
+        'his hips and leans over him, one hand holding her hair to one side, the other hand around his erect penis at '
+        'her lips, her eyes on the viewer',
+    ),
+    'ride': (
+        'first-person POV of a man lying on his back on the bed, looking up at her; she sits astride his hips, riding '
+        'him, his bare belly at the bottom of the frame and his two hands on her waist; she leans back with both hands '
+        'on his knees behind her, looking down at the viewer',
+        'first-person POV of a man lying on his back on the bed, looking up at her; she sits astride him and leans '
+        'forward, both hands flat on his bare chest at the bottom of the frame, her hair falling around her face, '
+        'looking into the viewer\'s eyes',
+        'first-person POV of a man lying on his back, looking down along his bare belly; she sits astride his hips '
+        'facing away from him, her bare back and round hips toward the viewer, both hands on his knees, looking back '
+        'over her shoulder at the viewer',
+    ),
+    'behind': (
+        'first-person POV of a man kneeling behind her on the bed, looking down: she is on all fours in front of him, '
+        'back arched, her round bare hips toward the viewer, his two hands holding her hips at the bottom of the frame; '
+        'she looks back over her shoulder at the viewer',
+        'first-person POV of a man standing behind her, looking down: she bends over the edge of the bed, resting on '
+        'her forearms on the sheets, hips raised toward the viewer, his two hands on her waist; she looks back over '
+        'her shoulder at the viewer',
+        'first-person POV of a man kneeling behind her, looking down: she lies on her stomach with her hips slightly '
+        'raised, both hands gripping the pillow, cheek on the pillow, looking back at the viewer; his two hands rest '
+        'on the sheets beside her waist',
+    ),
+    'missionary': (
+        'first-person POV of a man kneeling between her spread thighs, looking down at her: she lies on her back on '
+        'the bed, knees bent and apart, his two hands holding her knees at the bottom of the frame, her arms resting '
+        'above her head on the pillow, looking up at the viewer',
+        'first-person POV of a man kneeling close to her, looking down: she lies on her back with her legs resting on '
+        'his shoulders, his two hands holding her thighs, her hands gripping the sheets at her sides, looking up at '
+        'the viewer',
+        'first-person POV of a man standing at the edge of the bed, looking down: she lies on her back at the edge of '
+        'the bed, his two hands on her hips, one of her hands on her breast and the other gripping the sheet, looking '
+        'up at the viewer',
+    ),
+}
+HIS_BODY = ('HIS BODY: only what his own eyes see — his bare chest, belly, thighs and his two hands where the pose says; '
+            'his face and head stay outside the frame; exactly one man (the viewer) and one woman, nobody else.')
+ACT_NEGATIVE = ('his face, his head, a second man, another woman, third person, extra penises, extra legs, extra hands, '
+                'extra limbs, merged bodies, fused limbs, distorted face, missing neck, selfie, selfie arm, '
+                'holding a phone, third arm, three arms, three hands')
+# rollout: 'admin' (the owner checks the frames first), 'all' (every 18+ frame), 'off'
+WITH_HIM_ENV = 'POV_WITH_HIM'
 
 NUDE_TAGS = 'completely nude, bare breasts, glistening skin'
 ROMANCE_TAGS = 'wearing her current outfit or lace lingerie, no full nudity'
@@ -109,6 +180,28 @@ def extract_pose(text: str) -> str:
     return ''
 
 
+def extract_act(text: str) -> str:
+    """The act with him ('oral' / 'ride' / 'behind' / 'missionary'); '' when the line has none."""
+    for key, rx in ACTS:
+        if rx.search(text or ''):
+            return key
+    return ''
+
+
+def act_pose(key: str, rng=None) -> str:
+    return (rng or random).choice(ACT_POSES[key]) if key in ACT_POSES else ''
+
+
+def with_him_allowed(telegram_id, is_admin: bool = False) -> bool:
+    """Who gets the act frames with him: the env rollout switch (default: admins first)."""
+    mode = (os.getenv(WITH_HIM_ENV, '') or 'admin').strip().lower()
+    if mode in ('all', '1', 'on', 'true', 'yes'):
+        return True
+    if mode == 'admin':
+        return bool(is_admin)
+    return False
+
+
 def clothing_tags(text: str) -> str:
     for rx, tags in CLOTHING:
         if rx.search(text or ''):
@@ -158,7 +251,7 @@ async def llm_pose(text: str) -> str:
 
 def build_dynamic_scene_image_prompt(messages, scene_state: str = '', world: dict | None = None,
                                      outfit: str = '', mood: str = '', uncensored: bool = False,
-                                     llm_tags: str = '') -> dict:
+                                     llm_tags: str = '', with_him: bool = False) -> dict:
     """The scene head for this frame.
 
     Returns ``{'pose', 'pose_key', 'body', 'place', 'negative', 'lines'}``; ``lines`` is the text block that
@@ -181,6 +274,16 @@ def build_dynamic_scene_image_prompt(messages, scene_state: str = '', world: dic
     else:
         body = (f'wearing {outfit}, no full nudity' if outfit else ROMANCE_TAGS)
     place = location_background(world)
+    # V3.116.42: the act with him (18+ only, rollout-gated by the caller) — the newest line first
+    act_key = ''
+    if uncensored and with_him:
+        for t in reversed(texts):
+            act_key = extract_act(t)
+            if act_key:
+                break
+        if not act_key and scene_state:
+            act_key = extract_act(scene_state)
+    act = act_pose(act_key)
     lines = []
     if pose:
         lines.append(f'SCENE POSE (from the chat, solo female subject only): {pose}.')
@@ -191,6 +294,7 @@ def build_dynamic_scene_image_prompt(messages, scene_state: str = '', world: dic
         lines.append(f'SCENE MOOD: {mood}.')
     return {'pose': pose, 'pose_key': key, 'body': body, 'place': place, 'negative': NEGATIVE,
             'dressed': (f'wearing {outfit}, no full nudity' if outfit else ROMANCE_TAGS),
+            'act': act, 'act_key': act_key,
             'lines': '\n'.join(lines)}
 
 
@@ -200,7 +304,7 @@ def needs_llm(messages, scene_state: str = '') -> bool:
 
 
 async def prepare(uid: int, telegram_id: int, character_id: str, text: str = '', *, uncensored: bool = False,
-                  mood: str = '') -> dict:
+                  mood: str = '', with_him: bool = False) -> dict:
     """Everything the chat knows right now → the scene dict for ``pov_photo`` (+ a fresh seed for this turn)."""
     import asyncio
     start()
@@ -231,6 +335,7 @@ async def prepare(uid: int, telegram_id: int, character_id: str, text: str = '',
     except Exception:
         pass
     tags = ''
-    if needs_llm(msgs, state):
+    if needs_llm(msgs, state) and not (uncensored and with_him and any(extract_act(m) for m in msgs + [state])):
         tags = await llm_pose(' \n'.join(msgs[-2:] + ([state] if state else [])))
-    return build_dynamic_scene_image_prompt(msgs, state, world, outfit, mood, uncensored, llm_tags=tags)
+    return build_dynamic_scene_image_prompt(msgs, state, world, outfit, mood, uncensored, llm_tags=tags,
+                                            with_him=with_him)

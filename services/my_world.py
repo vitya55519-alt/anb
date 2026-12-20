@@ -43,6 +43,25 @@ KEEP_OUTFIT_WORLDS = ('zombie',) + _xw.MODERN_OUTFIT
 # V3.116.26: today's city with one twist («Невидимка», «Ошиблась номером», «Шкаф», «Жребий», «Ночь без правил»):
 # phones, offices, flats and cars belong to these worlds, so the anti-modern rules are swapped for these.
 EVERYDAY_WORLDS = tuple(_xw.EVERYDAY)
+# V3.116.42: 🦴 «Гоблины» and ☣️ «Вирус желания» — only an admin sees them in the list and can start them
+ADMIN_ONLY_WORLDS = frozenset(_xw.ADMIN_ONLY)
+
+
+def is_admin(telegram_id) -> bool:
+    try:
+        from config import ADMIN_TELEGRAM_IDS
+        return int(telegram_id) in ADMIN_TELEGRAM_IDS
+    except Exception:
+        return False
+
+
+def world_allowed(world_id: str | None, telegram_id) -> bool:
+    """False only for an admin-only world and a user who is not an admin."""
+    return world_id not in ADMIN_ONLY_WORLDS or is_admin(telegram_id)
+
+
+HIS_ROLE_EMPTY_EN = ('HIS ROLE: not picked yet — in your first reply ask him once, in character, who he is here (or '
+                     'follow what he writes about himself).')
 EVERYDAY_RULE_EN = ('Stay 100% in this world: it is today\'s city with ONE twist (the world plot below). Phones, offices, '
                     'cars and flats are normal here; every scene follows the twist and its story, not a plain chat.')
 EVERYDAY_LORE_RULE = ('WORLD LORE: keep her name, temperament and manner; her job, marriage and home are the ones THIS world '
@@ -423,7 +442,7 @@ def mech_line(world: dict | None) -> str:
     return ' '.join(p for p in parts if p)
 
 
-PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
+PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', *_xw.ADMIN_ONLY, 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
                 'stalker', 'arctic', 'heatwave', *_xw.NEW_IDS, 'japan', 'ottoman', 'custom']   # V3.116.26: +7 worlds
 NEW_WORLD_IDS = frozenset(_xw.NEW_IDS)   # V3.116.24: a «NEW» badge in the world list
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
@@ -443,11 +462,23 @@ def world_name(world_id: str, lang: str = 'ru') -> str:
     return f"{w['emoji']} {w[lang]}" if w else DEFAULT_NAMES[lang]
 
 
-def catalog(lang: str = 'ru') -> list[dict]:
+def his_roles(world_id: str | None, lang: str = 'ru') -> list[dict]:
+    """V3.116.42: the role chips he can pick in the world sheet ({'t': chip title, 'v': text for the roles field})."""
+    en = lang == 'en'
+    return [{'t': r[2] if en else r[0], 'v': r[3] if en else r[1]}
+            for r in (WORLDS.get(world_id or '') or {}).get('his_roles') or ()]
+
+
+def catalog(lang: str = 'ru', admin: bool = False) -> list[dict]:
     out = []
     for wid in PRESET_ORDER:
         if wid == DEFAULT:
             out.append({'id': wid, 'emoji': '🏙', 'name': DEFAULT_NAMES['en' if lang == 'en' else 'ru']})
+        elif wid in ADMIN_ONLY_WORLDS:
+            if admin:   # V3.116.42: only the owner sees these two worlds for now
+                w = WORLDS[wid]
+                out.append({'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru'],
+                            'new': True, 'admin': True, 'roles': his_roles(wid, lang)})
         else:
             w = WORLDS[wid]
             out.append({'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru'],
@@ -524,6 +555,8 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
               config: dict | None = None, lang: str = 'ru') -> bool:
     """Persist the world for every given heroine (Duo = both share it). ``default`` clears the story."""
     if world_id != DEFAULT and world_id not in WORLDS:
+        return False
+    if not world_allowed(world_id, telegram_id):   # V3.116.42: admin-only worlds
         return False
     tg = str(int(telegram_id))
     ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
@@ -692,8 +725,12 @@ def prompt_block(world: dict) -> str:
     parts = [f"MY WORLD — the story takes place in: {world['setting'] or 'a world the user invented'}."]
     if world['world_id'] == 'custom' and world.get('custom_prompt'):
         parts.append(f"The user described it as: {world['custom_prompt']}.")
+    _his = bool((WORLDS.get(world.get('world_id') or '') or {}).get('his_roles'))
     if world.get('roles'):
-        parts.append(f"Roles: {world['roles']}.")
+        parts.append(f"HIS ROLE (he picked it himself; you keep your own role from the plot): {world['roles']}."
+                     if _his else f"Roles: {world['roles']}.")
+    elif _his:
+        parts.append(HIS_ROLE_EMPTY_EN)
     if world.get('memory'):
         parts.append(f"World memory (what already happened): {world['memory']}")
     everyday = world.get('world_id') in EVERYDAY_WORLDS
@@ -832,7 +869,10 @@ def top_block(world: dict) -> str:
              'Другие люди этого мира (напарники, выжившие, встречные) говорят сами — своим блоком [NPC: Имя].',
              'События ведёт ОН: его сюжетный ход (в том числе от третьего лица) главнее главы и плана мира — '
              'мир задаёт декорации, а не то, что случится.']
-    if world.get('roles'):
+    if world.get('roles') and preset.get('his_roles'):   # V3.116.42: her role stays, his is his own choice
+        parts.append(preset['roles_ru'])
+        parts.append(f"Его роль (он выбрал её сам): {world['roles']}.")
+    elif world.get('roles'):
         parts.append(f"Роли: {world['roles']}.")
     elif preset.get('roles_ru'):   # V3.107.0: a sexy era role, so the talk sounds like this world
         parts.append(preset['roles_ru'])
@@ -907,7 +947,9 @@ def photo_tags(world: dict | None, edit: bool = False, duo: bool = False) -> tup
     if not world:
         return '', ''
     from services import my_world_wear as _w
-    pos = [f"SETTING: {world['setting']}." if world.get('setting') else '', GLAMOUR_POSITIVE + '.']
+    # V3.116.42: a world may give the photo only its places («Гоблины»: the frame shows only her, not the clan)
+    _set = (WORLDS.get(world.get('world_id') or '') or {}).get('photo_setting') or world.get('setting')
+    pos = [f"SETTING: {_set}." if _set else '', GLAMOUR_POSITIVE + '.']
     if not edit:   # an Undress edit keeps the reference photo's own place, clothes and hair — the same setting
         ov = OVERRIDE.get() or {}
         if ov.get('outfit'):

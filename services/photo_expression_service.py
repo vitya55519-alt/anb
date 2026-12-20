@@ -145,7 +145,7 @@ EXPRESSIONS: dict[str, str] = {
     ),
     'biting_lip': (
         'a flirty expression biting her lower lip: soft half-smile held back by her '
-        'teeth, warm inviting eyes, a hint of a blush. Playful and seductive.'
+        'teeth, warm inviting eyes under long lashes. Playful and seductive.'
     ),
     'bedroom_eyes': (
         'a seductive smolder: relaxed half-closed heavy-lidded eyes, slightly parted '
@@ -210,13 +210,13 @@ EXPRESSIONS: dict[str, str] = {
     # arousal faces for the PRIVATE scenes only (never in the public rotation).
     'pleasure': (
         'an aroused pleasured expression facing the camera: heavy-lidded eyes still '
-        'open and looking into the lens, lips softly parted, flushed cheeks. Intense '
+        'open and looking into the lens, lips softly parted, dewy glowing skin. Intense '
         'but subtle — her face keeps its exact identity and proportions, no rolled-up '
         'eyes, no head thrown back, no distorted face, no wide gaping mouth.'
     ),
     'breathless': (
         'a breathless flushed look straight into the camera: slightly parted glossy '
-        'lips, heavy-lidded hungry eyes, a rosy blush on cheeks and chest, face fully '
+        'lips, heavy-lidded hungry eyes, a warm glow on her chest, face fully '
         'visible and unobstructed. Hot and inviting, photogenic and natural — the '
         'exact same face, only the expression changes.'
     ),

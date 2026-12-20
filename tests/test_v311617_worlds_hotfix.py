@@ -129,9 +129,10 @@ def test_every_saved_place_is_the_photo_background():
 def test_places_cover_seven_worlds_with_unique_keys():
     assert set(wp.PLACES) == {'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'ottoman',
                               'stalker', 'arctic', 'heatwave',   # V3.116.24: +3 worlds, 8 places each
-                              'island', 'pompeii', 'invisible', 'wrong_number', 'closet', 'lottery', 'no_rules'}
+                              'island', 'pompeii', 'invisible', 'wrong_number', 'closet', 'lottery', 'no_rules',
+                              'goblins', 'virus'}   # V3.116.42: two admin-only worlds
     keys = [k for places in wp.PLACES.values() for k in places]
-    assert len(keys) == len(set(keys)) == 44 + 24 + 56   # V3.116.26: +7 worlds, 8 places each
+    assert len(keys) == len(set(keys)) == 44 + 24 + 56 + 16   # V3.116.26: +7 worlds, V3.116.42: +2, 8 places each
     assert not set(keys) & set(mw.MEDIEVAL_LOCATION_BACKGROUNDS)
     for wid, places in wp.PLACES.items():
         assert len(places) >= 6 and mw.PLACE_WORLDS[wid][1] == wp.DEFAULT[wid] == next(iter(places))

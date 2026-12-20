@@ -73,11 +73,13 @@ STEP_EN = {
                  'hourglass silhouette',
               4: 'her waist is extremely NARROW compared with the reference images — a tiny wasp waist and an extreme '
                  'hourglass silhouette'},
-    'lips': {1: 'her lips are clearly FULLER than in the reference images — plumper and more defined',
-             2: 'her lips are dramatically FULLER than in the reference images — very full, plump, glossy lips',
-             3: 'her lips are hugely FULLER than in the reference images — after lip filler: big, plump, juicy, '
-                'glossy overlined lips',
-             4: 'her lips are enormously FULLER than in the reference images — very big, plump, juicy filler lips'},
+    'lips': {1: 'her lips are clearly FULLER than in the reference images — plumper, on their natural lip line',
+             2: 'her lips are dramatically FULLER than in the reference images — very full, plump lips with their natural '
+                'shape and a soft gloss',
+             3: 'her lips are hugely FULLER than in the reference images — after lip filler: big, plump, soft lips '
+                'with a smooth natural outline',
+             4: 'her lips are enormously FULLER than in the reference images — very big, plump filler lips with a '
+                'smooth natural outline'},
 }
 STEP_RU = {
     'bust': {1: 'грудь пышнее и выше', 2: 'грудь заметно пышнее, высокая и округлая',
@@ -154,12 +156,15 @@ ORDINARY = [
         note='результат на 7-й день · навсегда'),
     # V3.116.31 (owner: «ресницы и макияж не меняются»): «long full lashes» was too weak to show and the makeup never
     # changed — now visible lash extensions and a salon makeup that replaces her MAKEUP line for 7 days
+    # V3.116.42 (owner: «макияж … как клоун»): thick dark lashes + smoky shimmer + contour + glossy plump lips stacked
+    # into stage makeup — now the salon look is fresh and visible, but soft and blended like a real salon job
     _it('salon', '', '💄', 'Салон: ресницы, макияж, губы', 200, 'salon', {'lips': 1},
-        extra_en=('dramatic long voluminous eyelash extensions — thick, dark and clearly visible even in a full-body '
-                  'shot; a light golden tan'),
+        # owner: «ресницы надо сделать красивыми, что сделанные» — salon-done lashes, clearly visible
+        extra_en=('beautiful salon-done eyelash extensions: long, full and fluffy, neatly separated, curled up and '
+                  'framing her eyes, clearly visible; a light golden tan'),
         extra_ru='наращённые ресницы, салонный макияж и лёгкий загар', note='7 дней',
-        makeup_en=('fresh salon glam makeup: sculpted brows, smoky shimmer eyeshadow, dramatic voluminous lash '
-                   'extensions, softly contoured cheekbones and glossy plump lips')),
+        makeup_en=('fresh salon makeup, soft and expertly blended: groomed brows, a warm brown haze on the lids, '
+                   'beautiful long fluffy lash extensions, an even matte complexion and a sheer nude gloss on her natural lip line')),
     _it('clinic_lips', '', '💋', 'Клиника: губы', 800, 'perm', {'lips': 3}, note='её решение · навсегда, можно вернуть'),
     # V3.116.30 (owner: «Клиника грудь»)
     _it('clinic_bust', '', '🩺', 'Клиника: грудь', 1200, 'perm', {'bust': 3}, note='её решение · навсегда, можно вернуть'),
@@ -176,6 +181,15 @@ _W = {
                      'она обыщет руины и болота',
                      [('moon', '🌙', 'Лунное зелье', 200, {'bust': 1}), ('black', '🖤', 'Чёрный эликсир', 200, {'butt': 1}),
                       ('crimson', '💋', 'Багровая помада', 150, {'lips': 1}), ('candle', '🕯', 'Свеча песочных часов', 250, {'waist': 1})]),
+    # V3.116.42: the two admin-only worlds
+    'goblins': ('gb', '👝 Поясная сумка', 'Шаман Урзаг', 'хижина шамана в лагере клана', ('🌿', 'Отвар полыни'),
+                'она пройдётся по лагерю и лесу',
+                [('moss', '🍄', 'Лунный мох', 200, {'bust': 1}), ('boar', '🍖', 'Жаркое из вепря', 200, {'butt': 1}),
+                 ('berry', '🫐', 'Ягодная мазь', 150, {'lips': 1}), ('belt', '🪢', 'Пояс воительницы', 200, {'waist': 1})]),
+    'virus': ('vr', '🎒 Рюкзак', 'Торговый автомат', 'база выживших, автомат на жетонах', ('💉', 'VirusClean IX'),
+              'она обшарит лабораторию и пустую деревню',
+              [('booster', '🧪', 'Сыворотка «Бюст-9»', 200, {'bust': 1}), ('peach', '🍑', 'Сыворотка «Персик»', 200, {'butt': 1}),
+               ('gloss', '💋', 'Споровый блеск', 150, {'lips': 1}), ('belly', '⏳', 'Сыворотка «Анти-живот»', 200, {'waist': 1})]),
     'space': ('sp', '🧳 Медкейс', 'Интендант Рокс', 'склад на нижней палубе', ('💊', 'Детокс-капсула'),
               'она проверит грузовой отсек и медотсек',
               [('nanogel', '💉', 'Нано-гель B', 200, {'bust': 1}), ('genmod', '🧬', 'Генмод G', 200, {'butt': 1}),
@@ -824,8 +838,8 @@ def apply_prompt(t: str, fx: dict | None = None) -> tuple[str, str]:
         at = next((i for i, l in enumerate(lines) if l.startswith('Avoid')), len(lines)) - 1
     lines.insert(at + 1, line)
     if fx.get('makeup'):   # V3.116.31: the salon makeup replaces her makeup of the day
-        mk = (f"MAKEUP: {fx['makeup']} — fresh from the salon, clearly visible in this photo; it replaces the makeup "
-              'seen in her reference images.')
+        mk = (f"MAKEUP: {fx['makeup']} — fresh from the salon and visible, yet soft like a real woman's makeup: her "
+              'skin texture shows through; it replaces the makeup seen in her reference images.')
         lines = [l for l in lines if not l.startswith('MAKEUP:')]
         lines.insert(at + 2, mk)
     return '\n'.join(lines), ', '.join(neg)

@@ -322,7 +322,7 @@ MOODS = [
     {"id": "dominant", "name_ru": "😈 Доминирующее", "name_en": "😈 Dominant", "prompt": "dominant confident smirk, looking down at camera, commanding seductive gaze"},
     {"id": "submissive", "name_ru": "🥺 Покорное", "name_en": "🥺 Submissive", "prompt": "submissive needy gaze looking up at camera, slightly parted lips, vulnerable seductive pose"},
     {"id": "seductive", "name_ru": "💋 Соблазняющее", "name_en": "💋 Teasing", "prompt": "playful teasing expression, a teasing half-smile, alluring eye contact"},
-    {"id": "aroused", "name_ru": "💦 Заведённое", "name_en": "💦 Aroused", "prompt": "heavily aroused expression, flushed cheeks, parted lips, intense desiring eyes"},
+    {"id": "aroused", "name_ru": "💦 Заведённое", "name_en": "💦 Aroused", "prompt": "heavily aroused expression, dewy glowing skin, parted lips, intense desiring eyes"},
     {"id": "bratty", "name_ru": "😏 Капризное", "name_en": "😏 Bratty", "prompt": "bratty pouty smirk, playful challenging look, teasing attitude"},
     {"id": "fresh", "name_ru": "🛁 После душа", "name_en": "🛁 Fresh Out of Shower", "prompt": "fresh out of shower look, damp hair, glowing wet skin, relaxed sensual gaze"},
     {"id": "inlove", "name_ru": "💘 Влюблённое", "name_en": "💘 In Love", "prompt": "soft loving gaze, warm genuine smile, intimate close-up vibe"},
