@@ -545,7 +545,8 @@ NEW_IDS = _x2.NEW_IDS                   # the «NEW» badge moves to the seven n
 NO_CIVILIZATION = NO_CIVILIZATION + _x2.NO_CIVILIZATION + _x3.NO_CIVILIZATION + _x4.NO_CIVILIZATION
 MODERN_OUTFIT = MODERN_OUTFIT + _x2.MODERN_OUTFIT + _x3.MODERN_OUTFIT + _x4.MODERN_OUTFIT
 EVERYDAY = _x2.EVERYDAY + _x4.EVERYDAY  # today's city with one twist: phones, offices and flats belong here
-ADMIN_ONLY = _x3.ADMIN_ONLY + _x4.ADMIN_ONLY   # V3.116.42/44: seen and started only by an admin
+ADMIN_ONLY = _x3.ADMIN_ONLY + _x4.ADMIN_ONLY   # V3.116.42/44: seen and started only by an admin (V3.116.51: 🦴 alone)
+OPENED = ('virus', 'life')              # V3.116.51: were admin-only, now in everyone's list with the «NEW» badge
 place_outfit = _x2.place_outfit
 
 

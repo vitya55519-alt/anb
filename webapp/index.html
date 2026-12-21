@@ -1246,6 +1246,18 @@
   .ixmore { color: var(--gold-hi); background: transparent; border: 1px solid var(--accent); }
   .ixgo { color: var(--on); background: linear-gradient(90deg, var(--accent2), var(--accent)); border: 0; }
   .ixwide { display: block; width: 100%; margin: 6px 0 24px; }
+  /* V3.116.51: the entry screen's «✨ любую героиню можно настроить» line and the explainer opened above it */
+  #introView.ixtop { z-index: 49; }
+  .ms-tune { display: flex; align-items: center; gap: 10px; width: min(430px, 100%); font: inherit; text-align: left; cursor: pointer;
+    color: var(--text); background: linear-gradient(135deg, rgba(201,164,92,.16), rgba(201,164,92,.05)); border: 1px solid var(--accent);
+    border-radius: 16px; padding: 11px 12px; }
+  .ms-tune .mtic { font-size: 22px; flex: 0 0 auto; }
+  .ms-tune .mttx { flex: 1 1 auto; min-width: 0; }
+  .ms-tune .mttx b { display: block; font-size: 14px; line-height: 1.25; color: var(--gold-hi); }
+  .ms-tune .mttx small { display: block; font-size: 11.5px; line-height: 1.3; color: var(--muted); margin-top: 2px; }
+  .ms-tune .mtgo { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: var(--on); background: var(--accent); border-radius: 10px; padding: 7px 10px; }
+  .wnew.wprem { background: rgba(201,164,92,.16); color: var(--gold-hi); border: 1px solid var(--accent); }
+  .wfree { font-size: 12px; color: var(--muted); margin: 0 2px 8px; line-height: 1.35; }
   #introBody { padding: 14px 14px 20px; overflow: auto; }
   .ixlead { font-size: 13.5px; color: var(--muted); line-height: 1.45; margin: 2px 2px 14px; }
   .ixitem { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 14px 12px; margin-bottom: 12px; scroll-margin-top: 10px; }
@@ -2163,6 +2175,7 @@
 <div id="modeScreen">
   <h2 id="msTitle"></h2>
   <div class="ms-sub" id="msSub"></div>
+  <button type="button" class="ms-tune" id="msTune"></button>
   <div class="cards" id="msCards"></div>
   <div class="ms-note" id="msNote"></div>
 </div>
@@ -5125,7 +5138,7 @@ let CHAT = null;
 // V3.93.0: «busy» belongs to one chat — he can write to another girl while this one answers.
 const chatBusySet = new Set();
 function chatBusyNow() { return !!CHAT && chatBusySet.has(CHAT.id); }
-function chatBusyOn() { const id = CHAT ? CHAT.id : ''; chatBusySet.add(id); return id; }
+function chatBusyOn() { const id = CHAT ? CHAT.id : ''; chatBusySet.add(id); if (ME) ME.new_user = false; return id; }   // V3.116.51: his voice / photo counts too
 function chatBusyOff(id) { chatBusySet.delete(id); }
 
 function openCharacter(el) {
@@ -5697,7 +5710,10 @@ async function requestChatOpener(characterId) {
 // (so a status picked here already plays in it), «Подробнее» opens #introView: every item explains itself, says
 // where it lives and opens that very place. The card is a `.chat-empty`, so his own first message removes it too.
 // The screen stays reachable from «⚡ Ещё» → «✨ Что можно поменять». Custom girls skip it (no role / status sheet).
-function introWanted(c) { return !!c && !c.custom; }
+// V3.116.51 (owner: «показать только новым пользователям»): the card is for a newcomer only (ME.new_user — no message of his
+// yet); everyone keeps «⚡ Ещё» → «✨ Что можно поменять» and the line on the entry screen.
+function introFits(c) { return !!c && !c.custom; }
+function introWanted(c) { return introFits(c) && !!(ME && ME.new_user); }
 function introItems() {
   const ru = LANG === 'ru';
   return [
@@ -5763,19 +5779,23 @@ function introStart() {
   // he may have written first — then the card is already gone and the dialogue is on
   if (CHAT && document.getElementById('introCard')) requestChatOpener(CHAT.id);
 }
-function openIntroView(focus) {
+function openIntroView(focus, opts) {
   const ru = LANG === 'ru';
+  const nochat = !!(opts && opts.nochat) || !CHAT;   // V3.116.51: from the entry screen — no heroine open yet
   document.getElementById('introTitle').textContent = ru ? '✨ Что можно поменять' : '✨ What you can change';
-  document.getElementById('introSub').textContent = (CHAT && CHAT.name) || '';
-  const pending = !!document.getElementById('introCard');
-  let h = '<div class="ixlead">' + esc(ru ? 'Всё это настраивается для каждой героини отдельно и меняется в любой момент — до диалога и во время него. У каждого пункта написано, где он лежит, а кнопка откроет его сразу.'
+  document.getElementById('introSub').textContent = nochat ? (ru ? 'у любой героини' : 'for any heroine') : ((CHAT && CHAT.name) || '');
+  document.getElementById('introView').classList.toggle('ixtop', !!(opts && opts.nochat));
+  const pending = !nochat && !!document.getElementById('introCard');
+  let h = nochat ? '<div class="ixlead">' + esc(ru ? 'У каждой героини это настраивается отдельно и меняется в любой момент. Выбери режим, открой любую героиню — и всё это будет в её чате: внизу «📸 Фото» и «⚡ Ещё» → «✨ Что можно поменять».'
+    : 'Each of these is set per heroine and can be changed any time. Pick how you chat, open any heroine — and it is all in her chat: «📸 Photo» and «⚡ More» → «✨ What you can change» at the bottom.') + '</div>'
+    : '<div class="ixlead">' + esc(ru ? 'Всё это настраивается для каждой героини отдельно и меняется в любой момент — до диалога и во время него. У каждого пункта написано, где он лежит, а кнопка откроет его сразу.'
     : 'Each of these is set per heroine and can be changed any time — before the dialogue or during it. Every item says where it lives, and its button opens it right away.') + '</div>';
   h += introItems().map(x => '<div class="ixitem' + (x.k === focus ? ' ixfocus' : '') + '" id="ixItem_' + x.k + '"><div class="ixit"><span class="ixic">' + x.ic + '</span><b>' + esc(x.t) + '</b></div>'
     + x.d.map(p => '<p>' + esc(p) + '</p>').join('')
     + '<div class="ixwhere">📍 ' + esc((ru ? 'Где: ' : 'Where: ') + x.w) + '</div>'
-    + '<button type="button" class="ixlink" data-ixgo="' + x.k + '">' + esc(x.go) + ' ›</button></div>').join('');
+    + (nochat ? '' : '<button type="button" class="ixlink" data-ixgo="' + x.k + '">' + esc(x.go) + ' ›</button>') + '</div>').join('');
   h += pending ? '<button type="button" class="ixgo ixwide" data-ixstart="1">' + esc(ru ? '▶ Начать диалог' : '▶ Start chatting') + '</button>'
-    : '<button type="button" class="ixmore ixwide" data-ixclose="1">' + esc(ru ? 'Понятно' : 'Got it') + '</button>';
+    : '<button type="button" class="' + (nochat ? 'ixgo' : 'ixmore') + ' ixwide" data-ixclose="1">' + esc(nochat ? (ru ? 'Понятно — выбрать режим' : 'Got it — back to the start') : (ru ? 'Понятно' : 'Got it')) + '</button>';
   const body = document.getElementById('introBody');
   body.innerHTML = h;
   body.scrollTop = 0;
@@ -6858,6 +6878,7 @@ async function sendChat(retryText, eventAction, opts) {
   if (!text) return;
   if (!tg.initData) { toast(L.auth_short); return; }
   chatBusySet.add(chatId);
+  if (ME) ME.new_user = false;   // V3.116.51: he wrote — no more «✨ Настрой её под себя» cards
   const _busyId = chatId;
   const here = () => sameChat(chatId);
   syncSendBtn();
@@ -11019,6 +11040,12 @@ function openModeScreen() {
   document.getElementById('msTitle').textContent = L.ms_title;
   document.getElementById('msSub').textContent = L.ms_sub;
   document.getElementById('msNote').textContent = L.ms_note;
+  // V3.116.51: one line above the cards — «любую героиню можно настроить под себя», a tap opens «✨ Что можно поменять»
+  const ru = LANG === 'ru', tune = document.getElementById('msTune');
+  tune.innerHTML = '<span class="mtic">✨</span><span class="mttx"><b>' + esc(ru ? 'Любую героиню можно настроить под себя' : 'Make any heroine yours')
+    + '</b><small>' + esc(ru ? 'причёска · одежда · манера общения · семейное положение' : 'hair · outfit · manner · status')
+    + '</small></span><span class="mtgo">' + esc(ru ? 'Как ›' : 'How ›') + '</span>';
+  tune.onclick = () => openIntroView('', { nochat: true });
   const box = document.getElementById('msCards');
   box.innerHTML = modeCard(false) + modeCard(true);
   const on = !!(ME && ME.spicy_mode);
@@ -12410,6 +12437,7 @@ async function runGo(btn, nx) {
     const r = await fetch('/webapp/api/world/replay?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: c.id, guest_id: guest, deja: PLOT_DEJA }) });
     const k = await r.json().catch(() => ({}));
+    if (!k.ok && k.error === 'premium_required') { toast(worldPremText()); shopGate('spicy'); return; }   // V3.116.51
     if (!k.ok) { toast(L.world_fail); return; }
     ['runSheet', 'memSheet', 'pultSheet'].forEach(id => { const s = document.getElementById(id); if (s) s.style.display = 'none'; });
     document.getElementById('plotFin').style.display = 'none';
@@ -12436,6 +12464,8 @@ const LF = LANG === 'ru' ? {
   cctv_t: '📹 Камера офиса', cctv_empty: 'Записей пока нет', caught_t: '⏳ Не успел', mode_ntr: 'NTR: всё за твоей спиной — пароль, время и подозрение',
   mode_nts: 'NTS: она сама даст тебе телефон и спросит разрешения', loading: 'Открываю…', cant: 'Не получилось, попробуй ещё раз',
   no_reply: 'Ответить нельзя — это её телефон', saved_n: 'сохранено',
+  love_l: '❤️ К мужу', tempt_l: '😈 К тебе', mode_ntr_l: 'NTR: вы встречаетесь тайно от её мужа',
+  mode_nts_l: 'NTS: муж знает и разрешает — она спрашивает его перед каждым шагом',
 } : {
   love: '❤️ Love', tempt: '😈 Temptation', lust: '🔥 Lust', phone: '📱 Her phone', cam: '📹 Office camera', cinema: '🎬 Movies',
   date: '🕯 Date', massage: '💆 Massage', photo: '📸 Photo', put: 'Put it back', of: 'Phone', chats: '💬 Chats',
@@ -12450,6 +12480,8 @@ const LF = LANG === 'ru' ? {
   cctv_t: '📹 Office camera', cctv_empty: 'No records yet', caught_t: '⏳ Too late', mode_ntr: 'NTR: all behind your back — the code, the time and her suspicion',
   mode_nts: 'NTS: she hands you the phone herself and asks your permission', loading: 'Opening…', cant: 'Something went wrong, try again',
   no_reply: 'You cannot reply — it is her phone', saved_n: 'saved',
+  love_l: '❤️ Husband', tempt_l: '😈 You', mode_ntr_l: 'NTR: you meet behind her husband\'s back',
+  mode_nts_l: 'NTS: her husband knows and allows it — she asks him before each step',
 };
 let LIFE = null, LIFE_AT = 0, LIFE_NAME = '';
 const PH = { view: 'lock', lock: null, data: null, chat: null, tab: 'chats', pin: '', say: '', hint: '', cctv: null, tick: null, busy: false };
@@ -12484,16 +12516,19 @@ function lifeRenderBar() {
   if (!lifeOn() || !LIFE) { bar.style.display = 'none'; return; }
   bar.style.display = '';
   const mt = (cls, label, v) => '<div class="lf-mt' + cls + '">' + label + ' ' + v + '<i><b style="width:' + (v * 10) + '%"></b></i></div>';
-  document.getElementById('lifeMeters').innerHTML = mt('', LF.love, LIFE.love) + mt(' r', LF.tempt, LIFE.tempt) + mt(' f', LF.lust, LIFE.lust);
+  const lover = !!LIFE.lover;   // V3.116.51: «😈 Её любовник» — ❤️ is her love for her husband, 😈 is his pull
+  document.getElementById('lifeMeters').innerHTML = mt('', lover ? LF.love_l : LF.love, LIFE.love) + mt(' r', lover ? LF.tempt_l : LF.tempt, LIFE.tempt) + mt(' f', LF.lust, LIFE.lust);
   document.querySelectorAll('#lifePill [data-lm]').forEach(b => {
     b.classList.toggle('on', b.dataset.lm === LIFE.mode);
     b.onclick = async () => {
       if (b.dataset.lm === LIFE.mode) return;
       const j = await lifePost({ action: 'mode', mode: b.dataset.lm });
-      if (j && j.ok) toast(LIFE.mode === 'nts' ? LF.mode_nts : LF.mode_ntr);
+      if (j && j.ok) toast(LIFE.mode === 'nts' ? (LIFE.lover ? LF.mode_nts_l : LF.mode_nts) : (LIFE.lover ? LF.mode_ntr_l : LF.mode_ntr));
     };
   });
-  const acts = [['phone', LF.phone, 'hot'], ['cctv', LF.cam], ['cinema', LF.cinema], ['date', LF.date], ['massage', LF.massage], ['photo', LF.photo]];
+  // the phone and the office camera are the husband's tools — her lover goes on dates instead
+  const acts = lover ? [['date', LF.date], ['cinema', LF.cinema], ['massage', LF.massage], ['photo', LF.photo]]
+    : [['phone', LF.phone, 'hot'], ['cctv', LF.cam], ['cinema', LF.cinema], ['date', LF.date], ['massage', LF.massage], ['photo', LF.photo]];
   const box = document.getElementById('lifeActs');
   box.innerHTML = acts.map(a => '<button type="button" data-la="' + a[0] + '"' + (a[2] ? ' class="hot"' : '') + '>' + a[1] + '</button>').join('');
   box.querySelectorAll('[data-la]').forEach(el => el.onclick = () => lifeAct(el.dataset.la));
@@ -12512,7 +12547,7 @@ async function lifeAct(id) {
 }
 function lifeNote(cid) {
   // the shower / sleep moment: a note and «📱 Взять её телефон», once per window
-  if (!LIFE || LIFE.mode !== 'ntr' || !LIFE.window || !LIFE.window.open || !sameChat(cid)) return;
+  if (!LIFE || LIFE.lover || LIFE.mode !== 'ntr' || !LIFE.window || !LIFE.window.open || !sameChat(cid)) return;
   const key = 'lifeNote:' + cid;
   if (String(localStorage.getItem(key) || '') === String(LIFE.window.n)) return;
   localStorage.setItem(key, String(LIFE.window.n));
@@ -12914,9 +12949,14 @@ async function openWorldSheet(chat) {
     });
   };
   const draw = () => {
-    list.innerHTML = j.presets.map(w => '<button class="plotitem' + (pick === w.id ? ' on' : '') + '" data-w="' + esc(w.id) + '">'
+    // V3.116.51: half of the worlds are free, the other half open with Premium (💎)
+    const lockedPrem = !(ME && (ME.premium || ME.admin));
+    list.innerHTML = (lockedPrem ? '<div class="wfree">' + esc(LANG === 'ru' ? 'Без значка — играй бесплатно · 💎 — открывается с Премиумом'
+      : 'No badge — free to play · 💎 — opens with Premium') + '</div>' : '')
+      + j.presets.map(w => '<button class="plotitem' + (pick === w.id ? ' on' : '') + '" data-w="' + esc(w.id) + '">'
       + '<span class="pe">' + esc(w.emoji) + '</span><span class="pt"><div class="pn">' + esc(w.name)
-      + (w.admin ? '<span class="wnew">ADMIN</span>' : (w.new ? '<span class="wnew">NEW</span>' : '')) + '</div></span></button>').join('');
+      + (w.admin ? '<span class="wnew">ADMIN</span>' : (w.new ? '<span class="wnew">NEW</span>' : ''))
+      + (w.prem ? '<span class="wnew wprem">💎</span>' : '') + '</div></span></button>').join('');
     g('worldCustomBox').style.display = pick === 'custom' ? '' : 'none';
     drawRoles();
     list.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
@@ -12932,12 +12972,15 @@ async function openWorldSheet(chat) {
   g('worldGo').onclick = async () => {
     const custom = g('worldCustom').value.trim();
     if (pick === 'custom' && !custom) { g('worldCustom').focus(); return; }
+    const pw = j.presets.find(w => w.id === pick) || {};
+    if (pw.prem && !(ME && (ME.premium || ME.admin))) { toast(worldPremText()); shopGate('spicy'); return; }   // V3.116.51
     g('worldGo').disabled = true;
     try {
       const guest = (CHAT && CHAT.id === c.id && CHAT.guest && CHAT.guest.id) ? CHAT.guest.id : '';
       const r = await fetch(worldUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ character_id: c.id, guest_id: guest, world_id: pick, roles: g('worldRoles').value.trim(), custom_text: custom }) });
       const k = await r.json();
+      if (!k.ok && k.error === 'premium_required') { toast(worldPremText()); shopGate('spicy'); return; }
       if (!k.ok) { toast(L.world_fail); return; }
       sheet.style.display = 'none';
       const cc = CHARS.find(x => x.id === c.id) || c;
@@ -12946,6 +12989,7 @@ async function openWorldSheet(chat) {
     finally { g('worldGo').disabled = false; }
   };
 }
+function worldPremText() { return LANG === 'ru' ? 'Этот мир открывается с Premium 💎' : 'This world opens with Premium 💎'; }   // V3.116.51
 if (document.getElementById('featWorld')) document.getElementById('featWorld').addEventListener('click', () => openWorldSheet());
 // V3.78.0: «🎬 Сюжеты» row and its sheet.
 if (document.getElementById('featPlots')) document.getElementById('featPlots').addEventListener('click', openPlotSheet);
@@ -12966,7 +13010,7 @@ function capLabels() {
   g('capTabMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
   g('lbFeatIntro').textContent = ru ? 'Что можно поменять' : 'What you can change';
   g('dsFeatIntro').textContent = ru ? 'причёска, одежда, манера общения, семейное положение — где что' : 'hair, outfit, manner, status — where each one is';
-  g('featIntro').style.display = introWanted(CHAT) ? '' : 'none';
+  g('featIntro').style.display = introFits(CHAT) ? '' : 'none';
   g('lbPhFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
   g('dsPhFantasy').textContent = ru ? 'Напиши словами, что хочешь увидеть: фото 250🍑 · видео 400🍑' : 'Describe what you want to see: photo 250🍑 · video 400🍑';
   g('lbPhScenes').textContent = ru ? 'Готовые сцены' : 'Ready scenes';

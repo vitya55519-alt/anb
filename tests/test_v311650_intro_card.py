@@ -19,7 +19,8 @@ def test_new_dialogue_opens_with_the_card_not_her_opener():
     # the card stands alone: no hint chips under it, scrolled to its top
     assert 'if (!mine && !introOn) renderChatHints();' in load
     assert 'box.scrollTop = introOn ? 0 : box.scrollHeight;' in load
-    assert 'return !!c && !c.custom;' in _fn('introWanted')
+    assert 'return !!c && !c.custom;' in _fn('introFits')
+    assert 'return introFits(c) && !!(ME && ME.new_user);' in _fn('introWanted')   # V3.116.51: newcomers only
 
 
 def test_card_lists_the_four_things_and_has_two_buttons():
@@ -83,7 +84,7 @@ def test_facts_on_the_screen_match_the_app():
 def test_more_tab_keeps_the_screen_reachable():
     assert '<button id="featIntro" class="hot full">' in HTML
     assert "getElementById('featIntro').addEventListener('click', () => { closeCapSheet(); openIntroView(''); });" in HTML
-    assert "g('featIntro').style.display = introWanted(CHAT) ? '' : 'none';" in HTML
+    assert "g('featIntro').style.display = introFits(CHAT) ? '' : 'none';" in HTML   # V3.116.51: for everyone
 
 
 def test_noir_gold_only():
