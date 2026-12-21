@@ -49,18 +49,20 @@ def _start(monkeypatch):
 
 # ── the world: admin-only, everyday, rich like the others ──────────────────
 
-def test_world_is_admin_only_and_everyday(monkeypatch):
+def test_world_is_open_premium_and_everyday(monkeypatch):
     tg, other = _tg(), _tg()
     monkeypatch.setattr(config, 'ADMIN_TELEGRAM_IDS', {tg})
-    assert WID in mw.ADMIN_ONLY_WORLDS and x4.ADMIN_ONLY == (WID,) and WID in xw.ADMIN_ONLY
+    # V3.116.51 (owner: «для админа оставь только гоблины мир, остальное для всех»): open to all, with 💎 Premium
+    assert WID not in mw.ADMIN_ONLY_WORLDS and x4.ADMIN_ONLY == () and WID in xw.OPENED and WID in mw.PREMIUM_WORLDS
     assert WID in mw.EVERYDAY_WORLDS and WID not in xw.NEW_IDS and WID not in mw.NO_CIVILIZATION_WORLDS
     assert mw.PRESET_ORDER.index(WID) == mw.PRESET_ORDER.index('virus') + 1
-    assert WID not in [c['id'] for c in mw.catalog('ru')]
+    plain = {c['id']: c for c in mw.catalog('ru')}
+    assert plain[WID]['prem'] and plain[WID]['new'] and 'admin' not in plain[WID]
     cat = {c['id']: c for c in mw.catalog('ru', admin=True)}
-    assert cat[WID]['admin'] and cat[WID]['emoji'] == '💍' and cat[WID]['name'] == 'Mode: Life'
-    assert [r['t'] for r in cat[WID]['roles']] == ['💍 Её муж']
-    assert mw.world_allowed(WID, tg) and not mw.world_allowed(WID, other)
-    assert not mw.set_world(other, [CID], WID)
+    assert 'admin' not in cat[WID] and cat[WID]['emoji'] == '💍' and cat[WID]['name'] == 'Mode: Life'
+    assert [r['t'] for r in cat[WID]['roles']] == ['💍 Её муж', '😈 Её любовник']
+    assert mw.world_allowed(WID, tg) and mw.world_allowed(WID, other)
+    assert mw.needs_premium(WID, other) and not mw.needs_premium(WID, tg)
 
 
 def test_content_is_as_rich_as_the_other_worlds():
@@ -370,10 +372,10 @@ def test_api_flow_ntr(monkeypatch):
     assert j['ok'] and j['lock'] is None
 
 
-def test_api_is_admin_only_and_needs_the_life_world(monkeypatch):
+def test_api_needs_the_life_world(monkeypatch):
     tg = _start(monkeypatch)
-    s, j = _api(monkeypatch, _tg())
-    assert s == 403 and j['error'] == 'admin_only'
+    s, j = _api(monkeypatch, _tg())   # V3.116.51: not admin-only any more — he just is not in the world
+    assert s == 409 and j['error'] == 'not_life'
     mw.set_world(tg, [CID], 'default')
     s, j = _api(monkeypatch, tg)
     assert s == 409 and j['error'] == 'not_life'

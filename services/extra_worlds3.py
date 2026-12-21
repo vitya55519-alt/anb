@@ -16,7 +16,7 @@ from datetime import datetime
 
 from services import extra_worlds2 as _x2
 
-ADMIN_ONLY = ('goblins', 'virus')
+ADMIN_ONLY = ('goblins',)   # V3.116.51: ☣️ «Вирус желания» is open to everyone (with Premium), 🦴 stays the owner's
 NO_CIVILIZATION = ('virus',)
 MODERN_OUTFIT = ('virus',)
 

@@ -16,7 +16,7 @@ import sys
 
 from services import extra_worlds2 as _x2
 
-ADMIN_ONLY = ('life',)
+ADMIN_ONLY = ()   # V3.116.51: 💍 «Mode: Life» is open to everyone (with Premium)
 EVERYDAY = ('life',)       # today's city: phones, offices and flats belong here
 NO_CIVILIZATION: tuple = ()
 MODERN_OUTFIT = ('life',)
@@ -94,6 +94,9 @@ _x2._add('life', 'lf', into=_ME, world={
     'his_roles': [
         ('💍 Её муж', 'Я — твой муж: мы женаты три года и живём в нашей квартире в большом городе.',
          '💍 Her husband', 'I am your husband: we have been married for three years and live in our flat in the big city.'),
+        # V3.116.51 (owner: «добавь роль что игрок любовник»): he takes Роберт's place, her husband Андрей stays at home
+        ('😈 Её любовник', 'Я — твой любовник: ты замужем за Андреем, а я твой новый коллега, и мы встречаемся тайно.',
+         '😈 Her lover', 'I am your lover: you are married to Andrey, I am your new colleague, and we meet in secret.'),
     ],
     'intros_ru': ['Задержалась, совещание затянулось 😮‍💨 Роберт опять со своими отчётами… Ты ужинал? Я дико голодная.',
                   'Я дома! Скидываю туфли прямо в коридоре и падаю к тебе на диван: «Обними. Просто обними, день был длинный.»',

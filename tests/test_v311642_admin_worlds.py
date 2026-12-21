@@ -37,16 +37,19 @@ def _admin(monkeypatch):
 
 def test_catalog_hides_the_worlds_from_everyone_but_the_admin(monkeypatch):
     _admin(monkeypatch)
-    assert frozenset(IDS) <= mw.ADMIN_ONLY_WORLDS == frozenset(xw.ADMIN_ONLY)   # V3.116.44: + 💍 Mode: Life
+    # V3.116.51 (owner: «для админа оставь только гоблины мир, остальное для всех»): 🦠 is open now (💎)
+    assert mw.ADMIN_ONLY_WORLDS == frozenset(xw.ADMIN_ONLY) == frozenset({'goblins'})
     i = mw.PRESET_ORDER.index('dark_fantasy')
     assert mw.PRESET_ORDER[i + 1:i + 3] == list(IDS)
-    plain = [c['id'] for c in mw.catalog('ru')]
-    assert not set(IDS) & set(plain) and 'dark_fantasy' in plain
+    plain = {c['id']: c for c in mw.catalog('ru')}
+    assert 'goblins' not in plain and 'dark_fantasy' in plain
+    assert plain['virus']['prem'] and plain['virus']['new'] and 'admin' not in plain['virus']
     cat = {c['id']: c for c in mw.catalog('ru', admin=True)}
-    assert all(cat[w]['admin'] and cat[w]['new'] for w in IDS) and 'admin' not in cat['dark_fantasy']
+    assert cat['goblins']['admin'] and cat['goblins']['new'] and 'admin' not in cat['dark_fantasy']
     assert cat['goblins']['emoji'] == '🦴' and cat['virus']['name'] == 'Вирус желания'
     assert mw.is_admin(ADMIN) and not mw.is_admin(USER) and not mw.is_admin('bad')
-    assert mw.world_allowed('goblins', ADMIN) and not mw.world_allowed('virus', USER)
+    assert mw.world_allowed('goblins', ADMIN) and not mw.world_allowed('goblins', USER)
+    assert mw.world_allowed('virus', USER) and mw.needs_premium('virus', USER) and not mw.needs_premium('virus', ADMIN)
     assert mw.world_allowed('medieval', USER) and mw.world_allowed('default', USER)
     assert not mw.set_world(USER, ['anna_01'], 'goblins')   # the store refuses too
 
@@ -71,10 +74,11 @@ def test_api_lists_and_starts_only_for_the_admin(monkeypatch):
         req.json = body
         return asyncio.run(main._webapp_api_world(req))
 
-    assert not set(IDS) & set(get())
+    assert 'goblins' not in get() and 'virus' in get()
     r = post('goblins')
     assert r.status == 403 and json.loads(r.body)['error'] == 'admin_only'
-    assert post('virus').status == 403
+    r = post('virus')   # V3.116.51: open to everyone, with Premium
+    assert r.status == 402 and json.loads(r.body)['error'] == 'premium_required'
     who['id'] = ADMIN
     assert set(IDS) <= set(get())
 

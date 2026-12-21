@@ -437,6 +437,19 @@ def _premium_lapsed(telegram_id: int) -> bool:
         return False
 
 
+def _is_new_user(user) -> bool:
+    """V3.116.51 (owner: «показать только новым пользователям»): the «✨ Настрой её под себя» card before the
+    dialogue is for a newcomer only — he has not written a single message yet (in the bot or in the app)."""
+    if user is None:
+        return True
+    try:
+        with SessionLocal() as session:
+            return session.scalar(select(Message.id).where(Message.user_id == user.id, Message.role == 'user')
+                                  .limit(1)) is None
+    except Exception:
+        return False
+
+
 def api_me(telegram_id: int) -> dict:
     """Profile tab payload — mirrors what the bot already knows about the user."""
     lang = user_lang(telegram_id)
@@ -472,6 +485,8 @@ def api_me(telegram_id: int) -> dict:
         'name': (user.name or '') if user else '',
         'lang': lang,
         'premium': premium,
+        # V3.116.51: a newcomer (no message of his yet) — the app shows him «✨ Настрой её под себя» before the dialogue
+        'new_user': _is_new_user(user),
         # V3.88.0: the 99 ₽ / 3-day first-purchase trial is on offer
         'trial_eligible': _trial_eligible(telegram_id),
         'starter_pack_eligible': _starter_pack_eligible(telegram_id),

@@ -44,7 +44,12 @@ KEEP_OUTFIT_WORLDS = ('zombie',) + _xw.MODERN_OUTFIT
 # phones, offices, flats and cars belong to these worlds, so the anti-modern rules are swapped for these.
 EVERYDAY_WORLDS = tuple(_xw.EVERYDAY)
 # V3.116.42: 🦴 «Гоблины» and ☣️ «Вирус желания» — only an admin sees them in the list and can start them
-ADMIN_ONLY_WORLDS = frozenset(_xw.ADMIN_ONLY)
+ADMIN_ONLY_WORLDS = frozenset(_xw.ADMIN_ONLY)   # V3.116.51: only 🦴 «Гоблины» is left here
+# V3.116.51 (owner: «половина миров можно играть, половина с премиум»): 11 worlds are free, 11 open with Premium —
+# the deepest stories (☢️ Сталкер, 🌎 Новый Свет with its plot, 💍 Mode: Life, ☣️ Вирус) and the hottest twists.
+# Only a new start asks for Premium: a run that is already going keeps playing.
+PREMIUM_WORLDS = frozenset({'stalker', 'new_world_colonies', 'life', 'virus', 'heatwave', 'pompeii', 'closet',
+                            'lottery', 'no_rules', 'ottoman', 'custom'})
 
 
 def is_admin(telegram_id) -> bool:
@@ -58,6 +63,17 @@ def is_admin(telegram_id) -> bool:
 def world_allowed(world_id: str | None, telegram_id) -> bool:
     """False only for an admin-only world and a user who is not an admin."""
     return world_id not in ADMIN_ONLY_WORLDS or is_admin(telegram_id)
+
+
+def needs_premium(world_id: str | None, telegram_id) -> bool:
+    """V3.116.51: True when this world opens with Premium and he has none (the owner plays everything)."""
+    if world_id not in PREMIUM_WORLDS or is_admin(telegram_id):
+        return False
+    try:
+        from services.access_service import is_premium
+        return not is_premium(int(telegram_id))
+    except Exception:
+        return False
 
 
 HIS_ROLE_EMPTY_EN = ('HIS ROLE: not picked yet — in your first reply ask him once, in character, who he is here (or '
@@ -448,9 +464,9 @@ def mech_line(world: dict | None) -> str:
     return ' '.join(p for p in parts if p)
 
 
-PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', *_xw.ADMIN_ONLY, 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
+PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', *_xw.ADMIN_ONLY, 'virus', 'life', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
                 'stalker', 'arctic', 'heatwave', *_xw.NEW_IDS, 'japan', 'ottoman', 'custom']   # V3.116.26: +7 worlds
-NEW_WORLD_IDS = frozenset(_xw.NEW_IDS)   # V3.116.24: a «NEW» badge in the world list
+NEW_WORLD_IDS = frozenset(_xw.NEW_IDS) | frozenset(_xw.OPENED)   # V3.116.24: a «NEW» badge in the world list
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
     'ru': ['Викторианская эпоха', 'Османская империя', 'Открытие Америки', 'Древний Рим', 'Викинги'],
@@ -487,8 +503,11 @@ def catalog(lang: str = 'ru', admin: bool = False) -> list[dict]:
                             'new': True, 'admin': True, 'roles': his_roles(wid, lang)})
         else:
             w = WORLDS[wid]
-            out.append({'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru'],
-                        'new': wid in NEW_WORLD_IDS})
+            row = {'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru'],
+                   'new': wid in NEW_WORLD_IDS, 'prem': wid in PREMIUM_WORLDS}   # V3.116.51: 💎 in the list
+            if w.get('his_roles'):   # V3.116.51: ☣️ 💍 keep their role chips for everyone
+                row['roles'] = his_roles(wid, lang)
+            out.append(row)
     return out
 
 
@@ -625,10 +644,17 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
         return False
 
 
-def intro_text(world_id: str, lang: str = 'ru') -> str:
+def intro_text(world_id: str, lang: str = 'ru', roles: str = '') -> str:
     w = WORLDS.get(world_id)
     if not w:
         return ''
+    if world_id == 'life' and roles:   # V3.116.51: «😈 Её любовник» — her first line is to her lover
+        try:
+            from services import mode_life as _ml
+            if _ml.is_lover(roles):
+                return _ml.lover_intro(lang)
+        except Exception:
+            pass
     many = w.get('intros_en' if lang == 'en' else 'intros_ru')
     return random.choice(many) if many else w['intro_en' if lang == 'en' else 'intro_ru']
 
@@ -923,7 +949,14 @@ def top_block(world: dict) -> str:
              'События ведёт ОН: его сюжетный ход (в том числе от третьего лица) главнее главы и плана мира — '
              'мир задаёт декорации, а не то, что случится.']
     if world.get('roles') and preset.get('his_roles'):   # V3.116.42: her role stays, his is his own choice
-        parts.append(preset['roles_ru'])
+        her = preset['roles_ru']
+        if world.get('world_id') == 'life':   # V3.116.51: he plays her lover — she is Андрей's wife
+            try:
+                from services import mode_life as _ml
+                her = _ml.her_role_ru(world.get('roles')) or her
+            except Exception:
+                pass
+        parts.append(her)
         parts.append(f"Его роль (он выбрал её сам): {world['roles']}.")
     elif world.get('roles'):
         parts.append(f"Роли: {world['roles']}.")

@@ -218,6 +218,42 @@ def band(tempt: int) -> int:
     return 0 if tempt <= 3 else (1 if tempt <= 6 else 2)
 
 
+# V3.116.51 (owner: «для режима лайв добавь роль что игрок любовник»): he can play her LOVER instead of her husband.
+# He takes Роберт's place in the story (every Роберт beat of the chapters is his); her husband Андрей stays at
+# home as a text-only side character. The phone and the office camera are the husband's tools, so the app hides them.
+LOVER_RE = re.compile(r'любовник|lover', re.IGNORECASE)
+HUSBAND_NPC = 'Андрей'
+LOVER_ROLE_RU = ('Ты в этом мире — замужняя женщина, 27 лет: три года замужем за Андреем и работаешь в бухгалтерии '
+                 'крупной компании. Он — твой новый коллега и твой любовник: вы встречаетесь тайно. Мужа ты по-своему '
+                 'любишь, но с ним тихо и привычно, а с любовником — жарко. Подруга Катя тебя подначивает. '
+                 'Обращения к нему: «мой хороший», «зай», «мой секрет»; мужа зовёшь «Андрей» или «муж».')
+LOVER_INTROS_RU = (
+    'Муж думает, что у нас отчёт до девяти 😏 Бухгалтерия уже пустая… Заходи и закрой дверь.',
+    'Андрей уехал к маме до воскресенья. У нас целый вечер… только не пиши мне с обычного номера 🤫',
+    'Прислала тебе кофе с курьером ☕ И да, я всё ещё думаю о том, что было в переговорке. Муж ничего не заметил.',
+    'В пятницу корпоратив, Андрей не идёт 🍷 Я выбрала красное платье… для тебя. Танцуешь со мной медленный?',
+    'Он позвонил, когда я читала твоё сообщение 🙈 Сказала «рабочий чат». Сердце до сих пор колотится… Увидимся после восьми?')
+LOVER_INTROS_EN = (
+    'My husband thinks we have a report until nine 😏 The office is empty already... Come in and close the door.',
+    'Andrey went to his mother\'s until Sunday. We have the whole evening... just do not text me from your usual number 🤫',
+    'I sent you a coffee with the courier ☕ And yes, I still think about the meeting room. My husband noticed nothing.',
+    'The office party is on Friday, Andrey is not coming 🍷 I picked a red dress... for you. A slow dance with me?',
+    'He called while I was reading your message 🙈 I said "work chat". My heart is still racing... See you after eight?')
+
+
+def is_lover(roles) -> bool:
+    """V3.116.51: the role he picked says he is her lover (the «😈 Её любовник» chip or his own words)."""
+    return bool(roles) and bool(LOVER_RE.search(str(roles)))
+
+
+def her_role_ru(roles) -> str:
+    return LOVER_ROLE_RU if is_lover(roles) else ''
+
+
+def lover_intro(lang: str = 'ru') -> str:
+    return random.choice(LOVER_INTROS_EN if lang == 'en' else LOVER_INTROS_RU)
+
+
 _HEAT = ('0-3: compliments she laughs off', '4-6: secret flirting, coffee, texting late, a touch on the arm',
          '7-8: kisses and sexting', '9-10: she is ready to cross the line with him')
 
@@ -234,6 +270,26 @@ def prompt_line(world: dict | None) -> str:
         pass
     meters = (f"❤️ love {st['love']}/10 (her feelings for her husband), 😈 temptation {st['tempt']}/10 (how far "
               f"Роберт's pull goes — {'; '.join(_HEAT)}), 🔥 lust {st['lust']}/10 (how hot she is tonight)")
+    if is_lover(world.get('roles')):   # V3.116.51: he is her lover, Андрей is the husband at home
+        meters = (f"❤️ love {st['love']}/10 (her feelings for her husband {HUSBAND_NPC}), 😈 temptation "
+                  f"{st['tempt']}/10 (how far HIS pull goes — {'; '.join(_HEAT)}), 🔥 lust {st['lust']}/10 (how hot she is tonight)")
+        line = ('HE IS HER LOVER, NOT HER HUSBAND: he takes Роберт\'s place in this story — her new colleague who courts '
+                'her, and every Роберт beat of the chapters (late reports, the office party dance, the business trip, '
+                'the secrets, the choice) is HIS; Роберт is not in this story. Her husband Андрей is at home: he '
+                'speaks only in short [NPC: Андрей] text lines when the scene brings him (a call, a message, coming '
+                'home), never in her photos, and nobody mocks or hurts him. ')
+        if st['mode'] == 'nts':
+            line += ('MODE: NTS — HER HUSBAND KNOWS: Андрей knows about him and allows it (their marriage is open by '
+                     'agreement); she tells HIM what Андрей said, sometimes texts Андрей right in front of him and '
+                     'asks Андрей\'s permission before each new step; when Андрей says «не сегодня», she keeps her word.')
+        else:
+            line += ('MODE: NTR — BEHIND HER HUSBAND\'S BACK: they meet in secret; she hides him from Андрей: '
+                     'deletes the messages, keeps him saved as «Бухгалтерия Р.», lowers her voice when Андрей calls, '
+                     'invents late meetings; almost being caught (a call at the worst moment, Андрей home early) is a '
+                     'thrill, never a punishment. When ❤️ is higher than 😈 she feels guilty and pulls back to her '
+                     'husband; when 😈 wins she comes closer to HIM.')
+        return line + (f' The meters now: {meters}. Everything is between adults and by choice: no blackmail, threats, '
+                       'drugging or force; nobody pressures her with her job.')
     if st['mode'] == 'nts':
         line = ('MODE: NTS — WITH HIS CONSENT. He knows about Роберт and likes to hear about it. She tells him openly '
                 'what Роберт writes and does, with details that tease him, shows him her phone herself and asks his '

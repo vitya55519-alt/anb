@@ -19310,8 +19310,10 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     world_id = str(body.get('world_id', '') or 'default')
     if not character_id or (world_id != 'default' and world_id not in my_world.WORLDS):
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
-    if not my_world.world_allowed(world_id, telegram_id):   # V3.116.42: 🦴 ☣️ are admin-only for now
+    if not my_world.world_allowed(world_id, telegram_id):   # V3.116.42: 🦴 is admin-only for now (V3.116.51)
         return web.json_response({'ok': False, 'error': 'admin_only'}, status=403)
+    if my_world.needs_premium(world_id, telegram_id):   # V3.116.51: half of the worlds open with Premium
+        return web.json_response({'ok': False, 'error': 'premium_required'}, status=402)
     ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
     if world_id == 'default':
         await asyncio.to_thread(my_world.set_world, telegram_id, ids, 'default', lang=lang)
@@ -19329,7 +19331,7 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     if not ok:
         return web.json_response({'ok': False, 'error': 'failed'}, status=500)
     my_world.track(telegram_id, 'my_world_start', world_id=world_id)
-    intro = my_world.intro_text(world_id, lang)
+    intro = my_world.intro_text(world_id, lang, roles=roles)
     uid = await asyncio.to_thread(ensure_user, telegram_id)
     await asyncio.to_thread(save_message, uid, character_id, 'assistant', intro)
     _app_ping(telegram_id, character_id, intro)
@@ -19350,7 +19352,8 @@ def _life_name(character_id: str) -> str:
 
 async def _webapp_api_life(request: web.Request) -> web.Response:
     """V3.116.44: 💍 «Mode: Life» — GET the meters / the phone window; POST the actions of «📱 Её телефон»
-    (mode, open, unlock, ask_pin, hint, content, tool, act, cctv, album, caught). Admin-only like the world."""
+    (mode, open, unlock, ask_pin, hint, content, tool, act, cctv, album, caught). V3.116.51: open to everyone in the world
+    (the 💎 gate is at its start, /webapp/api/world)."""
     from services import my_world, mode_life as ml
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
     if not pairs:
@@ -19383,6 +19386,8 @@ async def _webapp_api_life(request: web.Request) -> web.Response:
         w2 = await asyncio.to_thread(my_world.get_world, telegram_id, character_id)
         out = {'ok': True, 'life': ml.public(st) if st else None, 'name': name,
                'chapter': my_world.chapter_info(w2 or w, lang)}
+        if out['life']:   # V3.116.51: «😈 Её любовник» — the app hides the husband's phone and camera
+            out['life']['lover'] = ml.is_lover((w2 or w).get('roles'))
         out.update(extra or {})
         return web.json_response(out)
 
@@ -20001,6 +20006,8 @@ async def _webapp_api_world_replay(request: web.Request) -> web.Response:
     cfg = await asyncio.to_thread(world_plot.replay_config, telegram_id, character_id, bool(body.get('deja')))
     if cfg is None:
         return web.json_response({'ok': False, 'error': 'not_in_world'}, status=409)
+    if my_world.needs_premium(world_plot.WORLD_ID, telegram_id):   # V3.116.51: a new run is a new start
+        return web.json_response({'ok': False, 'error': 'premium_required'}, status=402)
     roles = cfg.pop('_roles', '')
     ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
     ok = await asyncio.to_thread(my_world.set_world, telegram_id, ids, world_plot.WORLD_ID, roles=roles,
