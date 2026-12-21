@@ -112,6 +112,7 @@ MEDIEVAL_LOCATION_BACKGROUNDS: dict[str, tuple[str, str, str]] = {
 }
 MEDIEVAL_DEFAULT_LOCATION = 'tavern'
 from services import new_world as _nw   # V3.116.11: «Новый Свет» — nine places, regional costumes
+_STORY_IDS = ('new_world_colonies', 'stalker')   # V3.116.52: worlds with the plot + risk engine (story_worlds.IDS)
 OUTDOOR_LOCATIONS = frozenset({'forest_stream'}) | _nw.OUTDOOR
 NEW_WORLD_LOCATION_BACKGROUNDS = _nw.NEW_WORLD_LOCATION_BACKGROUNDS
 # where the chat story is (Russian, for the chat prompt)
@@ -554,12 +555,12 @@ def _view(row) -> dict | None:
         'run': max(1, int(cfg.get('run') or 1)),   # V3.116.46: the run (забег) number — «📖 Память» per run
         # V3.116.44: «Mode: Life» — NTR | NTS, the meters and what he read in her phone (the chat prompt line)
         'life': (cfg.get('life') if isinstance(cfg.get('life'), dict) else {}) if row.world_id == 'life' else None,
-        # V3.116.47: «👁 Риск разоблачения» of «Новый Свет» (the run's thread, fork and crisis)
+        # V3.116.47: «👁 Риск разоблачения» of a story world (the run's thread, fork and crisis; V3.116.52 — «Сталкер»)
         'risk': (cfg.get('risk') if isinstance(cfg.get('risk'), dict) else None)
-                if row.world_id == _nw.WORLD_ID else None,
-        # V3.116.48: the plot of «Новый Свет» (forks, the ending) and «Дежавю» of a new run
-        'plot': (cfg.get('plot') if isinstance(cfg.get('plot'), dict) else None) if row.world_id == _nw.WORLD_ID else None,
-        'deja': (cfg.get('deja') if isinstance(cfg.get('deja'), dict) else None) if row.world_id == _nw.WORLD_ID else None,
+                if row.world_id in _STORY_IDS else None,
+        # V3.116.48: the plot of a story world (forks, the ending) and «Дежавю» of a new run
+        'plot': (cfg.get('plot') if isinstance(cfg.get('plot'), dict) else None) if row.world_id in _STORY_IDS else None,
+        'deja': (cfg.get('deja') if isinstance(cfg.get('deja'), dict) else None) if row.world_id in _STORY_IDS else None,
     }
 
 
@@ -822,6 +823,11 @@ def prompt_block(world: dict) -> str:
         parts.append(mech_line(world))
     if world.get('world_id') == _nw.WORLD_ID:   # V3.116.11: the shore's lore and who the [NPC] is there
         parts.append(_nw.prompt_lines(world))
+    elif location_key(world):
+        _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
+        parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
+                     'The scene happens here until he moves it; describe only this place and its era-true objects.')
+    if world.get('world_id') in _STORY_IDS:   # V3.116.52: every story world («Новый Свет», «Сталкер: Зона»)
         from services import world_risk as _wr   # V3.116.47: «👁 Риск разоблачения» — steps at the door, fork, crisis
         _rl = _wr.prompt_line(world, world.get('risk_state') or world.get('risk'))
         if _rl:
@@ -830,10 +836,6 @@ def prompt_block(world: dict) -> str:
         _pl = _wpl.prompt_line(world, world.get('plot_state'))
         if _pl:
             parts.append(_pl)
-    elif location_key(world):
-        _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
-        parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
-                     'The scene happens here until he moves it; describe only this place and its era-true objects.')
     parts.append(EVERYDAY_EXPLICIT_RULE if everyday else WORLD_EXPLICIT_RULE)
     parts.append(FANTASY_BEINGS_RULE)
     parts.append('HIS MOVES WIN: when he writes what happens (also in the third person), follow his scene exactly; '

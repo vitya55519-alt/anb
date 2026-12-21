@@ -96,7 +96,8 @@ def test_api_answers_402_for_a_premium_world(monkeypatch):
     # a new run (забег) of 🌎 «Новый Свет» is a new start too
     i = MAIN.index('async def _webapp_api_world_replay')
     rep = MAIN[i:MAIN.index('\nasync def ', i + 10)]
-    assert "if my_world.needs_premium(world_plot.WORLD_ID, telegram_id):" in rep and "'premium_required'}, status=402" in rep
+    assert "if my_world.needs_premium(wid, telegram_id):" in rep   # V3.116.52: the world of this run («Сталкер» too)
+    assert "wid = cfg.pop('_world', '') or world_plot.WORLD_ID" in rep and "'premium_required'}, status=402" in rep
 
 
 def test_app_shows_the_badge_and_sends_him_to_premium():

@@ -66,7 +66,8 @@ WORLDS: dict[str, dict] = {
                  '6) «Сердце Зоны»: the glowing crystal that grants one wish; she asks «а если я пожелаю тебя навсегда».\n'
                  'Artifacts change her mood for a while: «Жар» makes her hot and bold, «Медуза» lets her feel his desire, '
                  '«Пух» makes her light and playful. Side characters speak in their own [NPC] blocks: the barman Сыч, the gloomy '
-                 'guide Хмурый, Professor Круглов from the bunker. Each reply gives one concrete Zone detail (a Geiger counter '
+                 'guide Хмурый, Professor Круглов from the bunker, Kuzmich the trader in his wagon at the old depot, the '
+                 'lone stalker Ворон, old Дед Матвей who never left his village, the army patrol at the Red Forest. Each reply gives one concrete Zone detail (a Geiger counter '
                  'ticking, a bolt thrown ahead, the hum of an anomaly, stew warming on the fire) and one hook he can answer.'),
         'safety': ('THE ZONE STAYS NON-GRAPHIC: mutants, bandits and anomalies are a distant howl, a shimmer in the air, a reason '
                    'to hide and hold each other. Never describe radiation burns, sickness, wounds, blood, corpses, killing or '
@@ -453,6 +454,17 @@ PLACES: dict[str, dict[str, tuple[str, str, str, str, bool]]] = {
         'sk_lake': ('🌊 Озеро в Зоне', '🌊 Lake in the Zone',
                     'a calm forest lake in the Zone at sunset, a rusty pier, reeds, the silhouette of the old power plant far away',
                     'a calm lake at sunset: a rusty pier, reeds, the old plant far on the horizon', True),
+        # V3.116.52: the trader's depot and the heart of the Zone (the plot leads there; the emission shelters here)
+        'sk_depot': ('🚂 Депо', '🚂 The depot',
+                     'an abandoned railway depot: rusty old trains and wagons, sunbeams through the broken roof, a trader\'s '
+                     'wagon with a lamp and crates',
+                     'the old railway depot: rusty wagons, sunbeams through the broken roof, Kuzmich the trader in his wagon',
+                     False),
+        'sk_heart': ('💎 Сердце Зоны', '💎 Heart of the Zone',
+                     'the heart of the Zone at night: the old power plant far behind, a soft silver glow over tall grass and '
+                     'a field of quiet shimmering lights',
+                     'the heart of the Zone: the silver glow, the old plant on the horizon, the wish crystal somewhere close',
+                     True),
     },
     'arctic': {
         'ar_wardroom': ('🛋 Кают-компания', '🛋 Wardroom',

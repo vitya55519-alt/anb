@@ -1750,7 +1750,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         if _world:
             # V3.116.47: «👁 Риск разоблачения» («Новый Свет») — his message moves the thread first, so her reply
             # already hears the steps at the door / the fork / the crisis and what he chose a moment ago
-            if _world.get('world_id') == 'new_world_colonies':
+            from services import story_worlds as _sw   # V3.116.52: «Новый Свет» and «Сталкер: Зона»
+            if _sw.applies(_world):
                 try:
                     from services import world_risk as _wr
                     _world['risk_state'] = _wr.turn(user_id, character_id, _world, user_text)

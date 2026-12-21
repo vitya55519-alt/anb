@@ -290,7 +290,7 @@ def test_prompt_line_and_block():
 
 def test_chat_service_moves_the_thread_before_the_world_block():
     i = CHAT.index("_world['risk_state'] = _wr.turn(user_id, character_id, _world, user_text)")
-    assert CHAT.index("if _world.get('world_id') == 'new_world_colonies':") < i
+    assert CHAT.index("if _sw.applies(_world):") < i   # V3.116.52: every story world («Сталкер» too)
     assert i < CHAT.index("messages.append({'role': 'system', 'content': my_world.prompt_block(_world)})")
     assert "_wr.prompt_line(world, world.get('risk_state') or world.get('risk'))" in Path(
         'services/my_world.py').read_text(encoding='utf-8')

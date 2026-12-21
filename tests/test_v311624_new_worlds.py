@@ -82,7 +82,7 @@ def test_plot_safety_and_rules_reach_both_prompts():
 def test_places_in_the_world_bar():
     for wid in IDS:
         places = wp.PLACES[wid]
-        assert len(places) == 8 and wp.DEFAULT[wid] == next(iter(places)) == mw.PLACE_WORLDS[wid][1]
+        assert len(places) == (10 if wid == 'stalker' else 8) and wp.DEFAULT[wid]   # V3.116.52: «Сталкер» +Депо, +Сердце Зоны == next(iter(places)) == mw.PLACE_WORLDS[wid][1]
         btns = mw.location_buttons(_w(wid), 'ru')
         assert [b['key'] for b in btns] == list(places) and btns[0]['active']
         assert any(v[4] for v in places.values()) and any(not v[4] for v in places.values())

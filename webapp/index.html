@@ -1958,6 +1958,10 @@
   .rkcard.busy .rkopt { pointer-events: none; }
   .rkcard.crisis { background: #1f080b; border-color: rgba(229,72,77,.55); animation: rkCr 1.3s infinite; }
   .rkcard.crisis.done { animation: none; }
+  /* V3.116.52: «Сталкер» — ☢️ the emission card (a red sky, a run for shelter) */
+  .rkcard.emis { background: linear-gradient(180deg, #2a0f08, #171513 70%); border-color: rgba(236,141,79,.6); }
+  .rkcard.emis .kick { color: #ec8d4f; letter-spacing: .08em; }
+  .rkcard.emis .q { color: #f7dcc4; }
   @keyframes rkCr { 0%,100% { box-shadow: 0 0 0 0 rgba(229,72,77,.45); } 60% { box-shadow: 0 0 0 8px rgba(229,72,77,0); } }
   .rkcard.crisis .kick { color: #ff8e93; }
   .rkcard.crisis .q { color: #ffe6df; font-size: 23px; margin-bottom: 2px; }
@@ -12140,7 +12144,8 @@ const RK = LANG === 'ru' ? {
 };
 const RK_C = { calm: '#7fc8a0', alert: '#e6c36a', danger: '#ec8d4f', critical: '#e5484d', caught: '#e5484d' };
 let RISK = null;
-function riskOn() { return !!(WORLD && WORLD.id === 'new_world_colonies' && CHAT); }
+const STORY_W = ['new_world_colonies', 'stalker'];   // V3.116.52: worlds with ② risk + ③ plot («Сталкер» too)
+function riskOn() { return !!(WORLD && STORY_W.includes(WORLD.id) && CHAT); }
 function riskUrl(q) { return '/webapp/api/world/risk?init_data=' + encodeURIComponent(tg.initData || '') + (q || ''); }
 async function riskGet(cid, flash) {
   try {
@@ -12152,7 +12157,7 @@ async function riskGet(cid, flash) {
   } catch (e) {}
 }
 function riskApply(w) {
-  if (!w || w.id !== 'new_world_colonies') { RISK = null; riskRender(); return; }
+  if (!w || !STORY_W.includes(w.id)) { RISK = null; riskRender(); return; }
   if (CHAT) riskGet(CHAT.id, false);
 }
 function riskAfterReply(chatId) {
@@ -12175,9 +12180,9 @@ function riskCardHtml(card, picked) {
   const head = crisis
     ? '<div class="kick">' + esc(card.kick) + '</div><div class="q">' + esc(RK.crisis) + '</div><div class="q2">' + esc(card.question) + '</div>'
     : '<div class="kick">' + esc(card.kick) + '</div><div class="q">' + esc(card.question) + '</div>';
-  return '<div class="rkcard' + (crisis ? ' crisis' : '') + (picked ? ' done' : '') + '">' + head + (card.options || []).map(o => {
+  return '<div class="rkcard' + (crisis ? ' crisis' : card.kind === 'emission' ? ' emis' : '') + (picked ? ' done' : '') + '">' + head + (card.options || []).map(o => {
     const st = picked ? (o.id === picked ? ' on' : ' off') : '';
-    const right = picked ? '' : (o.price ? '<span class="pr">' + peachNum(o.price) + ' 🍑</span>' : '<span class="fr">' + RK.free + '</span>');
+    const right = picked || card.kind === 'emission' ? '' : (o.price ? '<span class="pr">' + peachNum(o.price) + ' 🍑</span>' : '<span class="fr">' + RK.free + '</span>');
     return '<button type="button" class="rkopt' + st + '" data-ro="' + esc(o.id) + '"><span>' + esc(o.label)
       + (o.hint ? '<em>' + esc(o.hint) + '</em>' : '') + '</span>' + right + '</button>';
   }).join('') + '</div>';
@@ -12267,6 +12272,7 @@ async function riskPick(card, opt) {
   box.scrollTop = box.scrollHeight;
   RISK = j.on ? j : null;
   riskRender(true);
+  if (j.moved) refreshWorldBar(cid);   // V3.116.52: ☢️ the shelter moved the scene — the bar shows the new place
   if (j.say) sendChat(j.say);
 }
 // ── V3.116.48: ③ «Новый Свет» — a crossroads at the end of every chapter, the finale, «🏆 Концовки» and «🔁 Забег II» ──
@@ -12275,7 +12281,7 @@ const PLT = LANG === 'ru' ? {
   reward: n => 'Награда: <b>+' + n + ' 🍑</b> · арт в альбоме', again: 'Эта концовка уже была открыта — персики только за первую',
   toAlb: '🖼 Открыть в альбоме', toRun: '🔁 Пройти на другую концовку', toWorld: '🌍 Выбрать другой мир', close: 'Закрыть',
   tab: '🏆 Концовки', open: 'Открыто', albNote: n => 'За первое открытие концовки — +' + n + ' 🍑. Повторное открытие той же концовки не даёт персики второй раз',
-  again2: '🔁 Пройти снова', other: '🌍 Другой мир', run: 'Забег ', runSub: 'Новый Свет · с главы I',
+  again2: '🔁 Пройти снова', other: '🌍 Другой мир', run: 'Забег ', runSub: 'Новый Свет · с главы I', runFrom: ' · с главы I',
   anew: 'Начнётся заново', anew1: '📜 Глава 1/6, риск 10%, развилки', anew2: '📖 События, персонажи и главы этого забега',
   keep: 'Останется навсегда', keep1: '👗 Все открытые наряды', keep2: (a, b) => '🏆 Концовки ' + a + ' из ' + b + ' и их арты',
   keep3: '💬 Что она знает о тебе: имя, вкусы, границы', keep4: '🍑 Баланс и покупки', deja: 'Дежавю',
@@ -12285,7 +12291,7 @@ const PLT = LANG === 'ru' ? {
   reward: n => 'Reward: <b>+' + n + ' 🍑</b> · art in the album', again: 'This ending was opened before — peaches only for the first time',
   toAlb: '🖼 Open in the album', toRun: '🔁 Play for another ending', toWorld: '🌍 Pick another world', close: 'Close',
   tab: '🏆 Endings', open: 'Opened', albNote: n => 'The first opening of an ending gives +' + n + ' 🍑. Opening the same ending again gives no peaches',
-  again2: '🔁 Play again', other: '🌍 Another world', run: 'Run ', runSub: 'New World · from chapter I',
+  again2: '🔁 Play again', other: '🌍 Another world', run: 'Run ', runSub: 'New World · from chapter I', runFrom: ' · from chapter I',
   anew: 'Starts again', anew1: '📜 Chapter 1/6, risk 10%, the crossroads', anew2: '📖 Events, people and chapters of this run',
   keep: 'Stays for good', keep1: '👗 All unlocked outfits', keep2: (a, b) => '🏆 Endings ' + a + ' of ' + b + ' and their art',
   keep3: '💬 What she knows about you: name, tastes, limits', keep4: '🍑 Balance and purchases', deja: 'Déjà vu',
@@ -12293,7 +12299,7 @@ const PLT = LANG === 'ru' ? {
 };
 const PLT_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 let PLOT = null, PLOT_DEJA = false;
-function plotOn() { return !!(WORLD && WORLD.id === 'new_world_colonies' && CHAT); }
+function plotOn() { return !!(WORLD && STORY_W.includes(WORLD.id) && CHAT); }
 function plotUrl() { return '/webapp/api/world/plot?init_data=' + encodeURIComponent(tg.initData || ''); }
 async function plotGet(cid) {
   try {
@@ -12304,7 +12310,7 @@ async function plotGet(cid) {
   } catch (e) {}
 }
 function plotApply(w) {
-  if (!w || w.id !== 'new_world_colonies') { PLOT = null; plotRender(); return; }
+  if (!w || !STORY_W.includes(w.id)) { PLOT = null; plotRender(); return; }
   if (CHAT) plotGet(CHAT.id);
 }
 function plotAfterReply(chatId) {
@@ -12416,7 +12422,7 @@ function openRun() {
   const a = (PLOT && PLOT.album) || { open: 0, total: 4 };
   PLOT_DEJA = false;
   document.getElementById('runTitle').textContent = PLT.run + nx;
-  document.getElementById('runSub').textContent = PLT.runSub;
+  document.getElementById('runSub').textContent = PLOT && PLOT.wname ? PLOT.wname + PLT.runFrom : PLT.runSub;
   const body = document.getElementById('runBody');
   const draw = () => {
     body.innerHTML = '<div class="wrun"><div class="kl"><b>' + esc(PLT.anew) + '</b><div>' + esc(PLT.anew1) + '</div><div>' + esc(PLT.anew2) + '</div></div>'
