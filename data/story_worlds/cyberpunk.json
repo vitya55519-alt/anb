@@ -1,0 +1,568 @@
+{
+ "world_id": "cyberpunk",
+ "name": [
+  "Киберпанк",
+  "Cyberpunk"
+ ],
+ "prefix": "cp",
+ "default_place": "cp_penthouse",
+ "chapters": [
+  [
+   0,
+   "Мокрый неон",
+   "Wet Neon",
+   "A rainy penthouse meeting: she pulls you close above the sleeping megacity."
+  ],
+  [
+   15,
+   "Чужой код",
+   "Stolen Code",
+   "A data chip hidden in her jacket: a fixer's courier is already asking around."
+  ],
+  [
+   35,
+   "Под дождём",
+   "Under the Rain",
+   "A rooftop chase through holograms and puddles, one umbrella for two."
+  ],
+  [
+   60,
+   "Свой человек",
+   "One of Our Own",
+   "A ripperdoc's clinic: her old implant needs a scan before the courier finds you."
+  ],
+  [
+   90,
+   "Тихий час",
+   "Quiet Hour",
+   "A capsule hotel above a neon bar: one narrow bed, a screen, and the city outside."
+  ],
+  [
+   125,
+   "Свет над городом",
+   "Light Over the City",
+   "The finale: a rooftop, a choice, and a skyline that finally belongs to you two."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Дождь стучит по стеклу пентхауса. Куда уедем от чужих глаз?",
+    "Rain taps on the penthouse glass. Where do we hide from prying eyes?"
+   ],
+   "opts": [
+    [
+     "window",
+     "💞 Остаться у окна до рассвета",
+     "💞 Stay by the window till dawn",
+     "cp_penthouse",
+     "rom",
+     2,
+     0,
+     false,
+     "Встречали рассвет у стекла пентхауса",
+     "we watched the dawn by the penthouse glass"
+    ],
+    [
+     "roof",
+     "🗡 Уйти на крышу под голограммы",
+     "🗡 Head to the roof under the holograms",
+     "cp_roof",
+     "reb",
+     2,
+     10,
+     false,
+     "Бежали на крышу под дождём и голограммами",
+     "we ran to the roof through rain and holograms"
+    ],
+    [
+     "capsule",
+     "🤫 Снять капсулу в тихом отеле",
+     "🤫 Book a capsule in a quiet hotel",
+     "cp_capsule",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в капсуле под розовым неоном",
+     "we hid in a capsule under pink neon"
+    ],
+    [
+     "leather",
+     "🔥 Утонуть вдвоём в кожаном диване",
+     "🔥 Sink into the leather sofa together",
+     "cp_penthouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Утонули вдвоём в кожаном диване под неон",
+     "we sank into the leather sofa together under the neon"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Курьер с чипом уже на районе. Где пересидим до ночи?",
+    "The courier with the chip is already nearby. Where do we lie low till night?"
+   ],
+   "opts": [
+    [
+     "bar",
+     "💞 Спрятаться в неоновом баре",
+     "💞 Hide in the neon bar",
+     "cp_bar",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили коктейли в неоновом баре",
+     "we drank cocktails in the neon bar"
+    ],
+    [
+     "club",
+     "🗡 Пройти в подпольный клуб",
+     "🗡 Slip into the underground club",
+     "cp_club",
+     "reb",
+     2,
+     10,
+     false,
+     "Танцевали в подпольном клубе под бас",
+     "we danced in the underground club to the bass"
+    ],
+    [
+     "capsule",
+     "🤫 Занять капсулу на ночь",
+     "🤫 Take a capsule for the night",
+     "cp_capsule",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спали в капсуле, прижавшись друг к другу",
+     "we slept in a capsule, pressed together"
+    ],
+    [
+     "booth",
+     "🔥 Уединиться в вип-ложе",
+     "🔥 Find a private booth",
+     "cp_club",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались в вип-ложе под лазеры",
+     "we kissed in the VIP booth under lasers"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Курьер идёт по следу. Как уйдём от него под дождём?",
+    "The courier is on our trail. How do we lose him in the rain?"
+   ],
+   "opts": [
+    [
+     "umbrella",
+     "💞 Укрыться одним зонтом",
+     "💞 Share one umbrella",
+     "cp_roof",
+     "rom",
+     2,
+     0,
+     false,
+     "Прятались от дождя под одним зонтом",
+     "we hid from the rain under one umbrella"
+    ],
+    [
+     "billboards",
+     "🗡 Проскочить под голограммами",
+     "🗡 Dash under the holograms",
+     "cp_roof",
+     "reb",
+     2,
+     10,
+     false,
+     "Проскочили под голограммами на крыше",
+     "we dashed under the holograms on the roof"
+    ],
+    [
+     "clinic",
+     "🤫 Нырнуть в клинику имплантов",
+     "🤫 Duck into the implant clinic",
+     "cp_clinic",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались в клинике имплантов",
+     "we hid in the implant clinic"
+    ],
+    [
+     "rain",
+     "🔥 Замереть под дождём вдвоём",
+     "🔥 Freeze together in the rain",
+     "cp_roof",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались под дождём на крыше",
+     "we kissed in the rain on the roof"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Старый имплант барахлит. Где его посмотрят без лишних глаз?",
+    "Her old implant is glitching. Where can we get it checked quietly?"
+   ],
+   "opts": [
+    [
+     "doc",
+     "💞 Дождаться врача вместе",
+     "💞 Wait for the doctor together",
+     "cp_clinic",
+     "rom",
+     2,
+     0,
+     false,
+     "Держались за руки в клинике имплантов",
+     "we held hands in the implant clinic"
+    ],
+    [
+     "backdoor",
+     "🗡 Войти через служебный вход",
+     "🗡 Enter by the service door",
+     "cp_clinic",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробрались в клинику через служебный вход",
+     "we slipped into the clinic by the service door"
+    ],
+    [
+     "bar",
+     "🤫 Спрятаться в баре напротив",
+     "🤫 Hide in the bar across the street",
+     "cp_bar",
+     "sec",
+     2,
+     -10,
+     false,
+     "Переждали в баре напротив клиники",
+     "we waited in the bar across from the clinic"
+    ],
+    [
+     "chair",
+     "🔥 Укрыться в кресле вдвоём",
+     "🔥 Share the chair together",
+     "cp_clinic",
+     "pas",
+     2,
+     5,
+     true,
+     "Прижались друг к другу в кресле клиники",
+     "we pressed together in the clinic chair"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "До рассвета осталось три часа. Где переждём до утра?",
+    "Three hours till dawn. Where do we wait out the night?"
+   ],
+   "opts": [
+    [
+     "capsule",
+     "💞 Взять капсулу на двоих",
+     "💞 Take a capsule for two",
+     "cp_capsule",
+     "rom",
+     2,
+     0,
+     false,
+     "Смотрели сон в капсуле под розовым неоном",
+     "we watched a dream in the capsule under pink neon"
+    ],
+    [
+     "club",
+     "🗡 Пройти в клуб через чёрный ход",
+     "🗡 Enter the club by the back door",
+     "cp_club",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробрались в клуб через чёрный ход",
+     "we slipped into the club by the back door"
+    ],
+    [
+     "bar",
+     "🤫 Сесть в дальний угол бара",
+     "🤫 Take the far corner of the bar",
+     "cp_bar",
+     "sec",
+     2,
+     -10,
+     false,
+     "Сидели в дальнем углу неонового бара",
+     "we sat in the far corner of the neon bar"
+    ],
+    [
+     "sheets",
+     "🔥 Уснуть в одной капсуле",
+     "🔥 Sleep in one capsule",
+     "cp_capsule",
+     "pas",
+     2,
+     5,
+     true,
+     "Засыпали в капсуле, обнявшись",
+     "we fell asleep in the capsule, holding each other"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Курьер ждёт у выхода. Как встретим рассвет над городом?",
+    "The courier waits at the exit. How do we meet the dawn over the city?"
+   ],
+   "opts": [
+    [
+     "penthouse",
+     "💞 Вернуться в пентхаус",
+     "💞 Return to the penthouse",
+     "cp_penthouse",
+     "rom",
+     3,
+     0,
+     false,
+     "Встретили рассвет в пентхаусе",
+     "we met the dawn in the penthouse"
+    ],
+    [
+     "roof",
+     "🗡 Взобраться на крышу",
+     "🗡 Climb onto the roof",
+     "cp_roof",
+     "reb",
+     3,
+     0,
+     false,
+     "Встретили рассвет на крыше под дождём",
+     "we met the dawn on the roof in the rain"
+    ],
+    [
+     "capsule",
+     "🤫 Спрятаться в капсуле",
+     "🤫 Hide in a capsule",
+     "cp_capsule",
+     "sec",
+     3,
+     0,
+     false,
+     "Переждали рассвет в капсуле",
+     "we waited out the dawn in a capsule"
+    ],
+    [
+     "penthouse2",
+     "🔥 Закрыть дверь пентхауса",
+     "🔥 Close the penthouse door",
+     "cp_penthouse",
+     "pas",
+     3,
+     0,
+     true,
+     "Закрыли дверь пентхауса от всего города",
+     "we shut the penthouse door on the whole city"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Неон для двоих",
+   "Neon for Two",
+   "cp_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не чип и погоню",
+   "Choose tenderness and each other over the chip and the chase",
+   "Дождь стихает, и в стекле пентхауса отражается только ваше отражение. {her} кладёт голову тебе на плечо: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Город спит, а мы нет». Курьер давно ушёл, а неон всё горит — для вас двоих.",
+   "The rain eases, and the penthouse glass reflects only the two of you. {her} rests her head on your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… The city sleeps, and we don't.\" The courier is long gone, and the neon still burns — for the two of you."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Против всего города",
+   "Against the Whole City",
+   "cp_end_reb.jpg",
+   "Выбирай смелость и крыши, а не тихие углы",
+   "Choose boldness and rooftops over quiet corners",
+   "Крыша под дождём, впереди — весь неоновый город, и никто не смеет вам указывать. {her} смеётся, подставляя лицо каплям: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы обошли их всех». Курьер остался внизу, а вы — над городом, вдвоём.",
+   "A rooftop in the rain, the whole neon city ahead, and nobody tells you what to do. {her} laughs, lifting her face to the drops: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We outran them all.\" The courier stayed below, and you are above the city, together."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Только для нас",
+   "Just for Us",
+   "cp_end_pas.jpg",
+   "Выбирай близость и закрытые двери, а не погоню",
+   "Choose closeness and closed doors over the chase",
+   "Дверь пентхауса закрыта, и неон за стеклом будто приглушён. {her} прижимается к тебе, тёплая и сонная: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… 2077-й только для нас». Город спит, а вы — нет, и это самое главное.",
+   "The penthouse door is shut, and the neon outside seems muted. {her} presses against you, warm and sleepy: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… 2077 is only for us.\" The city sleeps, and you don't — and that is all that matters."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A Secret for Two",
+   "cp_end_sec.jpg",
+   "Выбирай тихие тропы и капсулы, а не шум и свет",
+   "Choose quiet paths and capsules over noise and light",
+   "В узкой капсуле пахнет дождём и розовым неоном, и весь город остался за тонкой стеной. {her} шепчет тебе на ухо: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Никто так и не узнал». Экран мигает, но вы уже спите — вдвоём, в своём секрете.",
+   "The narrow capsule smells of rain and pink neon, and the whole city is behind a thin wall. {her} whispers in your ear: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Nobody ever found out.\" The screen flickers, but you are already asleep — together, in your own secret."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A rainy cyberpunk megacity at night seen from a penthouse: a man and a woman from behind stand at floor-to-ceiling glass, her head on his shoulder, neon skyline reflected in the wet window, she wears a black leather jacket and a short silver dress, he in a dark coat, warm interior light, faces not visible.",
+  "reb": "A rainy cyberpunk rooftop at night: a man and a woman from behind stand at the edge, arms around each other, giant hologram billboards glowing pink and cyan over the skyline, wet concrete reflecting neon, she wears a cropped leather jacket and cargo pants, he in a long dark coat, faces not visible.",
+  "pas": "A penthouse bedroom at night: a man and a woman from behind lie on black silk sheets, an embrace, bare shoulders, warm amber light from a neon skyline through the glass wall, she wears a loose silk robe, he in an open shirt, tasteful, faces not visible.",
+  "sec": "A capsule hotel pod at night: a man and a woman from behind lie close together on a narrow bed, pink neon glow through the small window with rain streaks, a tiny screen on the wall, she wears a silk slip, bare shoulders, he in a dark shirt, warm intimate light, faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось у мокрого стекла пентхауса",
+   "how it all began at the wet penthouse glass"
+  ],
+  [
+   "как неон отражался в лужах под дождём",
+   "how the neon reflected in the puddles under the rain"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться кредитами",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "cp_penthouse": [
+   "Консьерж",
+   "The concierge",
+   "консьерж пентхауса",
+   "Консьерж проверяет лифт и смотрит прямо на вашу дверь",
+   "🤫 Уйти по лестнице вниз",
+   "🪙 Сунуть консьержу кредиты — пусть отвернётся",
+   "Консьерж поднялся к двери. Что делаешь?"
+  ],
+  "cp_bar": [
+   "Бармен",
+   "The bartender",
+   "бармен неонового бара",
+   "Бармен протирает хромированную стойку и косится на вас",
+   "🤫 Уйти в дымный угол у выхода",
+   "🪙 Заказать бармену двойной — пусть отвернётся",
+   "Бармен заглянул в подсобку. Что делаешь?"
+  ],
+  "cp_capsule": [
+   "Портье",
+   "The desk clerk",
+   "портье капсульного отеля",
+   "Портье проверяет капсулы и заглядывает в вашу",
+   "🤫 Задёрнуть шторку и замереть",
+   "🪙 Дать портье чаевые — пусть не заглядывает",
+   "Портье открывает шторку капсулы. Что делаешь?"
+  ],
+  "cp_roof": [
+   "Дрон-патруль",
+   "The patrol drone",
+   "патрульный дрон на крыше",
+   "Дрон-патруль гудит и разворачивает прожектор к вам",
+   "🤫 Спрятаться за вентиляцией",
+   "🪙 Подкинуть дрону сбойный маячок — пусть улетит",
+   "Дрон-патруль навёл прожектор. Что делаешь?"
+  ],
+  "cp_club": [
+   "Охранник",
+   "The bouncer",
+   "охранник подпольного клуба",
+   "Охранник обходит вип-ложу и светит фонарём",
+   "🤫 Скрыться за бархатным занавесом",
+   "🪙 Дать охраннику кредиты — пусть не светит",
+   "Охранник заглянул в ложу. Что делаешь?"
+  ],
+  "cp_clinic": [
+   "Рипердок",
+   "The ripperdoc",
+   "рипердок клиники имплантов",
+   "Рипердок настраивает манипулятор и смотрит на вас",
+   "🤫 Уйти за ширму и замереть",
+   "🪙 Дать рипердоку кредиты — пусть не смотрит",
+   "Рипердок вошёл в кабинет. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Консьерж": "консьержа",
+  "Бармен": "бармена",
+  "Портье": "портье",
+  "Дрон-патруль": "дрона-патруля",
+  "Охранник": "охранника",
+  "Рипердок": "рипердока"
+ },
+ "low": {
+  "Консьерж": "консьерж",
+  "Бармен": "бармен",
+  "Портье": "портье",
+  "Дрон-патруль": "дрон-патруль",
+  "Охранник": "охранник",
+  "Рипердок": "рипердок"
+ },
+ "sex": {
+  "Консьерж": "m",
+  "Бармен": "m",
+  "Портье": "f",
+  "Дрон-патруль": "p",
+  "Охранник": "m",
+  "Рипердок": "m"
+ },
+ "heat": {
+  "cp_penthouse": 3,
+  "cp_bar": 8,
+  "cp_capsule": 2,
+  "cp_roof": 1,
+  "cp_club": 7,
+  "cp_clinic": 4
+ },
+ "npc_where": {
+  "cp_penthouse": "checks the elevator and looks right at your door",
+  "cp_bar": "wipes the chrome counter across the room",
+  "cp_capsule": "checks the capsules and peeks into yours",
+  "cp_roof": "hovers and swings its spotlight toward you",
+  "cp_club": "walks past the VIP booth shining a torch",
+  "cp_clinic": "adjusts the robotic arm and glances at you"
+ }
+}

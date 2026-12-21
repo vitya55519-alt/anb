@@ -1,0 +1,568 @@
+{
+ "world_id": "dark_fantasy",
+ "name": [
+  "Тёмное фэнтези",
+  "Dark Fantasy"
+ ],
+ "prefix": "df",
+ "default_place": "df_tower",
+ "chapters": [
+  [
+   0,
+   "Синие руны",
+   "Blue Runes",
+   "You step into her tower; the runes flare and the door seals behind you."
+  ],
+  [
+   15,
+   "Лесной огонёк",
+   "Forest Light",
+   "She leads you through the enchanted forest to a hidden elven grotto."
+  ],
+  [
+   35,
+   "Тень замка",
+   "Castle Shadow",
+   "A vampire lord's invitation draws you both into his crimson-lit halls."
+  ],
+  [
+   60,
+   "Дым над хижиной",
+   "Smoke over the Hut",
+   "The witch's cottage offers shelter, a cauldron, and a dangerous favour."
+  ],
+  [
+   90,
+   "Золото дракона",
+   "Dragon's Gold",
+   "You climb to the dragon's lair for the last key to her freedom."
+  ],
+  [
+   125,
+   "Круг луны",
+   "Circle of the Moon",
+   "Under the huge moon, the final choice seals your fate together."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Руны на стенах вспыхивают синим, дверь башни исчезает. Что делаешь?",
+    "The runes flare blue and the tower door vanishes. What do you do?"
+   ],
+   "opts": [
+    [
+     "candles",
+     "💞 Зажечь свечу и сесть рядом с ней",
+     "💞 Light a candle and sit beside her",
+     "df_tower",
+     "rom",
+     2,
+     0,
+     false,
+     "Зажгли свечу и сели рядом в башне",
+     "we lit a candle and sat together in the tower"
+    ],
+    [
+     "shelf",
+     "🗡 Взять с полки самую старую книгу",
+     "🗡 Take the oldest book from the shelf",
+     "df_tower",
+     "reb",
+     2,
+     10,
+     false,
+     "Сняли с полки самую старую книгу",
+     "we took the oldest book from the shelf"
+    ],
+    [
+     "shadow",
+     "🤫 Спрятаться в тени книжных шкафов",
+     "🤫 Hide in the shadow of the bookshelves",
+     "df_tower",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались в тени книжных шкафов",
+     "we hid in the shadow of the bookshelves"
+    ],
+    [
+     "daybed",
+     "🔥 Увлечь её на бархатный диван",
+     "🔥 Draw her onto the velvet daybed",
+     "df_tower",
+     "pas",
+     2,
+     5,
+     true,
+     "Устроили свидание на бархатном диване",
+     "we had a tryst on the velvet daybed"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Лес дышит туманом, огоньки манят вглубь. Куда идём?",
+    "The forest breathes mist and fireflies beckon deeper. Where do we go?"
+   ],
+   "opts": [
+    [
+     "moss",
+     "💞 Сесть на светящийся мох и слушать её",
+     "💞 Sit on the glowing moss and listen to her",
+     "df_forest",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали её на светящемся мху в лесу",
+     "we listened to her on the glowing moss in the forest"
+    ],
+    [
+     "path",
+     "🗡 Пойти по следу светлячков первым",
+     "🗡 Lead the way along the firefly trail",
+     "df_forest",
+     "reb",
+     2,
+     10,
+     false,
+     "Повели её по следу светлячков",
+     "we led the way along the firefly trail"
+    ],
+    [
+     "thicket",
+     "🤫 Свернуть в чащу, где не видно тропы",
+     "🤫 Turn into the thicket where no path shows",
+     "df_forest",
+     "sec",
+     2,
+     -10,
+     false,
+     "Свернули в чащу, где не видно тропы",
+     "we turned into the thicket where no path shows"
+    ],
+    [
+     "pool",
+     "🔥 Войти с ней в лунный омут",
+     "🔥 Step into the moonlit pool with her",
+     "df_grotto",
+     "pas",
+     2,
+     5,
+     true,
+     "Вошли вместе в лунный омут",
+     "we stepped into the moonlit pool together"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В замке вампира вас уже ждут. Как войдём в зал?",
+    "In the vampire's castle you are expected. How do we enter the hall?"
+   ],
+   "opts": [
+    [
+     "canopy",
+     "💞 Отдохнуть под красным балдахином",
+     "💞 Rest under the red canopy bed",
+     "df_castle",
+     "rom",
+     2,
+     0,
+     false,
+     "Отдохнули под красным балдахином в замке",
+     "we rested under the red canopy in the castle"
+    ],
+    [
+     "hall",
+     "🗡 Войти в зал и потребовать ответа",
+     "🗡 Enter the hall and demand an answer",
+     "df_castle",
+     "reb",
+     2,
+     10,
+     false,
+     "Вошли в зал и потребовали ответа",
+     "we entered the hall and demanded an answer"
+    ],
+    [
+     "arch",
+     "🤫 Пробраться по чёрным аркам мимо слуг",
+     "🤫 Slip along the black arches past the servants",
+     "df_castle",
+     "sec",
+     2,
+     -10,
+     false,
+     "Пробрались по чёрным аркам мимо слуг",
+     "we slipped along the black arches past the servants"
+    ],
+    [
+     "crimson",
+     "🔥 Задёрнуть полог и остаться вдвоём",
+     "🔥 Draw the curtain and stay alone together",
+     "df_castle",
+     "pas",
+     2,
+     5,
+     true,
+     "Задёрнули полог и остались вдвоём",
+     "we drew the curtain and stayed alone together"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Ведьма варит зелье и просит плату. Что предложишь?",
+    "The witch brews a potion and asks for payment. What will you offer?"
+   ],
+   "opts": [
+    [
+     "rug",
+     "💞 Сесть с ней на шкуру у очага",
+     "💞 Sit with her on the rug by the hearth",
+     "df_witch",
+     "rom",
+     2,
+     0,
+     false,
+     "Сидели на шкуре у очага в хижине",
+     "we sat on the rug by the hearth in the hut"
+    ],
+    [
+     "cauldron",
+     "🗡 Самому помешать варево в котле",
+     "🗡 Stir the brew in the cauldron yourself",
+     "df_witch",
+     "reb",
+     2,
+     10,
+     false,
+     "Сами помешали варево в котле",
+     "we stirred the brew in the cauldron ourselves"
+    ],
+    [
+     "herbs",
+     "🤫 Спрятаться за связками трав",
+     "🤫 Hide behind the hanging herbs",
+     "df_witch",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались за связками трав",
+     "we hid behind the hanging herbs"
+    ],
+    [
+     "fur",
+     "🔥 Укрыться с ней на шкуре у огня",
+     "🔥 Curl up with her on the fur by the fire",
+     "df_witch",
+     "pas",
+     2,
+     5,
+     true,
+     "Укрылись вдвоём на шкуре у огня",
+     "we curled up together on the fur by the fire"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Дракон спит на золоте у входа в логово. Как заберём ключ?",
+    "The dragon sleeps on gold by the lair's entrance. How do we take the key?"
+   ],
+   "opts": [
+    [
+     "columns",
+     "💞 Присесть с ней на сломанную колонну",
+     "💞 Sit with her on a broken column",
+     "df_ruins",
+     "rom",
+     2,
+     0,
+     false,
+     "Присели вдвоём на сломанную колонну",
+     "we sat together on a broken column"
+    ],
+    [
+     "gold",
+     "🗡 Смело шагнуть к золотой груде",
+     "🗡 Boldly step up to the heap of gold",
+     "df_ruins",
+     "reb",
+     2,
+     10,
+     false,
+     "Смело шагнули к золотой груде",
+     "we boldly stepped up to the heap of gold"
+    ],
+    [
+     "cliff",
+     "🤫 Обойти логово по краю скалы",
+     "🤫 Circle the lair along the cliff edge",
+     "df_ruins",
+     "sec",
+     2,
+     -10,
+     false,
+     "Обошли логово по краю скалы",
+     "we circled the lair along the cliff edge"
+    ],
+    [
+     "fire",
+     "🔥 Увлечь её за колонну, подальше от глаз",
+     "🔥 Draw her behind a column, out of sight",
+     "df_ruins",
+     "pas",
+     2,
+     5,
+     true,
+     "Увлекли её за колонну, подальше от глаз",
+     "we drew her behind a column, out of sight"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Луна встаёт над башней, круг почти замкнут. Что выбираешь?",
+    "The moon rises over the tower and the circle nearly closes. What do you choose?"
+   ],
+   "opts": [
+    [
+     "vow",
+     "💞 Взять её за руку и дать обет",
+     "💞 Take her hand and make a vow",
+     "df_tower",
+     "rom",
+     3,
+     0,
+     false,
+     "Взяли её за руку и дали обет",
+     "we took her hand and made a vow"
+    ],
+    [
+     "break",
+     "🗡 Разорвать круг и уйти вместе",
+     "🗡 Break the circle and leave together",
+     "df_tower",
+     "reb",
+     3,
+     0,
+     false,
+     "Разорвали круг и ушли вместе",
+     "we broke the circle and left together"
+    ],
+    [
+     "veil",
+     "🤫 Укрыться с ней за завесой тумана",
+     "🤫 Hide with her behind a veil of mist",
+     "df_forest",
+     "sec",
+     3,
+     0,
+     false,
+     "Укрылись с ней за завесой тумана",
+     "we hid with her behind a veil of mist"
+    ],
+    [
+     "moon",
+     "🔥 Остаться с ней наедине под луной",
+     "🔥 Stay alone with her under the moon",
+     "df_tower",
+     "pas",
+     3,
+     0,
+     true,
+     "Остались с ней наедине под луной",
+     "we stayed alone with her under the moon"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Обет под луной",
+   "A Vow Under the Moon",
+   "df_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не славу и тайны",
+   "Choose tenderness and each other over glory and secrets",
+   "Круг замыкается, и синие руны гаснут одна за другой. {her} сжимает твою руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь мы связаны, и это не заклятие, а обет». Башня впервые кажется домом.",
+   "The circle closes and the blue runes go out one by one. {her} squeezes your hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now we are bound, and it is not a spell but a vow.\" For the first time the tower feels like home."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Разорванный круг",
+   "The Broken Circle",
+   "df_end_reb.jpg",
+   "Выбирай смелость и дорогу, а не уют и покой",
+   "Choose boldness and the open road over comfort and peace",
+   "Последняя руна лопается, как сухая ветка, и дверь башни распахивается в рассвет. {her} смеётся, переступая порог: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я не думала, что кто-то решится на это со мной». Впереди — весь мир, и вы идёте в него вдвоём.",
+   "The last rune snaps like a dry twig and the tower door swings open onto dawn. {her} laughs as she steps over the threshold: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I never thought anyone would dare this with me.\" The whole world lies ahead, and you walk into it together."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Ночь на двоих",
+   "A Night for Two",
+   "df_end_pas.jpg",
+   "Выбирай близость и желание, а не подвиги и тайны",
+   "Choose closeness and desire over feats and secrets",
+   "Свечи догорают, а луна за окном становится полной. {her} проводит рукой по твоей груди: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Этой ночью весь мир — только мы». Башня затихает, и до рассвета слышно лишь ваше дыхание.",
+   "The candles burn low and the moon outside grows full. {her} traces a hand over your chest: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Tonight the whole world is just us.\" The tower falls quiet, and until dawn only your breathing is heard."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A Secret for Two",
+   "df_end_sec.jpg",
+   "Выбирай скрытые тропы и тишину, а не шум и славу",
+   "Choose hidden paths and silence over noise and glory",
+   "Вы уходите из башни, когда руны ещё не погасли, и туман закрывает следы. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть весь мир ищет нас, а мы будем только вдвоём». Никто так и не узнает, куда вы исчезли.",
+   "You leave the tower while the runes still glow and the mist covers your tracks. {her} leans against your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the whole world look for us; we will be just the two of us.\" No one will ever learn where you vanished."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A wizard's tower chamber at night, a man and a woman seen from behind standing hand in hand before a tall arched window, her long dark hair loose, she wears a deep-blue velvet gown with silver embroidery, he in a dark travelling cloak, hundreds of candles and glowing blue runes on the stone walls, a huge moon outside, warm golden light, their faces not visible, no text, no weapons, no blood, no nudity.",
+  "reb": "Dawn outside a tall stone wizard's tower on a cliff, a man and a woman seen from behind walking away hand in hand down a winding path, she wears a fitted leather travelling coat and a long dark braid, he carries a satchel, the tower door open behind them with fading blue runes, golden sunrise over a vast forest, their faces not visible, no text, no weapons, no blood, no nudity.",
+  "pas": "A candlelit wizard's tower chamber at night, a man and a woman seen from behind in a close embrace beside a velvet daybed, she wears a loose silk robe slipping off one bare shoulder, he in a loose linen shirt, hundreds of candles, glowing blue runes on stone walls, a huge moon through the arched window, warm golden light, their faces not visible, tasteful, no text, no weapons, no blood, no nudity.",
+  "sec": "A misty enchanted forest at night, a man and a woman seen from behind walking close together along a hidden mossy path, she wears a hooded dark-green cloak with silver trim, he in a dark cloak, glowing moss and fireflies around them, a huge moon veiled in mist, soft blue-green light, their faces not visible, no text, no weapons, no blood, no nudity."
+ },
+ "fallback_refs": [
+  [
+   "как вспыхнули синие руны в башне",
+   "how the blue runes flared in the tower"
+  ],
+  [
+   "как пахло воском свечей и старыми книгами",
+   "how it smelled of candle wax and old books"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться монетой или даром",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "df_tower": [
+   "Архивариус",
+   "The Archivist",
+   "смотритель книг в башне",
+   "Архивариус перебирает свитки и поглядывает на вас",
+   "🤫 Уйти в тень книжных шкафов",
+   "🪙 Дать Архивариусу монету за тишину",
+   "Архивариус заглянул в зал. Что делаешь?"
+  ],
+  "df_forest": [
+   "Лесной дозор",
+   "The Forest Watch",
+   "стража волшебного леса",
+   "Лесной дозор идёт с фонарями прямо к вашей поляне",
+   "🤫 Свернуть в чащу и затаиться",
+   "🪙 Оставить дозору флягу вина",
+   "Лесной дозор близко. Что делаешь?"
+  ],
+  "df_castle": [
+   "Дворецкий",
+   "The Butler",
+   "дворецкий вампирского замка",
+   "Дворецкий несёт свечи по галерее и смотрит на дверь",
+   "🤫 Спрятаться за чёрной аркой",
+   "🪙 Сунуть Дворецкому золотую монету",
+   "Дворецкий стучит в дверь. Что делаешь?"
+  ],
+  "df_grotto": [
+   "Эльфийка Лиэль",
+   "Liel the Elf",
+   "хранительница купальни",
+   "Лиэль напевает у водопада и поглядывает на воду",
+   "🤫 Уйти за светящиеся кристаллы",
+   "🪙 Подарить Лиэль лотос и бусы",
+   "Лиэль подошла к купальне. Что делаешь?"
+  ],
+  "df_witch": [
+   "Ведьма",
+   "The Witch",
+   "хозяйка хижины",
+   "Ведьма помешивает варево и косится на шкуру у огня",
+   "🤫 Спрятаться за связками трав",
+   "🪙 Оставить ведьме горсть самоцветов",
+   "Ведьма вернулась в хижину. Что делаешь?"
+  ],
+  "df_ruins": [
+   "Дракон",
+   "The Dragon",
+   "хозяин логова",
+   "Дракон приоткрыл глаз и принюхивается к вам",
+   "🤫 Спрятаться за сломанной колонной",
+   "🪙 Подбросить дракону горсть золота",
+   "Дракон поднял голову. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Архивариус": "архивариуса",
+  "Лесной дозор": "лесного дозора",
+  "Дворецкий": "дворецкого",
+  "Эльфийка Лиэль": "Эльфийки Лиэль",
+  "Ведьма": "ведьмы",
+  "Дракон": "дракона"
+ },
+ "low": {
+  "Архивариус": "архивариус",
+  "Лесной дозор": "лесной дозор",
+  "Дворецкий": "дворецкий",
+  "Эльфийка Лиэль": "Лиэль",
+  "Ведьма": "ведьма",
+  "Дракон": "дракон"
+ },
+ "sex": {
+  "Архивариус": "m",
+  "Лесной дозор": "p",
+  "Дворецкий": "m",
+  "Эльфийка Лиэль": "f",
+  "Ведьма": "f",
+  "Дракон": "m"
+ },
+ "heat": {
+  "df_tower": 7,
+  "df_forest": 6,
+  "df_castle": 5,
+  "df_grotto": 3,
+  "df_witch": 4,
+  "df_ruins": 2
+ },
+ "npc_where": {
+  "df_tower": "sorts scrolls by candlelight across the room",
+  "df_forest": "walks the forest path with lanterns",
+  "df_castle": "carries candles down the gallery",
+  "df_grotto": "sings softly by the waterfall",
+  "df_witch": "stirs the cauldron by the hearth",
+  "df_ruins": "sleeps on a heap of gold by the lair"
+ }
+}

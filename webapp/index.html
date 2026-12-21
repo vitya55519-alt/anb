@@ -1975,7 +1975,7 @@
   .rksys.ch { color: var(--gold-hi); font-family: var(--serif); font-size: 15px; font-weight: 700; }
   .wfin { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.84); display: flex; flex-direction: column; padding: 14px 12px; overflow-y: auto; }
   .wfin .card { margin: auto 0; border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid var(--accent); }
-  .wfin .art { position: relative; height: 260px; border-bottom: 1px solid var(--line); }
+  .wfin .art { position: relative; height: 260px; border-bottom: 1px solid var(--line); background: linear-gradient(160deg, #2a2418, #0c0b0a); }
   .wfin .art img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
   .wfin .art .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 12px 10px; background: linear-gradient(transparent, var(--card)); text-align: center; }
   .wfin .art .ov small { color: var(--accent); font-weight: 700; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; }
@@ -1995,7 +1995,7 @@
   .wprog .bar { flex: 1; height: 2px; background: rgba(234,215,168,.14); }
   .wprog .bar i { display: block; height: 100%; background: var(--accent); }
   .walb { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  .wendc { position: relative; height: 190px; border-radius: 12px; overflow: hidden; border: 1px solid var(--accent); cursor: pointer; }
+  .wendc { position: relative; height: 190px; border-radius: 12px; overflow: hidden; border: 1px solid var(--accent); cursor: pointer; background: linear-gradient(160deg, #2a2418, #0c0b0a); }
   .wendc img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
   .wendc .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 8px 8px; background: linear-gradient(transparent, rgba(0,0,0,.92)); text-align: center; }
   .wendc .ov small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
@@ -12144,7 +12144,8 @@ const RK = LANG === 'ru' ? {
 };
 const RK_C = { calm: '#7fc8a0', alert: '#e6c36a', danger: '#ec8d4f', critical: '#e5484d', caught: '#e5484d' };
 let RISK = null;
-const STORY_W = ['new_world_colonies', 'stalker'];   // V3.116.52: worlds with ② risk + ③ plot («Сталкер» too)
+// V3.116.52/53: worlds with ② risk + ③ plot — «Новый Свет», «Сталкер» and every other preset world (story_worlds.IDS)
+const STORY_W = ['new_world_colonies', 'stalker', 'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'ottoman', 'arctic', 'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number', 'closet', 'lottery', 'no_rules', 'virus'];
 function riskOn() { return !!(WORLD && STORY_W.includes(WORLD.id) && CHAT); }
 function riskUrl(q) { return '/webapp/api/world/risk?init_data=' + encodeURIComponent(tg.initData || '') + (q || ''); }
 async function riskGet(cid, flash) {
@@ -12379,7 +12380,7 @@ function plotFin(f, replay) {
     if (PLOT) PLOT.fin = null;
   }
   ov.dataset.key = f.key;
-  ov.innerHTML = '<div class="card"><div class="art"><img src="' + esc(f.art) + '" alt=""><button type="button" class="x" data-ff="x" aria-label="' + esc(PLT.close) + '">✕</button>'
+  ov.innerHTML = '<div class="card"><div class="art"><img src="' + esc(f.art) + '" alt="" onerror="this.style.opacity=0"><button type="button" class="x" data-ff="x" aria-label="' + esc(PLT.close) + '">✕</button>'
     + '<div class="ov"><small>' + esc(PLT.ch6) + '</small><b>' + esc(f.title) + '</b></div></div>'
     + '<div class="tags">' + esc(f.emoji + ' ' + f.tag) + (f.total ? ' · <b>' + esc(PLT.opened(f.open, f.total)) + '</b>' : '') + '</div>'
     + '<div class="ep">' + plotEp(f.epilogue) + '</div>'
@@ -12402,7 +12403,7 @@ function plotAlbumHtml(a) {
   const pct = a.total ? Math.round(a.open * 100 / a.total) : 0;
   return '<div class="wprog">' + esc(PLT.open) + ' <b>' + a.open + ' / ' + a.total + '</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>'
     + '<div class="walb">' + (a.items || []).map(i => i.open
-      ? '<div class="wendc" data-ek="' + esc(i.key) + '"><img src="' + esc(i.art) + '" alt="" loading="lazy"><div class="ov"><small>' + esc(i.tag) + '</small><b>' + esc(i.title) + '</b></div></div>'
+      ? '<div class="wendc" data-ek="' + esc(i.key) + '"><img src="' + esc(i.art) + '" alt="" loading="lazy" onerror="this.style.opacity=0"><div class="ov"><small>' + esc(i.tag) + '</small><b>' + esc(i.title) + '</b></div></div>'
       : '<div class="wendc lock"><div class="seal">' + esc(i.emoji) + '</div><b>' + esc(i.title) + '</b><span>' + esc(i.hint) + '</span></div>').join('') + '</div>'
     + '<div class="memnote">' + esc(PLT.albNote(peachNum(a.reward || 0))) + '</div>'
     + '<div class="wendbt"><button type="button" class="main" data-ern>' + esc(PLT.again2) + '</button><button type="button" data-eow>' + esc(PLT.other) + '</button></div>';

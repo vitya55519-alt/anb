@@ -1,0 +1,568 @@
+{
+ "world_id": "space",
+ "name": [
+  "Космос",
+  "Sci-Fi Space"
+ ],
+ "prefix": "sp",
+ "default_place": "sp_cabin",
+ "chapters": [
+  [
+   0,
+   "Первый контакт",
+   "First Contact",
+   "You board her starship as a recruit; she is the captain, and the engines hum just for you."
+  ],
+  [
+   15,
+   "Ночная вахта",
+   "Night Watch",
+   "The night shift on the bridge turns into a game of glances, consoles and quiet confessions."
+  ],
+  [
+   35,
+   "Чужая планета",
+   "Alien Planet",
+   "A shuttle trip to a crystal planet for samples becomes a date under two moons."
+  ],
+  [
+   60,
+   "Тайный трюм",
+   "Secret Hold",
+   "The crew is everywhere; you and she steal minutes in the hydroponic garden and the med bay."
+  ],
+  [
+   90,
+   "Станция «Неон»",
+   "Neon Station",
+   "Docking at a neon station: a bar, a patrol, and a bet that you can slip away together."
+  ],
+  [
+   125,
+   "Курс домой",
+   "Course Home",
+   "The last jump before Earth: a final choice between the fleet's orders and your own orbit."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Ты впервые на её корабле. Как проведёшь первый вечер?",
+    "Your first evening on her ship. How do you spend it?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Выпить чаю у иллюминатора",
+     "💞 Share tea by the porthole",
+     "sp_cabin",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили чай у иллюминатора в её каюте",
+     "we drank tea by the porthole in her cabin"
+    ],
+    [
+     "bridge",
+     "🗡 Пробраться на мостик без допуска",
+     "🗡 Sneak onto the bridge without clearance",
+     "sp_bridge",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробрались на мостик и включили гиперсвет",
+     "we sneaked onto the bridge and switched on hyperspace"
+    ],
+    [
+     "garden",
+     "🤫 Спрятаться в оранжерее",
+     "🤫 Hide away in the hydroponic garden",
+     "sp_garden",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в оранжерее под фиолетовыми лампами",
+     "we hid in the hydroponic garden under violet lamps"
+    ],
+    [
+     "bunk",
+     "🔥 Задержаться в её каюте до утра",
+     "🔥 Stay in her cabin till morning",
+     "sp_cabin",
+     "pas",
+     2,
+     5,
+     true,
+     "Остались в её каюте до самого утра",
+     "we stayed in her cabin until morning"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Ночная вахта на мостике. Чем займёшь паузу?",
+    "The night watch on the bridge. How do you fill the pause?"
+   ],
+   "opts": [
+    [
+     "coffee",
+     "💞 Принести ей кофе на мостик",
+     "💞 Bring her coffee to the bridge",
+     "sp_bridge",
+     "rom",
+     2,
+     0,
+     false,
+     "Принесли ей кофе на ночную вахту",
+     "we brought her coffee for the night watch"
+    ],
+    [
+     "route",
+     "🗡 Проложить курс мимо запретной зоны",
+     "🗡 Plot a course past the restricted zone",
+     "sp_bridge",
+     "reb",
+     2,
+     10,
+     false,
+     "Проложили курс мимо запретной зоны",
+     "we plotted a course past the restricted zone"
+    ],
+    [
+     "deck",
+     "🤫 Уйти на обзорную палубу вдвоём",
+     "🤫 Slip to the observation deck together",
+     "sp_deck",
+     "sec",
+     2,
+     -10,
+     false,
+     "Смотрели на кольца планеты с обзорной палубы",
+     "we watched the planet's rings from the observation deck"
+    ],
+    [
+     "chair",
+     "🔥 Разделить с ней капитанское кресло",
+     "🔥 Share her captain's chair",
+     "sp_bridge",
+     "pas",
+     2,
+     5,
+     true,
+     "Делили одно капитанское кресло на мостике",
+     "we shared one captain's chair on the bridge"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Шаттл садится на планету. Куда идём за пробами?",
+    "The shuttle lands on the planet. Where do we go for samples?"
+   ],
+   "opts": [
+    [
+     "crystals",
+     "💞 Смотреть на светящиеся кристаллы",
+     "💞 Watch the glowing crystals together",
+     "sp_planet",
+     "rom",
+     2,
+     0,
+     false,
+     "Любовались светящимися кристаллами под двумя лунами",
+     "we admired glowing crystals under two moons"
+    ],
+    [
+     "ridge",
+     "🗡 Забраться на гряду за шаттлом",
+     "🗡 Climb the ridge beyond the shuttle",
+     "sp_planet",
+     "reb",
+     2,
+     10,
+     false,
+     "Забрались на гряду за шаттлом и увидели оба солнца",
+     "we climbed the ridge beyond the shuttle and saw both suns"
+    ],
+    [
+     "shuttle",
+     "🤫 Укрыться в шаттле от сканера",
+     "🤫 Hide in the shuttle from the scanner",
+     "sp_planet",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в шаттле, пока сканер шарил по песку",
+     "we hid in the shuttle while the scanner swept the sand"
+    ],
+    [
+     "sand",
+     "🔥 Остаться с ней у шаттла до темноты",
+     "🔥 Stay with her by the shuttle till dark",
+     "sp_planet",
+     "pas",
+     2,
+     5,
+     true,
+     "Остались у шаттла до темноты и целовались под лунами",
+     "we stayed by the shuttle till dark and kissed under the moons"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Экипаж на ногах. Где украдём минуту вдвоём?",
+    "The crew is up and about. Where do we steal a minute together?"
+   ],
+   "opts": [
+    [
+     "medbay",
+     "💞 Проверить её в медотсеке",
+     "💞 Check on her in the med bay",
+     "sp_medbay",
+     "rom",
+     2,
+     0,
+     false,
+     "Проверяли друг друга в медотсеке под голограммами",
+     "we checked on each other in the med bay under holograms"
+    ],
+    [
+     "garden",
+     "🗡 Устроить побег в оранжерею",
+     "🗡 Make a break for the hydroponic garden",
+     "sp_garden",
+     "reb",
+     2,
+     10,
+     false,
+     "Сбежали от экипажа в оранжерею",
+     "we slipped away from the crew to the hydroponic garden"
+    ],
+    [
+     "capsule",
+     "🤫 Спрятаться в медкапсуле",
+     "🤫 Hide inside the med capsule",
+     "sp_medbay",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в медкапсуле, пока мимо шёл врач",
+     "we hid in the med capsule while the doctor walked by"
+    ],
+    [
+     "leaves",
+     "🔥 Задержаться в оранжерее вдвоём",
+     "🔥 Linger in the garden together",
+     "sp_garden",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались в оранжерее под тёплыми лампами",
+     "we kissed in the hydroponic garden under warm lamps"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Станция «Неон». Где спрячемся от патруля?",
+    "Neon Station. Where do we hide from the patrol?"
+   ],
+   "opts": [
+    [
+     "bar",
+     "💞 Выпить по коктейлю в баре",
+     "💞 Have a cocktail at the bar",
+     "sp_deck",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили коктейли в неоновом баре станции",
+     "we drank cocktails in the station's neon bar"
+    ],
+    [
+     "docking",
+     "🗡 Пробраться в закрытый док",
+     "🗡 Sneak into the closed docking bay",
+     "sp_deck",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробрались в закрытый док мимо патруля",
+     "we sneaked into the closed docking bay past the patrol"
+    ],
+    [
+     "alley",
+     "🤫 Уйти в тёмный переулок станции",
+     "🤫 Slip into a dark station alley",
+     "sp_deck",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в тёмном переулке станции",
+     "we hid in a dark alley of the station"
+    ],
+    [
+     "booth",
+     "🔥 Задержаться в кабинке бара",
+     "🔥 Linger in the bar booth",
+     "sp_deck",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались в кабинке бара, пока гремел неон",
+     "we kissed in the bar booth while the neon hummed"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Последний прыжок перед Землёй. Что выбираешь?",
+    "The last jump before Earth. What do you choose?"
+   ],
+   "opts": [
+    [
+     "cabin",
+     "💞 Встретить прыжок в её каюте",
+     "💞 Meet the jump in her cabin",
+     "sp_cabin",
+     "rom",
+     3,
+     0,
+     false,
+     "Встретили последний прыжок в её каюте",
+     "we met the last jump in her cabin"
+    ],
+    [
+     "bridge",
+     "🗡 Взять штурвал на мостике",
+     "🗡 Take the helm on the bridge",
+     "sp_bridge",
+     "reb",
+     3,
+     0,
+     false,
+     "Держали штурвал вдвоём на последнем прыжке",
+     "we held the helm together on the last jump"
+    ],
+    [
+     "garden",
+     "🤫 Спрятаться в оранжерее до стыковки",
+     "🤫 Hide in the garden till docking",
+     "sp_garden",
+     "sec",
+     3,
+     0,
+     false,
+     "Прятались в оранжерее до самой стыковки",
+     "we hid in the hydroponic garden until docking"
+    ],
+    [
+     "deck",
+     "🔥 Провести ночь на обзорной палубе",
+     "🔥 Spend the night on the observation deck",
+     "sp_deck",
+     "pas",
+     3,
+     0,
+     true,
+     "Провели ночь на обзорной палубе под звёздами",
+     "we spent the night on the observation deck under the stars"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Курс на двоих",
+   "Course for Two",
+   "sp_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не приказы и славу",
+   "Choose tenderness and each other over orders and glory",
+   "Земля вырастает в иллюминаторе, и {her} кладёт ладонь на твою. «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… — шепчет она. — Теперь наш курс — домой, вдвоём». Автопилот молчит, и ей впервые не хочется спешить.",
+   "Earth grows in the porthole, and {her} lays her palm over yours. \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… — she whispers. — Now our course is home, together.\" The autopilot is silent, and for the first time she doesn't want to hurry."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Свой маршрут",
+   "Our Own Route",
+   "sp_end_reb.jpg",
+   "Выбирай смелость и звёзды, а не приказы флота",
+   "Choose boldness and the stars over the fleet's orders",
+   "Шлюз станции остаётся позади, а впереди — незакартированные звёзды. {her} смеётся и кладёт ладонь на штурвал: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Флот нас не догонит». Ты вводишь курс, и корабль уходит в темноту вдвоём.",
+   "The station airlock falls behind, uncharted stars ahead. {her} laughs and puts her hand on the helm: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… The fleet won't catch us.\" You enter the course, and the ship slips into the dark together."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Только наша орбита",
+   "Just Our Orbit",
+   "sp_end_pas.jpg",
+   "Выбирай близость и ночь на двоих, а не чужие глаза",
+   "Choose closeness and a night for two over watching eyes",
+   "Шторы в каюте задёрнуты, за стеклом плывут звёзды. {her} прижимается к тебе, тёплая и сонная: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… — шепчет она. — Теперь вся вселенная подождёт». Ты целуешь её в плечо, и корабль летит дальше вдвоём.",
+   "The cabin curtains are drawn, stars drift past the glass. {her} presses close, warm and sleepy: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… — she whispers. — Now the whole universe can wait.\" You kiss her shoulder, and the ship flies on together."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Наш тайный курс",
+   "Our Secret Course",
+   "sp_end_sec.jpg",
+   "Выбирай тайные тропы и тишину, а не шум и славу",
+   "Choose hidden paths and quiet over noise and glory",
+   "Корабль уходит в тень луны, и никто не знает, где вы. {her} сжимает твою руку в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… — шепчет она. — Пусть ищут, мы уже далеко». Ты киваешь, и огни станции тают позади.",
+   "The ship slips into the moon's shadow, and no one knows where you are. {her} squeezes your hand in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… — she whispers. — Let them search, we're far away already.\" You nod, and the station lights fade behind."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A man and a woman seen from behind stand at a starship porthole as Earth rises in blue and gold light, she wears a fitted silver flight suit with a captain's patch and her hair loose, he wears a dark crew jumpsuit, her hand on his shoulder, soft cabin glow, stars beyond the glass, faces not visible.",
+  "reb": "A man and a woman seen from behind on a starship bridge, hands on the glowing helm as a hyperspace tunnel of blue and violet light opens ahead, she wears a fitted black captain's uniform with silver trim, he wears a dark crew jumpsuit, consoles glowing around them, faces not visible.",
+  "pas": "A man and a woman seen from behind in a dim starship cabin, her bare shoulders and loose hair against his chest, a sheet pulled up, warm amber light and a porthole full of stars, she wears a slip of silver fabric, his arm around her, tasteful and intimate, faces not visible.",
+  "sec": "A man and a woman seen from behind in the shadow of a starship hull, a glowing moon and station lights far behind, she wears a dark hooded flight jacket and fitted trousers, he wears a dark jumpsuit, their shoulders touching, cool blue light, faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось у иллюминатора",
+   "how it all began by the porthole"
+  ],
+  [
+   "как гудели двигатели и пахло кофе",
+   "how the engines hummed and smelled of coffee"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться кредитом",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "sp_cabin": [
+   "Боцман",
+   "Boatswain",
+   "боцман корабля",
+   "Боцман стучит в дверь каюты с журналом обхода",
+   "🤫 Замереть в нише у шкафа",
+   "🪙 Сунуть боцману кредит — пусть не спешит",
+   "Боцман открывает дверь каюты. Что делаешь?"
+  ],
+  "sp_deck": [
+   "Штурман",
+   "Navigator",
+   "штурман корабля",
+   "Штурман идёт по палубе с планшетом и смотрит в окно",
+   "🤫 Спрятаться за креслами у окна",
+   "🪙 Угостить штурмана кофе из автомата",
+   "Штурман заметила вас у окна. Что делаешь?"
+  ],
+  "sp_medbay": [
+   "Доктор Ли",
+   "Dr. Li",
+   "врач медотсека",
+   "Доктор Ли проверяет голограммы у медкапсулы",
+   "🤫 Спрятаться за ширмой у капсулы",
+   "🪙 Оставить доктору Ли кредит на кофе",
+   "Доктор Ли вошла в медотсек. Что делаешь?"
+  ],
+  "sp_garden": [
+   "Агроном",
+   "Agronomist",
+   "агроном оранжереи",
+   "Агроном поливает грядки под фиолетовыми лампами",
+   "🤫 Спрятаться за стеллажом с зеленью",
+   "🪙 Дать агроному кредит на семена",
+   "Агроном свернул к вашему стеллажу. Что делаешь?"
+  ],
+  "sp_bridge": [
+   "Вахтенный",
+   "Watch Officer",
+   "вахтенный офицер мостика",
+   "Вахтенный сверяет курс по светящимся консолям",
+   "🤫 Спрятаться за капитанским креслом",
+   "🪙 Подсунуть вахтенному кредит за смену",
+   "Вахтенный обернулся к вашему креслу. Что делаешь?"
+  ],
+  "sp_planet": [
+   "Патруль",
+   "Planet Patrol",
+   "планетный патруль",
+   "Патруль обходит шаттл с фонарём и сканером",
+   "🤫 Затаиться за кристаллами у шаттла",
+   "🪙 Дать патрулю кредит за молчание",
+   "Патруль направил фонарь на шаттл. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Боцман": "боцмана",
+  "Штурман": "штурмана",
+  "Доктор Ли": "доктора Ли",
+  "Агроном": "агронома",
+  "Вахтенный": "вахтенного",
+  "Патруль": "патруля"
+ },
+ "low": {
+  "Боцман": "боцман",
+  "Штурман": "штурман",
+  "Доктор Ли": "доктор Ли",
+  "Агроном": "агроном",
+  "Вахтенный": "вахтенный",
+  "Патруль": "патруль"
+ },
+ "sex": {
+  "Боцман": "m",
+  "Штурман": "f",
+  "Доктор Ли": "f",
+  "Агроном": "m",
+  "Вахтенный": "m",
+  "Патруль": "p"
+ },
+ "heat": {
+  "sp_cabin": 3,
+  "sp_deck": 4,
+  "sp_medbay": 2,
+  "sp_garden": 5,
+  "sp_bridge": 6,
+  "sp_planet": 7
+ },
+ "npc_where": {
+  "sp_cabin": "knocks on the cabin door with a logbook",
+  "sp_deck": "walks the deck with a tablet, gazing out",
+  "sp_medbay": "checks holograms by the med capsule",
+  "sp_garden": "waters the beds under violet lamps",
+  "sp_bridge": "checks the course on glowing consoles",
+  "sp_planet": "circles the shuttle with a flashlight and scanner"
+ }
+}

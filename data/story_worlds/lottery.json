@@ -1,0 +1,555 @@
+{
+ "world_id": "lottery",
+ "name": [
+  "Жребий",
+  "The Lot"
+ ],
+ "prefix": "lt",
+ "default_place": "lt_office",
+ "nodes": {
+  "1": {
+   "q": [
+    "Инга дочитала устав, урна пуста. Как начинаем день главной?",
+    "Inga has read the charter; the urn is empty. How do we start the day of the boss?"
+   ],
+   "opts": [
+    [
+     "coffee",
+     "💞 Принести ей кофе с корицей",
+     "💞 Bring her coffee with cinnamon",
+     "lt_office",
+     "rom",
+     2,
+     0,
+     false,
+     "Принесли кофе с корицей на её рабочий стол",
+     "we brought coffee with cinnamon to her desk"
+    ],
+    [
+     "order",
+     "🗡 Усесться в её кресло первым",
+     "🗡 Sit in her chair first",
+     "lt_boss",
+     "reb",
+     2,
+     10,
+     false,
+     "Заняли её кресло и включили жалюзи",
+     "we took her chair and closed the blinds"
+    ],
+    [
+     "note",
+     "🤫 Оставить записку в её мониторе",
+     "🤫 Leave a note on her monitor",
+     "lt_office",
+     "sec",
+     2,
+     -10,
+     false,
+     "Оставили записку на её мониторе",
+     "we left a note on her monitor"
+    ],
+    [
+     "blinds",
+     "🔥 Задёрнуть жалюзи одним нажатием",
+     "🔥 Close the blinds with one button",
+     "lt_boss",
+     "pas",
+     2,
+     5,
+     true,
+     "Задёрнули жалюзи и забыли про устав",
+     "we closed the blinds and forgot the charter"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Планёрка началась. Как ведём себя за столом?",
+    "The morning meeting has begun. How do we behave at the table?"
+   ],
+   "opts": [
+    [
+     "support",
+     "💞 Поддержать её идею первой",
+     "💞 Back her idea first",
+     "lt_meeting",
+     "rom",
+     2,
+     0,
+     false,
+     "Поддержали её идею первой на планёрке",
+     "we backed her idea first at the morning meeting"
+    ],
+    [
+     "chart",
+     "🗡 Перехватить график и вести самому",
+     "🗡 Take over the chart and lead",
+     "lt_meeting",
+     "reb",
+     2,
+     10,
+     false,
+     "Перехватили график и повели планёрку сами",
+     "we took over the chart and led the meeting ourselves"
+    ],
+    [
+     "under",
+     "🤫 Подать ей знак под столом",
+     "🤫 Signal her under the table",
+     "lt_meeting",
+     "sec",
+     2,
+     -10,
+     false,
+     "Подали ей знак под столом на планёрке",
+     "we signalled each other under the table at the meeting"
+    ],
+    [
+     "knee",
+     "🔥 Коснуться её колена под столом",
+     "🔥 Touch her knee under the table",
+     "lt_meeting",
+     "pas",
+     2,
+     5,
+     true,
+     "Коснулись её колена под столом на планёрке",
+     "we touched her knee under the table at the meeting"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В командировке одна комната на двоих. Как делим вечер?",
+    "On the trip there is one room for two. How do we share the evening?"
+   ],
+   "opts": [
+    [
+     "dinner",
+     "💞 Заказать ужин в номер на двоих",
+     "💞 Order dinner for two to the room",
+     "lt_hotel",
+     "rom",
+     2,
+     0,
+     false,
+     "Заказали ужин в номер на двоих",
+     "we ordered dinner for two to the room"
+    ],
+    [
+     "city",
+     "🗡 Уйти гулять по ночному городу",
+     "🗡 Go walking through the night city",
+     "lt_hotel",
+     "reb",
+     2,
+     10,
+     false,
+     "Ушли гулять по ночному городу вдвоём",
+     "we went walking through the night city together"
+    ],
+    [
+     "key",
+     "🤫 Тихо поменять табличку на двери",
+     "🤫 Quietly swap the sign on the door",
+     "lt_hotel",
+     "sec",
+     2,
+     -10,
+     false,
+     "Тихо поменяли табличку на двери номера",
+     "we quietly swapped the sign on the hotel door"
+    ],
+    [
+     "bed",
+     "🔥 Лечь на одну кровать «по ошибке»",
+     "🔥 Share the one bed by mistake",
+     "lt_hotel",
+     "pas",
+     2,
+     5,
+     true,
+     "Делили одну кровать «по ошибке»",
+     "we shared one bed by mistake"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Корпоратив в разгаре, Инга у микрофона. Как проводим вечер?",
+    "The party is in full swing, Inga has the mic. How do we spend the evening?"
+   ],
+   "opts": [
+    [
+     "dance",
+     "💞 Пригласить её на медленный танец",
+     "💞 Ask her for a slow dance",
+     "lt_party",
+     "rom",
+     2,
+     0,
+     false,
+     "Танцевали медленный танец под неоном",
+     "we danced a slow dance under the neon"
+    ],
+    [
+     "bet",
+     "🗡 Заключить пари на следующий жребий",
+     "🗡 Make a bet on the next lot",
+     "lt_party",
+     "reb",
+     2,
+     10,
+     false,
+     "Заключили пари на следующий жребий",
+     "we made a bet on the next lot"
+    ],
+    [
+     "balcony",
+     "🤫 Ускользнуть с ней на балкон",
+     "🤫 Slip out with her to the balcony",
+     "lt_party",
+     "sec",
+     2,
+     -10,
+     false,
+     "Ускользнули с ней на балкон от всех",
+     "we slipped out with her to the balcony"
+    ],
+    [
+     "karaoke",
+     "🔥 Целоваться в гардеробе, пока все поют",
+     "🔥 Kiss in the cloakroom while all sing",
+     "lt_party",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались в гардеробе, пока все пели караоке",
+     "we kissed in the cloakroom while everyone sang karaoke"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Аудитор Крылов уже в здании. Как прячем нашу игру?",
+    "Auditor Krylov is already in the building. How do we hide our game?"
+   ],
+   "opts": [
+    [
+     "lunch",
+     "💞 Сделать вид, что просто обедаем",
+     "💞 Pretend we are just having lunch",
+     "lt_office",
+     "rom",
+     2,
+     0,
+     false,
+     "Сделали вид, что просто обедаем вместе",
+     "we pretended we were just having lunch together"
+    ],
+    [
+     "archive",
+     "🗡 Увести Крылова в архив за папками",
+     "🗡 Lure Krylov to the archive for folders",
+     "lt_archive",
+     "reb",
+     2,
+     10,
+     false,
+     "Увели Крылова в архив за старыми папками",
+     "we lured Krylov to the archive for old folders"
+    ],
+    [
+     "elevator",
+     "🤫 Спрятаться с ней в лифте",
+     "🤫 Hide with her in the elevator",
+     "lt_elevator",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались с ней в лифте от Крылова",
+     "we hid with her in the elevator from Krylov"
+    ],
+    [
+     "roof",
+     "🔥 Украсть час на крыше только для нас",
+     "🔥 Steal an hour on the roof for us",
+     "lt_roof",
+     "pas",
+     2,
+     5,
+     true,
+     "Украли час на крыше только для нас",
+     "we stole an hour on the roof just for us"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Совет меняет устав. Последний жребий: а если оба главные?",
+    "The board changes the charter. One last lot: what if we are both bosses?"
+   ],
+   "opts": [
+    [
+     "both",
+     "💞 Сказать: «Тогда главные оба»",
+     "💞 Say: 'Then we are both bosses'",
+     "lt_boss",
+     "rom",
+     3,
+     0,
+     false,
+     "Сказали, что главные оба, и улыбнулись",
+     "we said we were both bosses and smiled"
+    ],
+    [
+     "charter",
+     "🗡 Переписать устав на двоих",
+     "🗡 Rewrite the charter for two",
+     "lt_meeting",
+     "reb",
+     3,
+     0,
+     false,
+     "Переписали устав на двоих в переговорке",
+     "we rewrote the charter for two in the meeting room"
+    ],
+    [
+     "urn",
+     "🤫 Подменить бумажку в урне",
+     "🤫 Swap the slip in the urn",
+     "lt_office",
+     "sec",
+     3,
+     0,
+     false,
+     "Подменили бумажку в урне на ресепшене",
+     "we swapped the slip in the urn at reception"
+    ],
+    [
+     "sunset",
+     "🔥 Встретить закат на крыше вдвоём",
+     "🔥 Meet the sunset on the roof together",
+     "lt_roof",
+     "pas",
+     3,
+     0,
+     true,
+     "Встретили закат на крыше вдвоём",
+     "we met the sunset on the roof together"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Главные оба",
+   "Both bosses",
+   "lt_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не славу и устав",
+   "Choose tenderness and each other over glory and the charter",
+   "Совет меняет устав, а вы уже знаете ответ. {her} сжимает твою руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь главные оба». Урна на ресепшене стоит пустая, и это лучшее решение «Фортуны».",
+   "The board changes the charter, but you already know the answer. {her} squeezes your hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now we are both bosses.\" The urn at reception stands empty, and that is Fortuna's best decision."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Устав на двоих",
+   "A charter for two",
+   "lt_end_reb.jpg",
+   "Выбирай смелость и нарушай правила, а не тишину",
+   "Choose boldness and break the rules over silence",
+   "Совет подписывает новый устав, где главных двое. {her} смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы сами переписали правила». За стеклом «Фортуны» горит свет, и никто больше не тянет жребий.",
+   "The board signs a new charter where there are two bosses. {her} laughs: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We rewrote the rules ourselves.\" The lights of Fortuna stay on, and no one draws lots anymore."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Час на крыше",
+   "An hour on the roof",
+   "lt_end_pas.jpg",
+   "Выбирай близость и желание, а не устав и отчёты",
+   "Choose closeness and desire over charters and reports",
+   "Совет меняет устав, но вы уже на крыше. {her} прижимается к тебе: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Наш час никто не отнимет». Город внизу зажигает огни, и жребий больше не нужен.",
+   "The board changes the charter, but you are already on the roof. {her} leans into you: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… No one can take our hour away.\" The city below lights up, and the lot is no longer needed."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Только между нами",
+   "Just between us",
+   "lt_end_sec.jpg",
+   "Выбирай тайные тропы и тишину, а не показную славу",
+   "Choose hidden paths and silence over public glory",
+   "Устав меняется, а ваша тайна остаётся вашей. {her} шепчет в лифте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Никто так и не узнал». Крылов уходит с папками, а вы держитесь за руки, пока двери не закрылись.",
+   "The charter changes, but your secret stays yours. {her} whispers in the elevator: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… No one ever found out.\" Krylov leaves with his folders, and you hold hands until the doors close."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Sunset on a rooftop terrace above a glass office tower: a man and a woman seen from behind stand at the glass railing, her hand in his, she wears a fitted dark blazer and a knee-length skirt, hair down, the city glowing below in warm evening light, lounge chairs nearby, their faces not visible.",
+  "reb": "Inside a glass corner office at dusk: a man and a woman seen from behind stand by the big desk, she in a sharp dark suit and heels, he in a shirt with rolled sleeves, the city lights through the window, blinds half closed, a rewritten charter on the desk, their faces not visible.",
+  "pas": "Rooftop terrace at sunset: a man and a woman seen from behind in a close embrace by the glass railing, she wears a light blouse with bare shoulders and a long skirt, warm golden light, the city below, lounge chairs, their faces not visible, tasteful and soft.",
+  "sec": "In a mirrored office elevator at night: a man and a woman seen from behind stand close, her hand on his arm, she wears a dark pencil skirt and blouse, brass buttons glowing, warm reflected light, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось у стеклянной урны",
+   "how it all began at the glass urn"
+  ],
+  [
+   "как пахло кофе с корицей и уставом",
+   "how the air smelled of coffee with cinnamon and the charter"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться кофе с корицей",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "lt_office": [
+   "Инга",
+   "Inga from HR",
+   "сотрудница отдела кадров",
+   "Инга трясёт урну с жребиями и смотрит прямо на вас",
+   "🤫 Уйти за стеклянную перегородку",
+   "🪙 Угостить Ингу кофе с корицей",
+   "Инга заглянула в опенспейс. Что делаешь?"
+  ],
+  "lt_boss": [
+   "Секретарь Лида",
+   "Lida the secretary",
+   "секретарь приёмной",
+   "Лида стучится в дверь кабинета с папкой на подпись",
+   "🤫 Спрятаться за креслом и жалюзи",
+   "🪙 Отдать Лиде шоколадку из ящика",
+   "Лида открывает дверь кабинета. Что делаешь?"
+  ],
+  "lt_meeting": [
+   "Коллега Петров",
+   "Petrov the colleague",
+   "ведущий аналитик",
+   "Петров крутит график и косится на ваш стол",
+   "🤫 Уйти к экрану с графиками",
+   "🪙 Подсунуть Петрову свежий отчёт",
+   "Петров заглянул в переговорку. Что делаешь?"
+  ],
+  "lt_archive": [
+   "Сторож Семёныч",
+   "Semyonych the watchman",
+   "ночной сторож архива",
+   "Семёныч идёт по архиву с фонарём и кашляет",
+   "🤫 Затаиться между стеллажами",
+   "🪙 Дать Семёнычу монетку на чай",
+   "Семёныч светит фонарём в проход. Что делаешь?"
+  ],
+  "lt_elevator": [
+   "Семёныч",
+   "Semyonych on the intercom",
+   "диспетчер лифта",
+   "Семёныч вызывает кабину по громкой связи",
+   "🤫 Нажать кнопку и замереть в углу",
+   "🪙 Поблагодарить Семёныча за лифт",
+   "Лифт остановился, Семёныч на связи. Что делаешь?"
+  ],
+  "lt_roof": [
+   "Охранник Гоша",
+   "Gosha the guard",
+   "охранник крыши",
+   "Гоша обходит крышу с рацией у выхода",
+   "🤫 Уйти за шезлонги и перила",
+   "🪙 Угостить Гошу стаканом кофе",
+   "Гоша поднялся на крышу с рацией. Что делаешь?"
+  ],
+  "lt_hotel": [
+   "Портье Марта",
+   "Marta the concierge",
+   "портье гостиницы",
+   "Марта стучится в номер с ключом от соседнего",
+   "🤫 Затаиться за дверью ванной",
+   "🪙 Дать Марте чаевые за номер",
+   "Марта стучится в номер с ключом. Что делаешь?"
+  ],
+  "lt_party": [
+   "Инга",
+   "Inga with the microphone",
+   "ведущая корпоратива",
+   "Инга с микрофоном ищет вас в толпе у бара",
+   "🤫 Ускользнуть за колонки к балкону",
+   "🪙 Угостить Ингу коктейлем у бара",
+   "Инга с микрофоном идёт к вашему столику. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Инга": "Инги",
+  "Секретарь Лида": "Лиды",
+  "Коллега Петров": "Петрова",
+  "Сторож Семёныч": "Семёныча",
+  "Семёныч": "Семёныча",
+  "Охранник Гоша": "Гоши",
+  "Портье Марта": "Марты"
+ },
+ "low": {
+  "Инга": "Инга",
+  "Секретарь Лида": "Лида",
+  "Коллега Петров": "Петров",
+  "Сторож Семёныч": "Семёныч",
+  "Семёныч": "Семёныч",
+  "Охранник Гоша": "Гоша",
+  "Портье Марта": "Марта"
+ },
+ "sex": {
+  "Инга": "f",
+  "Секретарь Лида": "f",
+  "Коллега Петров": "m",
+  "Сторож Семёныч": "m",
+  "Семёныч": "m",
+  "Охранник Гоша": "m",
+  "Портье Марта": "f"
+ },
+ "heat": {
+  "lt_office": 9,
+  "lt_boss": 4,
+  "lt_meeting": 8,
+  "lt_archive": 1,
+  "lt_elevator": 3,
+  "lt_roof": 2,
+  "lt_hotel": 5,
+  "lt_party": 9
+ },
+ "npc_where": {
+  "lt_office": "shakes the lot urn at reception across the room",
+  "lt_boss": "knocks on the boss office door with a folder",
+  "lt_meeting": "spins the chart on the screen across the table",
+  "lt_archive": "walks the archive aisle with a flashlight",
+  "lt_elevator": "calls the elevator cabin on the intercom",
+  "lt_roof": "patrols the roof exit with a radio",
+  "lt_hotel": "knocks on the hotel room door with a key",
+  "lt_party": "scans the crowd with a microphone by the bar"
+ }
+}

@@ -1,0 +1,558 @@
+{
+ "world_id": "no_rules",
+ "name": [
+  "Ночь без правил",
+  "The Lawless Night"
+ ],
+ "prefix": "nr",
+ "default_place": "nr_landing",
+ "nodes": {
+  "1": {
+   "q": [
+    "Апельсины собраны. Что шепнёшь ей в ответ на лестнице?",
+    "The oranges are gathered. What do you whisper back on the stairs?"
+   ],
+   "opts": [
+    [
+     "orange_peel",
+     "💞 Проводить до двери и отдать апельсин",
+     "💞 Walk her to her door and give her an orange",
+     "nr_landing",
+     "rom",
+     2,
+     0,
+     false,
+     "Проводили её до двери и поделили апельсин",
+     "we walked her to her door and shared an orange"
+    ],
+    [
+     "lift_stop",
+     "🗡 Задержать лифт между этажами",
+     "🗡 Hold the elevator between floors",
+     "nr_elevator",
+     "reb",
+     2,
+     10,
+     false,
+     "Задержали лифт между этажами и смеялись",
+     "we held the elevator between floors and laughed"
+    ],
+    [
+     "balcony_signal",
+     "🤫 Подать знак с балкона фонариком",
+     "🤫 Signal her from the balcony with a flashlight",
+     "nr_balcony",
+     "sec",
+     2,
+     -10,
+     false,
+     "Перемигнулись с балконов фонариком",
+     "we flashed flashlights at each other from the balconies"
+    ],
+    [
+     "stair_whisper",
+     "🔥 Прижать к перилам и ответить шёпотом",
+     "🔥 Pin her to the railing and whisper back",
+     "nr_landing",
+     "pas",
+     2,
+     5,
+     true,
+     "Прижали её к перилам и шептались до полуночи",
+     "we pressed her to the railing and whispered till midnight"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Сирены поют десять. Лифт застрял между этажами. Что дальше?",
+    "Sirens sing ten. The elevator is stuck between floors. What now?"
+   ],
+   "opts": [
+    [
+     "elevator_talk",
+     "💞 Поговорить с ней до утра в лифте",
+     "💞 Talk with her till morning in the elevator",
+     "nr_elevator",
+     "rom",
+     2,
+     0,
+     false,
+     "Проговорили до утра в застрявшем лифте",
+     "we talked till morning in the stuck elevator"
+    ],
+    [
+     "tram_ride",
+     "🗡 Уехать на последнем трамвае",
+     "🗡 Ride off on the last tram",
+     "nr_tram",
+     "reb",
+     2,
+     10,
+     false,
+     "Уехали на последнем трамвае в ночь",
+     "we rode off on the last tram into the night"
+    ],
+    [
+     "laundry_lock",
+     "🤫 Запереться в прачечной",
+     "🤫 Lock yourselves in the laundry",
+     "nr_laundry",
+     "sec",
+     2,
+     -10,
+     false,
+     "Заперлись в прачечной и слушали машины",
+     "we locked ourselves in the laundry and listened to the machines"
+    ],
+    [
+     "elevator_mirror",
+     "🔥 Целоваться, пока лифт стоит",
+     "🔥 Kiss while the elevator is stuck",
+     "nr_elevator",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались в застрявшем лифте под сирены",
+     "we kissed in the stuck elevator as the sirens sang"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Утро понедельника. Тётя Валя уже на площадке. Как выходим?",
+    "Monday morning. Тётя Валя is already on the landing. How do we leave?"
+   ],
+   "opts": [
+    [
+     "tea_valya",
+     "💞 Выпить с ней чай у тёти Вали",
+     "💞 Have tea with her at тётя Валя's",
+     "nr_landing",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили чай у тёти Вали и делали вид",
+     "we drank tea at тётя Валя's and pretended"
+    ],
+    [
+     "roof_morning",
+     "🗡 Уйти на крышу до обеда",
+     "🗡 Escape to the roof before noon",
+     "nr_roof",
+     "reb",
+     2,
+     10,
+     false,
+     "Сбежали на крышу до обеда",
+     "we escaped to the roof before noon"
+    ],
+    [
+     "laundry_morning",
+     "🤫 Выскользнуть через прачечную",
+     "🤫 Slip out through the laundry",
+     "nr_laundry",
+     "sec",
+     2,
+     -10,
+     false,
+     "Выскользнули через прачечную мимо всех",
+     "we slipped out through the laundry past everyone"
+    ],
+    [
+     "balcony_morning",
+     "🔥 Задержаться с ней на балконе",
+     "🔥 Linger with her on the balcony",
+     "nr_balcony",
+     "pas",
+     2,
+     5,
+     true,
+     "Задержались на балконе до первых машин",
+     "we lingered on the balcony till the first cars"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Список желаний под дверью. Что исполняешь первым?",
+    "A wish list under the door. What do you fulfill first?"
+   ],
+   "opts": [
+    [
+     "list_tea",
+     "💞 Прочесть список за чаем вдвоём",
+     "💞 Read the list over tea together",
+     "nr_balcony",
+     "rom",
+     2,
+     0,
+     false,
+     "Читали её список за чаем на балконе",
+     "we read her list over tea on the balcony"
+    ],
+    [
+     "list_office",
+     "🗡 Ворваться в пустой офис по списку",
+     "🗡 Break into the empty office by the list",
+     "nr_office",
+     "reb",
+     2,
+     10,
+     false,
+     "Ворвались в пустой офис и зажгли свет",
+     "we broke into the empty office and turned on the lights"
+    ],
+    [
+     "list_laundry",
+     "🤫 Спрятать список в прачечной",
+     "🤫 Hide the list in the laundry",
+     "nr_laundry",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятали список в прачечной до Ночи",
+     "we hid the list in the laundry till the Night"
+    ],
+    [
+     "list_whisper",
+     "🔥 Прочесть ей список шёпотом на ухо",
+     "🔥 Read her the list whispered in her ear",
+     "nr_landing",
+     "pas",
+     2,
+     5,
+     true,
+     "Прочли ей список шёпотом на ухо",
+     "we read her the list whispered in her ear"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Крыша гудит: Диджей Марсель, неон, весь город внизу. Куда?",
+    "The roof hums: DJ Марсель, neon, the whole city below. Where to?"
+   ],
+   "opts": [
+    [
+     "roof_dance",
+     "💞 Танцевать с ней у перил",
+     "💞 Dance with her by the railing",
+     "nr_roof",
+     "rom",
+     2,
+     0,
+     false,
+     "Танцевали у перил под неоном крыши",
+     "we danced by the railing under the roof's neon"
+    ],
+    [
+     "roof_dj",
+     "🗡 Попросить Диджея Марселя о песне",
+     "🗡 Ask DJ Марсель for a song",
+     "nr_roof",
+     "reb",
+     2,
+     10,
+     false,
+     "Заказали Диджею Марселю песню для неё",
+     "we asked DJ Марсель for a song for her"
+    ],
+    [
+     "office_view",
+     "🤫 Уйти в пустой офис с видом на крышу",
+     "🤫 Slip to the empty office with a roof view",
+     "nr_office",
+     "sec",
+     2,
+     -10,
+     false,
+     "Смотрели на крышу из пустого офиса",
+     "we watched the roof from the empty office"
+    ],
+    [
+     "fountain_night",
+     "🔥 Увести её к фонтану в брызги",
+     "🔥 Lead her to the fountain spray",
+     "nr_fountain",
+     "pas",
+     2,
+     5,
+     true,
+     "Увели её к фонтану и целовались в брызгах",
+     "we led her to the fountain and kissed in the spray"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Два часа ночи. Правила кончились, а вы вместе. Что скажешь?",
+    "Two in the morning. The rules are over, and you're together. What do you say?"
+   ],
+   "opts": [
+    [
+     "dawn_balcony",
+     "💞 Остаться с ней на балконе до рассвета",
+     "💞 Stay with her on the balcony till dawn",
+     "nr_balcony",
+     "rom",
+     3,
+     0,
+     false,
+     "Встретили рассвет на балконе вдвоём",
+     "we met the dawn together on the balcony"
+    ],
+    [
+     "dawn_roof",
+     "🗡 Взойти на крышу и остаться там",
+     "🗡 Climb to the roof and stay there",
+     "nr_roof",
+     "reb",
+     3,
+     0,
+     false,
+     "Остались на крыше после двух часов ночи",
+     "we stayed on the roof past two in the morning"
+    ],
+    [
+     "dawn_laundry",
+     "🤫 Спрятаться с ней в прачечной до утра",
+     "🤫 Hide with her in the laundry till morning",
+     "nr_laundry",
+     "sec",
+     3,
+     0,
+     false,
+     "Спрятались в прачечной и не расходились",
+     "we hid in the laundry and did not part"
+    ],
+    [
+     "dawn_fountain",
+     "🔥 Обнять её у фонтана на рассвете",
+     "🔥 Embrace her by the fountain at dawn",
+     "nr_fountain",
+     "pas",
+     3,
+     0,
+     true,
+     "Обнимались у фонтана на рассвете",
+     "we embraced by the fountain at dawn"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Правила нам не нужны",
+   "We don't need the rules",
+   "nr_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не риск и тайны",
+   "Choose tenderness and each other over risk and secrets",
+   "Рассвет заливает площадку, и апельсины снова катятся по лестнице. {her} смеётся и берёт тебя за руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Правила нам больше не нужны». В понедельник вы впервые не делаете вид, что ничего не было.",
+   "Dawn floods the landing, and oranges roll down the stairs again. {her} laughs and takes your hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We don't need the rules anymore.\" On Monday, for the first time, you don't pretend nothing happened."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Ночь без правил",
+   "The Lawless Night",
+   "nr_end_reb.jpg",
+   "Выбирай смелость и приключения, а не тишину и тайны",
+   "Choose boldness and adventure over silence and secrets",
+   "Крыша гудит, город внизу мигает неоном, и вы не уходите даже после двух. {her} поднимает лицо к ветру: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть Ночь длится сколько захочет». Диджей Марсель ставит последний трек, и вы танцуете до утра.",
+   "The roof hums, the city below flickers with neon, and you don't leave even after two. {her} lifts her face to the wind: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the Night last as long as it wants.\" DJ Марсель drops the last track, and you dance till morning."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Только между нами",
+   "Only between us",
+   "nr_end_pas.jpg",
+   "Выбирай близость и желание, а не слова и тайны",
+   "Choose closeness and desire over words and secrets",
+   "Утренний свет ложится на балкон, и весь город ещё спит. {her} прижимается к тебе и шепчет: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Это останется только между нами». Ты чувствуешь, как бьётся её сердце — и не отпускаешь.",
+   "Morning light falls on the balcony, and the whole city is still asleep. {her} presses close to you and whispers: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… This stays only between us.\" You feel her heart beating — and you don't let go."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A secret for two",
+   "nr_end_sec.jpg",
+   "Выбирай скрытые тропы и тишину, а не шум и славу",
+   "Choose hidden paths and silence over noise and glory",
+   "В прачечной гудит машина, и никто не знает, что вы здесь. {her} улыбается в полутьме: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть это будет только наше». Вы выходите по одному, и тётя Валя ничего не замечает.",
+   "The machine hums in the laundry, and nobody knows you are here. {her} smiles in the half-light: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let this be only ours.\" You leave one by one, and тётя Валя notices nothing."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Dawn on a stairwell landing of an old city apartment building: a couple, a man and a woman, both seen from behind, standing side by side close together by a tall window, holding hands, scattered oranges on the steps, she wears a soft knitted cardigan and jeans, he wears a dark shirt, warm morning light, their faces not visible.",
+  "reb": "A rooftop at night in a glowing modern city: a man and a woman seen from behind stand at the railing, her hair in the wind, she wears a leather jacket and a short dress, neon signs and DJ lights behind them, the city skyline glittering below, their faces not visible.",
+  "pas": "Soft morning light on a small balcony with string lights and potted plants: a man and a woman seen from behind in a close embrace, her bare shoulders and a loose silk robe, his arms around her, the courtyard and city roofs beyond, warm intimate light, their faces not visible.",
+  "sec": "A dim basement laundry with humming machines and one bare bulb: a man and a woman seen from behind stand close together by a washing machine, she wears a loose shirt and jeans, his hand on her shoulder, warm yellow light, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как апельсины катились по лестнице",
+   "how the oranges rolled down the stairs"
+  ],
+  [
+   "как гудели сирены в десять вечера",
+   "how the sirens sang at ten in the evening"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться апельсином",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "nr_landing": [
+   "Тётя Валя",
+   "Тётя Валя",
+   "соседка с нижнего этажа",
+   "Тётя Валя поднимается по лестнице и слушает",
+   "🤫 Замереть за перилами",
+   "🪙 Сунуть тёте Вале апельсин",
+   "Тётя Валя открыла дверь на площадку. Что делаешь?"
+  ],
+  "nr_elevator": [
+   "Лифтёр Пётр",
+   "Лифтёр Пётр",
+   "лифтёр старого лифта",
+   "Лифтёр Пётр стучит по шахте и зовёт",
+   "🤫 Затаиться в зеркальном углу",
+   "🪙 Дать Петру монету за молчание",
+   "Лифтёр Пётр открывает дверь шахты. Что делаешь?"
+  ],
+  "nr_balcony": [
+   "Сосед Гриша",
+   "Сосед Гриша",
+   "сосед с противоположного балкона",
+   "Сосед Гриша курит напротив и щурится",
+   "🤫 Отступить в тень за занавеску",
+   "🪙 Угостить Гришу сигаретой",
+   "Сосед Гриша окликнул вас с балкона. Что делаешь?"
+  ],
+  "nr_roof": [
+   "Диджей Марсель",
+   "DJ Марсель",
+   "диджей крыши Ночи",
+   "Диджей Марсель глядит на вас из-за пульта",
+   "🤫 Скрыться за колонками",
+   "🪙 Купить Марселю напиток",
+   "Диджей Марсель машет вам рукой. Что делаешь?"
+  ],
+  "nr_office": [
+   "Охранник Слава",
+   "Охранник Слава",
+   "охранник пустого офиса",
+   "Охранник Слава обходит этаж с фонарём",
+   "🤫 Спрятаться за стойкой ресепшена",
+   "🪙 Дать Славе монету на кофе",
+   "Охранник Слава светит фонарём. Что делаешь?"
+  ],
+  "nr_fountain": [
+   "Патруль Ночи",
+   "Патруль Ночи",
+   "патруль площади",
+   "Патруль Ночи идёт по площади и светит фонарём",
+   "🤫 Спрятаться за струёй фонтана",
+   "🪙 Дать патрулю монету",
+   "Патруль Ночи подходит к фонтану. Что делаешь?"
+  ],
+  "nr_tram": [
+   "Водитель трамвая",
+   "Водитель трамвая",
+   "водитель последнего трамвая",
+   "Водитель трамвая глядит в зеркало за занавеской",
+   "🤫 Отойти в хвост вагона",
+   "🪙 Дать водителю монету",
+   "Водитель трамвая обернулся из-за занавески. Что делаешь?"
+  ],
+  "nr_laundry": [
+   "Сантехник Жора",
+   "Сантехник Жора",
+   "сантехник подвала",
+   "Сантехник Жора возится у труб за дверью",
+   "🤫 Затаиться за стиральной машиной",
+   "🪙 Дать Жоре монету",
+   "Сантехник Жора дёргает дверь прачечной. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Тётя Валя": "тёти Вали",
+  "Лифтёр Пётр": "лифтёра Петра",
+  "Сосед Гриша": "соседа Гриши",
+  "Диджей Марсель": "диджея Марселя",
+  "Охранник Слава": "охранника Славы",
+  "Патруль Ночи": "патруля Ночи",
+  "Водитель трамвая": "водителя трамвая",
+  "Сантехник Жора": "сантехника Жоры"
+ },
+ "low": {
+  "Тётя Валя": "тётя Валя",
+  "Лифтёр Пётр": "лифтёр Пётр",
+  "Сосед Гриша": "сосед Гриша",
+  "Диджей Марсель": "диджей Марсель",
+  "Охранник Слава": "охранник Слава",
+  "Патруль Ночи": "патруль Ночи",
+  "Водитель трамвая": "водитель трамвая",
+  "Сантехник Жора": "сантехник Жора"
+ },
+ "sex": {
+  "Тётя Валя": "f",
+  "Лифтёр Пётр": "m",
+  "Сосед Гриша": "m",
+  "Диджей Марсель": "m",
+  "Охранник Слава": "m",
+  "Патруль Ночи": "p",
+  "Водитель трамвая": "m",
+  "Сантехник Жора": "m"
+ },
+ "heat": {
+  "nr_landing": 5,
+  "nr_elevator": 3,
+  "nr_balcony": 2,
+  "nr_roof": 8,
+  "nr_office": 4,
+  "nr_fountain": 6,
+  "nr_tram": 5,
+  "nr_laundry": 1
+ },
+ "npc_where": {
+  "nr_landing": "climbs the stairs and listens",
+  "nr_elevator": "knocks on the shaft and calls out",
+  "nr_balcony": "smokes across the courtyard and squints",
+  "nr_roof": "watches you from behind the decks",
+  "nr_office": "walks the floor with a flashlight",
+  "nr_fountain": "walks the square with a flashlight",
+  "nr_tram": "watches the mirror behind the curtain",
+  "nr_laundry": "tinkers with pipes behind the door"
+ }
+}

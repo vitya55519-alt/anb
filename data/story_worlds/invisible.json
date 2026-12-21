@@ -1,0 +1,558 @@
+{
+ "world_id": "invisible",
+ "name": [
+  "Невидимка",
+  "The Invisible One"
+ ],
+ "prefix": "iv",
+ "default_place": "iv_flat",
+ "nodes": {
+  "1": {
+   "q": [
+    "Час невидимости начался. Где провести его вдвоём?",
+    "The invisible hour has begun. Where do we spend it together?"
+   ],
+   "opts": [
+    [
+     "sofa",
+     "💞 Устроиться на бархатном диване",
+     "💞 Settle onto the velvet sofa",
+     "iv_flat",
+     "rom",
+     2,
+     0,
+     false,
+     "Устроились на бархатном диване у окна",
+     "we settled onto the velvet sofa by the window"
+    ],
+    [
+     "roof",
+     "🗡 Вылезти на крышу по пожарной лестнице",
+     "🗡 Climb out to the roof by the fire escape",
+     "iv_flat",
+     "reb",
+     2,
+     10,
+     false,
+     "Вылезли на крышу по пожарной лестнице",
+     "we climbed out to the roof by the fire escape"
+    ],
+    [
+     "curtain",
+     "🤫 Задёрнуть шторы и погасить свет",
+     "🤫 Draw the curtains and switch off the lights",
+     "iv_flat",
+     "sec",
+     2,
+     -10,
+     false,
+     "Задёрнули шторы и погасили весь свет",
+     "we drew the curtains and switched off every light"
+    ],
+    [
+     "whisper",
+     "🔥 Слушать его шёпот у самого уха",
+     "🔥 Listen to his whisper at your ear",
+     "iv_flat",
+     "pas",
+     2,
+     5,
+     true,
+     "Слушали шёпот у самого уха в темноте",
+     "we listened to whispers at her ear in the dark"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "До совещания десять минут. Как войти в переговорную?",
+    "Ten minutes to the meeting. How do we walk into the glass room?"
+   ],
+   "opts": [
+    [
+     "chair",
+     "💞 Сесть и ждать его рук на плечах",
+     "💞 Sit and wait for his hands on your shoulders",
+     "iv_office",
+     "rom",
+     2,
+     0,
+     false,
+     "Ждали его рук на плечах перед совещанием",
+     "we waited for his hands on her shoulders before the meeting"
+    ],
+    [
+     "present",
+     "🗡 Провести презентацию на одном дыхании",
+     "🗡 Give the presentation on one breath",
+     "iv_office",
+     "reb",
+     2,
+     10,
+     false,
+     "Провели презентацию на одном дыхании",
+     "we gave the presentation on one breath"
+    ],
+    [
+     "elevator",
+     "🤫 Проскользнуть в лифт до начала",
+     "🤫 Slip into the elevator before it starts",
+     "iv_elevator",
+     "sec",
+     2,
+     -10,
+     false,
+     "Проскользнули в стеклянный лифт до начала",
+     "we slipped into the glass elevator before it started"
+    ],
+    [
+     "behind",
+     "🔥 Чувствовать его за спиной у стола",
+     "🔥 Feel him behind you at the table",
+     "iv_office",
+     "pas",
+     2,
+     5,
+     true,
+     "Чувствовали его за спиной у стола совещаний",
+     "we felt him behind her at the meeting table"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Алиса за занавеской. Что делаем в примерочной?",
+    "Алиса is right behind the curtain. What do we do in the fitting room?"
+   ],
+   "opts": [
+    [
+     "zip",
+     "💞 Попросить его застегнуть платье",
+     "💞 Ask him to zip up the dress",
+     "iv_boutique",
+     "rom",
+     2,
+     0,
+     false,
+     "Застёгивали платье в примерочной бутика",
+     "we zipped up the dress in the boutique fitting room"
+    ],
+    [
+     "exit",
+     "🗡 Пройтись по бутику в новом платье",
+     "🗡 Walk the boutique in the new dress",
+     "iv_boutique",
+     "reb",
+     2,
+     10,
+     false,
+     "Прошлись по бутику в новом платье у всех на виду",
+     "we walked the boutique in the new dress in front of everyone"
+    ],
+    [
+     "curtain",
+     "🤫 Затаиться за бархатной шторой",
+     "🤫 Hide behind the velvet curtain",
+     "iv_boutique",
+     "sec",
+     2,
+     -10,
+     false,
+     "Затаились за бархатной шторой примерочной",
+     "we hid behind the velvet curtain of the fitting room"
+    ],
+    [
+     "mirror",
+     "🔥 Смотреть в зеркало, пока он рядом",
+     "🔥 Watch the mirror while he is beside you",
+     "iv_boutique",
+     "pas",
+     2,
+     5,
+     true,
+     "Смотрели в зеркало, пока он был рядом",
+     "we watched the mirror while he stood beside her"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Игорь говорит об ипотеке. Как провести этот вечер?",
+    "Игорь is talking about his mortgage. How do we spend the evening?"
+   ],
+   "opts": [
+    [
+     "wine",
+     "💞 Допить вино и уйти вдвоём",
+     "💞 Finish the wine and leave together",
+     "iv_restaurant",
+     "rom",
+     2,
+     0,
+     false,
+     "Допили вино и ушли из ресторана вдвоём",
+     "we finished the wine and left the restaurant together"
+    ],
+    [
+     "cut",
+     "🗡 Оборвать свидание и уйти",
+     "🗡 Cut the date short and walk out",
+     "iv_restaurant",
+     "reb",
+     2,
+     10,
+     false,
+     "Оборвали свидание и ушли из ресторана",
+     "we cut the date short and walked out of the restaurant"
+    ],
+    [
+     "metro",
+     "🤫 Сбежать в вечернее метро",
+     "🤫 Escape into the evening metro",
+     "iv_metro",
+     "sec",
+     2,
+     -10,
+     false,
+     "Сбежали от свидания в вечернее метро",
+     "we escaped the date into the evening metro"
+    ],
+    [
+     "candle",
+     "🔥 Слушать его шёпот у свечи",
+     "🔥 Hear his whisper by the candle",
+     "iv_restaurant",
+     "pas",
+     2,
+     5,
+     true,
+     "Слушали его шёпот у свечи за столиком",
+     "we heard his whisper by the candle at the table"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Гаснет свет, зал замер. Что делаем в ложе?",
+    "The lights go down, the hall falls still. What do we do in the box?"
+   ],
+   "opts": [
+    [
+     "hand",
+     "💞 Сжать его ладонь в темноте",
+     "💞 Squeeze his hand in the dark",
+     "iv_theatre",
+     "rom",
+     2,
+     0,
+     false,
+     "Сжимали его ладонь в тёмной ложе театра",
+     "we squeezed his hand in the dark theatre box"
+    ],
+    [
+     "stage",
+     "🗡 Выйти на сцену вместе с ним",
+     "🗡 Step onto the stage together with him",
+     "iv_theatre",
+     "reb",
+     2,
+     10,
+     false,
+     "Вышли на сцену вместе с ним под аплодисменты",
+     "we stepped onto the stage together to applause"
+    ],
+    [
+     "velvet",
+     "🤫 Спрятаться за бархатным занавесом",
+     "🤫 Hide behind the velvet drape",
+     "iv_theatre",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались за бархатным занавесом ложи",
+     "we hid behind the velvet drape of the box"
+    ],
+    [
+     "neck",
+     "🔥 Чувствовать его губы у шеи",
+     "🔥 Feel his lips at your neck",
+     "iv_theatre",
+     "pas",
+     2,
+     5,
+     true,
+     "Чувствовали его губы у шеи в тёмной ложе",
+     "we felt his lips at her neck in the dark box"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Последний час невидимости. Как встретить рассвет?",
+    "The last invisible hour. How do we meet the dawn?"
+   ],
+   "opts": [
+    [
+     "visible",
+     "💞 Попросить его остаться видимым",
+     "💞 Ask him to stay visible",
+     "iv_flat",
+     "rom",
+     3,
+     0,
+     false,
+     "Попросили его остаться видимым навсегда",
+     "we asked him to stay visible for good"
+    ],
+    [
+     "rooftop",
+     "🗡 Встретить рассвет на крыше вдвоём",
+     "🗡 Meet the dawn on the rooftop together",
+     "iv_flat",
+     "reb",
+     3,
+     0,
+     false,
+     "Встретили рассвет на крыше вдвоём",
+     "we met the dawn on the rooftop together"
+    ],
+    [
+     "library",
+     "🤫 Уйти в старую библиотеку",
+     "🤫 Retreat into the old library",
+     "iv_library",
+     "sec",
+     3,
+     0,
+     false,
+     "Ушли в старую библиотеку под зелёными лампами",
+     "we retreated into the old library under green lamps"
+    ],
+    [
+     "bed",
+     "🔥 Остаться с ним до рассвета",
+     "🔥 Stay with him until dawn",
+     "iv_flat",
+     "pas",
+     3,
+     0,
+     true,
+     "Остались с ним до рассвета у окна",
+     "we stayed with him until dawn by the window"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Будь со мной при всех",
+   "Be with me in front of everyone",
+   "iv_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не тайны и риск",
+   "Choose tenderness and each other over secrets and risk",
+   "Утро застаёт вас на бархатном диване у окна, и он больше не исчезает. {her} улыбается, перебирая его пальцы: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь я вижу тебя всегда». В городе больше нет невидимки — есть двое.",
+   "Morning finds you on the velvet sofa by the window, and he no longer disappears. {her} smiles, tracing his fingers: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now I see you always.\" The city has no invisible one anymore — just the two of you."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Дерзкие вдвоём",
+   "Bold together",
+   "iv_end_reb.jpg",
+   "Выбирай смелость и вызов, а не тихую тайну",
+   "Choose boldness and defiance over quiet secrecy",
+   "Крыша встречает вас ветром и рассветом над городом, и он стоит рядом — видимый для всех. {her} смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы никого не боялись». Внизу просыпается город, а вы уже выше всех.",
+   "The rooftop greets you with wind and dawn over the city, and he stands beside you — visible to all. {her} laughs: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We were afraid of no one.\" Below, the city wakes, and you are already above it all."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "До рассвета вдвоём",
+   "Until dawn, together",
+   "iv_end_pas.jpg",
+   "Выбирай близость и желание, а не тайну и сцену",
+   "Choose closeness and desire over secrecy and the stage",
+   "Рассвет золотит окно и смятые простыни, а он рядом — тёплый и настоящий. {her} прижимается к его плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я никуда тебя не отпущу». Час невидимости кончился, а близость осталась.",
+   "Dawn gilds the window and the rumpled sheets, and he is beside you — warm and real. {her} presses to his shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I will not let you go.\" The invisible hour is over, and the closeness remains."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A secret for two",
+   "iv_end_sec.jpg",
+   "Выбирай тишину и укрытие, а не сцену и толпу",
+   "Choose silence and hiding over the stage and the crowd",
+   "В старой библиотеке под зелёными лампами он снова становится невидимым — но только для всех остальных. {her} шепчет: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Наша тайна остаётся с нами». Никто в городе не знает, а вы знаете.",
+   "In the old library under green lamps he turns invisible again — but only to everyone else. {her} whispers: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Our secret stays with us.\" No one in the city knows, and you do."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A man and a woman seen from behind on a velvet sofa before a huge window with city lights at dawn, she wears a soft knit sweater and a long dark braid, his hand on her shoulder, warm golden light, their faces not visible.",
+  "reb": "A man and a woman seen from behind on a city rooftop at sunrise, she wears a fitted leather jacket and jeans, her hair loose in the wind, he stands close beside her, golden light over the skyline, their faces not visible.",
+  "pas": "A man and a woman seen from behind in warm morning light by a big window, she wears a loose silk slip with bare shoulders, sheets rumpled, his arm around her waist, golden light, tasteful, their faces not visible.",
+  "sec": "A man and a woman seen from behind between tall old library shelves under green lamps, she wears a dark dress and a cardigan, he stands close behind her, warm pool of lamp light, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось у окна в её квартире",
+   "how it all began by the window in her flat"
+  ],
+  [
+   "как пахло вином и городскими огнями",
+   "how it smelled of wine and city lights"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Отвлечь шоколадом и чаевыми",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "iv_flat": [
+   "Соседка",
+   "The neighbour",
+   "любопытная соседка этажом ниже",
+   "Соседка звенит ключами у лифта и смотрит на вашу дверь",
+   "🤫 Затаиться за шторой у окна",
+   "🪙 Сунуть соседке шоколадку и чаевые",
+   "Соседка стучит в дверь. Что делаешь?"
+  ],
+  "iv_office": [
+   "Виктор Палыч",
+   "Виктор Палыч",
+   "начальник отдела",
+   "Виктор Палыч во главе стола сверлит вас взглядом",
+   "🤫 Спрятаться за стеклянной перегородкой",
+   "🪙 Поставить Виктору Палычу кофе и печенье",
+   "Виктор Палыч подходит к столу. Что делаешь?"
+  ],
+  "iv_boutique": [
+   "Алиса",
+   "Алиса",
+   "консультант бутика",
+   "Алиса поправляет платье на вешалке за занавеской",
+   "🤫 Затаиться за бархатной шторой",
+   "🪙 Подарить Алисе шарфик и чаевые",
+   "Алиса отдёргивает занавеску. Что делаешь?"
+  ],
+  "iv_restaurant": [
+   "Официант",
+   "The waiter",
+   "официант ресторана",
+   "Официант несёт счёт к вашему столику у окна",
+   "🤫 Уйти к выходу за колонной",
+   "🪙 Оставить официанту щедрые чаевые",
+   "Официант замер у столика. Что делаешь?"
+  ],
+  "iv_metro": [
+   "Контролёр",
+   "The ticket inspector",
+   "контролёр в вагоне метро",
+   "Контролёр идёт по вагону и проверяет билеты",
+   "🤫 Проскользнуть в соседний вагон",
+   "🪙 Сунуть контролёру монетку и билет",
+   "Контролёр остановился рядом. Что делаешь?"
+  ],
+  "iv_theatre": [
+   "Распорядитель",
+   "The usher",
+   "распорядитель гала-вечера",
+   "Распорядитель заглядывает в вашу ложу с фонариком",
+   "🤫 Затаиться за бархатным занавесом",
+   "🪙 Дать распорядителю чаевые за тишину",
+   "Распорядитель у вашей ложи. Что делаешь?"
+  ],
+  "iv_elevator": [
+   "Охранник",
+   "The guard",
+   "охранник бизнес-центра",
+   "Охранник смотрит в зеркала лифта с пульта",
+   "🤫 Затаиться в углу лифта",
+   "🪙 Сунуть охраннику монетку за кофе",
+   "Охранник смотрит прямо в лифт. Что делаешь?"
+  ],
+  "iv_library": [
+   "Библиотекарь",
+   "The librarian",
+   "старый библиотекарь",
+   "Библиотекарь поправляет лампу на соседнем стеллаже",
+   "🤫 Затаиться за высоким стеллажом",
+   "🪙 Оставить библиотекарю шоколадку",
+   "Библиотекарь идёт к вашему стеллажу. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Соседка": "соседки",
+  "Виктор Палыч": "Виктора Палыча",
+  "Алиса": "Алисы",
+  "Официант": "официанта",
+  "Контролёр": "контролёра",
+  "Распорядитель": "распорядителя",
+  "Охранник": "охранника",
+  "Библиотекарь": "библиотекаря"
+ },
+ "low": {
+  "Соседка": "соседка",
+  "Виктор Палыч": "Виктор Палыч",
+  "Алиса": "Алиса",
+  "Официант": "официант",
+  "Контролёр": "контролёр",
+  "Распорядитель": "распорядитель",
+  "Охранник": "охранник",
+  "Библиотекарь": "библиотекарь"
+ },
+ "sex": {
+  "Соседка": "f",
+  "Виктор Палыч": "m",
+  "Алиса": "f",
+  "Официант": "m",
+  "Контролёр": "m",
+  "Распорядитель": "m",
+  "Охранник": "m",
+  "Библиотекарь": "f"
+ },
+ "heat": {
+  "iv_flat": 2,
+  "iv_office": 8,
+  "iv_boutique": 4,
+  "iv_restaurant": 7,
+  "iv_metro": 9,
+  "iv_theatre": 6,
+  "iv_elevator": 3,
+  "iv_library": 1
+ },
+ "npc_where": {
+  "iv_flat": "jangles keys by the lift and watches your door",
+  "iv_office": "sits at the head of the table and stares at you",
+  "iv_boutique": "straightens dresses on hangers behind the curtain",
+  "iv_restaurant": "carries the bill to your table by the window",
+  "iv_metro": "walks down the carriage checking tickets",
+  "iv_theatre": "peers into your box with a torch",
+  "iv_elevator": "watches the lift mirrors from the desk",
+  "iv_library": "adjusts the lamp on the next shelf"
+ }
+}

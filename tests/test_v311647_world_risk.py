@@ -151,7 +151,7 @@ def test_his_messages_move_the_thread_and_other_worlds_are_untouched():
     assert w['risk'] is None
     rs = wr.turn(tg, CID, w, INTIMATE)
     assert rs['k'] == 'havana_tavern' and rs['v'] > wr.START and _state(tg)['v'] == rs['v']
-    tg2, w2 = _start(wid='medieval')
+    tg2, w2 = _start(wid='life')   # V3.116.53: every preset world but 🏠/🦴 has its story
     assert wr.turn(tg2, CID, w2, INTIMATE) is None and wr.view(tg2, CID) is None
     assert w2.get('risk') is None
     _set(tg, v=88, shield=1)
@@ -270,7 +270,7 @@ def test_admin_plays_free():
 
 def test_prompt_line_and_block():
     w = {'world_id': WID, 'location_key': 'french_mansion'}
-    assert wr.prompt_line({'world_id': 'medieval'}, {'v': 50}) == ''
+    assert wr.prompt_line({'world_id': 'life'}, {'v': 50}) == ''
     assert wr.prompt_line(w, None) == ''
     calm = wr.prompt_line(w, {'v': 12})
     assert calm.startswith('RISK OF BEING CAUGHT: 12%. Who could see them: the marquis, who right now ')
@@ -284,7 +284,7 @@ def test_prompt_line_and_block():
     block = mw.prompt_block(mw.get_world(tg, CID))
     assert 'RISK OF BEING CAUGHT: 71%' in block and block.index('RISK OF BEING CAUGHT') > block.index(
         nw.prompt_lines(mw.get_world(tg, CID))[:40])
-    tg2, w2 = _start(wid='medieval')
+    tg2, w2 = _start(wid='life')   # V3.116.53: every preset world but 🏠/🦴 has its story
     assert 'RISK OF BEING CAUGHT' not in mw.prompt_block(w2)
 
 

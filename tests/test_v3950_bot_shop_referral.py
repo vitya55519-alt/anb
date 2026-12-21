@@ -13,7 +13,7 @@ def test_partner_open_passes_the_tapper():
     assert 'referral_cmd(cq.message, cq.from_user)' in src
     body = inspect.getsource(main.referral_cmd)
     assert 'message.from_user.id' not in body
-    assert "referral_link(me.username or 'bot', who.id)" in body
+    assert "referral_link(await _my_bot_username(), who.id)" in body   # V3.116.53: the cached @username
 
 
 def test_referral_link_uses_the_tapper_id(monkeypatch):

@@ -1,0 +1,552 @@
+{
+ "world_id": "arctic",
+ "name": [
+  "Зимовка: Арктика",
+  "Arctic Station"
+ ],
+ "prefix": "ar",
+ "default_place": "ar_wardroom",
+ "nodes": {
+  "1": {
+   "q": [
+    "Вертолёт ушёл. Где провести первый вечер вдвоём?",
+    "The helicopter is gone. Where do we spend our first evening?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Пить чай у окна в кают-компании",
+     "💞 Drink tea by the wardroom window",
+     "ar_wardroom",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили чай у окна под вой пурги",
+     "we drank tea by the window to the howl of the blizzard"
+    ],
+    [
+     "mast",
+     "🗡 Залезть на метеомачту вдвоём",
+     "🗡 Climb the weather mast together",
+     "ar_mast",
+     "reb",
+     2,
+     10,
+     false,
+     "Залезли на метеомачту и смотрели на льды",
+     "we climbed the weather mast and looked out over the ice"
+    ],
+    [
+     "radio",
+     "🤫 Пробраться в радиорубку тайком",
+     "🤫 Sneak into the radio room",
+     "ar_radio",
+     "sec",
+     2,
+     -10,
+     false,
+     "Тайком слушали эфир в радиорубке",
+     "we secretly listened to the airwaves in the radio room"
+    ],
+    [
+     "bunk",
+     "🔥 Укрыться одним одеялом в модуле",
+     "🔥 Share one blanket in the module",
+     "ar_module",
+     "pas",
+     2,
+     5,
+     true,
+     "Грелись под одним одеялом в жилом модуле",
+     "we warmed up under one blanket in the living module"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Солнце ушло. Чем занять полярную ночь?",
+    "The sun is gone. How do we fill the polar night?"
+   ],
+   "opts": [
+    [
+     "guitar",
+     "💞 Спеть под гитару в кают-компании",
+     "💞 Sing to the guitar in the wardroom",
+     "ar_wardroom",
+     "rom",
+     2,
+     0,
+     false,
+     "Пели под гитару в кают-компании",
+     "we sang to the guitar in the wardroom"
+    ],
+    [
+     "sauna",
+     "🗡 Нырнуть из сауны прямо в снег",
+     "🗡 Dive from the sauna into the snow",
+     "ar_sauna",
+     "reb",
+     2,
+     10,
+     false,
+     "Ныряли из сауны прямо в сугроб",
+     "we dove from the sauna straight into the snow"
+    ],
+    [
+     "diesel",
+     "🤫 Спрятаться от всех в дизельной",
+     "🤫 Hide from everyone in the generator room",
+     "ar_diesel",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались от всех в тёплой дизельной",
+     "we hid from everyone in the warm generator room"
+    ],
+    [
+     "steam",
+     "🔥 Остаться в пару после всех",
+     "🔥 Stay in the steam after everyone leaves",
+     "ar_sauna",
+     "pas",
+     2,
+     5,
+     true,
+     "Остались в пару вдвоём, когда все ушли",
+     "we stayed in the steam alone after everyone left"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Пурга и генератор встал. Где греться вдвоём?",
+    "Blizzard and the generator is down. Where do we warm up?"
+   ],
+   "opts": [
+    [
+     "heater",
+     "💞 Согреть руки у одного обогревателя",
+     "💞 Warm our hands at one heater",
+     "ar_module",
+     "rom",
+     2,
+     0,
+     false,
+     "Грелись у одного обогревателя в модуле",
+     "we warmed up at one heater in the module"
+    ],
+    [
+     "fix",
+     "🗡 Запустить дизель в пургу",
+     "🗡 Restart the diesel in the blizzard",
+     "ar_diesel",
+     "reb",
+     2,
+     10,
+     false,
+     "Запускали дизель в пургу и смеялись",
+     "we restarted the diesel in the blizzard and laughed"
+    ],
+    [
+     "radio",
+     "🤫 Укрыться в радиорубке до утра",
+     "🤫 Hide in the radio room till morning",
+     "ar_radio",
+     "sec",
+     2,
+     -10,
+     false,
+     "Пережидали пургу в радиорубке до утра",
+     "we waited out the blizzard in the radio room till morning"
+    ],
+    [
+     "bag",
+     "🔥 Забраться в один спальник",
+     "🔥 Get into one sleeping bag",
+     "ar_module",
+     "pas",
+     2,
+     5,
+     true,
+     "Делили один спальник, пока выла пурга",
+     "we shared one sleeping bag while the blizzard howled"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Сияние над льдом. Куда пойдём вдвоём?",
+    "The aurora over the ice. Where do we go together?"
+   ],
+   "opts": [
+    [
+     "hand",
+     "💞 Пойти к мачте рука об руку",
+     "💞 Walk to the mast hand in hand",
+     "ar_mast",
+     "rom",
+     2,
+     0,
+     false,
+     "Шли к мачте рука об руку под сиянием",
+     "we walked to the mast hand in hand under the aurora"
+    ],
+    [
+     "ice",
+     "🗡 Выйти на лёд к самому сиянию",
+     "🗡 Step out on the ice toward the aurora",
+     "ar_aurora",
+     "reb",
+     2,
+     10,
+     false,
+     "Вышли на лёд и целовались под сиянием",
+     "we stepped onto the ice and kissed under the aurora"
+    ],
+    [
+     "behind",
+     "🤫 Смотреть сияние из-за станции",
+     "🤫 Watch the aurora from behind the station",
+     "ar_aurora",
+     "sec",
+     2,
+     -10,
+     false,
+     "Смотрели сияние из-за станции, чтобы не заметили",
+     "we watched the aurora from behind the station unseen"
+    ],
+    [
+     "ice_kiss",
+     "🔥 Поцеловаться на льду под сиянием",
+     "🔥 Kiss on the ice under the aurora",
+     "ar_aurora",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались на льду, пока сияло небо",
+     "we kissed on the ice while the sky glowed"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Эфир молчит несколько дней. Чем займём ночь?",
+    "The radio is silent for days. How do we spend the night?"
+   ],
+   "opts": [
+    [
+     "lamp",
+     "💞 Посидеть у лампы в радиорубке",
+     "💞 Sit by the lamp in the radio room",
+     "ar_radio",
+     "rom",
+     2,
+     0,
+     false,
+     "Сидели у лампы в тихой радиорубке",
+     "we sat by the lamp in the quiet radio room"
+    ],
+    [
+     "signal",
+     "🗡 Поймать сигнал с большого льда",
+     "🗡 Catch a signal from the far ice",
+     "ar_mast",
+     "reb",
+     2,
+     10,
+     false,
+     "Искали сигнал на мачте среди снегов",
+     "we searched for a signal at the mast in the snow"
+    ],
+    [
+     "map",
+     "🤫 Шептаться над картами в радиорубке",
+     "🤫 Whisper over maps in the radio room",
+     "ar_radio",
+     "sec",
+     2,
+     -10,
+     false,
+     "Шептались над картами в радиорубке",
+     "we whispered over maps in the radio room"
+    ],
+    [
+     "night",
+     "🔥 Остаться в радиорубке до рассвета",
+     "🔥 Stay in the radio room till dawn",
+     "ar_radio",
+     "pas",
+     2,
+     5,
+     true,
+     "Не спали в радиорубке до самого рассвета",
+     "we stayed awake in the radio room until dawn"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Первое солнце и корабль на горизонте. Что решим?",
+    "First sun and a ship on the horizon. What do we decide?"
+   ],
+   "opts": [
+    [
+     "stay",
+     "💞 Остаться на вторую зимовку",
+     "💞 Stay for a second winter",
+     "ar_helipad",
+     "rom",
+     3,
+     0,
+     false,
+     "Встретили рассвет на вертолётной площадке",
+     "we met the sunrise on the helipad"
+    ],
+    [
+     "ship",
+     "🗡 Уйти на корабле в большой мир",
+     "🗡 Sail away on the ship to the wide world",
+     "ar_helipad",
+     "reb",
+     3,
+     0,
+     false,
+     "Смотрели с площадки, как корабль идёт к берегу",
+     "we watched the ship come to shore from the helipad"
+    ],
+    [
+     "radio",
+     "🤫 Передать в эфир только для двоих",
+     "🤫 Send a message on the air for us two",
+     "ar_radio",
+     "sec",
+     3,
+     0,
+     false,
+     "Передали в эфир послание только для двоих",
+     "we sent a message on the air just for the two of us"
+    ],
+    [
+     "dawn",
+     "🔥 Встретить рассвет вдвоём в модуле",
+     "🔥 Meet the dawn together in the module",
+     "ar_module",
+     "pas",
+     3,
+     0,
+     true,
+     "Встретили рассвет вдвоём в жилом модуле",
+     "we met the dawn together in the living module"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Вторая зимовка вдвоём",
+   "A second winter together",
+   "ar_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не корабль и славу",
+   "Choose tenderness and each other over the ship and glory",
+   "Корабль уходит, а над станцией встаёт розовое солнце. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы остаёмся». Ты киваешь — и до весны вы снова только вдвоём.",
+   "The ship leaves, and a pink sun rises over the station. {her} leans into your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We're staying.\" You nod, and until spring it's just the two of you again."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Курс на большой мир",
+   "Course for the wide world",
+   "ar_end_reb.jpg",
+   "Выбирай смелость и дорогу, а не тихую зимовку",
+   "Choose boldness and the road over a quiet winter",
+   "Трап корабля уже опущен, за кормой остаётся оранжевая станция. {her} смеётся на ветру: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь весь мир наш». Ты берёшь её за руку, и льды тают позади.",
+   "The ship's gangway is down, the orange station shrinking behind the stern. {her} laughs into the wind: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now the whole world is ours.\" You take her hand, and the ice melts away behind you."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Рассвет под одним одеялом",
+   "Dawn under one blanket",
+   "ar_end_pas.jpg",
+   "Выбирай близость и тепло, а не корабль и эфир",
+   "Choose closeness and warmth over the ship and the airwaves",
+   "Солнце заглядывает в модуль сквозь иней на стекле. {her} улыбается, не открывая глаз: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Останься ещё». Ты притягиваешь её ближе, и одеяло пахнет тёплой шерстью.",
+   "The sun peeks into the module through the frost on the glass. {her} smiles without opening her eyes: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Stay a little longer.\" You pull her closer, and the blanket smells of warm wool."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тишина только для двоих",
+   "A silence just for two",
+   "ar_end_sec.jpg",
+   "Выбирай тайну и укрытие, а не шум и парад",
+   "Choose secrecy and shelter over noise and parade",
+   "В радиорубке гаснет лампа, и в эфире только их позывные. {her} шепчет в микрофон: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть это останется между нами». За окном встаёт солнце, но они не спешат открывать дверь.",
+   "The lamp goes out in the radio room, and only their call signs are on the air. {her} whispers into the microphone: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let this stay between us.\" The sun rises outside, but they don't hurry to open the door."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Dawn on an Arctic helipad: a man and a woman seen from behind stand close together on the snow, her head on his shoulder, facing a pink sunrise over the frozen sea and a distant ship, she wears a heavy fur-trimmed parka and wool hat, he wears a dark winter jacket, orange station modules on stilts behind them, soft pink and blue light, faces not visible.",
+  "reb": "A ship's deck at sunrise in the Arctic: a man and a woman seen from behind lean on the railing, looking back at a small orange polar station on stilts across the ice, she wears a windproof parka with the hood down and a long braid, he wears a dark expedition jacket, cold blue and gold light, sea spray, faces not visible.",
+  "pas": "A tiny Arctic living module at sunrise: a man and a woman seen from behind lie under a thick wool blanket on a narrow bunk, her bare shoulders above the blanket, his arm around her, orange heater glowing, frost melting on the window with pink dawn light, warm intimate light, faces not visible, tasteful.",
+  "sec": "Inside a dim radio room at dawn: a man and a woman seen from behind sit close at a desk with glowing dials and a desk lamp, maps on the wall, a frosted window with pink light, she wears a thick knitted sweater slipping off one shoulder, he wears a wool shirt, warm amber light, faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как пахло чаем в кают-компании",
+   "how the wardroom smelled of tea"
+  ],
+  [
+   "как выла пурга за окном модуля",
+   "how the blizzard howled outside the module"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться чаем и печеньем",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "ar_wardroom": [
+   "Кок Гриша",
+   "Cook Grisha",
+   "кок станции",
+   "Кок Гриша гремит кружками у плиты и поглядывает на вас",
+   "🤫 Ускользнуть в коридор с чашками",
+   "🪙 Оставить коку печенье — пусть отвернётся",
+   "Кок Гриша заглянул в кают-компанию. Что делаешь?"
+  ],
+  "ar_module": [
+   "Начальник станции",
+   "The station chief",
+   "начальник зимовки",
+   "Начальник станции стучит в дверь модуля с журналом",
+   "🤫 Притихнуть за занавеской у койки",
+   "🪙 Сунуть начальнику пачку чая — пусть зайдёт позже",
+   "Начальник станции открывает дверь модуля. Что делаешь?"
+  ],
+  "ar_sauna": [
+   "Механик Лёша",
+   "Mechanic Lyosha",
+   "механик дизельной",
+   "Механик Лёша несёт веники к сауне и уже близко",
+   "🤫 Спрятаться за полком в пару",
+   "🪙 Дать механику веник — пусть идёт первым",
+   "Механик Лёша толкает дверь сауны. Что делаешь?"
+  ],
+  "ar_radio": [
+   "Радистка Вера",
+   "Radio operator Vera",
+   "радистка станции",
+   "Радистка Вера идёт к пульту с журналом связи",
+   "🤫 Спрятаться за шкафом с картами",
+   "🪙 Оставить радистке плитку шоколада — пусть задержится",
+   "Радистка Вера входит в радиорубку. Что делаешь?"
+  ],
+  "ar_diesel": [
+   "Дизелист Петрович",
+   "Diesel man Petrovich",
+   "старший дизелист",
+   "Дизелист Петрович проверяет датчики у самых труб",
+   "🤫 Отступить за котёл в тень",
+   "🪙 Дать дизелисту папирос — пусть выйдет покурить",
+   "Дизелист Петрович спускается в дизельную. Что делаешь?"
+  ],
+  "ar_aurora": [
+   "Метеоролог Стёпа",
+   "Meteorologist Styopa",
+   "метеоролог станции",
+   "Метеоролог Стёпа идёт по льду с фонарём и приборами",
+   "🤫 Замереть за торосом у берега",
+   "🪙 Дать метеорологу термос — пусть уйдёт к мачте",
+   "Метеоролог Стёпа светит фонарём на лёд. Что делаешь?"
+  ],
+  "ar_mast": [
+   "Метеоролог Стёпа",
+   "Meteorologist Styopa",
+   "метеоролог станции",
+   "Метеоролог Стёпа снимает показания у самой мачты",
+   "🤫 Отойти за сугроб и переждать",
+   "🪙 Дать метеорологу термос — пусть погреется в модуле",
+   "Метеоролог Стёпа окликает вас у мачты. Что делаешь?"
+  ],
+  "ar_helipad": [
+   "Начальник станции",
+   "The station chief",
+   "начальник зимовки",
+   "Начальник станции машет руками, встречая корабль",
+   "🤫 Отступить за оранжевый модуль",
+   "🪙 Дать начальнику бинокль — пусть смотрит на корабль",
+   "Начальник станции идёт к площадке с биноклем. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Кок Гриша": "кока Гриши",
+  "Начальник станции": "начальника станции",
+  "Механик Лёша": "механика Лёши",
+  "Радистка Вера": "радистки Веры",
+  "Дизелист Петрович": "дизелиста Петровича",
+  "Метеоролог Стёпа": "метеоролога Стёпы"
+ },
+ "low": {
+  "Кок Гриша": "кок Гриша",
+  "Начальник станции": "начальник станции",
+  "Механик Лёша": "механик Лёша",
+  "Радистка Вера": "радистка Вера",
+  "Дизелист Петрович": "дизелист Петрович",
+  "Метеоролог Стёпа": "метеоролог Стёпа"
+ },
+ "sex": {
+  "Кок Гриша": "m",
+  "Начальник станции": "m",
+  "Механик Лёша": "m",
+  "Радистка Вера": "f",
+  "Дизелист Петрович": "m",
+  "Метеоролог Стёпа": "m"
+ },
+ "heat": {
+  "ar_wardroom": 8,
+  "ar_module": 5,
+  "ar_sauna": 6,
+  "ar_radio": 4,
+  "ar_diesel": 7,
+  "ar_aurora": 2,
+  "ar_mast": 1,
+  "ar_helipad": 3
+ },
+ "npc_where": {
+  "ar_wardroom": "stirs a pot at the stove across the wardroom",
+  "ar_module": "knocks on the module door with a logbook",
+  "ar_sauna": "carries birch whisks toward the sauna door",
+  "ar_radio": "walks to the radio console with a logbook",
+  "ar_diesel": "checks the gauges by the humming pipes",
+  "ar_aurora": "walks the ice with a lantern and instruments",
+  "ar_mast": "reads the instruments at the weather mast",
+  "ar_helipad": "waves toward the ship from the helipad"
+ }
+}

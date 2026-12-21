@@ -1,0 +1,568 @@
+{
+ "world_id": "pirates",
+ "name": [
+  "Пираты",
+  "Pirates"
+ ],
+ "prefix": "pr",
+ "default_place": "pr_cabin",
+ "chapters": [
+  [
+   0,
+   "Новичок на борту",
+   "New Aboard",
+   "She takes you aboard as her new navigator; the crew watches, and a plan forms to slip away together."
+  ],
+  [
+   15,
+   "Остров под луной",
+   "Moonlit Island",
+   "You row to a hidden island; a campfire and the tide pull you closer."
+  ],
+  [
+   35,
+   "Заговор в порту",
+   "Port Plot",
+   "In a smoky tavern you learn of a map and a rival crew on your trail."
+  ],
+  [
+   60,
+   "Пещера сокровищ",
+   "The Treasure Cave",
+   "A sea cave hides gold, pearls and a rival who wants the same chest."
+  ],
+  [
+   90,
+   "Лагуна вдвоём",
+   "The Lagoon Alone",
+   "You escape to a jungle lagoon; the waterfall drowns out the world."
+  ],
+  [
+   125,
+   "Курс на рассвет",
+   "Course for Dawn",
+   "At dawn the ship leaves port; you decide where the two of you sail."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Ты новый штурман на её корабле, команда уже косится. Как поведёшь себя?",
+    "You are the new navigator on her ship, and the crew is watching. What do you do?"
+   ],
+   "opts": [
+    [
+     "map",
+     "💞 Склониться с ней над картой",
+     "💞 Lean over the map with her",
+     "pr_cabin",
+     "rom",
+     2,
+     0,
+     false,
+     "Склонились над картой при свете фонаря",
+     "we leaned over the map by lantern light"
+    ],
+    [
+     "helm",
+     "🗡 Выйти на палубу и встать к штурвалу",
+     "🗡 Step on deck and take the wheel",
+     "pr_deck",
+     "reb",
+     2,
+     10,
+     false,
+     "Встали к штурвалу под чёрными парусами",
+     "we took the wheel under black sails"
+    ],
+    [
+     "chest",
+     "🤫 Тихо уйти в тень за сундуком",
+     "🤫 Slip quietly behind the chest",
+     "pr_cabin",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались за сундуком в каюте капитана",
+     "we hid behind the chest in the captain's cabin"
+    ],
+    [
+     "lantern",
+     "🔥 Погасить фонарь и остаться вдвоём",
+     "🔥 Douse the lantern and stay alone",
+     "pr_cabin",
+     "pas",
+     2,
+     5,
+     true,
+     "Погасили фонарь и остались вдвоём в каюте",
+     "we doused the lantern and stayed alone in the cabin"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Лодка у борта, остров впереди. Куда пристанем?",
+    "The boat is at the side, the island ahead. Where do we land?"
+   ],
+   "opts": [
+    [
+     "fire",
+     "💞 Разжечь костёр на песке",
+     "💞 Light a campfire on the sand",
+     "pr_island",
+     "rom",
+     2,
+     0,
+     false,
+     "Разожгли костёр на белом песке под пальмами",
+     "we lit a campfire on the white sand under the palms"
+    ],
+    [
+     "palms",
+     "🗡 Пробраться сквозь пальмы к скалам",
+     "🗡 Push through the palms to the rocks",
+     "pr_island",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробрались сквозь пальмы к прибрежным скалам",
+     "we pushed through the palms to the coastal rocks"
+    ],
+    [
+     "cove",
+     "🤫 Укрыть лодку в тёмной бухте",
+     "🤫 Hide the boat in a dark cove",
+     "pr_island",
+     "sec",
+     2,
+     -10,
+     false,
+     "Укрыли лодку в тёмной бухте от чужих глаз",
+     "we hid the boat in a dark cove from prying eyes"
+    ],
+    [
+     "tide",
+     "🔥 Уйти с ней в тёплую воду",
+     "🔥 Wade into the warm water with her",
+     "pr_island",
+     "pas",
+     2,
+     5,
+     true,
+     "Ушли вдвоём в тёплую воду при луне",
+     "we waded together into the warm water under the moon"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В таверне говорят о карте и чужой команде. Как разузнать?",
+    "The tavern talks of a map and a rival crew. How do we find out?"
+   ],
+   "opts": [
+    [
+     "rum",
+     "💞 Сесть с ней у бочки с ромом",
+     "💞 Sit with her by the rum barrel",
+     "pr_tavern",
+     "rom",
+     2,
+     0,
+     false,
+     "Сидели вдвоём у бочки с ромом в таверне",
+     "we sat together by the rum barrel in the tavern"
+    ],
+    [
+     "table",
+     "🗡 Подсесть к чужим морякам",
+     "🗡 Join the foreign sailors' table",
+     "pr_tavern",
+     "reb",
+     2,
+     10,
+     false,
+     "Подсели к чужим морякам и выведали про карту",
+     "we joined the foreign sailors and learned about the map"
+    ],
+    [
+     "nets",
+     "🤫 Слушать из тени под сетями",
+     "🤫 Listen from the shadows under the nets",
+     "pr_tavern",
+     "sec",
+     2,
+     -10,
+     false,
+     "Слушали разговоры из тени под сетями",
+     "we listened to the talk from the shadows under the nets"
+    ],
+    [
+     "corner",
+     "🔥 Увести её в дальний угол",
+     "🔥 Lead her to the far corner",
+     "pr_tavern",
+     "pas",
+     2,
+     5,
+     true,
+     "Уединились в дальнем углу таверны",
+     "we slipped away to the far corner of the tavern"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Пещера полна золота, но снаружи слышны шаги. Что делаем?",
+    "The cave is full of gold, but footsteps sound outside. What now?"
+   ],
+   "opts": [
+    [
+     "pearls",
+     "💞 Надеть ей жемчужное ожерелье",
+     "💞 Fasten a pearl necklace on her",
+     "pr_cave",
+     "rom",
+     2,
+     0,
+     false,
+     "Надели ей жемчужное ожерелье из сундука",
+     "we fastened a pearl necklace from the chest on her"
+    ],
+    [
+     "chest",
+     "🗡 Взять сундук и уйти первыми",
+     "🗡 Take the chest and leave first",
+     "pr_cave",
+     "reb",
+     2,
+     10,
+     false,
+     "Забрали сундук с золотом и ушли первыми",
+     "we took the chest of gold and left first"
+    ],
+    [
+     "water",
+     "🤫 Спрятаться за бирюзовой водой",
+     "🤫 Hide behind the turquoise water",
+     "pr_cave",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались за бирюзовой водой в глубине пещеры",
+     "we hid behind the turquoise water deep in the cave"
+    ],
+    [
+     "torch",
+     "🔥 Притушить факел и обнять её",
+     "🔥 Dim the torch and hold her close",
+     "pr_cave",
+     "pas",
+     2,
+     5,
+     true,
+     "Притушили факел и обнялись у сундука с золотом",
+     "we dimmed the torch and held each other by the gold chest"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Водопад шумит, погоня далеко. Как проведём этот день?",
+    "The waterfall roars, the chase is far off. How do we spend the day?"
+   ],
+   "opts": [
+    [
+     "sunbeam",
+     "💞 Лежать с ней на солнце",
+     "💞 Lie in the sun with her",
+     "pr_lagoon",
+     "rom",
+     2,
+     0,
+     false,
+     "Лежали вдвоём на солнце у лагуны",
+     "we lay together in the sun by the lagoon"
+    ],
+    [
+     "cliff",
+     "🗡 Взобраться к водопаду по скалам",
+     "🗡 Climb the rocks to the waterfall",
+     "pr_lagoon",
+     "reb",
+     2,
+     10,
+     false,
+     "Взобрались по скалам к самому водопаду",
+     "we climbed the rocks right up to the waterfall"
+    ],
+    [
+     "jungle",
+     "🤫 Уйти в заросли по тайной тропе",
+     "🤫 Take a secret trail into the jungle",
+     "pr_lagoon",
+     "sec",
+     2,
+     -10,
+     false,
+     "Ушли в заросли по тайной тропе",
+     "we took a secret trail into the jungle"
+    ],
+    [
+     "pool",
+     "🔥 Войти с ней в тёплую заводь",
+     "🔥 Enter the warm pool with her",
+     "pr_lagoon",
+     "pas",
+     2,
+     5,
+     true,
+     "Вошли вдвоём в тёплую заводь под водопадом",
+     "we waded together into the warm pool under the waterfall"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Корабль уходит с рассветом. Куда держим курс?",
+    "The ship sails at dawn. Which course do we set?"
+   ],
+   "opts": [
+    [
+     "dawn",
+     "💞 Встретить рассвет вдвоём на палубе",
+     "💞 Meet the dawn together on deck",
+     "pr_deck",
+     "rom",
+     3,
+     0,
+     false,
+     "Встретили рассвет вдвоём на палубе",
+     "we met the dawn together on deck"
+    ],
+    [
+     "sails",
+     "🗡 Поднять чёрные паруса и уйти",
+     "🗡 Raise the black sails and sail off",
+     "pr_deck",
+     "reb",
+     3,
+     0,
+     false,
+     "Подняли чёрные паруса и ушли в открытое море",
+     "we raised the black sails and sailed for the open sea"
+    ],
+    [
+     "night",
+     "🤫 Уйти ночью, пока порт спит",
+     "🤫 Slip out at night while the port sleeps",
+     "pr_deck",
+     "sec",
+     3,
+     0,
+     false,
+     "Ушли ночью, пока порт спал",
+     "we slipped out at night while the port slept"
+    ],
+    [
+     "cabin",
+     "🔥 Запереться с ней в каюте",
+     "🔥 Lock yourselves in the cabin",
+     "pr_cabin",
+     "pas",
+     3,
+     0,
+     true,
+     "Заперлись вдвоём в каюте до рассвета",
+     "we locked ourselves in the cabin until dawn"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Сокровище на всю жизнь",
+   "A Treasure for Life",
+   "pr_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не хабар и славу",
+   "Choose tenderness and each other over loot and glory",
+   "Ты стоишь рядом с ней на палубе, и рассвет золотит чёрные паруса. {her} сжимает твою руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Ты моё самое дорогое сокровище». Волны бьют о борт, и ей впервые не хочется никуда плыть.",
+   "You stand beside her on deck, and dawn gilds the black sails. {her} squeezes your hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… You are my dearest treasure.\" The waves beat against the hull, and for the first time she wants to sail nowhere."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Капитан и её штурман",
+   "The Captain and Her Navigator",
+   "pr_end_reb.jpg",
+   "Выбирай смелость и море, а не тихую заводь",
+   "Choose boldness and the open sea over a quiet cove",
+   "Чёрные паруса уносят вас к горизонту, а порт остаётся позади. {her} смеётся на ветру: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь мы сами себе закон». Она встаёт к штурвалу и зовёт тебя рядом.",
+   "The black sails carry you to the horizon while the port falls behind. {her} laughs into the wind: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now we make our own law.\" She takes the wheel and calls you to her side."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "До рассвета вдвоём",
+   "Together Until Dawn",
+   "pr_end_pas.jpg",
+   "Выбирай близость и жар, а не хабар и славу",
+   "Choose closeness and heat over loot and glory",
+   "За дверью каюты тихо, только море бьёт о борт. {her} лежит рядом, и фонарь качается над вами: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я бы выбрала это снова». Ты притягиваешь её ближе, и рассвет застаёт вас вдвоём.",
+   "Beyond the cabin door all is quiet, only the sea beats against the hull. {her} lies beside you, the lantern swinging above: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I would choose this again.\" You pull her closer, and dawn finds you together."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна двоих",
+   "A Secret for Two",
+   "pr_end_sec.jpg",
+   "Выбирай тайные тропы и тишину, а не шум порта",
+   "Choose hidden paths and silence over the noise of port",
+   "Ночью вы уходите из порта, и никто не знает, куда. {her} прижимается к тебе в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь это только наше». Фонарь качается над картой, и она улыбается в его свете.",
+   "At night you slip out of port, and no one knows where. {her} leans into you in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now it is only ours.\" The lantern swings over the map, and she smiles in its light."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Dawn on the deck of a wooden pirate ship: a man and a woman seen from behind stand hand in hand at the rail, black sails above, a golden sea and a low sun ahead, she wears a fitted leather captain's coat and a tricorn hat, long dark hair loose, he wears a linen shirt and a wide belt, warm light, their faces not visible.",
+  "reb": "A pirate ship under full black sails cutting across a golden sunset sea: a man and a woman seen from behind at the wheel, she in a fitted leather captain's coat and tricorn hat, he in a linen shirt, wind in their hair, spray at the bow, warm light, their faces not visible.",
+  "pas": "A captain's cabin at night: a man and a woman seen from behind in a warm embrace by the stern windows, she in a loose linen shirt with bare shoulders, he in a linen shirt, sheets and a lantern on the table, moonlight over the sea outside, tasteful warm light, their faces not visible.",
+  "sec": "A quiet moonlit harbor: a man and a woman seen from behind walk along a dark pier toward a small boat, lanterns glowing on the water, a tall ship's silhouette in the mist, she wears a dark hooded cloak over a leather captain's coat, he carries a bundle, cool blue light, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось в каюте капитана",
+   "how it all began in the captain's cabin"
+  ],
+  [
+   "как пахло ромом и морской солью",
+   "how the air smelled of rum and sea salt"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться золотой монетой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "pr_cabin": [
+   "Боцман",
+   "The Boatswain",
+   "боцман корабля",
+   "Боцман стучит в дверь каюты и прислушивается",
+   "🤫 Спрятаться за занавеской у окна",
+   "🪙 Сунуть боцману золотую монету",
+   "Боцман заглянул в каюту. Что делаешь?"
+  ],
+  "pr_island": [
+   "Матрос",
+   "The Sailor",
+   "матрос с корабля",
+   "Матрос идёт по берегу с фонарём и ищет следы",
+   "🤫 Уйти в тень пальм и затихнуть",
+   "🪙 Дать матросу монету за молчание",
+   "Матрос подходит к костру. Что делаешь?"
+  ],
+  "pr_deck": [
+   "Вахтенный",
+   "The Watchman",
+   "вахтенный на палубе",
+   "Вахтенный обходит палубу с фонарём",
+   "🤫 Спрятаться за бочками у мачты",
+   "🪙 Сунуть вахтенному золотую монету",
+   "Вахтенный светит фонарём на палубу. Что делаешь?"
+  ],
+  "pr_tavern": [
+   "Хозяин таверны",
+   "The Tavern Keeper",
+   "хозяин портовой таверны",
+   "Хозяин таверны протирает стойку и косится на вас",
+   "🤫 Уйти в тень под сетями у стены",
+   "🪙 Поставить хозяину кружку рома",
+   "Хозяин заглянул в угол. Что делаешь?"
+  ],
+  "pr_cave": [
+   "Кок",
+   "The Cook",
+   "кок с корабля",
+   "Кок бродит у входа в пещеру с факелом",
+   "🤫 Затаиться за мокрым камнем",
+   "🪙 Отсыпать коку горсть монет",
+   "Кок заглянул в пещеру. Что делаешь?"
+  ],
+  "pr_lagoon": [
+   "Старый штурман",
+   "The Old Navigator",
+   "старый штурман",
+   "Старый штурман пробирается к лагуне по тропе",
+   "🤫 Уйти в заросли и затихнуть",
+   "🪙 Дать штурману монету за молчание",
+   "Штурман вышел к лагуне. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Боцман": "боцмана",
+  "Матрос": "матроса",
+  "Вахтенный": "вахтенного",
+  "Хозяин таверны": "хозяина таверны",
+  "Кок": "кока",
+  "Старый штурман": "старого штурмана"
+ },
+ "low": {
+  "Боцман": "боцман",
+  "Матрос": "матрос",
+  "Вахтенный": "вахтенный",
+  "Хозяин таверны": "хозяин таверны",
+  "Кок": "кок",
+  "Старый штурман": "старый штурман"
+ },
+ "sex": {
+  "Боцман": "m",
+  "Матрос": "m",
+  "Вахтенный": "m",
+  "Хозяин таверны": "m",
+  "Кок": "m",
+  "Старый штурман": "m"
+ },
+ "heat": {
+  "pr_cabin": 3,
+  "pr_island": 2,
+  "pr_deck": 5,
+  "pr_tavern": 9,
+  "pr_cave": 4,
+  "pr_lagoon": 1
+ },
+ "npc_where": {
+  "pr_cabin": "knocks on the cabin door and listens",
+  "pr_island": "walks the beach with a lantern, searching",
+  "pr_deck": "paces the deck with a lantern",
+  "pr_tavern": "wipes the counter and glances your way",
+  "pr_cave": "wanders at the cave mouth with a torch",
+  "pr_lagoon": "makes his way to the lagoon along the trail"
+ }
+}

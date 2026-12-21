@@ -35,4 +35,6 @@ def test_main_has_no_undefined_root_or_datetime():
     assert "folder = ROOT / 'data'" not in MAIN
     assert "folder = Path(__file__).resolve().parent / 'data' / rel[0] / rel[1]" in MAIN
     assert not re.search(r'(?<![\w.])datetime\.utcnow\(\) - _td\(minutes=10\)', MAIN)
-    assert '_PE.created_at > dt.datetime.utcnow() - _td(minutes=10)' in MAIN
+    # V3.116.53: utcnow() is deprecated — the naive-UTC «now» is built from an aware one
+    assert '_PE.created_at > dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - _td(minutes=10)' in MAIN
+    assert 'utcnow()' not in MAIN

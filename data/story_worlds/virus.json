@@ -1,0 +1,558 @@
+{
+ "world_id": "virus",
+ "name": [
+  "Вирус желания",
+  "The Lust Virus"
+ ],
+ "prefix": "vr",
+ "default_place": "vr_base",
+ "nodes": {
+  "1": {
+   "q": [
+    "Сирена стихла, споры оседают. Куда уходим от базы?",
+    "The siren fades, spores settle. Where do we go from the base?"
+   ],
+   "opts": [
+    [
+     "fern",
+     "💞 Увести её в лес, к папоротникам",
+     "💞 Lead her into the forest, to the ferns",
+     "vr_forest",
+     "rom",
+     2,
+     0,
+     false,
+     "Спрятались в папоротниках от розовой пыльцы",
+     "we hid in the ferns from the pink pollen"
+    ],
+    [
+     "village",
+     "🗡 Срезать путь через пустую деревню",
+     "🗡 Cut through the empty village",
+     "vr_village",
+     "reb",
+     2,
+     10,
+     false,
+     "Прошли через пустую деревню, нашли варенье в погребе",
+     "we crossed the empty village and found jam in a cellar"
+    ],
+    [
+     "drain",
+     "🤫 Пробраться к базе по старой дренажной трубе",
+     "🤫 Slip to the base through an old drainpipe",
+     "vr_lab",
+     "sec",
+     2,
+     -10,
+     false,
+     "Пробрались в лабораторию по дренажной трубе",
+     "we slipped into the lab through a drainpipe"
+    ],
+    [
+     "shower",
+     "🔥 Смыть пыльцу в душе из контейнера",
+     "🔥 Wash off the pollen in the container shower",
+     "vr_base",
+     "pas",
+     2,
+     5,
+     true,
+     "Смывали розовую пыльцу в душе из контейнера",
+     "we washed the pink pollen off in the container shower"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Док ждёт анализы, а у тебя жетоны. Куда их тратим?",
+    "Док waits for tests, and you have tokens. How do we spend them?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Взять чай в автомате и сесть у генератора",
+     "💞 Get tea from the machine, sit by the generator",
+     "vr_base",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили чай из автомата у гудящего генератора",
+     "we drank tea from the machine by the humming generator"
+    ],
+    [
+     "bet",
+     "🗡 Побиться об заклад с бандитками",
+     "🗡 Make a bet with the bandit women",
+     "vr_camp",
+     "reb",
+     2,
+     10,
+     false,
+     "Побились об заклад с бандитками у костра",
+     "we made a bet with the bandit women by their bonfire"
+    ],
+    [
+     "bar",
+     "🤫 Укрыться в баре у трассы",
+     "🤫 Take cover in the roadside bar",
+     "vr_bar",
+     "sec",
+     2,
+     -10,
+     false,
+     "Укрылись в баре у трассы под одну и ту же песню",
+     "we hid in the roadside bar to the same old song"
+    ],
+    [
+     "serum",
+     "🔥 Уйти вдвоём в душ из контейнера",
+     "🔥 Slip into the container shower together",
+     "vr_base",
+     "pas",
+     2,
+     5,
+     true,
+     "Делили тесный душ из контейнера",
+     "we shared the tiny container shower"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В лаборатории вода по колено. Как идём к резервуару?",
+    "The lab is knee-deep in water. How do we reach the tank?"
+   ],
+   "opts": [
+    [
+     "tank",
+     "💞 Подойти к резервуару и заговорить с Мартином",
+     "💞 Approach the tank and talk to Martin",
+     "vr_lab",
+     "rom",
+     2,
+     0,
+     false,
+     "Говорили с Мартином у разбитого резервуара",
+     "we talked to Martin by the broken tank"
+    ],
+    [
+     "greenhouse",
+     "🗡 Пройти через оранжерею напролом",
+     "🗡 Push straight through the greenhouse",
+     "vr_greenhouse",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробирались через оранжерею сквозь гигантские листья",
+     "we pushed through the greenhouse past giant leaves"
+    ],
+    [
+     "duct",
+     "🤫 Пробраться по затопленному коридору тихо",
+     "🤫 Creep along the flooded corridor quietly",
+     "vr_lab",
+     "sec",
+     2,
+     -10,
+     false,
+     "Крались по затопленному коридору лаборатории",
+     "we crept along the flooded corridor of the lab"
+    ],
+    [
+     "flowers",
+     "🔥 Задержаться среди розовых цветов",
+     "🔥 Linger among the pink flowers",
+     "vr_greenhouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Задержались среди розовых цветов оранжереи",
+     "we lingered among the pink flowers of the greenhouse"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Вэл ждёт ответа у костра. Как ведём себя в лагере?",
+    "Вэл waits for an answer by the fire. How do we behave in camp?"
+   ],
+   "opts": [
+    [
+     "fire",
+     "💞 Сесть у костра и слушать её истории",
+     "💞 Sit by the fire and listen to her stories",
+     "vr_camp",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали истории у костра в лагере бандиток",
+     "we listened to stories by the fire in the bandits' camp"
+    ],
+    [
+     "trucks",
+     "🗡 Предложить Вэл сделку на её условиях",
+     "🗡 Offer Вэл a deal on her terms",
+     "vr_camp",
+     "reb",
+     2,
+     10,
+     false,
+     "Заключили с Вэл сделку на её условиях",
+     "we struck a deal with Вэл on her terms"
+    ],
+    [
+     "tents",
+     "🤫 Ускользнуть за палатки, пока все у огня",
+     "🤫 Slip behind the tents while all are at the fire",
+     "vr_camp",
+     "sec",
+     2,
+     -10,
+     false,
+     "Ускользнули за палатки, пока все были у огня",
+     "we slipped behind the tents while everyone sat at the fire"
+    ],
+    [
+     "night",
+     "🔥 Уйти вдвоём в палатку у костра",
+     "🔥 Slip into a tent by the fire",
+     "vr_camp",
+     "pas",
+     2,
+     5,
+     true,
+     "Провели ночь в палатке у костра бандиток",
+     "we spent the night in a tent by the bandits' fire"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Дом увит розовым плющом. Как войдём?",
+    "The house is overgrown with pink ivy. How do we go in?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Принять чай из рук Громилы",
+     "💞 Accept tea from Громила's hands",
+     "vr_house",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили чай у Громилы в доме под плющом",
+     "we drank tea with Громила in the ivy-covered house"
+    ],
+    [
+     "moss",
+     "🗡 Осмотреть светящийся мох в подвале",
+     "🗡 Inspect the glowing moss in the cellar",
+     "vr_house",
+     "reb",
+     2,
+     10,
+     false,
+     "Осматривали светящийся мох в подвале дома",
+     "we inspected the glowing moss in the house's cellar"
+    ],
+    [
+     "ivy",
+     "🤫 Войти через окно, увитое плющом",
+     "🤫 Enter through the ivy-covered window",
+     "vr_house",
+     "sec",
+     2,
+     -10,
+     false,
+     "Вошли в дом через окно, увитое плющом",
+     "we entered the house through an ivy-covered window"
+    ],
+    [
+     "candle",
+     "🔥 Задержаться у свечи в дальней комнате",
+     "🔥 Linger by a candle in the back room",
+     "vr_house",
+     "pas",
+     2,
+     5,
+     true,
+     "Задержались у свечи в дальней комнате дома",
+     "we lingered by a candle in the back room of the house"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Док держит пробирку с вакциной. Что берём в новый мир?",
+    "Док holds a vial of vaccine. What do we take into the new world?"
+   ],
+   "opts": [
+    [
+     "home",
+     "💞 Взять вакцину и уйти вдвоём в лес",
+     "💞 Take the vaccine and go to the forest together",
+     "vr_forest",
+     "rom",
+     3,
+     0,
+     false,
+     "Ушли вдвоём в лес с вакциной в рюкзаке",
+     "we left for the forest together with the vaccine in a backpack"
+    ],
+    [
+     "village",
+     "🗡 Объявить деревню своей и позвать всех",
+     "🗡 Claim the village as ours and call everyone",
+     "vr_village",
+     "reb",
+     3,
+     0,
+     false,
+     "Объявили пустую деревню своей и позвали всех",
+     "we claimed the empty village as ours and called everyone"
+    ],
+    [
+     "bar",
+     "🤫 Спрятать вакцину в баре и уйти тихо",
+     "🤫 Hide the vaccine in the bar and leave quietly",
+     "vr_bar",
+     "sec",
+     3,
+     0,
+     false,
+     "Спрятали вакцину в баре и ушли тихо",
+     "we hid the vaccine in the bar and left quietly"
+    ],
+    [
+     "dawn",
+     "🔥 Встретить рассвет вдвоём на базе",
+     "🔥 Meet the dawn together at the base",
+     "vr_base",
+     "pas",
+     3,
+     0,
+     true,
+     "Встретили рассвет вдвоём на базе выживших",
+     "we met the dawn together at the survivors' base"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Тихий рассвет вдвоём",
+   "A quiet dawn for two",
+   "vr_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не жетоны и славу",
+   "Choose tenderness and each other over tokens and glory",
+   "Вакцина в рюкзаке, за спиной — база и гудящий генератор, впереди — лес и рассвет. {her} берёт тебя за руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы сами стали лекарством». Она улыбается, и розовая пыльца кружится в солнечном луче.",
+   "The vaccine is in the backpack, the base and its humming generator behind, the forest and dawn ahead. {her} takes your hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We became the cure ourselves.\" She smiles, and pink pollen swirls in a sunbeam."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Своя деревня, свои правила",
+   "Our own village, our own rules",
+   "vr_end_reb.jpg",
+   "Выбирай смелость и новые правила, а не тихий угол",
+   "Choose boldness and new rules over a quiet corner",
+   "Над пустой деревней поднимается флаг из старой простыни, в колодце снова вода, в погребе — варенье для всех. {her} стоит на крыльце и смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь здесь наши правила». Ты киваешь — и первым делом снимаешь табличку «Осторожно».",
+   "A flag made of an old sheet rises over the empty village, the well runs again, and the cellar holds jam for everyone. {her} stands on the porch and laughs: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now the rules here are ours.\" You nod — and first of all take down the sign that says Caution."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Рассвет на двоих",
+   "A dawn for two",
+   "vr_end_pas.jpg",
+   "Выбирай близость и жар ночи, а не дела и тревоги",
+   "Choose closeness and the heat of the night over chores and worry",
+   "Утро на базе: генератор гудит тише, за окном контейнера — розовая дымка. {her} лежит рядом, накрывшись простынёй, и улыбается: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… С этого и начнём новый мир». Ты целуешь её в плечо, и она смеётся тихо, чтобы не услышал Док.",
+   "Morning at the base: the generator hums lower, pink haze outside the container window. {her} lies beside you under a sheet and smiles: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… That is where we will start the new world.\" You kiss her shoulder, and she laughs softly so Док will not hear."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A secret for two",
+   "vr_end_sec.jpg",
+   "Выбирай скрытность и тайные тропы, а не общий шум",
+   "Choose secrecy and hidden paths over the common noise",
+   "Вакцина спрятана в баре у трассы, о ней знают только двое, и джукбокс играет одну и ту же песню. {her} прижимается к тебе в тёмном углу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть мир ищет нас — мы уже дома». Ты киваешь, и она гасит лампу.",
+   "The vaccine is hidden in the roadside bar, only two people know about it, and the jukebox plays the same song. {her} presses close to you in a dark corner: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the world look for us — we are already home.\" You nod, and she turns off the lamp."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Dawn at the edge of a forest beside a fortified survivor camp of containers and sandbags: a man and a woman seen from behind walk hand in hand into ferns and tall trees, pink spores drifting in golden light, she wears a worn field jacket, cargo trousers and a gas mask pushed up on her head, he carries a backpack, their faces not visible.",
+  "reb": "Golden afternoon in an empty overgrown village: a man and a woman seen from behind stand on the porch of an old wooden house, a sheet flag flying above the roof, a well and garden beds in the yard, she wears a rolled-sleeve shirt, cargo trousers and a scarf on her head, he has a backpack, warm sunlight, their faces not visible.",
+  "pas": "Warm morning light in a converted shipping container at a survivor camp: a man and a woman seen from behind lie close under a rumpled sheet, her bare shoulders and loose hair visible, his arm around her, a window with pink haze and sandbags outside, tasteful and warm, their faces not visible.",
+  "sec": "Dim evening in a roadside bar: a man and a woman seen from behind sit close together in a shadowed booth, a jukebox glowing across the room, one dusty window with pink light outside, she wears a dark jacket and a scarf, he has a worn satchel, warm low light, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как сирена стихла и пыльца осела на волосы",
+   "how the siren faded and the pollen settled on her hair"
+  ],
+  [
+   "как гудел генератор и пахло розовой пыльцой",
+   "how the generator hummed and the air smelled of pink pollen"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться жетоном",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "vr_base": [
+   "Док",
+   "Док",
+   "врач базы выживших",
+   "Док идёт к вам с пробирками и не сводит глаз",
+   "🤫 Скрыться за штабелем контейнеров",
+   "🪙 Сунуть Доку жетон — пусть проверит генератор",
+   "Док заглянул в контейнер. Что делаешь?"
+  ],
+  "vr_lab": [
+   "Датчик",
+   "The lab sensor",
+   "старый датчик движения",
+   "Датчик в коридоре щёлкает и загорается розовым",
+   "🤫 Замереть в тени разбитого резервуара",
+   "🪙 Подсунуть датчику обломок стекла и отвлечь",
+   "Датчик пискнул у входа. Что делаешь?"
+  ],
+  "vr_greenhouse": [
+   "Садовница",
+   "The gardener",
+   "смотрительница оранжереи",
+   "Садовница поливает цветы и поглядывает в вашу сторону",
+   "🤫 Уйти за гигантские листья",
+   "🪙 Дать Садовнице жетон — пусть срежет цветок",
+   "Садовница зашла в оранжерею. Что делаешь?"
+  ],
+  "vr_bar": [
+   "Сэм",
+   "Сэм the bartender",
+   "бармен у трассы",
+   "Сэм протирает стойку и косится прямо на вас",
+   "🤫 Уйти в тёмный угол у джукбокса",
+   "🪙 Поставить Сэму жетон — пусть нальёт себе",
+   "Сэм заглянул в подсобку. Что делаешь?"
+  ],
+  "vr_camp": [
+   "Рыжая Вэл",
+   "Рыжая Вэл",
+   "атаманша лагеря бандиток",
+   "Вэл считает жетоны у костра и смотрит на вас",
+   "🤫 Ускользнуть за палатки",
+   "🪙 Подкинуть Вэл жетон — пусть проверит грузовик",
+   "Вэл идёт к вашей палатке. Что делаешь?"
+  ],
+  "vr_forest": [
+   "Патруль",
+   "The patrol",
+   "дозорные базы",
+   "Патруль идёт по тропе и светит фонарём в папоротники",
+   "🤫 Затаиться в папоротниках",
+   "🪙 Дать патрулю жетон — пусть проверят дальний участок",
+   "Патруль свернул к вам. Что делаешь?"
+  ],
+  "vr_village": [
+   "Старуха",
+   "The old woman",
+   "соседка из пустой деревни",
+   "Старуха выносит банку варенья и смотрит из окна",
+   "🤫 Скрыться в погребе",
+   "🪙 Отдать Старухе банку варенья — пусть закроет ставни",
+   "Старуха стучит в дверь. Что делаешь?"
+  ],
+  "vr_house": [
+   "Громила",
+   "Громила",
+   "хозяин странного дома",
+   "Громила ставит чайник и прислушивается к дальней комнате",
+   "🤫 Уйти через окно, увитое плющом",
+   "🪙 Дать Громиле жетон — пусть заварит чай покрепче",
+   "Громила стучит в дверь комнаты. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Док": "Дока",
+  "Датчик": "датчика",
+  "Садовница": "садовницы",
+  "Сэм": "Сэма",
+  "Рыжая Вэл": "Рыжей Вэл",
+  "Патруль": "патруля",
+  "Старуха": "старухи",
+  "Громила": "Громилы"
+ },
+ "low": {
+  "Док": "Док",
+  "Датчик": "датчик",
+  "Садовница": "садовница",
+  "Сэм": "Сэм",
+  "Рыжая Вэл": "Рыжая Вэл",
+  "Патруль": "патруль",
+  "Старуха": "старуха",
+  "Громила": "Громила"
+ },
+ "sex": {
+  "Док": "m",
+  "Датчик": "m",
+  "Садовница": "f",
+  "Сэм": "m",
+  "Рыжая Вэл": "f",
+  "Патруль": "p",
+  "Старуха": "f",
+  "Громила": "m"
+ },
+ "heat": {
+  "vr_base": 8,
+  "vr_lab": 3,
+  "vr_greenhouse": 5,
+  "vr_bar": 9,
+  "vr_camp": 7,
+  "vr_forest": 4,
+  "vr_village": 2,
+  "vr_house": 1
+ },
+ "npc_where": {
+  "vr_base": "walks toward you with test tubes in his hands",
+  "vr_lab": "clicks and glows pink in the flooded corridor",
+  "vr_greenhouse": "waters the glowing flowers and glances your way",
+  "vr_bar": "wipes the counter and glances straight at you",
+  "vr_camp": "counts tokens by the bonfire and watches you",
+  "vr_forest": "walks the trail and sweeps a flashlight through the ferns",
+  "vr_village": "carries out a jar of jam and watches from the window",
+  "vr_house": "sets the kettle on and listens toward the back room"
+ }
+}

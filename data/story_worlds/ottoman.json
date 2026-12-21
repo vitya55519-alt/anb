@@ -1,0 +1,568 @@
+{
+ "world_id": "ottoman",
+ "name": [
+  "Османская империя",
+  "Ottoman Empire"
+ ],
+ "prefix": "ot",
+ "default_place": "ot_harem",
+ "chapters": [
+  [
+   0,
+   "Первый вечер",
+   "First Evening",
+   "A secret evening in the harem chamber: the first glance, the first promise."
+  ],
+  [
+   15,
+   "Шёпот в хаммаме",
+   "Whisper in the Hammam",
+   "Steam hides them in the marble hammam; a promise of a secret meeting."
+  ],
+  [
+   35,
+   "Терраса над Босфором",
+   "Terrace over the Bosphorus",
+   "At dusk on the terrace they dream of freedom beyond the palace walls."
+  ],
+  [
+   60,
+   "Розы и шпионы",
+   "Roses and Spies",
+   "In the harem garden a jealous rival almost catches them among the roses."
+  ],
+  [
+   90,
+   "Лавка шёлка",
+   "The Silk Shop",
+   "After hours in the Grand Bazaar they choose silk and make a bold plan."
+  ],
+  [
+   125,
+   "Кёшк у моря",
+   "The Kiosk by the Sea",
+   "In the tiled kiosk they decide their fate: the palace or the open sea."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Масляные лампы дрожат. Ты пришёл в её покои — как проведём этот вечер?",
+    "Oil lamps flicker. You have come to her chamber — how shall we spend the evening?"
+   ],
+   "opts": [
+    [
+     "rose",
+     "💞 Подарить ей розу и остаться",
+     "💞 Give her a rose and stay",
+     "ot_harem",
+     "rom",
+     2,
+     0,
+     false,
+     "Подарили ей розу и остались у ламп",
+     "we gave her a rose and stayed by the lamps"
+    ],
+    [
+     "window",
+     "🗡 Уйти через окно в сад",
+     "🗡 Climb out the window to the garden",
+     "ot_garden",
+     "reb",
+     2,
+     10,
+     false,
+     "Ушли через окно в ночной сад",
+     "we climbed out the window into the night garden"
+    ],
+    [
+     "curtain",
+     "🤫 Спрятаться за шёлковым пологом",
+     "🤫 Hide behind the silk curtain",
+     "ot_harem",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за шёлковым пологом от стражи",
+     "we hid behind the silk curtain from the guards"
+    ],
+    [
+     "cushions",
+     "🔥 Утонуть в подушках вдвоём",
+     "🔥 Sink into the cushions together",
+     "ot_harem",
+     "pas",
+     2,
+     5,
+     true,
+     "Утонули в подушках у масляных ламп",
+     "we sank into the cushions by the oil lamps"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "В хаммаме пар и вода. Как устроить свидание, пока никто не видит?",
+    "Steam and water in the hammam. How do we meet while no one is watching?"
+   ],
+   "opts": [
+    [
+     "bowl",
+     "💞 Облить её тёплой водой из чаши",
+     "💞 Pour warm water over her from a bowl",
+     "ot_hammam",
+     "rom",
+     2,
+     0,
+     false,
+     "Облили её тёплой водой из медной чаши",
+     "we poured warm water over her from a copper bowl"
+    ],
+    [
+     "dome",
+     "🗡 Пробраться под купол хаммама",
+     "🗡 Sneak up under the hammam dome",
+     "ot_hammam",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробрались под купол хаммама в пар",
+     "we sneaked up under the hammam dome into the steam"
+    ],
+    [
+     "alcove",
+     "🤫 Спрятаться в нише за паром",
+     "🤫 Hide in the alcove behind the steam",
+     "ot_hammam",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в нише, пока пар скрывал нас",
+     "we hid in the alcove while the steam concealed us"
+    ],
+    [
+     "steam",
+     "🔥 Остаться наедине в пару",
+     "🔥 Stay alone together in the steam",
+     "ot_hammam",
+     "pas",
+     2,
+     5,
+     true,
+     "Остались наедине в горячем пару хаммама",
+     "we stayed alone together in the hot hammam steam"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "На террасе над Босфором темнеет. Куда ведёт этот вечер?",
+    "Dusk falls on the terrace over the Bosphorus. Where does this evening lead?"
+   ],
+   "opts": [
+    [
+     "fountain",
+     "💞 Слушать с ней шёпот фонтана",
+     "💞 Listen with her to the fountain's whisper",
+     "ot_terrace",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали шёпот фонтана над Босфором",
+     "we listened to the fountain's whisper over the Bosphorus"
+    ],
+    [
+     "boat",
+     "🗡 Спуститься к лодке у причала",
+     "🗡 Climb down to a boat at the landing",
+     "ot_terrace",
+     "reb",
+     2,
+     10,
+     false,
+     "Спустились к лодке у причала под террасой",
+     "we climbed down to a boat at the landing below the terrace"
+    ],
+    [
+     "columns",
+     "🤫 Скрыться за мраморной колонной",
+     "🤫 Hide behind a marble column",
+     "ot_terrace",
+     "sec",
+     2,
+     -10,
+     false,
+     "Скрылись за мраморной колонной от стражи",
+     "we hid behind a marble column from the guards"
+    ],
+    [
+     "balustrade",
+     "🔥 Обнять её у балюстрады",
+     "🔥 Embrace her at the balustrade",
+     "ot_terrace",
+     "pas",
+     2,
+     5,
+     true,
+     "Обнимались у балюстрады над Босфором",
+     "we embraced at the balustrade over the Bosphorus"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "В саду гарема пахнет розами. Как пройти мимо любопытных глаз?",
+    "The harem garden smells of roses. How do we slip past curious eyes?"
+   ],
+   "opts": [
+    [
+     "tulip",
+     "💞 Сорвать ей тюльпан у фонтана",
+     "💞 Pick her a tulip by the fountain",
+     "ot_garden",
+     "rom",
+     2,
+     0,
+     false,
+     "Сорвали ей тюльпан у мраморного фонтана",
+     "we picked her a tulip by the marble fountain"
+    ],
+    [
+     "pavilion",
+     "🗡 Ускользнуть в дальний павильон",
+     "🗡 Slip away to the far pavilion",
+     "ot_garden",
+     "reb",
+     2,
+     10,
+     false,
+     "Ускользнули в дальний павильон сада",
+     "we slipped away to the far pavilion in the garden"
+    ],
+    [
+     "hedge",
+     "🤫 Притаиться за живой изгородью",
+     "🤫 Hide behind the hedge",
+     "ot_garden",
+     "sec",
+     2,
+     -10,
+     false,
+     "Притаились за живой изгородью от евнуха",
+     "we hid behind the hedge from the eunuch"
+    ],
+    [
+     "roses",
+     "🔥 Укрыться с ней в розах",
+     "🔥 Hide with her among the roses",
+     "ot_garden",
+     "pas",
+     2,
+     5,
+     true,
+     "Укрылись вдвоём в густых розах сада",
+     "we hid together among the thick garden roses"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Шёлковая лавка закрыта, фонари горят. Что выберешь среди тканей?",
+    "The silk shop is closed, lanterns burn. What do you choose among the silks?"
+   ],
+   "opts": [
+    [
+     "shawl",
+     "💞 Купить ей шаль алого шёлка",
+     "💞 Buy her a shawl of scarlet silk",
+     "ot_bazaar",
+     "rom",
+     2,
+     0,
+     false,
+     "Купили ей шаль алого шёлка в лавке",
+     "we bought her a shawl of scarlet silk in the shop"
+    ],
+    [
+     "key",
+     "🗡 Выпросить у купца ключ от лавки",
+     "🗡 Ask the merchant for the shop key",
+     "ot_bazaar",
+     "reb",
+     2,
+     10,
+     false,
+     "Выпросили у купца ключ от шёлковой лавки",
+     "we asked the merchant for the key to the silk shop"
+    ],
+    [
+     "carpets",
+     "🤫 Спрятаться за стопкой ковров",
+     "🤫 Hide behind a stack of carpets",
+     "ot_bazaar",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за стопкой ковров от сторожа",
+     "we hid behind a stack of carpets from the watchman"
+    ],
+    [
+     "silk",
+     "🔥 Укрыться с ней в шёлках",
+     "🔥 Wrap yourselves in the silks",
+     "ot_bazaar",
+     "pas",
+     2,
+     5,
+     true,
+     "Укрылись вдвоём в мягких шёлках лавки",
+     "we wrapped ourselves together in the soft silks of the shop"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "В кёшке у моря тихо. Какой путь выбрать на рассвете?",
+    "The kiosk by the sea is quiet. Which path do we choose at dawn?"
+   ],
+   "opts": [
+    [
+     "divan",
+     "💞 Остаться с ней на диване",
+     "💞 Stay with her on the divan",
+     "ot_kiosk",
+     "rom",
+     3,
+     0,
+     false,
+     "Остались вдвоём на диване в кёшке",
+     "we stayed together on the divan in the kiosk"
+    ],
+    [
+     "tiles",
+     "🗡 Распахнуть окно к морю",
+     "🗡 Throw open the window to the sea",
+     "ot_kiosk",
+     "reb",
+     3,
+     0,
+     false,
+     "Распахнули окно к морю в кёшке",
+     "we threw open the window to the sea in the kiosk"
+    ],
+    [
+     "lattice",
+     "🤫 Спрятаться за резной решёткой",
+     "🤫 Hide behind the carved lattice",
+     "ot_kiosk",
+     "sec",
+     3,
+     0,
+     false,
+     "Прятались за резной решёткой от стражи",
+     "we hid behind the carved lattice from the guards"
+    ],
+    [
+     "lanterns",
+     "🔥 Погасить лампы и остаться",
+     "🔥 Put out the lamps and stay",
+     "ot_kiosk",
+     "pas",
+     3,
+     0,
+     true,
+     "Погасили лампы и остались вдвоём в кёшке",
+     "we put out the lamps and stayed together in the kiosk"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Роза в её руке",
+   "A Rose in Her Hand",
+   "ot_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не славу и интриги",
+   "Choose tenderness and each other over glory and intrigue",
+   "Ты остаёшься в гареме, и каждый вечер масляные лампы горят для вас двоих. {her} кладёт голову тебе на плечо: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я никуда не хочу отсюда». В её руке всё ещё та роза, и ты знаешь, что этот вечер не последний.",
+   "You stay in the harem, and every evening the oil lamps burn for the two of you. {her} rests her head on your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I don't want to leave this place.\" The rose is still in her hand, and you know this evening is not the last."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Парус над Босфором",
+   "Sail over the Bosphorus",
+   "ot_end_reb.jpg",
+   "Выбирай смелость и дорогу, а не покой и стены",
+   "Choose boldness and the open road over comfort and walls",
+   "Лодка отходит от причала, и дворец остаётся позади, а впереди — Босфор и рассвет. {her} смеётся, придерживая шаль: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы всё-таки вырвались!» Ветер наполняет парус, и ты впервые чувствуешь себя свободным.",
+   "The boat pulls away from the landing, the palace behind, the Bosphorus and dawn ahead. {her} laughs, holding her shawl: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We actually broke free!\" The wind fills the sail, and for the first time you feel free."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Ночь без свидетелей",
+   "A Night Without Witnesses",
+   "ot_end_pas.jpg",
+   "Выбирай близость и тайну, а не шум и чужие глаза",
+   "Choose closeness and secrecy over noise and watching eyes",
+   "Ты гасишь последнюю лампу, и кёшк остаётся только для вас двоих. {her} прижимается к тебе в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть весь дворец спит». За резными окнами плещет море, и никто не потревожит вашу ночь.",
+   "You put out the last lamp, and the kiosk is left for the two of you alone. {her} presses close to you in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the whole palace sleep.\" Beyond the carved windows the sea murmurs, and no one will disturb your night."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна под шёлком",
+   "A Secret Under Silk",
+   "ot_end_sec.jpg",
+   "Выбирай тайну и укрытие, а не шум и открытую дорогу",
+   "Choose secrecy and hiding over noise and the open road",
+   "Вы уходите потайными переходами, и дворец так и не узнает, куда делась его любимая. {her} сжимает твою руку в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь нас не найдут». За стеной стихают шаги, и вы снова одни.",
+   "You leave by secret passages, and the palace never learns where its favourite went. {her} squeezes your hand in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now they won't find us.\" Footsteps fade beyond the wall, and you are alone again."
+  ]
+ },
+ "art_prompts": {
+  "rom": "The harem chamber at night: a man and a woman seen from behind sit close on silk cushions under a carved marble arch, oil lamps casting warm amber light, she wears a flowing rose-pink kaftan with gold embroidery, her dark hair loose, a single red rose in her hand, he in a dark silk robe, their faces not visible, soft candle glow and rich carpets.",
+  "reb": "Dawn over the Bosphorus: a man and a woman seen from behind stand in a small wooden boat leaving the palace shore, she wears a flowing turquoise kaftan and a silk shawl, her hair loose in the wind, he in a dark robe, minarets and cypresses receding behind them, golden sunrise on the water, their faces not visible.",
+  "pas": "The tiled kiosk at night: a man and a woman seen from behind embrace on a low divan, bare shoulders and a silk sheet draped around them, brass lanterns glowing warm, blue Iznik tiles and carved windows with the dark sea beyond, her dark hair loose, soft candlelight, their faces not visible, tasteful and warm.",
+  "sec": "A hidden passage in the palace at night: a man and a woman seen from behind walk hand in hand down a narrow stone corridor, she wears a deep green silk kaftan with a hooded veil slipping back, he in a dark robe, a single oil lamp lighting the arch ahead, shadows and carved stone, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как дрожали масляные лампы в её покоях",
+   "how the oil lamps flickered in her chamber"
+  ],
+  [
+   "как пахло розовой водой и шёлком",
+   "how the air smelled of rose water and silk"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться золотой монетой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "ot_harem": [
+   "Хазинедар",
+   "Hazinedar the steward",
+   "казначей гарема",
+   "Хазинедар пересчитывает шёлковые подушки у входа и косится на вас",
+   "🤫 Ускользнуть за шёлковый полог",
+   "🪙 Дать Хазинедар золотую монету — пусть отвернётся",
+   "Хазинедар заглянула за полог. Что делаешь?"
+  ],
+  "ot_hammam": [
+   "Банщица Лейла",
+   "Leila the bath attendant",
+   "банщица хаммама",
+   "Лейла несёт медные чаши через пар и поглядывает в вашу сторону",
+   "🤫 Спрятаться в нише за паром",
+   "🪙 Дать Лейле монету за лишний кувшин воды",
+   "Лейла шагнула в пар. Что делаешь?"
+  ],
+  "ot_terrace": [
+   "Стражник Кемаль",
+   "Kemal the guard",
+   "стражник террасы",
+   "Кемаль обходит колонны террасы с фонарём и всматривается в темноту",
+   "🤫 Скрыться за мраморной колонной",
+   "🪙 Дать Кемалю монету за факел",
+   "Кемаль поднял фонарь. Что делаешь?"
+  ],
+  "ot_garden": [
+   "Евнух Ахмед",
+   "Ahmed the eunuch",
+   "страж сада гарема",
+   "Ахмед медленно идёт по дорожке между розами, вглядываясь в тень",
+   "🤫 Притаиться за живой изгородью",
+   "🪙 Дать Ахмеду монету за сладости",
+   "Ахмед свернул к фонтану. Что делаешь?"
+  ],
+  "ot_kiosk": [
+   "Служанка Нур",
+   "Nur the maid",
+   "служанка кёшка",
+   "Нур зажигает лампы в кёшке и прислушивается к тишине",
+   "🤫 Спрятаться за резной решёткой",
+   "🪙 Дать Нур монету за новый фитиль",
+   "Нур вошла в кёшк. Что делаешь?"
+  ],
+  "ot_bazaar": [
+   "Купец Хасан",
+   "Hasan the merchant",
+   "хозяин шёлковой лавки",
+   "Хасан сворачивает шёлк за прилавком и поглядывает на дверь",
+   "🤫 Спрятаться за стопкой ковров",
+   "🪙 Дать Хасану монету за отрез шёлка",
+   "Хасан поднял фонарь. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Хазинедар": "хазинедар",
+  "Банщица Лейла": "банщицы Лейлы",
+  "Стражник Кемаль": "стражника Кемаля",
+  "Евнух Ахмед": "евнуха Ахмеда",
+  "Служанка Нур": "служанки Нур",
+  "Купец Хасан": "купца Хасана"
+ },
+ "low": {
+  "Хазинедар": "хазинедар",
+  "Банщица Лейла": "банщица Лейла",
+  "Стражник Кемаль": "стражник Кемаль",
+  "Евнух Ахмед": "евнух Ахмед",
+  "Служанка Нур": "служанка Нур",
+  "Купец Хасан": "купец Хасан"
+ },
+ "sex": {
+  "Хазинедар": "f",
+  "Банщица Лейла": "f",
+  "Стражник Кемаль": "m",
+  "Евнух Ахмед": "m",
+  "Служанка Нур": "f",
+  "Купец Хасан": "m"
+ },
+ "heat": {
+  "ot_harem": 7,
+  "ot_hammam": 6,
+  "ot_terrace": 5,
+  "ot_garden": 4,
+  "ot_kiosk": 3,
+  "ot_bazaar": 8
+ },
+ "npc_where": {
+  "ot_harem": "counts silk cushions across the room and glances at you",
+  "ot_hammam": "carries copper bowls through the steam and glances your way",
+  "ot_terrace": "walks the terrace columns with a lantern, peering into the dark",
+  "ot_garden": "strolls the rose path, peering into the shadows",
+  "ot_kiosk": "lights the lanterns in the kiosk and listens to the silence",
+  "ot_bazaar": "folds silk behind the counter and glances at the door"
+ }
+}

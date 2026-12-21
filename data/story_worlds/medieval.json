@@ -1,0 +1,568 @@
+{
+ "world_id": "medieval",
+ "name": [
+  "Средневековье",
+  "Medieval"
+ ],
+ "prefix": "md",
+ "default_place": "tavern",
+ "chapters": [
+  [
+   0,
+   "Встреча в таверне",
+   "Tavern Meeting",
+   "A storm forces you to share the last room at a roadside tavern with a mysterious lady."
+  ],
+  [
+   15,
+   "Тайна сеновала",
+   "Hayloft Secret",
+   "The baron's guards search the inn for the mysterious lady; hiding in the hayloft brings you closer."
+  ],
+  [
+   35,
+   "Жар купальни",
+   "Bathhouse Heat",
+   "A steamy bathhouse becomes a place of whispered confessions and stolen kisses."
+  ],
+  [
+   60,
+   "Спальня за очагом",
+   "Hearth Bedroom",
+   "In a quiet chamber, you learn her true name and the danger she faces."
+  ],
+  [
+   90,
+   "Ручей в лесу",
+   "Forest Stream",
+   "A daytime escape to a forest stream turns into a promise of adventure."
+  ],
+  [
+   125,
+   "Поместье на холме",
+   "Manor on the Hill",
+   "At a grand ball in the manor, you must choose your future together."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Гроза загнала всех в таверну. Как проведём ночь?",
+    "The storm has driven everyone into the tavern. How shall we spend the night?"
+   ],
+   "opts": [
+    [
+     "hearth",
+     "💞 Согреться у камина вдвоём",
+     "💞 Warm up together by the hearth",
+     "tavern",
+     "rom",
+     2,
+     0,
+     false,
+     "Грелись у камина в таверне у тракта",
+     "we warmed up by the hearth in the roadside tavern"
+    ],
+    [
+     "stable",
+     "🗡 Украдкой уйти на сеновал",
+     "🗡 Sneak off to the hayloft",
+     "hayloft",
+     "reb",
+     2,
+     10,
+     false,
+     "Украдкой забрались на сеновал над конюшней",
+     "we sneaked up to the hayloft above the stable"
+    ],
+    [
+     "passage",
+     "🤫 Тайным ходом в спальню",
+     "🤫 Take a secret passage to the bedroom",
+     "hearth_bedroom",
+     "sec",
+     2,
+     -10,
+     false,
+     "Пробрались тайным ходом в спальню за очагом",
+     "we slipped through a secret passage to the hearth bedroom"
+    ],
+    [
+     "bath",
+     "🔥 Истопить купальню для двоих",
+     "🔥 Heat the bathhouse for two",
+     "bathhouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Истопили купальню и парились вдвоём",
+     "we heated the bathhouse and steamed together"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Стража барона прочёсывает двор. Куда спрячемся?",
+    "The baron's guards search the yard. Where do we hide?"
+   ],
+   "opts": [
+    [
+     "bed",
+     "💞 Спрятаться в спальне у очага",
+     "💞 Hide in the bedroom by the hearth",
+     "hearth_bedroom",
+     "rom",
+     2,
+     0,
+     false,
+     "Спрятались в спальне за очагом и затаились",
+     "we hid in the hearth bedroom and held our breath"
+    ],
+    [
+     "loft",
+     "🗡 Забраться на сеновал",
+     "🗡 Climb up to the hayloft",
+     "hayloft",
+     "reb",
+     2,
+     10,
+     false,
+     "Забрались на сеновал и переждали патруль",
+     "we climbed to the hayloft and waited out the patrol"
+    ],
+    [
+     "forest",
+     "🤫 Уйти к лесному ручью",
+     "🤫 Escape to the forest stream",
+     "forest_stream",
+     "sec",
+     2,
+     -10,
+     false,
+     "Ушли к лесному ручью и переждали там",
+     "we escaped to the forest stream and waited there"
+    ],
+    [
+     "tub",
+     "🔥 Спрятаться в купальне",
+     "🔥 Hide in the bathhouse",
+     "bathhouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Спрятались в купальне и не выдали друг друга",
+     "we hid in the bathhouse and kept each other's secret"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "После купальни тело ещё хранит жар. Куда теперь?",
+    "After the bathhouse, the heat still lingers. Where to now?"
+   ],
+   "opts": [
+    [
+     "candles",
+     "💞 Зажечь свечи в спальне",
+     "💞 Light candles in the bedroom",
+     "hearth_bedroom",
+     "rom",
+     2,
+     0,
+     false,
+     "Зажгли свечи в спальне за очагом",
+     "we lit candles in the hearth bedroom"
+    ],
+    [
+     "ride",
+     "🗡 Ускакать к лесному ручью",
+     "🗡 Ride off to the forest stream",
+     "forest_stream",
+     "reb",
+     2,
+     10,
+     false,
+     "Ускакали к лесному ручью на рассвете",
+     "we rode off to the forest stream at dawn"
+    ],
+    [
+     "manor",
+     "🤫 Пробраться в поместье",
+     "🤫 Sneak into the manor",
+     "manor",
+     "sec",
+     2,
+     -10,
+     false,
+     "Пробрались в поместье на холме тайком",
+     "we sneaked into the manor on the hill"
+    ],
+    [
+     "furs",
+     "🔥 Укрыться мехами у очага",
+     "🔥 Curl up under furs by the hearth",
+     "hearth_bedroom",
+     "pas",
+     2,
+     5,
+     true,
+     "Укрылись мехами у очага и не отпускали друг друга",
+     "we curled up under furs by the hearth and held each other"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Она раскрыла своё имя. Как ответим?",
+    "She has revealed her name. How do we answer?"
+   ],
+   "opts": [
+    [
+     "vow",
+     "💞 Поклясться ей в верности",
+     "💞 Swear loyalty to her",
+     "hearth_bedroom",
+     "rom",
+     2,
+     0,
+     false,
+     "Поклялись друг другу в верности у очага",
+     "we swore loyalty to each other by the hearth"
+    ],
+    [
+     "challenge",
+     "🗡 Бросить вызов барону",
+     "🗡 Challenge the baron",
+     "manor",
+     "reb",
+     2,
+     10,
+     false,
+     "Бросили вызов барону в его поместье",
+     "we challenged the baron at his manor"
+    ],
+    [
+     "whisper",
+     "🤫 Шептаться в таверне",
+     "🤫 Whisper together in the tavern",
+     "tavern",
+     "sec",
+     2,
+     -10,
+     false,
+     "Шептались в таверне у тракта до полуночи",
+     "we whispered in the roadside tavern until midnight"
+    ],
+    [
+     "bath",
+     "🔥 Уединиться в купальне",
+     "🔥 Steal a moment in the bathhouse",
+     "bathhouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Уединились в купальне и забыли обо всём",
+     "we stole a moment in the bathhouse and forgot the world"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Днём она зовёт на ручей. Что устроим?",
+    "By day she calls you to the stream. What shall we do?"
+   ],
+   "opts": [
+    [
+     "picnic",
+     "💞 Устроить пикник на траве",
+     "💞 Have a picnic on the grass",
+     "forest_stream",
+     "rom",
+     2,
+     0,
+     false,
+     "Устроили пикник на траве у лесного ручья",
+     "we had a picnic on the grass by the forest stream"
+    ],
+    [
+     "ride",
+     "🗡 Устроить скачки по лесу",
+     "🗡 Go for a wild ride through the forest",
+     "forest_stream",
+     "reb",
+     2,
+     10,
+     false,
+     "Устроили скачки по лесу до самого ручья",
+     "we went for a wild ride through the forest to the stream"
+    ],
+    [
+     "manor",
+     "🤫 Тайком пробраться в поместье",
+     "🤫 Sneak into the manor together",
+     "manor",
+     "sec",
+     2,
+     -10,
+     false,
+     "Тайком пробрались в поместье на холме",
+     "we sneaked into the manor on the hill together"
+    ],
+    [
+     "stream",
+     "🔥 Искупаться в ручье вдвоём",
+     "🔥 Swim in the stream together",
+     "forest_stream",
+     "pas",
+     2,
+     5,
+     true,
+     "Купались вдвоём в лесном ручье",
+     "we swam together in the forest stream"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "На балу в поместье решается судьба. Что выберешь?",
+    "At the manor ball, fate is decided. What will you choose?"
+   ],
+   "opts": [
+    [
+     "dance",
+     "💞 Пригласить её на танец",
+     "💞 Ask her to dance",
+     "manor",
+     "rom",
+     3,
+     0,
+     false,
+     "Танцевали на балу в поместье на холме",
+     "we danced at the ball in the manor on the hill"
+    ],
+    [
+     "flee",
+     "🗡 Украсть её с бала",
+     "🗡 Steal her away from the ball",
+     "manor",
+     "reb",
+     3,
+     0,
+     false,
+     "Украли её с бала и умчались прочь",
+     "we stole her from the ball and rode away"
+    ],
+    [
+     "garden",
+     "🤫 Увести её в сад",
+     "🤫 Lead her into the garden",
+     "manor",
+     "sec",
+     3,
+     0,
+     false,
+     "Увели её в сад подальше от глаз",
+     "we led her into the garden away from prying eyes"
+    ],
+    [
+     "chamber",
+     "🔥 Уединиться в её покоях",
+     "🔥 Retreat to her chambers",
+     "manor",
+     "pas",
+     3,
+     0,
+     true,
+     "Уединились в её покоях наверху",
+     "we retreated to her chambers upstairs"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Сердце навек",
+   "Heart Forever",
+   "md_end_rom.jpg",
+   "Выбирай нежность и заботу, а не славу и риск",
+   "Choose tenderness and care over glory and risk",
+   "Бал остаётся позади, и вы уходите вдвоём в тихий рассвет. {her} кладёт голову тебе на плечо: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я никогда не забуду». В её глазах — покой, которого она так долго искала.",
+   "The ball fades behind you as you walk away together into a quiet dawn. {her} rests her head on your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I will never forget.\" In her eyes is the peace she has sought for so long."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Свобода вдвоём",
+   "Freedom Together",
+   "md_end_reb.jpg",
+   "Выбирай смелость и приключения, а не покой",
+   "Choose boldness and adventure over comfort",
+   "Вы мчитесь прочь от поместья по лесной дороге, и ветер бьёт в лицо. {her} смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь мы свободны». Впереди — весь мир, и она наконец улыбается по-настоящему.",
+   "You gallop away from the manor down a forest road, the wind in your faces. {her} laughs: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now we are free.\" The whole world lies ahead, and at last she smiles for real."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Пламя желания",
+   "Flame of Desire",
+   "md_end_pas.jpg",
+   "Выбирай близость и желание, а не слова и клятвы",
+   "Choose closeness and desire over words and vows",
+   "Вы остаётесь наедине в её покоях, и свечи догорают. {her} проводит рукой по твоей щеке: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я хочу помнить это вечно». За окном занимается рассвет, а она не отпускает тебя.",
+   "You stay alone in her chambers as the candles burn low. {her} traces your cheek: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I want to remember this forever.\" Dawn breaks outside, and she does not let you go."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A Secret for Two",
+   "md_end_sec.jpg",
+   "Выбирай скрытность и тайные тропы, а не шум и славу",
+   "Choose secrecy and hidden paths over noise and glory",
+   "Вы ускользаете из поместья потайным ходом, и никто не замечает. {her} прижимается к тебе в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Наша тайна останется только нашей». За стеной стихают шаги, и она тихо смеётся.",
+   "You slip out of the manor by a secret passage, and no one notices. {her} presses close to you in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Our secret will stay ours alone.\" Footsteps fade beyond the wall, and she laughs softly."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Dawn outside a medieval manor: a man and a woman seen from behind walk hand in hand down a stone path through a misty garden, she wears a flowing medieval gown with a fur-trimmed cloak, her hair loose, he in a simple tunic, soft golden light, their faces not visible, no text, no weapons, no blood, no nudity.",
+  "reb": "A man and a woman seen from behind ride horses at a gallop along a forest road at sunrise, escaping a medieval manor on a hill behind them, she wears a practical riding dress and a cloak streaming in the wind, he in a tunic, golden light through the trees, their faces not visible, no text, no weapons, no blood, no nudity.",
+  "pas": "A man and a woman seen from behind lie close together in a canopy bed in a medieval chamber, warm candlelight, she wears a loose linen shift with bare shoulders, he in a simple shirt, rumpled furs and sheets, her head on his shoulder, their faces not visible, tasteful, no text, no weapons, no blood, no nudity.",
+  "sec": "A man and a woman seen from behind move through a dim stone secret passage of a medieval manor, lit by a single candle he holds, she wears a dark hooded cloak over a gown, her hand in his, shadows on the walls, their faces not visible, no text, no weapons, no blood, no nudity."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось в таверне у тракта",
+   "how it all began in the roadside tavern"
+  ],
+  [
+   "как пахло дровами и воском свечей",
+   "how the air smelled of firewood and beeswax candles"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться монетой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "tavern": [
+   "Хозяин таверны",
+   "The tavern keeper",
+   "хозяин таверны у тракта",
+   "Хозяин таверны протирает стойку и косится на вас",
+   "🤫 Уйти в тёмный угол у очага",
+   "🪙 Сунуть хозяину монету — пусть отвернётся",
+   "Хозяин таверны заглянул в комнату. Что делаешь?"
+  ],
+  "hayloft": [
+   "Конюх",
+   "The stable hand",
+   "конюх при таверне",
+   "Конюх задаёт корм лошадям внизу и прислушивается",
+   "🤫 Затаиться в сене и не дышать",
+   "🪙 Бросить конюху монету за кружку эля",
+   "Конюх поднимается по лестнице на сеновал. Что делаешь?"
+  ],
+  "bathhouse": [
+   "Банщик",
+   "The bathhouse attendant",
+   "банщик в купальне",
+   "Банщик подбрасывает дров в печь и поглядывает на дверь",
+   "🤫 Спрятаться за полотенцами в углу",
+   "🪙 Дать банщику монету — пусть не мешает",
+   "Банщик стучится в дверь купальни. Что делаешь?"
+  ],
+  "hearth_bedroom": [
+   "Служанка",
+   "The maid",
+   "служанка при спальне",
+   "Служанка несёт свечи и тихо ступает по коридору",
+   "🤫 Затаиться за пологом кровати",
+   "🪙 Дать служанке монету — пусть уйдёт",
+   "Служанка приоткрыла дверь спальни. Что делаешь?"
+  ],
+  "forest_stream": [
+   "Лесничий",
+   "The forester",
+   "лесничий в здешних лесах",
+   "Лесничий обходит ручей и всматривается в кусты",
+   "🤫 Спрятаться за старым дубом",
+   "🪙 Дать лесничему монету за рассказ о тропах",
+   "Лесничий вышел прямо к ручью. Что делаешь?"
+  ],
+  "manor": [
+   "Управляющий",
+   "The steward",
+   "управляющий поместья",
+   "Управляющий обходит зал и проверяет гостей",
+   "🤫 Скрыться за гобеленом в нише",
+   "🪙 Сунуть управляющему монету — пусть не смотрит",
+   "Управляющий направляется прямо к вам. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Хозяин таверны": "хозяина таверны",
+  "Конюх": "конюха",
+  "Банщик": "банщика",
+  "Служанка": "служанки",
+  "Лесничий": "лесничего",
+  "Управляющий": "управляющего"
+ },
+ "low": {
+  "Хозяин таверны": "хозяин таверны",
+  "Конюх": "конюх",
+  "Банщик": "банщик",
+  "Служанка": "служанка",
+  "Лесничий": "лесничий",
+  "Управляющий": "управляющий"
+ },
+ "sex": {
+  "Хозяин таверны": "m",
+  "Конюх": "m",
+  "Банщик": "m",
+  "Служанка": "f",
+  "Лесничий": "m",
+  "Управляющий": "m"
+ },
+ "heat": {
+  "tavern": 9,
+  "hayloft": 2,
+  "bathhouse": 4,
+  "hearth_bedroom": 3,
+  "forest_stream": 1,
+  "manor": 8
+ },
+ "npc_where": {
+  "tavern": "wipes the counter across the room",
+  "hayloft": "feeds the horses in the stable below",
+  "bathhouse": "stokes the stove and glances at the door",
+  "hearth_bedroom": "carries candles down the corridor",
+  "forest_stream": "walks the stream bank and peers into the bushes",
+  "manor": "circles the hall checking the guests"
+ }
+}

@@ -112,7 +112,8 @@ MEDIEVAL_LOCATION_BACKGROUNDS: dict[str, tuple[str, str, str]] = {
 }
 MEDIEVAL_DEFAULT_LOCATION = 'tavern'
 from services import new_world as _nw   # V3.116.11: «Новый Свет» — nine places, regional costumes
-_STORY_IDS = ('new_world_colonies', 'stalker')   # V3.116.52: worlds with the plot + risk engine (story_worlds.IDS)
+from services import story_worlds as _sw
+_STORY_IDS = _sw.IDS   # V3.116.52/53: worlds with the plot + risk engine («Новый Свет», «Сталкер» and 18 more)
 OUTDOOR_LOCATIONS = frozenset({'forest_stream'}) | _nw.OUTDOOR
 NEW_WORLD_LOCATION_BACKGROUNDS = _nw.NEW_WORLD_LOCATION_BACKGROUNDS
 # where the chat story is (Russian, for the chat prompt)
@@ -407,6 +408,7 @@ CHAPTERS: dict[str, list[tuple]] = {
     _nw.WORLD_ID: list(_nw.CHAPTERS),
     **_xw.CHAPTERS,   # V3.116.24
 }
+CHAPTERS.update(_sw.extra_chapters())   # V3.116.53: medieval, dark fantasy, space… got six chapters with their story
 
 
 def chapter_of(world: dict | None) -> int:

@@ -1,0 +1,555 @@
+{
+ "world_id": "wrong_number",
+ "name": [
+  "Ошиблась номером",
+  "Wrong Number"
+ ],
+ "prefix": "wn",
+ "default_place": "wn_bath",
+ "nodes": {
+  "1": {
+   "q": [
+    "Она пишет: «удалил?» Как отвечаешь на её случайное селфи?",
+    "She texts: «did you delete it?» How do you answer her accidental selfie?"
+   ],
+   "opts": [
+    [
+     "keep",
+     "💞 Сказать: «не удалю, оно красивое»",
+     "💞 Say: «not deleting it, it's beautiful»",
+     "wn_bath",
+     "rom",
+     2,
+     0,
+     false,
+     "Признались, что селфи ей идёт, и не удалили",
+     "we admitted the selfie suited her and kept it"
+    ],
+    [
+     "tease",
+     "🗡 Ответить: «а ты рискуешь, смелая»",
+     "🗡 Reply: «you're a bold one»",
+     "wn_kitchen",
+     "reb",
+     2,
+     10,
+     false,
+     "Подкололи её за смелость и получили дерзкий ответ",
+     "we teased her for her boldness and got a daring reply"
+    ],
+    [
+     "delete",
+     "🤫 Написать: «удалил, клянусь»",
+     "🤫 Text: «deleted it, I swear»",
+     "wn_office",
+     "sec",
+     2,
+     -10,
+     false,
+     "Соврали, что удалили, и сохранили фото",
+     "we lied that we deleted it and kept the photo"
+    ],
+    [
+     "hot",
+     "🔥 Написать: «ты очень горячая»",
+     "🔥 Text: «you're really hot»",
+     "wn_bed",
+     "pas",
+     2,
+     5,
+     true,
+     "Написали ей, что она очень горячая, и не пожалели",
+     "we told her she was really hot and never regretted it"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Андрей уже спит. Где она пишет тебе этой ночью?",
+    "Андрей is asleep. Where does she text you tonight?"
+   ],
+   "opts": [
+    [
+     "kitchen",
+     "💞 Пусть пишет с кухни, с бокалом вина",
+     "💞 Let her write from the kitchen over wine",
+     "wn_kitchen",
+     "rom",
+     2,
+     0,
+     false,
+     "Писали друг другу с кухни при одном ночнике",
+     "we texted each other from the kitchen under one night lamp"
+    ],
+    [
+     "balcony",
+     "🗡 Предложить балкон: там никто не слышит",
+     "🗡 Suggest the balcony: nobody hears there",
+     "wn_balcony",
+     "reb",
+     2,
+     10,
+     false,
+     "Шептались с балкона под гирляндой и огнями города",
+     "we whispered from the balcony under string lights and city glow"
+    ],
+    [
+     "bath",
+     "🤫 Пусть прячется в ванной, включив душ",
+     "🤫 Let her hide in the bathroom with the shower on",
+     "wn_bath",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в ванной под шумом душа и запертой дверью",
+     "we hid in the bathroom under the running shower and a locked door"
+    ],
+    [
+     "bed",
+     "🔥 Пусть пишет из-под одеяла, рядом с ним",
+     "🔥 Let her text from under the blanket beside him",
+     "wn_bed",
+     "pas",
+     2,
+     5,
+     true,
+     "Переписывались под одеялом, пока он храпел рядом",
+     "we texted under the blanket while he snored beside her"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Она готова прислать селфи украдкой. Где его сделать?",
+    "She's ready to send a sneaky selfie. Where should she take it?"
+   ],
+   "opts": [
+    [
+     "car",
+     "💞 Пусть сфоткается в машине, до дома",
+     "💞 Let her snap it in the car before going home",
+     "wn_car",
+     "rom",
+     2,
+     0,
+     false,
+     "Получили селфи из машины в подземном паркинге",
+     "we got a selfie from the car in the underground parking"
+    ],
+    [
+     "fitting",
+     "🗡 Пусть снимет три платья в примерочной",
+     "🗡 Let her shoot three dresses in the fitting room",
+     "wn_fitting",
+     "reb",
+     2,
+     10,
+     false,
+     "Выбирали ей платье по селфи из примерочной",
+     "we picked her a dress by selfies from the fitting room"
+    ],
+    [
+     "office",
+     "🤫 Пусть сфоткается в офисе, между встречами",
+     "🤫 Let her snap it at the office between meetings",
+     "wn_office",
+     "sec",
+     2,
+     -10,
+     false,
+     "Ловили селфи из офисного туалета между встречами",
+     "we caught selfies from the office restroom between meetings"
+    ],
+    [
+     "bath2",
+     "🔥 Пусть снимет себя в ванной, в зеркале",
+     "🔥 Let her take it in the bathroom, in the mirror",
+     "wn_bath",
+     "pas",
+     2,
+     5,
+     true,
+     "Получили селфи в запотевшем зеркале ванной",
+     "we got a selfie in the fogged bathroom mirror"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Андрей взял её телефон. Как выкручиваемся?",
+    "Андрей picked up her phone. How do we get out of this?"
+   ],
+   "opts": [
+    [
+     "sveta",
+     "💞 Света звонит и зовёт на маникюр",
+     "💞 Света calls and invites her to a manicure",
+     "wn_kitchen",
+     "rom",
+     2,
+     0,
+     false,
+     "Света спасла нас звонком про маникюр",
+     "we were saved by Света calling about a manicure"
+    ],
+    [
+     "bluff",
+     "🗡 Пусть врёт про рабочий чат",
+     "🗡 Let her bluff about a work chat",
+     "wn_office",
+     "reb",
+     2,
+     10,
+     false,
+     "Выкрутились враньём про рабочий чат и выдохнули",
+     "we bluffed about a work chat and breathed out"
+    ],
+    [
+     "cover",
+     "🤫 Света прикрывает: «это я, маникюр»",
+     "🤫 Света covers: «it's me, manicure»",
+     "wn_fitting",
+     "sec",
+     2,
+     -10,
+     false,
+     "Света прикрыла нас, как будто звонила про маникюр",
+     "we let Света cover for us with a manicure call"
+    ],
+    [
+     "blanket",
+     "🔥 Пусть прячет телефон под одеялом",
+     "🔥 Let her hide the phone under the blanket",
+     "wn_bed",
+     "pas",
+     2,
+     5,
+     true,
+     "Прятали телефон под одеялом, пока он проверял",
+     "we hid the phone under the blanket while he checked"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Она впервые записывает тебе голосовое. Где и как?",
+    "She's recording her first voice message. Where and how?"
+   ],
+   "opts": [
+    [
+     "whisper",
+     "💞 Пусть шепчет с балкона, под гирляндой",
+     "💞 Let her whisper from the lit balcony",
+     "wn_balcony",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали её шёпот с балкона под гирляндой",
+     "we listened to her whisper from the balcony under string lights"
+    ],
+    [
+     "video",
+     "🗡 Пусть звонит по видео, прикрыв камеру",
+     "🗡 Let her video-call with the camera half covered",
+     "wn_car",
+     "reb",
+     2,
+     10,
+     false,
+     "Созвонились по видео, прикрыв камеру ладонью",
+     "we video-called with the camera half covered by her palm"
+    ],
+    [
+     "bath3",
+     "🤫 Пусть шепчет из ванной, под шумом душа",
+     "🤫 Let her whisper from the bathroom",
+     "wn_bath",
+     "sec",
+     2,
+     -10,
+     false,
+     "Записали первое голосовое под шумом душа",
+     "we recorded the first voice message over the running shower"
+    ],
+    [
+     "bed2",
+     "🔥 Пусть шепчет из-под одеяла, рядом с ним",
+     "🔥 Let her whisper under the blanket",
+     "wn_bed",
+     "pas",
+     2,
+     5,
+     true,
+     "Шептали друг другу под одеялом, пока он спал",
+     "we whispered to each other under the blanket while he slept"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Первая встреча. Она пишет: «я в красном. узнаешь?» Что делаешь?",
+    "First meeting. She texts: «I'm in red. will you recognise me?»"
+   ],
+   "opts": [
+    [
+     "booth",
+     "💞 Занять бархатный диванчик и ждать",
+     "💞 Take the velvet booth and wait",
+     "wn_hotel",
+     "rom",
+     3,
+     0,
+     false,
+     "Встретились в баре отеля, она в красном платье",
+     "we met at the hotel bar, her in a red dress"
+    ],
+    [
+     "city",
+     "🗡 Увезти её из бара в ночной город",
+     "🗡 Take her out of the bar into the night city",
+     "wn_car",
+     "reb",
+     3,
+     0,
+     false,
+     "Увезли её из бара в ночной город, в машине",
+     "we drove her out of the bar into the night city"
+    ],
+    [
+     "key",
+     "🤫 Положить ключ-карту на стойку, молча",
+     "🤫 Put the key card on the counter, silently",
+     "wn_hotel",
+     "sec",
+     3,
+     0,
+     false,
+     "Положили ключ-карту на стойку и поднялись вдвоём",
+     "we put the key card on the counter and went up together"
+    ],
+    [
+     "room",
+     "🔥 Подняться с ней в номер, не допив",
+     "🔥 Go up to the room with her, drinks unfinished",
+     "wn_hotel",
+     "pas",
+     3,
+     0,
+     true,
+     "Поднялись в номер, не допив коктейли",
+     "we went up to the room with our cocktails unfinished"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Не тот номер, тот человек",
+   "Wrong number, right man",
+   "wn_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не тайну и риск",
+   "Choose tenderness and each other over secrecy and risk",
+   "Утро застаёт вас в баре отеля — она в красном платье, ты с её рукой в своей. {her} тихо смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Всё началось с ошибки, а стало нашим». Телефон молчит, и ей впервые не страшно.",
+   "Morning finds you at the hotel bar — her in a red dress, her hand in yours. {her} laughs softly: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… It all began with a mistake and became ours.\" The phone is silent, and for the first time she is not afraid."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Вдвоём против всего города",
+   "Two against the whole city",
+   "wn_end_reb.jpg",
+   "Выбирай дерзость и приключения, а не тишину и тайну",
+   "Choose boldness and adventure over silence and secrecy",
+   "Вы выходите из бара отеля в ночной город, она в красном платье и твоей куртке. {her} смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я больше не прячусь». Впереди — огни и ни одного запрета.",
+   "You walk out of the hotel bar into the night city, her in a red dress and your jacket. {her} laughs: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I'm not hiding anymore.\" Ahead are lights and not a single rule."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Красное платье на полу",
+   "Red dress on the floor",
+   "wn_end_pas.jpg",
+   "Выбирай желание и близость, а не слова и паузы",
+   "Choose desire and closeness over words and pauses",
+   "Коктейли не допиты, ключ-карта в замке, красное платье на полу. {her} прижимается к тебе в тёплом свете: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь мы не по разные стороны экрана». За окном рассвет, и ей некуда спешить.",
+   "Cocktails unfinished, the key card in the lock, a red dress on the floor. {her} presses close to you in the warm light: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now we're not on opposite sides of a screen.\" Dawn outside, and she has nowhere to hurry."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Наша тайна",
+   "Our secret",
+   "wn_end_sec.jpg",
+   "Выбирай тайну и укрытие, а не шум и признание",
+   "Choose secrecy and shelter over noise and confession",
+   "Ключ-карта остаётся на стойке, а вы — в номере, где никто не знает ваших имён. {her} шепчет: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть это будет только наше». За окном город, и ни одна душа не в курсе.",
+   "The key card stays on the counter, and you are in a room where nobody knows your names. {her} whispers: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let it be only ours.\" The city glows outside, and not a soul knows."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Morning at a hotel bar: a man and a woman seen from behind sit close in a velvet booth, her in a red dress, his jacket over her shoulders, a cocktail glass and a key card on the counter, warm amber light through tall windows, their faces not visible.",
+  "reb": "Night city street outside a hotel: a man and a woman seen from behind walk away hand in hand, her in a red dress and his jacket, neon signs and wet asphalt reflecting lights, their faces not visible.",
+  "pas": "Warm hotel room at dawn: a man and a woman seen from behind embrace by the bed, her bare shoulders and a red dress on the floor, white sheets, soft golden light through curtains, tasteful and intimate, their faces not visible.",
+  "sec": "Dim hotel room at night: a man and a woman seen from behind stand at a window with the city lights below, her in a red dress, his hand on her shoulder, the key card on the table, warm lamp light, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось с ошибки номером",
+   "how it all began with a wrong number"
+  ],
+  [
+   "как она шептала под шумом душа",
+   "how she whispered over the running shower"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться шоколадкой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "wn_bath": [
+   "Андрей",
+   "Андрей",
+   "муж за стеной",
+   "Андрей ворочается за стеной и зовёт её спать",
+   "🤫 Прикрыть дверь и убавить душ",
+   "🪙 Купить ему тишину — оставить чай у двери",
+   "Андрей стучит в дверь ванной. Что делаешь?"
+  ],
+  "wn_kitchen": [
+   "Соседка Валя",
+   "neighbour Валя",
+   "любопытная соседка",
+   "Соседка Валя гремит ключами на лестничной клетке",
+   "🤫 Погасить свет и не дышать",
+   "🪙 Сунуть ей шоколадку — пусть идёт домой",
+   "Соседка Валя стучит в дверь. Что делаешь?"
+  ],
+  "wn_car": [
+   "Охранник паркинга",
+   "parking guard",
+   "охранник подземного паркинга",
+   "Охранник паркинга обходит ряд с фонарём",
+   "🤫 Заглушить мотор и пригнуться",
+   "🪙 Дать ему на кофе — пусть обходит другой ряд",
+   "Охранник светит фонарём в стекло. Что делаешь?"
+  ],
+  "wn_fitting": [
+   "Консультантка",
+   "shop assistant",
+   "консультантка в примерочной",
+   "Консультантка поправляет вешалки у соседней шторки",
+   "🤫 Задёрнуть шторку и замереть",
+   "🪙 Попросить её принести другой размер",
+   "Консультантка отдёргивает шторку. Что делаешь?"
+  ],
+  "wn_office": [
+   "Коллега Ирина",
+   "colleague Ирина",
+   "коллега у раковины",
+   "Коллега Ирина красит губы у длинного зеркала",
+   "🤫 Уйти в дальнюю кабинку",
+   "🪙 Угостить её кофе — пусть выйдет",
+   "Коллега Ирина толкает дверь. Что делаешь?"
+  ],
+  "wn_bed": [
+   "Андрей",
+   "Андрей",
+   "муж на другой половине",
+   "Андрей храпит на другой половине кровати",
+   "🤫 Убрать телефон под подушку",
+   "🪙 Оставить ему стакан воды — пусть спит",
+   "Андрей просыпается и щурится. Что делаешь?"
+  ],
+  "wn_balcony": [
+   "Сосед с пятого",
+   "neighbour from the fifth floor",
+   "сосед, курящий на балконе",
+   "Сосед с пятого курит на своём балконе напротив",
+   "🤫 Отойти в тень и притихнуть",
+   "🪙 Крикнуть ему, что дождь будет — пусть уйдёт",
+   "Сосед с пятого машет вам рукой. Что делаешь?"
+  ],
+  "wn_hotel": [
+   "Бармен",
+   "bartender",
+   "бармен отельного бара",
+   "Бармен смешивает коктейль и поглядывает на ваш диванчик",
+   "🤫 Уйти в тень бархатного диванчика",
+   "🪙 Оставить ему на чай — пусть не смотрит",
+   "Бармен подходит к вашему столику. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Андрей": "Андрея",
+  "Соседка Валя": "соседки Вали",
+  "Охранник паркинга": "охранника паркинга",
+  "Консультантка": "консультантки",
+  "Коллега Ирина": "коллеги Ирины",
+  "Сосед с пятого": "соседа с пятого",
+  "Бармен": "бармена"
+ },
+ "low": {
+  "Андрей": "Андрей",
+  "Соседка Валя": "соседка Валя",
+  "Охранник паркинга": "охранник паркинга",
+  "Консультантка": "консультантка",
+  "Коллега Ирина": "коллега Ирина",
+  "Сосед с пятого": "сосед с пятого",
+  "Бармен": "бармен"
+ },
+ "sex": {
+  "Андрей": "m",
+  "Соседка Валя": "f",
+  "Охранник паркинга": "m",
+  "Консультантка": "f",
+  "Коллега Ирина": "f",
+  "Сосед с пятого": "m",
+  "Бармен": "m"
+ },
+ "heat": {
+  "wn_bath": 1,
+  "wn_kitchen": 3,
+  "wn_car": 4,
+  "wn_fitting": 7,
+  "wn_office": 6,
+  "wn_bed": 1,
+  "wn_balcony": 2,
+  "wn_hotel": 8
+ },
+ "npc_where": {
+  "wn_bath": "turns over in bed behind the wall",
+  "wn_kitchen": "jangles keys on the stairwell landing",
+  "wn_car": "walks the row with a flashlight",
+  "wn_fitting": "straightens hangers by the next curtain",
+  "wn_office": "applies lipstick at the long mirror",
+  "wn_bed": "snores on the other side of the bed",
+  "wn_balcony": "smokes on the balcony across the yard",
+  "wn_hotel": "shakes a cocktail behind the bar"
+ }
+}

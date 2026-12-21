@@ -74,9 +74,9 @@ class _Rnd:
 # ───────── content ─────────
 
 def test_registry_has_both_story_worlds_and_nw_keeps_its_tables():
-    assert sw.IDS == ('new_world_colonies', 'stalker')
+    assert sw.IDS[:2] == ('new_world_colonies', 'stalker')   # V3.116.53: + 18 preset worlds after them
     assert sw.applies({'world_id': 'stalker'}) and wp.applies({'world_id': 'stalker'}) and wr.applies({'world_id': 'stalker'})
-    assert not sw.applies({'world_id': 'medieval'}) and sw.get('arctic') is None
+    assert not sw.applies({'world_id': 'goblins'}) and sw.get('life') is None and sw.get('custom') is None
     nw = sw.nw()
     assert nw.nodes is wp.NODES and nw.endings is wp.ENDINGS and nw.threats is wr.THREATS and nw.emission is None
     assert wp.WORLD_ID == 'new_world_colonies' == wr.WORLD_ID
@@ -285,13 +285,15 @@ def test_prompt_block_carries_risk_plot_and_the_emission():
     assert 'CURRENT PLACE' in block
     w['plot_state'] = {'fork': SP.nodes[4]['q'][1]}
     assert 'A CROSSROADS IS NEAR' in mw.prompt_block(w)
-    w2 = _w(_start(wid='arctic'))
+    w2 = _w(_start(wid='life'))   # V3.116.53: 18 more worlds have their story; 🏠 life keeps its own mechanics
     assert 'RISK OF BEING CAUGHT' not in mw.prompt_block(w2)
     assert "if _sw.applies(_world):" in CHAT
 
 
 def test_client_story_worlds_and_the_emission_card():
-    assert "const STORY_W = ['new_world_colonies', 'stalker'];" in HTML
+    import re as _re   # V3.116.53: the client list is the server registry
+    lst = _re.search(r"const STORY_W = \[([^\]]+)\];", HTML).group(1)
+    assert tuple(x.strip().strip("'") for x in lst.split(',')) == sw.IDS
     assert HTML.count('STORY_W.includes(') == 4 and "WORLD.id === 'new_world_colonies' && CHAT" not in HTML
     assert "card.kind === 'emission' ? ' emis' : ''" in HTML and '.rkcard.emis {' in HTML
     assert "const right = picked || card.kind === 'emission' ? ''" in HTML, 'a shelter has no price tag'

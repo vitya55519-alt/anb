@@ -426,11 +426,13 @@ def _memory_text(pend: dict, opt: str, t: tuple, sp=None) -> str:
     if em:
         return em[6]
     if pend.get('kind') == 'crisis':
-        return {'hide': f'{who} едва не застал вас — спрятались и замерли',
-                'bribe': f'Откупились: {who} ушёл, но запомнил тебя в лицо',
-                'stay': f'{who} почти застал вас — вы рискнули и остались'}[opt]
-    return (f'{t[4][2:].strip()}: {sp.who_low(who)} прошёл мимо' if opt == 'quiet'
-            else f'{t[5][2:].strip()}: {sp.who_low(who)} отвлёкся — 2 хода тишины')
+        caught = sp.v(who, 'застал', 'застала', 'застали')   # V3.116.53: «тётя Валя застала», «патруль застал»
+        return {'hide': f'{who} едва не {caught} вас — спрятались и замерли',
+                'bribe': f"Откупились: {who} {sp.v(who, 'ушёл', 'ушла', 'ушли')}, но "
+                         f"{sp.v(who, 'запомнил', 'запомнила', 'запомнили')} тебя в лицо",
+                'stay': f'{who} почти {caught} вас — вы рискнули и остались'}[opt]
+    return (f"{t[4][2:].strip()}: {sp.who_low(who)} {sp.v(who, 'прошёл', 'прошла', 'прошли')} мимо" if opt == 'quiet'
+            else f"{t[5][2:].strip()}: {sp.who_low(who)} {sp.v(who, 'отвлёкся', 'отвлеклась', 'отвлеклись')} — 2 хода тишины")
 
 
 def _remember(telegram_id, character_id: str, pend: dict, opt: str, paid: int, sp=None) -> None:
