@@ -20006,16 +20006,17 @@ async def _webapp_api_world_replay(request: web.Request) -> web.Response:
     cfg = await asyncio.to_thread(world_plot.replay_config, telegram_id, character_id, bool(body.get('deja')))
     if cfg is None:
         return web.json_response({'ok': False, 'error': 'not_in_world'}, status=409)
-    if my_world.needs_premium(world_plot.WORLD_ID, telegram_id):   # V3.116.51: a new run is a new start
+    wid = cfg.pop('_world', '') or world_plot.WORLD_ID   # V3.116.52: the run of the world she is in («Сталкер» too)
+    if my_world.needs_premium(wid, telegram_id):   # V3.116.51: a new run is a new start
         return web.json_response({'ok': False, 'error': 'premium_required'}, status=402)
     roles = cfg.pop('_roles', '')
     ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
-    ok = await asyncio.to_thread(my_world.set_world, telegram_id, ids, world_plot.WORLD_ID, roles=roles,
+    ok = await asyncio.to_thread(my_world.set_world, telegram_id, ids, wid, roles=roles,
                                  config=cfg, lang=lang)
     if not ok:
         return web.json_response({'ok': False, 'error': 'failed'}, status=500)
-    my_world.track(telegram_id, 'world_replay', deja=bool(cfg.get('deja')))
-    intro = my_world.intro_text(world_plot.WORLD_ID, lang)
+    my_world.track(telegram_id, 'world_replay', deja=bool(cfg.get('deja')), world=wid)
+    intro = my_world.intro_text(wid, lang)
     uid = await asyncio.to_thread(ensure_user, telegram_id)
     await asyncio.to_thread(save_message, uid, character_id, 'assistant', intro)
     _app_ping(telegram_id, character_id, intro)

@@ -150,7 +150,15 @@ _GEN = {'Комендант': 'коменданта', 'Офицер стражи
 
 
 def applies(world: dict | None) -> bool:
-    return bool(world) and world.get('world_id') == WORLD_ID
+    """V3.116.52: every world with a story spec («Новый Свет», «Сталкер: Зона»)."""
+    from services import story_worlds as sw
+    return sw.applies(world)
+
+
+def _sp(world_id: str | None = None):
+    """The story spec of the world (``story_worlds``); «Новый Свет» when unknown — the pure helpers' default."""
+    from services import story_worlds as sw
+    return sw.get(world_id) or sw.nw()
 
 
 def _row(s, telegram_id, character_id, lock: bool = False):
@@ -178,35 +186,36 @@ def state_of(cfg: dict) -> dict:
     return st
 
 
-def _thresholds() -> list[int]:
-    from services import new_world as nw
-    return [c[0] for c in nw.CHAPTERS]
+def _thresholds(sp=None) -> list[int]:
+    return [c[0] for c in (sp or _sp()).chapters()]
 
 
-def chapter_at(n: int) -> int:
-    """1-based chapter of «Новый Свет» after ``n`` messages."""
-    th = _thresholds()
+def chapter_at(n: int, sp=None) -> int:
+    """1-based chapter of the story world after ``n`` messages."""
+    th = _thresholds(sp)
     return max(i for i, t in enumerate(th) if n >= t) + 1
 
 
-def _due(st: dict, n: int) -> int:
+def _due(st: dict, n: int, sp=None) -> int:
     """The chapter whose crossroads should open after message ``n`` (0 — none)."""
+    sp = sp or _sp()
     if st.get('ending') or st.get('pending'):
         return 0
-    ch = chapter_at(n)
-    if str(ch) in st['picks'] or ch not in NODES:
+    ch = chapter_at(n, sp)
+    if str(ch) in st['picks'] or ch not in sp.nodes:
         return 0
-    th = _thresholds()
+    th = _thresholds(sp)
     if ch < len(th):
         return ch if th[ch] - n <= FORK_LEFT else 0
     return ch if n >= FINAL_AT else 0
 
 
-def options(ch: int, adult: bool = False, lang: str = 'ru', owned: set | None = None, here: str = '') -> list[dict]:
+def options(ch: int, adult: bool = False, lang: str = 'ru', owned: set | None = None, here: str = '',
+            *, sp=None) -> list[dict]:
     """The ways of a crossroads for the card: label, where it leads, risk and a new outfit mark; 18+ only when
     the explicit mode is on."""
-    from services import new_world as nw
-    node = NODES.get(ch) or {}
+    sp = sp or _sp()
+    node = sp.nodes.get(ch) or {}
     en = lang == 'en'
     out = []
     for o in node.get('opts', ()):
@@ -215,21 +224,21 @@ def options(ch: int, adult: bool = False, lang: str = 'ru', owned: set | None = 
             continue
         hint = []
         if place and place != here:
-            hint.append('→ ' + re.sub(r'^[^\wА-Яа-яЁё]+', '', nw.LOCATIONS[place][1 if en else 0]).strip())
+            hint.append('→ ' + re.sub(r'^[^\wА-Яа-яЁё]+', '', sp.loc(place, en)).strip())
         elif place:
             hint.append(('stay: ' if en else 'остаёмся: ')
-                        + re.sub(r'^[^\wА-Яа-яЁё]+', '', nw.LOCATIONS[place][1 if en else 0]).strip())
+                        + re.sub(r'^[^\wА-Яа-яЁё]+', '', sp.loc(place, en)).strip())
         if dr:
             hint.append(('risk ' if en else 'риск ') + ('↑' if dr > 0 else '↓'))
-        reg = nw.regional_unlock(place) if place else ''
+        reg = sp.unlock_on_visit(place) if place else ''
         if reg and reg not in (owned or set()):
             hint.append('👗 ' + ('new outfit' if en else 'новый наряд'))
         out.append({'id': oid, 'label': len_ if en else lru, 'hint': ' · '.join(hint), 'adult': bool(a18), 'price': 0})
     return out
 
 
-def _opt(ch: int, oid: str) -> tuple | None:
-    return next((o for o in (NODES.get(ch) or {}).get('opts', ()) if o[0] == oid), None)
+def _opt(ch: int, oid: str, sp=None) -> tuple | None:
+    return next((o for o in ((sp or _sp()).nodes.get(ch) or {}).get('opts', ()) if o[0] == oid), None)
 
 
 def pick_ending(st: dict, final_branch: str = '') -> str:
@@ -248,15 +257,16 @@ def _ref(mem: str, en: bool) -> str:
     return ('how ' + m) if en else ('как мы ' + m[0].lower() + m[1:])
 
 
-def apply_pick(st: dict, ch: int, oid: str, *, auto: bool = False) -> tuple | None:
+def apply_pick(st: dict, ch: int, oid: str, *, auto: bool = False, sp=None) -> tuple | None:
     """Pure: write the pick and its weights; returns the option tuple. The ending is decided on the finale."""
-    o = _opt(ch, oid)
+    sp = sp or _sp()
+    o = _opt(ch, oid, sp)
     if not o:
         return None
     st['picks'][str(ch)] = oid + ('*' if auto else '')
     st['pts'][o[4]] = int(st['pts'].get(o[4]) or 0) + (1 if auto else int(o[5]))
     st['pending'] = None
-    final = bool((NODES.get(ch) or {}).get('final'))
+    final = bool((sp.nodes.get(ch) or {}).get('final'))
     if not auto and not final:      # the finale itself is not a «помнишь» of the epilogue
         st['refs'] = (list(st.get('refs') or []) + [[_ref(o[8], False), _ref(o[9], True)]])[-6:]
     if final:
@@ -265,41 +275,44 @@ def apply_pick(st: dict, ch: int, oid: str, *, auto: bool = False) -> tuple | No
     return o
 
 
-def on_risk(cfg: dict, opt: str, place: str) -> None:
+def on_risk(cfg: dict, opt: str, place: str, sp=None) -> None:
     """A close call or a bribe of «👁 Риск» leans the ending: staying bold → passion, paying / hiding → the secret.
-    Called inside ``world_risk``'s own update (the same config row)."""
+    V3.116.52: a shelter from the Zone's ☢️ emission leans it too (the bunker → romance, a cellar → passion, the
+    depot → the secret). Called inside ``world_risk``'s own update (the same config row)."""
+    sp = sp or _sp()
     st = state_of(cfg)
     if st.get('ending'):
         return
-    br = {'stay': 'pas', 'bribe': 'sec', 'distract': 'sec'}.get(opt)
+    em = next((e for e in ((sp.emission or {}).get('opts') or ()) if e[0] == opt), None)
+    br = em[9] if em else {'stay': 'pas', 'bribe': 'sec', 'distract': 'sec'}.get(opt)
     if br:
         st['pts'][br] += 1
-    try:
-        from services.world_risk import THREATS
-        who, who_en = THREATS.get(place or '', THREATS['havana_tavern'])[:2]
-    except Exception:
-        who, who_en = 'Комендант', 'the commandant of the guard'
-    gen = _GEN.get(who, who.lower())
+    t = sp.threats.get(place or '') or sp.threats.get(sp.default_place) or ('Комендант', 'the commandant of the guard')
+    who, who_en = t[0], t[1]
+    gen = sp.gen.get(who, who.lower())
     ref = {'bribe': ('как ты откупился от ' + gen, 'how you paid off ' + who_en),
-           'stay': ('как ' + who.lower() + ' чуть не застал нас', 'how ' + who_en + ' nearly caught us'),
+           'stay': ('как ' + sp.who_low(who) + ' чуть не застал нас', 'how ' + who_en + ' nearly caught us'),
            'hide': ('как мы прятались от ' + gen, 'how we hid from ' + who_en)}.get(opt)
+    if em:
+        ref = ('как мы ' + em[6][0].lower() + em[6][1:], em[7])
     if ref and not any(r[0] == ref[0] for r in st.get('refs') or []):
         st['refs'] = (list(st.get('refs') or []) + [list(ref)])[-6:]
     cfg['plot'] = st
 
 
-def epilogue(st: dict, key: str, her: str, lang: str = 'ru') -> str:
+def epilogue(st: dict, key: str, her: str, lang: str = 'ru', sp=None) -> str:
+    sp = sp or _sp()
     en = lang == 'en'
     refs = [r[1 if en else 0] for r in (st.get('refs') or []) if r and r[1 if en else 0]]
     # the first crossroads and the boldest close call after it (else the latest crossroads)
     pick = refs[:1]
     rest = refs[1:]
-    bold = re.compile(r'paid off|nearly caught|hid from' if en else r'откупился|чуть не застал|прятались от')
+    bold = re.compile(r'paid off|nearly caught|hid from|emission' if en else r'откупился|чуть не застал|прятались от|выброс')
     risky = [r for r in rest if bold.search(r)]
     pick += (risky[-1:] or rest[-1:])
     while len(pick) < 2:
-        pick.append(FALLBACK_REFS[len(pick)][1 if en else 0])
-    return ENDINGS[key][9 if en else 8].format(her=her or ('She' if en else 'Она'), r1=pick[0], r2=pick[1])
+        pick.append(sp.fallback_refs[len(pick)][1 if en else 0])
+    return sp.endings[key][9 if en else 8].format(her=her or ('She' if en else 'Она'), r1=pick[0], r2=pick[1])
 
 
 # ───────────────────────── DB ─────────────────────────
@@ -308,7 +321,7 @@ def _update(telegram_id, character_id: str, fn, lock: bool = False):
     try:
         with SessionLocal() as s:
             row = _row(s, telegram_id, character_id, lock)
-            if row is None or row.world_id != WORLD_ID:
+            if row is None or not applies({'world_id': row.world_id}):
                 return None
             cfg = _cfg(row)
             st = state_of(cfg)
@@ -340,6 +353,7 @@ def turn(telegram_id, character_id: str, world: dict | None) -> dict | None:
     out: dict = {}
 
     def fn(st, row, cfg):
+        sp = _sp(row.world_id)
         n = int(row.msg_count or 0) + 1          # this message of his
         if st.get('just'):
             out['note'] = st.pop('just')
@@ -348,22 +362,22 @@ def turn(telegram_id, character_id: str, world: dict | None) -> dict | None:
             pend['turns'] = int(pend.get('turns') or 0) + 1
             if pend['turns'] >= AUTO_TURNS:
                 ch = int(pend.get('ch') or 0)
-                o = apply_pick(st, ch, (NODES[ch]['opts'][0][0]) if ch in NODES else '', auto=True)
+                o = apply_pick(st, ch, (sp.nodes[ch]['opts'][0][0]) if ch in sp.nodes else '', auto=True, sp=sp)
                 if o:
                     out['note'] = ('the story took its own course: ' + o[9]
                                    + ('' if not st.get('ending') else
-                                      f' — and the story reached its ending «{ENDINGS[st["ending"]][4]}»'))
+                                      f' — and the story reached its ending «{sp.endings[st["ending"]][4]}»'))
                     out['auto'] = ch
                     if st.get('ending'):
                         out['ending'] = st['ending']
         else:
-            ch = _due(st, n)
+            ch = _due(st, n, sp)
             if ch:
                 st['pending'] = {'id': secrets.token_hex(4), 'ch': ch, 'turns': 0}
         p2 = st.get('pending')
         if p2:
-            out['fork'] = NODES[int(p2['ch'])]['q'][1]
-            out['final'] = bool(NODES[int(p2['ch'])].get('final'))
+            out['fork'] = sp.nodes[int(p2['ch'])]['q'][1]
+            out['final'] = bool(sp.nodes[int(p2['ch'])].get('final'))
         out['ending_now'] = st.get('ending') or ''
         return dict(out)
     res = _update(telegram_id, character_id, fn)
@@ -372,9 +386,8 @@ def turn(telegram_id, character_id: str, world: dict | None) -> dict | None:
     return res
 
 
-def _here(cfg: dict) -> str:
-    from services import new_world as nw
-    return str(cfg.get('current_location') or nw.DEFAULT_LOCATION)
+def _here(cfg: dict, sp=None) -> str:
+    return str(cfg.get('current_location') or (sp or _sp()).default_place)
 
 
 def _owned(cfg: dict) -> set:
@@ -386,10 +399,11 @@ def view(telegram_id, character_id: str, lang: str = 'ru', *, adult: bool | None
     try:
         with SessionLocal() as s:
             row = _row(s, telegram_id, character_id)
-            if row is None or row.world_id != WORLD_ID:
+            if row is None or not applies({'world_id': row.world_id}):
                 return None
             cfg = _cfg(row)
             run = max(1, int(cfg.get('run') or 1))
+            sp = _sp(row.world_id)
     except Exception:
         _log.warning('world_plot view failed', exc_info=True)
         return None
@@ -403,59 +417,65 @@ def view(telegram_id, character_id: str, lang: str = 'ru', *, adult: bool | None
             adult = False
     card = None
     pend = st.get('pending')
-    if pend and int(pend.get('ch') or 0) in NODES:
+    if pend and int(pend.get('ch') or 0) in sp.nodes:
         ch = int(pend['ch'])
-        node = NODES[ch]
+        node = sp.nodes[ch]
         card = {'id': pend['id'], 'kind': 'final' if node.get('final') else 'fork', 'ch': ch,
                 'kick': (('Chapter ' if en else 'Глава ') + str(ch) + (' · finale' if en else ' · финал')
                          if node.get('final') else ('Chapter ' if en else 'Глава ') + str(ch) + (' · choice' if en else ' · выбор')),
                 'question': node['q'][1 if en else 0],
-                'options': options(ch, adult, lang, _owned(cfg), _here(cfg))}
-    alb = album(telegram_id, lang)
+                'options': options(ch, adult, lang, _owned(cfg), _here(cfg, sp), sp=sp)}
+    alb = album(telegram_id, lang, sp.world_id)
     fin = None
     if st.get('ending') and not st.get('fin_seen'):
-        fin = final_card(telegram_id, character_id, st, lang, alb)
+        fin = final_card(telegram_id, character_id, st, lang, alb, sp=sp)
     return {'ok': True, 'on': True, 'run': run, 'card': card, 'ending': st.get('ending') or '', 'fin': fin,
-            'album': alb, 'picks': len([k for k in st['picks']])}
+            'album': alb, 'picks': len([k for k in st['picks']]), 'world': sp.world_id,
+            'wname': sp.name[1 if en else 0]}
 
 
-def album(telegram_id, lang: str = 'ru') -> dict:
+def album(telegram_id, lang: str = 'ru', world_id: str = WORLD_ID) -> dict:
+    """«🏆 Концовки» of one world (V3.116.52: each story world keeps its own album)."""
+    sp = _sp(world_id)
     en = lang == 'en'
     got = {}
     try:
         with SessionLocal() as s:
             for r in s.scalars(select(WorldEnding).where(WorldEnding.telegram_id == str(int(telegram_id)),
-                                                          WorldEnding.world_id == WORLD_ID)).all():
+                                                          WorldEnding.world_id == sp.world_id)).all():
                 got[r.ending] = r
     except Exception:
         _log.warning('world_plot album failed', exc_info=True)
     items = []
-    for k, e in ENDINGS.items():
+    for k, e in sp.endings.items():
         r = got.get(k)
         items.append({'key': k, 'emoji': e[0], 'tag': e[2 if en else 1], 'open': bool(r),
                       'title': e[4 if en else 3] if r else e[2 if en else 1] + ' · ???',
                       'art': '/webapp/art/' + e[5] if r else '', 'hint': '' if r else e[7 if en else 6],
                       'epilogue': (r.epilogue or '') if r else ''})
-    return {'open': len(got), 'total': len(ENDINGS), 'items': items, 'reward': REWARD}
+    return {'open': len(got), 'total': len(sp.endings), 'items': items, 'reward': REWARD}
 
 
-def final_card(telegram_id, character_id: str, st: dict, lang: str = 'ru', alb: dict | None = None) -> dict | None:
+def final_card(telegram_id, character_id: str, st: dict, lang: str = 'ru', alb: dict | None = None,
+               *, sp=None) -> dict | None:
+    sp = sp or _sp()
     key = st.get('ending') or ''
-    if key not in ENDINGS:
+    if key not in sp.endings:
         return None
-    e = ENDINGS[key]
+    e = sp.endings[key]
     en = lang == 'en'
     text = ''
     try:
         with SessionLocal() as s:
             r = s.scalars(select(WorldEnding).where(WorldEnding.telegram_id == str(int(telegram_id)),
-                                                     WorldEnding.world_id == WORLD_ID, WorldEnding.ending == key)).first()
+                                                     WorldEnding.world_id == sp.world_id,
+                                                     WorldEnding.ending == key)).first()
             text = (r.epilogue or '') if r else ''
     except Exception:
         pass
     if not text or en:
-        text = epilogue(st, key, _her(character_id), lang)
-    alb = alb or album(telegram_id, lang)
+        text = epilogue(st, key, _her(character_id), lang, sp=sp)
+    alb = alb or album(telegram_id, lang, sp.world_id)
     return {'key': key, 'emoji': e[0], 'tag': e[2 if en else 1], 'title': e[4 if en else 3], 'art': '/webapp/art/' + e[5],
             'epilogue': text, 'open': alb['open'], 'total': alb['total'], 'reward': int(st.get('reward') or 0)}
 
@@ -467,29 +487,31 @@ def _close(telegram_id, character_id: str, key: str) -> int:
     try:
         from services import my_world, world_story
         w = my_world.get_world(telegram_id, character_id)
+        sp = _sp((w or {}).get('world_id'))
         st = _read_state(telegram_id, character_id) or state_of({})
-        text = epilogue(st, key, _her(character_id), 'ru')
+        text = epilogue(st, key, _her(character_id), 'ru', sp=sp)
         new = False
         with SessionLocal() as s:
             r = s.scalars(select(WorldEnding).where(WorldEnding.telegram_id == str(int(telegram_id)),
-                                                     WorldEnding.world_id == WORLD_ID, WorldEnding.ending == key)).first()
+                                                     WorldEnding.world_id == sp.world_id,
+                                                     WorldEnding.ending == key)).first()
             if r is None:
-                s.add(WorldEnding(telegram_id=str(int(telegram_id)), world_id=WORLD_ID, ending=key,
+                s.add(WorldEnding(telegram_id=str(int(telegram_id)), world_id=sp.world_id, ending=key,
                                   character_id=character_id, run=max(1, int((w or {}).get('run') or 1)),
-                                  title=ENDINGS[key][3], epilogue=text[:900]))
+                                  title=sp.endings[key][3][:80], epilogue=text[:900]))
                 s.commit()
                 new = True
         if new and REWARD:
             from services.payments import grant_photo_credits
-            if grant_photo_credits(int(telegram_id), REWARD, reason=f'world_end:{WORLD_ID}:{key}') > 0:
+            if grant_photo_credits(int(telegram_id), REWARD, reason=f'world_end:{sp.world_id}:{key}') > 0:
                 paid = REWARD
         world_story.add_event(telegram_id, character_id, w, 'ending',
-                              f'{ENDINGS[key][1]} · «{ENDINGS[key][3]}»', chapter=6)
+                              f'{sp.endings[key][1]} · «{sp.endings[key][3]}»', chapter=6)
         if paid:
             def mark(st2, row, cfg):
                 st2['reward'] = paid
             _update(telegram_id, character_id, mark)
-        my_world.track(telegram_id, 'world_ending', ending=key, first=new)
+        my_world.track(telegram_id, 'world_ending', ending=key, first=new, world=sp.world_id)
     except Exception:
         _log.warning('world_plot close failed', exc_info=True)
     return paid
@@ -507,38 +529,42 @@ def _read_state(telegram_id, character_id: str) -> dict | None:
 def choose(telegram_id, character_id: str, card_id: str, oid: str, *, adult: bool = False, lang: str = 'ru') -> dict:
     """His tap on a way of the crossroads: the weights, the place of the next chapter (its costume opens on the
     first visit), the chapter starts at once; a double tap never applies twice."""
-    from services import new_world as nw
     info: dict = {}
 
     def fn(st, row, cfg):
+        sp = _sp(row.world_id)
+        info['sp'] = sp
         pend = st.get('pending')
         if not pend or pend.get('id') != card_id:
             return {'ok': False, 'error': 'gone'}
         ch = int(pend.get('ch') or 0)
-        o = _opt(ch, oid)
+        o = _opt(ch, oid, sp)
         if not o or (o[7] and not adult):
             return {'ok': False, 'error': 'bad_option'}
-        apply_pick(st, ch, oid)
+        apply_pick(st, ch, oid, sp=sp)
         if o[6]:
             from services import world_risk as _wr
             rs = _wr.state_of(cfg)
             rs['v'] = max(0, min(_wr.CRISIS_AT - 1, int(rs.get('v') or 0) + int(o[6])))
             rs['delta'] = int(o[6])
             cfg['risk'] = rs
-        th = _thresholds()
+        chs = sp.chapters()
+        th = [c[0] for c in chs]
         jump = 0
         if ch < len(th) and int(row.msg_count or 0) < th[ch]:
             row.msg_count = th[ch]                 # the next chapter starts right now
             jump = ch + 1
-        st['just'] = ('he chose: ' + o[9] + (f' — a new chapter begins: {nw.CHAPTERS[ch][3]}' if jump else '')
-                      + (f' — the story reached its ending «{ENDINGS[st["ending"]][4]}»: live this final moment '
+        st['just'] = ('he chose: ' + o[9] + (f' — a new chapter begins: {chs[ch][3]}' if jump else '')
+                      + (f' — the story reached its ending «{sp.endings[st["ending"]][4]}»: live this final moment '
                          'with him, tender and full' if st.get('ending') else ''))
-        info.update(ch=ch, jump=jump, place=o[3], here=_here(cfg),
+        info.update(ch=ch, jump=jump, place=o[3], here=_here(cfg, sp),
                     ending=st.get('ending') or '', mem=o[8], branch=o[4])
         return {'ok': True}
     c = _update(telegram_id, character_id, fn, lock=True)
     if not c or not c.get('ok'):
         return c or {'ok': False, 'error': 'gone'}
+    sp = info['sp']
+    en = lang == 'en'
     sys_lines: list[str] = []
     unlocked = []
     if info['place'] and info['place'] != info['here']:
@@ -551,12 +577,15 @@ def choose(telegram_id, character_id: str, card_id: str, oid: str, *, adult: boo
     if info['jump']:
         from services.world_story import ROMAN
         n = info['jump']
-        sys_lines.append(f'📜 Глава {ROMAN[n - 1]} · «{nw.CHAPTERS[n - 1][1]}»' if lang != 'en'
-                         else f'📜 Chapter {ROMAN[n - 1]} · «{nw.CHAPTERS[n - 1][2]}»')
+        chs = sp.chapters()
+        sys_lines.append(f'📜 Глава {ROMAN[n - 1]} · «{chs[n - 1][1]}»' if not en
+                         else f'📜 Chapter {ROMAN[n - 1]} · «{chs[n - 1][2]}»')
+        for nm in sp.chapter_outfits(n, en)[:2]:   # V3.116.52: the Zone's chapter looks join «🌍 Наряды мира»
+            sys_lines.append(('👗 New in the world wardrobe: «' + nm + '»') if en else ('👗 В гардеробе мира: «' + nm + '»'))
     for x in unlocked:
-        o = nw.BY_ID.get(x)
-        if o:
-            sys_lines.append(('👗 New outfit: «' + o[3] + '»') if lang == 'en' else ('👗 Открыт наряд «' + o[2] + '»'))
+        nm = sp.outfit_name(x, en)
+        if nm:
+            sys_lines.append(('👗 New outfit: «' + nm + '»') if en else ('👗 Открыт наряд «' + nm + '»'))
     try:
         from services import my_world, world_story
         w = my_world.get_world(telegram_id, character_id)
@@ -567,11 +596,11 @@ def choose(telegram_id, character_id: str, card_id: str, oid: str, *, adult: boo
     paid = 0
     if info['ending']:
         paid = _close(telegram_id, character_id, info['ending'])
-        e = ENDINGS[info['ending']]
+        e = sp.endings[info['ending']]
         sys_lines.append(f'🏆 {"Ending" if lang == "en" else "Концовка"} · {e[2 if lang == "en" else 1]}'
                          + (f' · +{paid} 🍑' if paid else ''))
     out = view(telegram_id, character_id, lang, adult=adult) or {'ok': True}
-    opt = _opt(info['ch'], oid)
+    opt = _opt(info['ch'], oid, sp)
     out.update(ok=True, picked=oid, sys=sys_lines, jump=info['jump'], unlocked=unlocked,
                say=opt[2] if lang == 'en' else opt[1])
     return out
@@ -589,14 +618,16 @@ def replay_config(telegram_id, character_id: str, deja: bool) -> dict | None:
     try:
         with SessionLocal() as s:
             row = _row(s, telegram_id, character_id)
-            if row is None or row.world_id != WORLD_ID:
+            if row is None or not applies({'world_id': row.world_id}):
                 return None
             cfg = _cfg(row)
             roles = row.roles or ''
+            wid = row.world_id
     except Exception:
         return None
     st = state_of(cfg)
-    out = {'unlocked_outfits': [str(x) for x in (cfg.get('unlocked_outfits') or [])][:20], '_roles': roles}
+    out = {'unlocked_outfits': [str(x) for x in (cfg.get('unlocked_outfits') or [])][:20], '_roles': roles,
+           '_world': wid}
     if deja:
         prev = st.get('ending') or ''
         out['deja'] = {'ending': prev, 'run': max(1, int(cfg.get('run') or 1))}
@@ -606,9 +637,11 @@ def replay_config(telegram_id, character_id: str, deja: bool) -> dict | None:
 # ───────────────────────── what she reads ─────────────────────────
 
 def prompt_line(world: dict | None, st: dict | None) -> str:
-    """The plot paragraph of the chat prompt («Новый Свет» only)."""
+    """The plot paragraph of the chat prompt (every story world: «Новый Свет», «Сталкер: Зона»)."""
     if not applies(world):
         return ''
+    sp = _sp(world.get('world_id'))
+    ENDINGS = sp.endings   # noqa: N806 — the world's own endings below
     st = st or {}
     out = []
     if st.get('note'):

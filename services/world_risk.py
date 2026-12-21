@@ -98,12 +98,25 @@ def _cfg(row) -> dict:
 
 
 def applies(world: dict | None) -> bool:
-    return bool(world) and world.get('world_id') == WORLD_ID
+    """V3.116.52: every world with a story spec («Новый Свет», «Сталкер: Зона»)."""
+    from services import story_worlds as sw
+    return sw.applies(world)
 
 
-def _place(cfg: dict) -> str:
+def _sp(world_id: str | None = None):
+    """The story spec of the world; «Новый Свет» when unknown — the pure helpers' default."""
+    from services import story_worlds as sw
+    return sw.get(world_id) or sw.nw()
+
+
+def _place(cfg: dict, sp=None) -> str:
+    sp = sp or _sp()
     k = str(cfg.get('current_location') or '')
-    return k if k in THREATS else 'havana_tavern'
+    return k if k in sp.threats else sp.default_place
+
+
+def _emission_opt(sp, opt: str):
+    return next((e for e in ((sp.emission or {}).get('opts') or ()) if e[0] == opt), None)
 
 
 def _chapter(row) -> int:
@@ -134,9 +147,11 @@ def level(v: int, pending: dict | None = None) -> tuple[str, str, str]:
     return LEVELS[-2][1:]
 
 
-def step(st: dict, text: str, place: str, chapter: int, rnd: random.Random | None = None) -> dict:
-    """One of his messages: the thread moves; a fork (once a chapter) or a crisis may open. Pure — no DB."""
+def step(st: dict, text: str, place: str, chapter: int, rnd: random.Random | None = None, sp=None) -> dict:
+    """One of his messages: the thread moves; a fork (once a chapter) or a crisis may open. Pure — no DB.
+    V3.116.52: in the Zone a ☢️ emission may come (always once in its chapter, under the open sky by chance)."""
     rnd = rnd or random
+    sp = sp or _sp()
     st['delta'] = 0
     if st.get('just'):            # his choice a moment ago: her reply reacts, the thread holds still this turn
         st['note'] = st.pop('just')
@@ -146,8 +161,12 @@ def step(st: dict, text: str, place: str, chapter: int, rnd: random.Random | Non
         pend['turns'] = int(pend.get('turns') or 0) + 1
         if pend['turns'] >= AUTO_TURNS:
             if pend.get('kind') == 'crisis':
-                _resolve(st, 'hide')
+                _resolve(st, 'hide', sp)
                 st['note'] = st.pop('just', '')
+            elif pend.get('kind') == 'emission':     # nobody chose: she drags him to the first shelter
+                _resolve(st, sp.emission['opts'][0][0], sp)
+                st['note'] = st.pop('just', '')
+                st['auto_em'] = 1
             else:
                 st['pending'] = None
         return st
@@ -157,7 +176,7 @@ def step(st: dict, text: str, place: str, chapter: int, rnd: random.Random | Non
         st['shield'] = int(st['shield']) - 1
         d = -8 if calm else 0
     else:
-        heat = PLACE_HEAT.get(place, 4)
+        heat = sp.heat.get(place, 4)
         intimate = bool(_INTIMATE.search(text))
         d = (heat * 2 if intimate else heat // 2) + (rnd.randint(-2, 2) if heat else 0)
         if calm:
@@ -173,6 +192,12 @@ def step(st: dict, text: str, place: str, chapter: int, rnd: random.Random | Non
     elif v >= FORK_AT and int(st.get('fork_ch') or 0) != chapter:
         st['pending'] = {'id': secrets.token_hex(4), 'kind': 'fork', 'ch': chapter, 'k': place, 'turns': 0}
         st['fork_ch'] = chapter
+    em = sp.emission
+    if em and not st.get('pending') and int(st.get('em_ch') or 0) != chapter and (
+            chapter == em['force_ch']
+            or (chapter >= em['from_ch'] and place in sp.outdoor and rnd.random() < em['chance'])):
+        st['pending'] = {'id': secrets.token_hex(4), 'kind': 'emission', 'ch': chapter, 'k': place, 'turns': 0}
+        st['em_ch'] = chapter
     return st
 
 
@@ -185,10 +210,21 @@ _OUTCOME_EN = {
 }
 
 
-def _resolve(st: dict, opt: str) -> None:
+def _resolve(st: dict, opt: str, sp=None) -> None:
+    sp = sp or _sp()
     pend = st.get('pending') or {}
-    who = THREATS.get(pend.get('k') or '', THREATS['havana_tavern'])[1]
+    who = (sp.threats.get(pend.get('k') or '') or sp.threats[sp.default_place])[1]
     v = int(st.get('v') or 0)
+    em = _emission_opt(sp, opt) if pend.get('kind') == 'emission' else None
+    if em:     # ☢️ the shelter: the thread calms down, the scene moves there (``move`` — applied after the update)
+        v2 = 10 if opt == 'cellar' else max(0, v - 20)
+        if opt == 'cellar':
+            st['shield'] = 2
+        st['delta'], st['v'] = v2 - v, v2
+        st['pending'] = None
+        st['move'] = em[3]
+        st['just'] = em[8]
+        return
     if opt == 'quiet':
         v = max(0, v - 15)
     elif opt == 'distract':
@@ -204,12 +240,16 @@ def _resolve(st: dict, opt: str) -> None:
     st['just'] = _OUTCOME_EN[opt].format(who=who)
 
 
-def options(pend: dict | None) -> list[dict]:
+def options(pend: dict | None, sp=None) -> list[dict]:
     if not pend:
         return []
-    t = THREATS.get(pend.get('k') or '', THREATS['havana_tavern'])
+    sp = sp or _sp()
+    t = sp.threats.get(pend.get('k') or '') or sp.threats[sp.default_place]
+    if pend.get('kind') == 'emission' and sp.emission:
+        return [{'id': e[0], 'label': e[1], 'hint': e[4], 'price': 0} for e in sp.emission['opts']]
     if pend.get('kind') == 'crisis':
-        return [{'id': i, 'label': lab, 'hint': h, 'price': p} for i, lab, h, p in CRISIS_OPTS]
+        return [{'id': i, 'label': lab, 'hint': h, 'price': BRIBE_PRICE if i == 'bribe' else 0}
+                for i, lab, h, p in (sp.crisis_opts or CRISIS_OPTS)]
     return [{'id': 'quiet', 'label': t[4], 'hint': FORK_HINTS[0], 'price': 0},
             {'id': 'distract', 'label': t[5], 'hint': FORK_HINTS[1], 'price': FORK_PRICE}]
 
@@ -220,7 +260,7 @@ def _update(telegram_id, character_id: str, fn, lock: bool = False):
     try:
         with SessionLocal() as s:
             row = _row(s, telegram_id, character_id, lock)
-            if row is None or row.world_id != WORLD_ID:
+            if row is None or not applies({'world_id': row.world_id}):
                 return None
             cfg = _cfg(row)
             st = state_of(cfg)
@@ -239,11 +279,31 @@ def turn(telegram_id, character_id: str, world: dict | None, text: str) -> dict 
     """Every chat message of his in «Новый Свет»: move the thread. Returns the state for the prompt (with ``note``)."""
     if not applies(world):
         return None
+    pend0: dict = {}
 
     def fn(st, row, cfg):
-        step(st, text, _place(cfg), _chapter(row))
-        return dict(st, k=_place(cfg))
-    return _update(telegram_id, character_id, fn)
+        sp = _sp(row.world_id)
+        if st.get('pending'):
+            pend0.update(st['pending'])
+        step(st, text, _place(cfg, sp), _chapter(row), sp=sp)
+        mv = st.pop('move', '')
+        auto = st.pop('auto_em', 0)
+        return dict(st, k=_place(cfg, sp), move=mv, auto_em=auto)
+    res = _update(telegram_id, character_id, fn)
+    if res and res.get('move'):    # ☢️ an emission nobody chose: the first shelter, its memory line
+        _shelter(telegram_id, character_id, res['move'])
+        if res.get('auto_em') and pend0:
+            _remember(telegram_id, character_id, pend0, _sp(world.get('world_id')).emission['opts'][0][0], 0)
+    return res
+
+
+def _shelter(telegram_id, character_id: str, key: str) -> None:
+    """V3.116.52: the scene moves into the shelter from the ☢️ emission (the world bar place, «📍 Новое место»)."""
+    try:
+        from services import my_world
+        my_world.set_location(telegram_id, [character_id], key)
+    except Exception:
+        _log.debug('world_risk shelter failed', exc_info=True)
 
 
 def view(telegram_id, character_id: str, lang: str = 'ru') -> dict | None:
@@ -251,23 +311,24 @@ def view(telegram_id, character_id: str, lang: str = 'ru') -> dict | None:
     try:
         with SessionLocal() as s:
             row = _row(s, telegram_id, character_id)
-            if row is None or row.world_id != WORLD_ID:
+            if row is None or not applies({'world_id': row.world_id}):
                 return None
             cfg = _cfg(row)
+            sp = _sp(row.world_id)
     except Exception:
         _log.warning('world_risk view failed', exc_info=True)
         return None
-    st, k = state_of(cfg), _place(cfg)
-    return _shape(st, k, telegram_id, character_id, lang)
+    st, k = state_of(cfg), _place(cfg, sp)
+    return _shape(st, k, telegram_id, character_id, lang, sp=sp)
 
 
-def _shape(st: dict, k: str, telegram_id, character_id: str, lang: str = 'ru') -> dict:
-    from services import new_world as nw
-    t = THREATS[k]
+def _shape(st: dict, k: str, telegram_id, character_id: str, lang: str = 'ru', sp=None) -> dict:
+    sp = sp or _sp()
+    t = sp.threats[k]
     ru = lang != 'en'
     pend = st.get('pending')
     key, lab_ru, lab_en = level(int(st['v']), pend)
-    heat = PLACE_HEAT.get(k, 4)
+    heat = sp.heat.get(k, 4)
     susp = None
     try:
         from services import my_world, world_story
@@ -279,15 +340,19 @@ def _shape(st: dict, k: str, telegram_id, character_id: str, lang: str = 'ru') -
     card = None
     if pend:
         kind = pend.get('kind')
-        pt = THREATS.get(pend.get('k') or '', t)
-        card = {'id': pend['id'], 'kind': kind, 'question': pt[6] if kind == 'crisis' else pt[3],
-                'kick': ('разоблачение · 100%' if ru else 'caught · 100%') if kind == 'crisis' else
-                        ('тревога · ' if ru else 'alarm · ') + f"{int(st['v'])}%",
-                'options': options(pend)}
+        pt = sp.threats.get(pend.get('k') or '') or t
+        if kind == 'emission' and sp.emission:
+            card = {'id': pend['id'], 'kind': kind, 'question': sp.emission['q'][0 if ru else 1],
+                    'kick': sp.emission['kick'][0 if ru else 1], 'options': options(pend, sp)}
+        else:
+            card = {'id': pend['id'], 'kind': kind, 'question': pt[6] if kind == 'crisis' else pt[3],
+                    'kick': ('разоблачение · 100%' if ru else 'caught · 100%') if kind == 'crisis' else
+                            ('тревога · ' if ru else 'alarm · ') + f"{int(st['v'])}%",
+                    'options': options(pend, sp)}
     return {'ok': True, 'on': True, 'v': int(st['v']), 'delta': int(st.get('delta') or 0), 'level': key,
             'label': lab_ru if ru else lab_en, 'shield': int(st.get('shield') or 0),
-            'threat': t[0] if ru else t[1], 'role': t[2], 'where': t[0] + ' · ' + nw.LOCATIONS[k][0 if ru else 1],
-            'place': nw.LOCATIONS[k][0 if ru else 1],
+            'threat': t[0] if ru else t[1], 'role': t[2], 'where': t[0] + ' · ' + sp.loc(k, not ru),
+            'place': sp.loc(k, not ru), 'world': sp.world_id,
             'crowd': ('людно' if heat >= 8 else 'есть глаза' if heat >= 4 else 'тихо' if heat else 'никого')
                      if ru else ('crowded' if heat >= 8 else 'watched' if heat >= 4 else 'quiet' if heat else 'nobody'),
             'suspicion': susp, 'card': card, 'lock': bool(pend and pend.get('kind') == 'crisis')}
@@ -297,20 +362,23 @@ def choose(telegram_id, character_id: str, card_id: str, opt: str, *, free: bool
            lang: str = 'ru') -> dict:
     """His tap on a fork / crisis exit. A paid exit takes peaches (bonus first); a double tap never pays twice."""
     def claim(st, row, cfg):
+        sp = _sp(row.world_id)
         pend = st.get('pending')
         if not pend or pend.get('id') != card_id:
             return {'ok': False, 'error': 'gone'}
-        ids = [o['id'] for o in options(pend)]
+        ids = [o['id'] for o in options(pend, sp)]
         if opt not in ids:
             return {'ok': False, 'error': 'bad_option'}
         if pend.get('claimed'):
             return {'ok': False, 'error': 'busy'}
         pend['claimed'] = opt
-        return {'ok': True, 'pend': dict(pend), 'price': next(o['price'] for o in options(pend) if o['id'] == opt)}
+        return {'ok': True, 'pend': dict(pend), 'world': row.world_id,
+                'price': next(o['price'] for o in options(pend, sp) if o['id'] == opt)}
     c = _update(telegram_id, character_id, claim, lock=True)
     if not c or not c.get('ok'):
         return c or {'ok': False, 'error': 'gone'}
     price, pend = int(c['price']), c['pend']
+    sp = _sp(c.get('world'))
     if price and not free:
         from services.payments import get_photo_credits, spend_peaches
         if not spend_peaches(int(telegram_id), price):
@@ -321,49 +389,65 @@ def choose(telegram_id, character_id: str, card_id: str, opt: str, *, free: bool
             return {'ok': False, 'error': 'insufficient_peaches', 'need': price,
                     'have': get_photo_credits(int(telegram_id)), 'show_topup': True}
 
+    moved: dict = {}
+
     def apply(st, row, cfg):
-        _resolve(st, opt)
+        _resolve(st, opt, sp)
+        moved['to'] = st.pop('move', '')
         try:   # V3.116.48: a bold stay leans the ending to passion, a bribe to the secret; the epilogue remembers it
             from services import world_plot as _wp
-            _wp.on_risk(cfg, opt, pend.get('k') or _place(cfg))
+            _wp.on_risk(cfg, opt, pend.get('k') or _place(cfg, sp), sp=sp)
         except Exception:
             _log.debug('world_plot risk link failed', exc_info=True)
-        return _place(cfg)
-    k = _update(telegram_id, character_id, apply) or pend.get('k') or 'havana_tavern'
-    _remember(telegram_id, character_id, pend, opt, price if not free else 0)
+        return _place(cfg, sp)
+    k = _update(telegram_id, character_id, apply) or pend.get('k') or sp.default_place
+    if moved.get('to'):          # ☢️ the shelter he picked: the scene moves there
+        _shelter(telegram_id, character_id, moved['to'])
+    _remember(telegram_id, character_id, pend, opt, price if not free else 0, sp=sp)
     out = view(telegram_id, character_id, lang) or {'ok': True}
-    t = THREATS.get(pend.get('k') or '', THREATS[k])
+    t = sp.threats.get(pend.get('k') or '') or sp.threats.get(k) or sp.threats[sp.default_place]
     head = []
     if price:
         head.append(f'🪙 −{price} 🍑' + (' (админ — бесплатно)' if free else ''))
     if out.get('shield'):
         head.append(f'🛡 {out["shield"]} ' + ('хода под защитой' if out['shield'] < 5 else 'ходов под защитой'))
     lines = [' · '.join(head)] if head else []
-    lines.append('📖 В памяти: «' + _memory_text(pend, opt, t) + '»')
-    out.update(ok=True, picked=opt, sys=lines, say=next(o['label'] for o in options(pend) if o['id'] == opt))
+    if moved.get('to'):
+        lines.append('📍 ' + sp.loc_plain(moved['to']))
+    lines.append('📖 В памяти: «' + _memory_text(pend, opt, t, sp) + '»')
+    out.update(ok=True, picked=opt, sys=lines, moved=moved.get('to') or '', say=next(o['label'] for o in options(pend, sp) if o['id'] == opt))
     return out
 
 
-def _memory_text(pend: dict, opt: str, t: tuple) -> str:
+def _memory_text(pend: dict, opt: str, t: tuple, sp=None) -> str:
+    sp = sp or _sp()
     who = t[0]
+    em = _emission_opt(sp, opt) if pend.get('kind') == 'emission' else None
+    if em:
+        return em[6]
     if pend.get('kind') == 'crisis':
         return {'hide': f'{who} едва не застал вас — спрятались и замерли',
                 'bribe': f'Откупились: {who} ушёл, но запомнил тебя в лицо',
                 'stay': f'{who} почти застал вас — вы рискнули и остались'}[opt]
-    return (f'{t[4][2:].strip()}: {who.lower() if who != "Купец" else "купец"} прошёл мимо' if opt == 'quiet'
-            else f'{t[5][2:].strip()}: {who.lower()} отвлёкся — 2 хода тишины')
+    return (f'{t[4][2:].strip()}: {sp.who_low(who)} прошёл мимо' if opt == 'quiet'
+            else f'{t[5][2:].strip()}: {sp.who_low(who)} отвлёкся — 2 хода тишины')
 
 
-def _remember(telegram_id, character_id: str, pend: dict, opt: str, paid: int) -> None:
-    """📖 Память: crises, bribes and choices are pinned lines; the threat joins the cast with his suspicion."""
+def _remember(telegram_id, character_id: str, pend: dict, opt: str, paid: int, sp=None) -> None:
+    """📖 Память: crises, bribes and choices are pinned lines; the threat joins the cast with his suspicion.
+    V3.116.52: a ☢️ emission is its own pinned line (where they waited it out); nobody new joins the cast."""
     try:
         from services import my_world, world_story
         w = my_world.get_world(telegram_id, character_id)
-        t = THREATS.get(pend.get('k') or '', THREATS['havana_tavern'])
+        sp = sp or _sp((w or {}).get('world_id'))
+        t = sp.threats.get(pend.get('k') or '') or sp.threats[sp.default_place]
+        if pend.get('kind') == 'emission':
+            world_story.add_event(telegram_id, character_id, w, 'emission', _memory_text(pend, opt, t, sp),
+                                  chapter=int(pend.get('ch') or 0) or None)
+            return
         kind = ('bribe' if opt in ('bribe', 'distract') else 'crisis' if pend.get('kind') == 'crisis' else 'choice')
-        from services import new_world as nw
-        place = re.sub(r'^[^\wА-Яа-яЁё]+', '', nw.LOCATIONS[pend.get('k') or 'havana_tavern'][0]).strip()
-        world_story.add_event(telegram_id, character_id, w, kind, f'{place}: ' + _memory_text(pend, opt, t),
+        place = sp.loc_plain(pend.get('k') or sp.default_place)
+        world_story.add_event(telegram_id, character_id, w, kind, f'{place}: ' + _memory_text(pend, opt, t, sp),
                               chapter=int(pend.get('ch') or 0) or None)
         susp = {'hide': 55, 'bribe': 45, 'stay': 75, 'quiet': 35, 'distract': 30}[opt]
         was = next((p for p in world_story.npcs(telegram_id, character_id, w) if p.name == t[0]), None)
@@ -391,13 +475,17 @@ def prompt_line(world: dict | None, st: dict | None) -> str:
     """The risk paragraph of the chat prompt («Новый Свет» only)."""
     if not applies(world) or not st:
         return ''
-    from services import new_world as nw
-    k = st.get('k') or (world.get('location_key') if world.get('location_key') in THREATS else 'havana_tavern')
-    t = THREATS.get(k, THREATS['havana_tavern'])
+    sp = _sp(world.get('world_id'))
+    k = st.get('k') or (world.get('location_key') if world.get('location_key') in sp.threats else sp.default_place)
+    t = sp.threats.get(k) or sp.threats[sp.default_place]
     v = int(st.get('v') or 0)
     pend = st.get('pending')
-    out = f'RISK OF BEING CAUGHT: {v}%. Who could see them: {t[1]}, who right now {nw.NPC_WHERE.get(k, "is close")}. '
-    if pend and pend.get('kind') == 'crisis':
+    out = f'RISK OF BEING CAUGHT: {v}%. Who could see them: {t[1]}, who right now {sp.npc_where.get(k, "is close")}. '
+    if pend and pend.get('kind') == 'emission':
+        out += ('THE EMISSION IS COMING: sirens wail, the sky turns blood-red and the air hums; she grabs his hand and '
+                'urges him to shelter — he picks where in the app, never resolve it yourself. It stays non-graphic: '
+                'only the siren, the red sky, the run and holding each other. ')
+    elif pend and pend.get('kind') == 'crisis':
         out += (f'RIGHT NOW {t[1]} is at the door and nearly sees them: she freezes and whispers to him; do not resolve '
                 'it yourself — wait for his choice. ')
     elif pend:
