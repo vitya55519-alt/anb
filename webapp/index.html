@@ -3901,6 +3901,14 @@ const L_OV = {
   }
 };
 const L = LANG === 'ru' ? L_RU : Object.assign({}, L_EN, (L_OV[LANG] || {}));
+// V3.116.53: «23 года», «21 год», «25 лет» — not «23 лет»
+function ageText(n) {
+  const a = parseInt(n, 10);
+  if (LANG !== 'ru' || !isFinite(a)) return n + ' ' + L.years;
+  const m10 = a % 10, m100 = a % 100;
+  const w = (m10 === 1 && m100 !== 11) ? 'год' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'года' : 'лет';
+  return a + ' ' + w;
+}
 
 // V3.165.0: every 18+ price on screen comes from /webapp/api/me (config is the
 // single source of truth). The fallbacks below only cover the first paint,
@@ -4197,7 +4205,7 @@ function renderCharacters(list) {
       </div>
       <div class="body">
         <div class="name">${esc(c.name)}</div>
-        <div class="age">${esc(c.age)} ${esc(L.years)}</div>
+        <div class="age">${esc(ageText(c.age))}</div>
         ${hookLine}
         <div class="bio">${esc(c.bio)}</div>
         ${tagChips}
@@ -9639,7 +9647,7 @@ function openCharPage(el) {
   document.getElementById('charSub').textContent = c.custom ? L.made_badge : (status === 'premium' ? L.prem : L.active);
   document.getElementById('charTitle').textContent = c.name;
   document.getElementById('charMeta').textContent =
-    `${c.age} ${L.years} · ${status === 'premium' ? L.prem : L.active}` + (c.selected ? ` · ❤️ ${L.selected}` : '');
+    `${esc(ageText(c.age))} · ${status === 'premium' ? L.prem : L.active}` + (c.selected ? ` · ❤️ ${L.selected}` : '');
   const strip = document.getElementById('charStrip');
   const shots = (c.gallery && c.gallery.length) ? c.gallery : [c.photo];
   // V3.43.0: Come Closer carousel — arrows + dots switch the shot while a tap
