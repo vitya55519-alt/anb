@@ -872,6 +872,13 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
         gday = girl_of_day.current()
     except Exception:
         gday = None
+    # V3.116.61: the «Аниме» tab — drawn cards + the heroines he keeps as anime.
+    try:
+        from services import anime_art
+        anime_ready = anime_art.ready_ids()
+        anime_on = anime_art.on_ids(telegram_id)
+    except Exception:
+        anime_art, anime_ready, anime_on = None, set(), set()
     out = []
     for card in cards:
         custom = is_custom_character(card.character_id)
@@ -938,6 +945,10 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
             'marital_price': price_marital,
             # V3.45.28: sanitized tags for custom personas ([] for built-ins).
             'tags': parse_tags(tags_by_id.get(card.character_id)),
+            # V3.116.61: her anime card («Аниме» tab) and whether he keeps her drawn as anime.
+            'anime_card': (f'/webapp/anime/{card.character_id}?v={anime_art.version(card.character_id)}'
+                           if anime_art and not custom and card.character_id in anime_ready else None),
+            'anime': card.character_id in anime_on,
         })
     return out
 

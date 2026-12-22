@@ -3701,6 +3701,36 @@ async def admin_testmode(message: types.Message, command: CommandObject):
     await message.answer(_ar.status_text() + '\n' + _ar.last_text())
 
 
+@dp.message(Command('anime_build'))
+async def admin_anime_build(message: types.Message, command: CommandObject):
+    """V3.116.61: draw the «Аниме» cards on NanoGPT. /anime_build — every missing one;
+    /anime_build redo — all again; /anime_build vika_01 — just her (again)."""
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import anime_art, nanogpt_route
+    if not nanogpt_route.api_key():
+        await message.answer('нет ключа NanoGPT (NANOGPT_API_KEY) — рисовать нечем')
+        return
+    arg = (command.args or '').strip()
+    redo = arg == 'redo'
+    ids = [arg] if arg and not redo else None
+    total = len(ids) if ids else len(await asyncio.to_thread(anime_art.official_ids))
+    await message.answer(f'рисую аниме-карточки: {total} героинь, модель {anime_art.ANIME_ART_MODEL}. '
+                         'напишу, когда закончу')
+
+    async def _run():
+        try:
+            res = await anime_art.build_all(ids, redo=redo or bool(ids))
+            failed = ', '.join(res['failed'][:20])
+            await message.answer(f"аниме готово: нарисовано {res['done']}, уже были {res['skipped']}"
+                                 + (f", не вышло: {failed}" if failed else ''))
+        except Exception as exc:
+            logger.exception('anime build failed')
+            await message.answer(f'аниме: ошибка {type(exc).__name__}: {str(exc)[:200]}')
+
+    asyncio.create_task(_run())
+
+
 @dp.message(Command('grant'))
 async def admin_grant(message: types.Message, command: CommandObject):
     """V3.31.0: off-bot payment flow — the owner received money outside the
@@ -15524,6 +15554,46 @@ async def _webapp_card(request: web.Request) -> web.Response:
                         headers={'Cache-Control': 'public, max-age=604800'})
 
 
+async def _webapp_anime_card(request: web.Request) -> web.Response:
+    """V3.116.61: her anime card for the «Аниме» tab (PostgreSQL bytes, disk cache)."""
+    from services import anime_art
+    cid = request.match_info['character_id']
+    path = await asyncio.to_thread(anime_art.card_path, cid)
+    if not path:
+        return web.Response(status=404)
+    body = await asyncio.to_thread(path.read_bytes)
+    ctype = {'.png': 'image/png', '.webp': 'image/webp'}.get(path.suffix.lower(), 'image/jpeg')
+    body, ctype = await asyncio.to_thread(webapp_service.web_image, body, ctype, f'anime:{cid}')
+    return web.Response(body=body, content_type=ctype, headers={'Cache-Control': 'public, max-age=604800'})
+
+
+async def _webapp_api_anime_mode(request: web.Request) -> web.Response:
+    """V3.116.61: opened from the «Аниме» tab — on; from the usual tab — off. Body {character_id, on}."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    cid = str((body or {}).get('character_id') or '')[:64]
+    on = bool((body or {}).get('on'))
+    if not cid:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import anime_art
+    if on and cid not in await asyncio.to_thread(anime_art.ready_ids):
+        return web.json_response({'ok': False, 'error': 'not_ready'}, status=409)
+    state = await asyncio.to_thread(anime_art.set_mode, int(telegram_id), cid, on)
+    try:
+        uid = await asyncio.to_thread(ensure_user, telegram_id)
+        await asyncio.to_thread(track_event, uid, 'anime_mode_on' if state else 'anime_mode_off',
+                                metadata={'character_id': cid})
+    except Exception:
+        logger.debug('anime mode event failed', exc_info=True)
+    return web.json_response({'ok': True, 'on': state})
+
+
 async def _webapp_api_char_view(request: web.Request) -> web.Response:
     # V3.40.0: +1 view when the character page opens — the «👁 427k» badge on
     # the Come Closer cards. Auth like every other write endpoint.
@@ -25261,6 +25331,8 @@ async def _start_web_server() -> None:
     # V3.43.1: the living tiles — i2v mp4 loops next to the Ken-Burns webp.
     app.router.add_get('/webapp/live/{character_id}', _webapp_live)
     app.router.add_get('/webapp/card/{character_id}', _webapp_card)
+    app.router.add_get('/webapp/anime/{character_id}', _webapp_anime_card)  # V3.116.61
+    app.router.add_post('/webapp/api/anime_mode', _webapp_api_anime_mode)  # V3.116.61
     app.router.add_get('/webapp/starter/{cache_id}', _webapp_starter_photo)
     app.router.add_post('/webapp/api/char_view', _webapp_api_char_view)
     # V3.43.0: the channel-subscribe peach bonus — GET status, POST check+grant.
