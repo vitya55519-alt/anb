@@ -3709,15 +3709,25 @@ async def admin_anime_try(message: types.Message, command: CommandObject):
         return
     from services import anime_art
     args = (command.args or '').split()
-    if not args:
-        await message.answer('формат: /anime_try vika_01 [варианты]\nварианты: ' + ', '.join(anime_art.VARIANTS))
+    # V3.116.64: a photo with the caption /anime_try (or /anime_try as a reply to a photo) is drawn as is.
+    pic = message.photo or (message.reply_to_message.photo if message.reply_to_message else None)
+    photo = None
+    if pic:
+        buf = io.BytesIO()
+        await bot.download(pic[-1].file_id, destination=buf)
+        photo = buf.getvalue()
+        cid, names = 'photo', [a for a in args if a in anime_art.VARIANTS] or list(anime_art.VARIANTS)
+    elif not args:
+        await message.answer('формат: /anime_try vika_01 [варианты]\n'
+                             'или пришли фото с подписью /anime_try\nварианты: ' + ', '.join(anime_art.VARIANTS))
         return
-    cid, names = args[0], args[1:] or list(anime_art.VARIANTS)
+    else:
+        cid, names = args[0], args[1:] or list(anime_art.VARIANTS)
     await message.answer(f"рисую {cid} в {len(names)} вариантах: {', '.join(names)}. пришлю по готовности")
 
     async def _run():
         try:
-            res = await anime_art.try_variants(cid, names)
+            res = await anime_art.try_variants(cid, names, photo=photo)
         except Exception as exc:
             await message.answer(f'аниме: ошибка {type(exc).__name__}: {str(exc)[:300]}')
             return

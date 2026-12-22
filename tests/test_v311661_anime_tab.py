@@ -124,6 +124,17 @@ def test_admin_pick_goes_first_and_try_saves_nothing(monkeypatch):
     assert [r[0] for r in res] == list(anime_art.VARIANTS)
     assert [r[0] for r in res if r[1] is None] == ['seedream']
     assert 'e_01' not in anime_art.ready_ids()
+    # his own picture of her is drawn as is — no card lookup
+    monkeypatch.setattr(anime_art, '_source', lambda cid: None)
+    got = []
+
+    async def draw2(src, ctype, key, name):
+        got.append(src)
+        return PNG
+
+    monkeypatch.setattr(anime_art, '_draw', draw2)
+    res = asyncio.run(anime_art.try_variants('photo', ['wai'], photo=b'his-photo'))
+    assert res[0][1] == PNG and got == [b'his-photo']
     anime_art.choose('')
 
 
@@ -155,6 +166,8 @@ def test_routes_and_admin_command():
     k = MAIN.index('async def admin_anime_build')
     assert "res.get('errors')" in MAIN[k:k + 2500] and 'answer_photo' in MAIN[k:k + 2500]
     assert "Command('anime_try')" in MAIN and "Command('anime_model')" in MAIN
+    t = MAIN.index('async def admin_anime_try')
+    assert 'message.reply_to_message.photo' in MAIN[t:t + 1500] and 'photo=photo' in MAIN[t:t + 2500]
 
 
 def test_frontend_tab():
