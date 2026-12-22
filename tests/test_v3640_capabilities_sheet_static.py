@@ -20,7 +20,7 @@ def test_one_button_above_input_and_strip_moved_into_sheet():
 
 def test_every_feature_has_an_explanation_in_both_languages():
     for key in ('cap_photo', 'cap_quest', 'cap_story', 'cap_date', 'cap_apt', 'cap_video', 'cap_cosplay', 'cap_hot', 'cap_btn'):
-        assert INDEX.count(f'{key}: ') == 2, key
+        assert INDEX.count(f'{key}: ') == 8, key
     assert "cap_btn: '✨ Возможности'" in INDEX
 
 

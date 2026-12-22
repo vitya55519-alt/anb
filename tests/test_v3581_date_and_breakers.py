@@ -33,7 +33,7 @@ def test_spa_shows_progress_and_blocks_double_taps():
     assert "payload.kind === 'date'" in fp and 'L.date_wait' in fp
     assert 'if (j.photo_pending) waitForDatePhoto(CHAT.id);' in fp
     assert 'featBusy = false;' in fp
-    assert INDEX.count('date_wait:') == 2 and INDEX.count('date_photo_wait:') == 2
+    assert INDEX.count('date_wait:') == 8 and INDEX.count('date_photo_wait:') == 8
 
 
 def test_spicy_breaker_opens_after_misses_and_is_per_leg():

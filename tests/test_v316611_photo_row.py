@@ -71,7 +71,7 @@ def test_the_tap_opens_the_scene_picker_exactly_like_the_normal_mode():
 
 def test_the_row_is_named_and_explained_in_both_languages():
     assert INDEX.count('media_photo: ') == 8        # название есть во всех языках Settings
-    assert INDEX.count('cap_photo: ') == 2          # пояснение — в en и ru
+    assert INDEX.count('cap_photo: ') == 8          # пояснение — в ru, en и 6 переводах
     assert "document.getElementById('lbMediaPhoto').textContent = L.media_photo;" in INDEX
     assert "['dsMediaPhoto', 'cap_photo']" in INDEX
 

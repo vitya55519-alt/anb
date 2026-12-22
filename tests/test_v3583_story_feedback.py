@@ -29,7 +29,7 @@ def test_story_result_is_visual_and_waits_for_photo():
     assert 'pollNewChatPhoto(' in res and 'storyPhotoWait' in res
     post = _fn(INDEX, 'async function storyPost(', '\nfunction ')
     assert 'L.story_thinking' in post
-    assert INDEX.count('story_thinking:') == 2 and INDEX.count('story_photo_wait:') == 2
+    assert INDEX.count('story_thinking:') == 8 and INDEX.count('story_photo_wait:') == 8
 
 
 def test_date_answer_celebrates():
