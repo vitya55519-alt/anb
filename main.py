@@ -3704,29 +3704,41 @@ async def admin_testmode(message: types.Message, command: CommandObject):
 @dp.message(Command('anime_build'))
 async def admin_anime_build(message: types.Message, command: CommandObject):
     """V3.116.61: draw the «Аниме» cards on NanoGPT. /anime_build — every missing one;
-    /anime_build redo — all again; /anime_build vika_01 — just her (again)."""
+    /anime_build redo — all again; /anime_build vika_01 lexi_01 — just them (again), pictures come to the chat.
+    V3.116.62: the reply names the NanoGPT reason when a card fails."""
     if message.from_user.id not in ADMIN_TELEGRAM_IDS:
         return
     from services import anime_art, nanogpt_route
     if not nanogpt_route.api_key():
         await message.answer('нет ключа NanoGPT (NANOGPT_API_KEY) — рисовать нечем')
         return
-    arg = (command.args or '').strip()
-    redo = arg == 'redo'
-    ids = [arg] if arg and not redo else None
+    args = (command.args or '').split()
+    redo = args == ['redo']
+    ids = [a for a in args if a != 'redo'][:20] or None
     total = len(ids) if ids else len(await asyncio.to_thread(anime_art.official_ids))
-    await message.answer(f'рисую аниме-карточки: {total} героинь, модель {anime_art.ANIME_ART_MODEL}. '
+    await message.answer(f"рисую аниме-карточки: {total} героинь, модели {', '.join(anime_art.models())}. "
                          'напишу, когда закончу')
 
     async def _run():
         try:
             res = await anime_art.build_all(ids, redo=redo or bool(ids))
             failed = ', '.join(res['failed'][:20])
-            await message.answer(f"аниме готово: нарисовано {res['done']}, уже были {res['skipped']}"
-                                 + (f", не вышло: {failed}" if failed else ''))
+            text = (f"аниме готово: нарисовано {res['done']}, уже были {res['skipped']}"
+                    + (f", не вышло: {failed}" if failed else ''))
+            if res.get('errors'):
+                cid, why = next(iter(res['errors'].items()))
+                text += f'\nпричина ({cid}): {why[:600]}'
+            await message.answer(text)
+            # a handful asked by name — show them right here
+            for cid in (ids or [])[:5]:
+                if cid in res['failed']:
+                    continue
+                path = await asyncio.to_thread(anime_art.card_path, cid)
+                if path:
+                    await message.answer_photo(BufferedInputFile(path.read_bytes(), filename=path.name), caption=cid)
         except Exception as exc:
             logger.exception('anime build failed')
-            await message.answer(f'аниме: ошибка {type(exc).__name__}: {str(exc)[:200]}')
+            await message.answer(f'аниме: ошибка {type(exc).__name__}: {str(exc)[:300]}')
 
     asyncio.create_task(_run())
 

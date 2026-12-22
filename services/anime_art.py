@@ -141,10 +141,15 @@ def _source(character_id: str) -> tuple[bytes, str] | None:
     return None
 
 
-async def _draw(src: bytes, content_type: str, key: str) -> bytes:
+def models() -> list[str]:
+    """V3.116.62: subscription model first (qwen-image), pay-as-you-go Seedream as the fallback."""
+    return [m.strip() for m in (ANIME_ART_MODEL or '').split(',') if m.strip()] or ['qwen-image']
+
+
+async def _draw(src: bytes, content_type: str, key: str, model: str) -> bytes:
     import httpx
     payload = {
-        'model': ANIME_ART_MODEL,
+        'model': model,
         'prompt': PROMPT,
         'n': 1,
         'response_format': 'b64_json',
@@ -156,7 +161,7 @@ async def _draw(src: bytes, content_type: str, key: str) -> bytes:
         r = await client.post(ANIME_ART_URL, json=payload,
                               headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
         if r.status_code >= 400:
-            raise RuntimeError(f'NanoGPT {r.status_code}: {r.text[:200]}')
+            raise RuntimeError(f'{r.status_code} {r.text[:240]}')
         item = (r.json().get('data') or [{}])[0]
         if item.get('b64_json'):
             return base64.b64decode(item['b64_json'])
@@ -164,22 +169,30 @@ async def _draw(src: bytes, content_type: str, key: str) -> bytes:
             img = await client.get(item['url'])
             img.raise_for_status()
             return img.content
-    raise RuntimeError('NanoGPT returned no image')
+    raise RuntimeError('no image in the answer')
 
 
 async def build_one(character_id: str) -> bool:
+    """Draw her card: each model in turn until one answers. Raises with every model's reason."""
     from services import nanogpt_route
     key = nanogpt_route.api_key()
     if not key:
         raise RuntimeError('no NanoGPT key')
     src = await asyncio.to_thread(_source, character_id)
     if not src:
-        logger.warning('anime build: no source photo character=%s', character_id)
-        return False
-    data = await _draw(src[0], src[1], key)
-    await asyncio.to_thread(save, character_id, data, ANIME_ART_MODEL)
-    logger.info('anime card drawn character=%s bytes=%d model=%s', character_id, len(data), ANIME_ART_MODEL)
-    return True
+        raise RuntimeError('no card photo to draw from')
+    errors = []
+    for model in models():
+        try:
+            data = await _draw(src[0], src[1], key, model)
+        except Exception as exc:
+            logger.warning('anime draw failed character=%s model=%s %s', character_id, model, exc)
+            errors.append(f'{model}: {exc}')
+            continue
+        await asyncio.to_thread(save, character_id, data, model)
+        logger.info('anime card drawn character=%s bytes=%d model=%s', character_id, len(data), model)
+        return True
+    raise RuntimeError(' | '.join(errors))
 
 
 def official_ids() -> list[str]:
@@ -190,12 +203,13 @@ def official_ids() -> list[str]:
 
 
 async def build_all(ids: list[str] | None = None, *, redo: bool = False, parallel: int = 3) -> dict:
-    """Draw every missing anime card (or ``redo`` them). Returns {'done': n, 'failed': [...], 'skipped': n}."""
+    """Draw every missing anime card (or ``redo`` them).
+    Returns {'done': n, 'failed': [...], 'skipped': n, 'errors': {id: reason}}."""
     ids = ids if ids is not None else await asyncio.to_thread(official_ids)
     have = set() if redo else await asyncio.to_thread(ready_ids)
     todo = [i for i in ids if i not in have]
     sem = asyncio.Semaphore(max(1, parallel))
-    done, failed = 0, []
+    done, failed, errors = 0, [], {}
 
     async def one(cid: str) -> None:
         nonlocal done
@@ -208,9 +222,10 @@ async def build_all(ids: list[str] | None = None, *, redo: bool = False, paralle
             except Exception as exc:
                 logger.warning('anime build failed character=%s %s', cid, exc)
                 failed.append(cid)
+                errors[cid] = str(exc)[:400]
 
     await asyncio.gather(*(one(c) for c in todo))
-    return {'done': done, 'failed': failed, 'skipped': len(ids) - len(todo)}
+    return {'done': done, 'failed': failed, 'skipped': len(ids) - len(todo), 'errors': errors}
 
 
 # ── his choice: this heroine drawn as anime ──────────────────────────────────
