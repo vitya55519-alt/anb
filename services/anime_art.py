@@ -231,9 +231,18 @@ def _key_and_source(character_id: str) -> tuple[str, tuple[bytes, str]]:
     return key, src
 
 
-async def try_variants(character_id: str, names: list[str] | None = None) -> list[tuple[str, bytes | None, str]]:
-    """/anime_try: the same heroine in every variant, nothing saved. [(name, bytes|None, error)]."""
-    key, src = await asyncio.to_thread(_key_and_source, character_id)
+async def try_variants(character_id: str, names: list[str] | None = None,
+                       photo: bytes | None = None) -> list[tuple[str, bytes | None, str]]:
+    """/anime_try: the same heroine in every variant, nothing saved. [(name, bytes|None, error)].
+    V3.116.64: ``photo`` — the admin sent his own picture of her; draw from it instead of the card."""
+    if photo:
+        from services import nanogpt_route
+        key = nanogpt_route.api_key()
+        if not key:
+            raise RuntimeError('no NanoGPT key')
+        src = (photo, 'image/jpeg')
+    else:
+        key, src = await asyncio.to_thread(_key_and_source, character_id)
     names = [n for n in (names or list(VARIANTS)) if n in VARIANTS]
 
     async def one(n: str):
