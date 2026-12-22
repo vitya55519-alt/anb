@@ -7559,18 +7559,30 @@ def _oto_keyboard() -> InlineKeyboardMarkup:
     ])
 
 
+def _oto_keyboard_abroad(lang: str) -> InlineKeyboardMarkup:
+    """V3.116.58: Stars first, crypto (Platega page, the payer picks crypto) second."""
+    from services import uncensored_oto as oto
+    rows = [[InlineKeyboardButton(text=oto.text(lang, 'stars'), callback_data='oto:stars')]]
+    if PLATEGA_ENABLED:
+        rows.append([InlineKeyboardButton(text=oto.text(lang, 'crypto'), callback_data='oto:crypto')])
+    rows.append([InlineKeyboardButton(text=oto.text(lang, 'no'), callback_data='oto:no')])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 async def _send_oto_card(telegram_id: int) -> None:
     """Right after her unlock line: once per user, never to an active Premium."""
     try:
         from services import uncensored_oto as oto
-        # V3.116.57 (owner): abroad payments are in Stars — this card is a ruble-only Platega offer.
+        # V3.116.58 (owner): abroad the same card sells for Stars or crypto, in his language.
         from services.ui_lang import full_user_lang
-        if await asyncio.to_thread(full_user_lang, telegram_id) != 'ru':
-            return
+        lang = await asyncio.to_thread(full_user_lang, telegram_id)
         premium = await asyncio.to_thread(is_premium, telegram_id)
         if not await asyncio.to_thread(oto.can_show, telegram_id, premium):
             return
         if not await asyncio.to_thread(oto.mark_shown, telegram_id):
+            return
+        if lang != 'ru':
+            await bot.send_message(telegram_id, oto.text(lang, 'card'), reply_markup=_oto_keyboard_abroad(lang))
             return
         await bot.send_message(telegram_id, oto.TEXT_RU, reply_markup=_oto_keyboard())
     except Exception:
@@ -7584,8 +7596,11 @@ async def _after_oto_paid(telegram_id: int) -> None:
         from config import UNCENSORED_OTO_DAYS, UNCENSORED_OTO_PHOTOS
         uid = await asyncio.to_thread(ensure_user, telegram_id)
         character_id = await asyncio.to_thread(get_user_character, telegram_id)
+        from services import uncensored_oto as oto
+        from services.ui_lang import full_user_lang
+        lang = await asyncio.to_thread(full_user_lang, telegram_id)
         text = (f'Всё, теперь у нас целая неделя без границ 😈 и ещё {UNCENSORED_OTO_PHOTOS} личных кадров '
-                'только для тебя. С чего начнём?')
+                'только для тебя. С чего начнём?') if lang == 'ru' else oto.text(lang, 'paid')
         await asyncio.to_thread(save_message, uid, character_id, 'assistant', text, origin='uncensored_oto')
         await bot.send_message(telegram_id, text)
     except Exception:
@@ -7619,6 +7634,52 @@ async def oto_buy(cq: types.CallbackQuery):
         cq.message.chat.id,
         f'⚡ Неделя Premium + 5 фото — {UNCENSORED_OTO_RUB} ₽\n\nОплати по ссылке, пока идёт время предложения.',
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='💳 Оплатить', url=link)]]))
+
+
+@dp.callback_query(F.data == 'oto:stars')
+async def oto_stars(cq: types.CallbackQuery):
+    """V3.116.58: the 15-minute package for Telegram Stars (abroad)."""
+    from services import uncensored_oto as oto
+    from services.ui_lang import full_user_lang
+    from config import UNCENSORED_OTO_STARS
+    tid = cq.from_user.id
+    lang = await asyncio.to_thread(full_user_lang, tid)
+    if not await asyncio.to_thread(oto.is_active, tid):
+        await cq.answer(oto.EXPIRED_RU if lang == 'ru' else oto.text(lang, 'expired'), show_alert=True)
+        return
+    await cq.answer()
+    uid = await asyncio.to_thread(ensure_user, tid)
+    await asyncio.to_thread(track_event, uid, 'uncensored_oto_invoice', metadata={'source': 'bot', 'method': 'stars'})
+    title = oto.text(lang, 'title')
+    await bot.send_invoice(chat_id=cq.message.chat.id, title=title, description=oto.text(lang, 'card')[:255],
+                           payload=oto.PRODUCT, currency='XTR',
+                           prices=[LabeledPrice(label=title, amount=UNCENSORED_OTO_STARS)], provider_token='')
+
+
+@dp.callback_query(F.data == 'oto:crypto')
+async def oto_crypto(cq: types.CallbackQuery):
+    """V3.116.58: the same package through the Platega page, where he picks crypto."""
+    from services import uncensored_oto as oto
+    from services.ui_lang import full_user_lang
+    from config import UNCENSORED_OTO_RUB
+    tid = cq.from_user.id
+    lang = await asyncio.to_thread(full_user_lang, tid)
+    if not await asyncio.to_thread(oto.is_active, tid):
+        await cq.answer(oto.text(lang, 'expired'), show_alert=True); return
+    if not PLATEGA_ENABLED:
+        await cq.answer(oto.text(lang, 'expired'), show_alert=True); return
+    await cq.answer()
+    uid = await asyncio.to_thread(ensure_user, tid)
+    await asyncio.to_thread(track_event, uid, 'uncensored_oto_invoice', metadata={'source': 'bot', 'method': 'platega_crypto'})
+    order_id = await asyncio.to_thread(platega_service.create_order, tid, oto.PRODUCT, str(UNCENSORED_OTO_RUB))
+    link = await platega_service.create_payment(order_id, str(UNCENSORED_OTO_RUB), telegram_id=tid,
+                                                username=cq.from_user.username)
+    if not link:
+        await bot.send_message(cq.message.chat.id, "couldn't create the invoice 😔 try again in a minute or pay with Stars ⭐")
+        return
+    await bot.send_message(cq.message.chat.id, oto.text(lang, 'title'),
+                           reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                               text=oto.text(lang, 'crypto'), url=link)]]))
 
 
 @dp.callback_query(F.data == 'oto:no')
@@ -9119,6 +9180,11 @@ async def pre_checkout(query: types.PreCheckoutQuery):
     elif payload=='photo_pack':
         # V3.34.0: standalone +1 photo credit purchased from the Mini App shop.
         ok=amount==PHOTO_COST_STARS
+    elif payload=='uncensored_oto_149':
+        # V3.116.58: the 15-minute package for Stars — only inside its window (+10 min grace).
+        from config import UNCENSORED_OTO_STARS
+        from services import uncensored_oto as _oto
+        ok=amount==UNCENSORED_OTO_STARS and _oto.payable(query.from_user.id)
     elif payload=='uncensored_unlock':
         # V3.169: «Без цензуры» for good — adults only, price from the env.
         from config import UNCENSORED_UNLOCK_STARS
@@ -9215,6 +9281,13 @@ async def successful_payment(message: types.Message):
         return
     if payload in PAID_PREMIUM_PRODUCTS:
         _spawn_background(_after_premium_paid(message.from_user.id, payload))
+    if payload == 'uncensored_oto_149':
+        # V3.116.58: the 15-minute package paid in Stars — record_payment grants Premium + photos.
+        record_payment(message.from_user.id, 'uncensored_oto_149', payment.total_amount, charge)
+        track_event(ensure_user(message.from_user.id), 'stars_purchase', value=payment.total_amount,
+                    metadata={'product': 'uncensored_oto_149'})
+        await _after_oto_paid(int(message.from_user.id))
+        return
     if payload == 'uncensored_unlock':
         record_payment(message.from_user.id, 'uncensored_unlock', payment.total_amount, charge)
         track_event(ensure_user(message.from_user.id), 'stars_purchase', value=payment.total_amount,
@@ -15605,6 +15678,11 @@ async def _webapp_api_invoice(request: web.Request) -> web.Response:
     if product_id == 'premium_trial' and not await asyncio.to_thread(trial_eligible, telegram_id):
         # V3.88.0: the trial is a one-time first purchase.
         return web.json_response({'ok': False, 'error': 'trial_used'}, status=409)
+    if product_id == 'uncensored_oto_149':
+        # V3.116.58: the 15-minute package sells only inside its window.
+        from services import uncensored_oto as _oto
+        if not await asyncio.to_thread(_oto.is_active, telegram_id):
+            return web.json_response({'ok': False, 'error': 'offer_over'}, status=409)
     if product_id == 'starter_pack' and not await asyncio.to_thread(starter_pack_eligible, telegram_id):
         # V3.168.1: one starter pack per account.
         return web.json_response({'ok': False, 'error': 'offer_over'}, status=409)
@@ -15694,8 +15772,10 @@ async def _webapp_api_oto(request: web.Request) -> web.Response:
     left = await asyncio.to_thread(oto.seconds_left, telegram_id)
     premium = await asyncio.to_thread(is_premium, telegram_id)
     active = bool(left > 0 and not premium and oto.config.UNCENSORED_OTO_ENABLED)
+    from config import UNCENSORED_OTO_STARS, PREMIUM_WEEKLY_STARS
     return web.json_response({'ok': True, 'active': active, 'seconds_left': left if active else 0,
                               'rub': UNCENSORED_OTO_RUB, 'days': UNCENSORED_OTO_DAYS,
+                              'stars': UNCENSORED_OTO_STARS, 'stars_full': PREMIUM_WEEKLY_STARS,
                               'photos': UNCENSORED_OTO_PHOTOS})
 
 
@@ -15750,6 +15830,11 @@ async def _webapp_api_pay_link(request: web.Request) -> web.Response:
     if product_id == 'premium_trial' and not await asyncio.to_thread(trial_eligible, telegram_id):
         # V3.88.0: the trial is a one-time first purchase.
         return web.json_response({'ok': False, 'error': 'trial_used'}, status=409)
+    if product_id == 'uncensored_oto_149':
+        # V3.116.58: the 15-minute package sells only inside its window.
+        from services import uncensored_oto as _oto
+        if not await asyncio.to_thread(_oto.is_active, telegram_id):
+            return web.json_response({'ok': False, 'error': 'offer_over'}, status=409)
     if product_id == 'starter_pack' and not await asyncio.to_thread(starter_pack_eligible, telegram_id):
         # V3.168.1: one starter pack per account.
         return web.json_response({'ok': False, 'error': 'offer_over'}, status=409)
@@ -15771,7 +15856,8 @@ async def _webapp_api_pay_link(request: web.Request) -> web.Response:
                      'premium_quarter': 'premium_quarter',
                      'photo_credit': 'photo',
                      'undress_one': 'undress_one',
-                     'uncensored_unlock': 'uncensored_unlock'}.get(product_id)
+                     'uncensored_unlock': 'uncensored_unlock',
+                     'uncensored_oto_149': 'uncensored_oto_149'}.get(product_id)
     if not order_product and product_id in PEACH_PACK_STARS:
         # V3.43.1: peach packs — the order key is the payload itself, so the
         # Platega callback and the Wallet Pay webhook grant the pack size.
