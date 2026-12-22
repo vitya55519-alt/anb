@@ -54,6 +54,10 @@ ANIME_ART_URL = os.getenv("ANIME_ART_URL", "https://api.nano-gpt.com/v1/images/g
 # pick, then wai-illustrious img2img, then qwen-image from the subscription).
 ANIME_ART_MODEL = os.getenv("ANIME_ART_MODEL", "").strip()
 ANIME_ART_SIZE = os.getenv("ANIME_ART_SIZE", "").strip()
+# V3.116.68: once an hour the bot draws anime cards that are still missing (a new heroine, a failed one)
+# when NanoGPT's daily quota allows; at most ANIME_BACKFILL_PER_RUN per hour, stops at the first quota/balance error.
+ANIME_BACKFILL_ENABLED = os.getenv("ANIME_BACKFILL_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
+ANIME_BACKFILL_PER_RUN = max(1, int(os.getenv("ANIME_BACKFILL_PER_RUN", "2") or 2))
 NANOGPT_CONCURRENCY = max(1, int(os.getenv("NANOGPT_CONCURRENCY", "16") or 16))
 NANOGPT_RPM = max(1, int(os.getenv("NANOGPT_RPM", "60") or 60))
 NANOGPT_TIMEOUT = max(5.0, min(60.0, float(os.getenv("NANOGPT_TIMEOUT", "25") or 25)))
