@@ -134,7 +134,7 @@ def test_day1_candidate_once_and_not_while_he_is_here():
 
 def test_unlocked_card_lists_real_premium_things():
     ru = pw.unlocked_text('premium_week', 'ru')
-    for part in ('без дневного лимита', '1 по 10', 'Пошлый режим', 'Фетиши', 'Раздеть', 'голосовые', '(7 дн.)'):
+    for part in ('без дневного лимита', '1 по 10', 'Пошлый режим', 'Игры по твоим правилам', 'Раздеть', 'голосовые', '(7 дн.)'):
         assert part in ru
     assert '(3 дн.)' in pw.unlocked_text('premium_trial', 'ru', 3)
     assert 'no daily limit' in pw.unlocked_text('premium_month', 'en')
