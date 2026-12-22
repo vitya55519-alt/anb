@@ -143,7 +143,15 @@ def detect_lang(language_code: str | None) -> str:
 
 
 def user_lang(telegram_id: int) -> str:
-    """Legacy RU/EN interface language. Unknown users default to Russian."""
+    """Legacy RU/EN interface language. Unknown users default to Russian.
+    V3.116.70: inside an app request of this same user the app's language decides (non-Russian → English)."""
+    try:
+        from services.content_i18n import content_lang
+        _app = content_lang('', telegram_id)
+        if _app:
+            return EN if _app == EN else RU
+    except Exception:
+        pass
     try:
         with SessionLocal() as session:
             user = session.scalar(select(User).where(User.telegram_id == str(telegram_id)))
@@ -165,6 +173,13 @@ def app_lang(language_code: str | None, default: str = '') -> str:
 
 def full_user_lang(telegram_id: int, language_code: str | None = None) -> str:
     """Full language for new flows without changing the legacy RU/EN menus."""
+    try:
+        from services.content_i18n import REQ_LANG, REQ_USER   # V3.116.70: the app's own pick first
+        _app, _who = REQ_LANG.get(), REQ_USER.get()
+        if _app and (not _who or _who == str(telegram_id)):
+            return _app
+    except Exception:
+        pass
     chat = ui = ''
     try:
         with SessionLocal() as session:

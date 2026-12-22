@@ -108,9 +108,14 @@ def mode_notice(telegram_id: int, db_user_id: int, character_id: str, lang: str 
             on = bool(user.spicy_mode)
     except Exception:
         return None
-    if (lang or 'ru').startswith('en'):
-        return (f'mode changed · {MODE_NAME_EN} — from her next reply in this chat'
-                if on else f'mode changed · ordinary mode — from her next reply in this chat')
+    if not (lang or 'ru').startswith('ru'):
+        en = (f'mode changed · {MODE_NAME_EN} — from her next reply in this chat'
+              if on else 'mode changed · ordinary mode — from her next reply in this chat')
+        try:   # V3.116.70: es/it/fr/zh/ja/bn read it in their own language (the English line is the source)
+            from services import content_i18n
+            return content_i18n.tr(en, en, lang)
+        except Exception:
+            return en
     return ('режим изменён · «' + MODE_NAME_RU + '» — с её следующего ответа здесь'
             if on else 'режим изменён · обычный режим — с её следующего ответа здесь')
 

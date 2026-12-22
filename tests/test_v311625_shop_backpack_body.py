@@ -433,7 +433,7 @@ def test_mini_app_header_chips_sheets_and_pult():
               "wd2Post('buy', { outfit_id: it.id })", "SHOP_ASK !== 'f:' + it.id", "quickBuy('peaches')"):
         assert s in h, s
     # 🎒 sheet and world labels
-    for s in ('id="invSheet"', 'id="invTabs"', "stalker: '☢️ Артефакты'", "zombie: '💊 Припасы'", "'/webapp/api/body/revert'",
+    for s in ('id="invSheet"', 'id="invTabs"', "stalker: R('☢️ Артефакты')", "zombie: R('💊 Припасы')", "'/webapp/api/body/revert'",
               "'/webapp/api/body/raid'", 'sendChat(j.say)'):
         assert s in h, s
     # «Пульт мира» (variant A)

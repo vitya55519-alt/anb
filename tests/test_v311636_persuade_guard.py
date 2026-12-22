@@ -88,7 +88,7 @@ def test_style_block_follows_the_step_length():
 
 def test_mini_app_shows_the_victory_toast():
     html = open(os.path.join(ROOT, 'webapp', 'index.html'), encoding='utf-8').read()
-    assert "if (j.persuaded) toast('🔓 Уговорил: ' + j.persuaded);" in html
+    assert "if (j.persuaded) toast(R('🔓 Уговорил: ') + j.persuaded);" in html
     main = open(os.path.join(ROOT, 'main.py'), encoding='utf-8').read()
     assert "'persuaded': _victory['won']" in main and '_lc_v.VICTORY.set(_victory)' in main
 

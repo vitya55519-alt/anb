@@ -14742,6 +14742,70 @@ async def _webapp_spend_owner(request: web.Request, handler) -> web.StreamRespon
     return await handler(request)
 
 
+# V3.116.70: the app's own texts in its language — the paths whose JSON is display content (cards, worlds,
+# wardrobe, missions…). Chat lines, the user's own words and his edit forms are never touched.
+_I18N_EXACT = frozenset((
+    '/webapp/api/characters', '/webapp/api/storylines', '/webapp/api/story', '/webapp/api/story/action',
+    '/webapp/api/subscenarios', '/webapp/api/series', '/webapp/api/gifts', '/webapp/api/gifts/buy', '/webapp/api/life',
+    '/webapp/api/looks', '/webapp/api/looks/buy', '/webapp/api/looks/activate', '/webapp/api/achievements',
+    '/webapp/api/missions', '/webapp/api/missions/claim', '/webapp/api/trophies', '/webapp/api/trophies/open',
+    '/webapp/api/collection', '/webapp/api/backpack', '/webapp/api/fetishes', '/webapp/api/me', '/webapp/api/chats',
+    '/webapp/api/leaderboard', '/webapp/api/author', '/webapp/api/constructor/options', '/webapp/api/partner',
+    '/webapp/api/shop', '/webapp/api/feature', '/webapp/api/photo/scenes', '/webapp/api/photo/hair',
+    '/webapp/api/storyline/start', '/webapp/api/scenario/start', '/webapp/api/hotpass', '/webapp/api/mood',
+    '/webapp/api/chat/level', '/webapp/api/backpack/count',
+))
+_I18N_PREFIX = ('/webapp/api/world', '/webapp/api/wardrobe', '/webapp/api/photo-builder', '/webapp/api/body/',
+                '/webapp/api/marital/', '/webapp/api/home/')
+
+
+def _i18n_path(path: str) -> bool:
+    return path in _I18N_EXACT or path.startswith(_I18N_PREFIX)
+
+
+@web.middleware
+async def _webapp_i18n(request: web.Request, handler) -> web.StreamResponse:
+    # V3.116.70: the app sends its interface language (X-App-Lang); the request and everything it starts see
+    # it (content_i18n.content_lang), and a display payload for es/it/fr/zh/ja/bn (or Russian left in an
+    # English one) is translated on the way out. No header (an old cached app) — nothing changes.
+    if not request.path.startswith('/webapp/api/'):
+        return await handler(request)
+    from services import content_i18n
+    lang = content_i18n.norm(request.headers.get('X-App-Lang', ''))
+    if not lang:
+        return await handler(request)
+    tid = None
+    try:
+        pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+        if pairs:
+            tid = webapp_service.init_data_user(pairs).get('id')
+    except Exception:
+        tid = None
+    tokens = content_i18n.set_request(lang, tid)
+    try:
+        response = await handler(request)
+    finally:
+        content_i18n.reset_request(tokens)
+    if lang == 'ru' or not _i18n_path(request.path):
+        return response
+    try:
+        if (not isinstance(response, web.Response) or response.status != 200
+                or not (response.content_type or '').startswith('application/json')
+                or response.headers.get('Content-Encoding')):
+            return response
+        body = await content_i18n.translate_response_body(response.body, lang)
+        if body is None:
+            return response
+        headers = dict(response.headers)
+        headers.pop('Content-Length', None)
+        headers.pop('Content-Type', None)
+        return web.Response(status=response.status, body=body, headers=headers,
+                            content_type='application/json', charset='utf-8')
+    except Exception:
+        logger.warning('i18n middleware failed for %s', request.path, exc_info=True)
+        return response
+
+
 _BOT_NAME: list[str] = []
 
 
@@ -18748,7 +18812,7 @@ async def _webapp_api_call_turn(request: web.Request) -> web.Response:
     heard = ''
     if hello:
         # V3.115.1: an instant «алло» in her voice, cached per girl.
-        lang = 'en' if (user_info.get('language_code') or '').lower().startswith('en') else 'ru'
+        lang = _app_content_lang('en' if (user_info.get('language_code') or '').lower().startswith('en') else 'ru')
         i, line = voice_call.hello_line(lang, int(_time.time()) // 7)
         audio = voice_call.hello_cached(character_id, lang, i)
         if audio is None:
@@ -19373,7 +19437,18 @@ async def _webapp_api_d1_event(request: web.Request) -> web.Response:
     return web.json_response({'ok': True})
 
 
+def _app_content_lang(fallback: str) -> str:
+    """V3.116.70: 'ru' / 'en' from the app's language when the request carries it (every non-Russian app
+    language reads English and the middleware takes it on to es/it/fr/zh/ja/bn), else ``fallback``."""
+    from services import content_i18n
+    return content_i18n.content_lang(fallback)
+
+
 def _world_lang(telegram_id) -> str:
+    from services import content_i18n
+    _app = content_i18n.content_lang('', telegram_id)
+    if _app:
+        return _app
     try:
         with SessionLocal() as _s:
             u = _s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
@@ -20119,7 +20194,7 @@ async def _webapp_api_world_story(request: web.Request) -> web.Response:
     if not character_id:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     from services import my_world, world_story
-    lang = 'en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru'
+    lang = _app_content_lang('en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru')
 
     def _do():
         if request.method == 'DELETE':
@@ -20155,7 +20230,7 @@ async def _webapp_api_world_risk(request: web.Request) -> web.Response:
     if not character_id:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     from services import my_world, world_risk
-    lang = 'en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru'
+    lang = _app_content_lang('en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru')
 
     def _do():
         if request.method == 'POST':
@@ -20196,7 +20271,7 @@ async def _webapp_api_world_plot(request: web.Request) -> web.Response:
     if not character_id:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     from services import explicit_mode, my_world, world_plot
-    lang = 'en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru'
+    lang = _app_content_lang('en' if (webapp_service.init_data_user(pairs).get('language_code') or '').startswith('en') else 'ru')
     action = str(body.get('action') or 'pick')[:8]
 
     def _do():
@@ -25340,6 +25415,7 @@ async def _start_web_server() -> None:
     # V3.56.6: gzip every JSON/text API response the app fetches on boot.
     app.middlewares.append(_webapp_gzip)
     app.middlewares.append(_webapp_spend_owner)
+    app.middlewares.append(_webapp_i18n)   # V3.116.70: innermost — translated before gzip packs it
     app.router.add_get('/', _root)
     for _seo in seo_landing.PAGES:
         if _seo.path != '/':
