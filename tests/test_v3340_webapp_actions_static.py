@@ -266,6 +266,10 @@ def test_no_unescaped_backend_strings_in_templates():
             # V3.165.0: the price caption — peachNum() is String(Number(n) || 0)
             # plus thousand separators, so no backend markup can survive it.
             'peachNum(n)',
+            # V3.116.53: catalog card — a static NEW badge, a local eager/lazy
+            # ternary and a fixed ❤️ badge; no backend data in any of them.
+            'newBadge', "(_ix++ < 3) ? 'eager' : 'lazy'",
+            'c.selected ? `<span class="badge" style="left:8px;top:auto;bottom:8px;color:#c9a45c">❤️</span>` : \'\'',
         ) or expr.startswith('`') or 'esc(' in expr or expr == "c.selected ? ' selected' : ''"):
             continue
         violations.append(expr)

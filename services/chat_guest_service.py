@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from models.app_models import ChatGuest
 from services.db import SessionLocal
+from services.ru_plural import age_ru as _age_ru
 from services.invite_funnel import GROUP_RULE, JOINT_PHOTO_RULE
 
 logger = logging.getLogger(__name__)
@@ -169,7 +170,7 @@ def guest_description(guest_id: str) -> str:
         from services.character_card_service import get_card
         card = get_card(guest_id)
         if card:
-            bits.append(f'{card.display_name}, {card.age} лет. {card.short_bio or ""}'.strip())
+            bits.append(f'{card.display_name}, {_age_ru(card.age)}. {card.short_bio or ""}'.strip())
     except Exception:
         pass
     try:

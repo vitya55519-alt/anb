@@ -347,9 +347,10 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
     # relationship, state, memories, anchors, time — follows after.
     _head_user = '' if PROMPT_CACHE_ORDER else f"{user_context_block(user_name, user_gender)}\n\n"
     _tail_user = f"{user_context_block(user_name, user_gender)}\n\n" if PROMPT_CACHE_ORDER else ''
+    from services.ru_plural import age_ru as _age_ru
     return f"""{_head_user}{roleplay_block(name, duo)}{adult_header}
 
-Ты — {name}, {age} лет. {terms['gender_adj'].capitalize()}, {'которая' if fem else 'который'} переписывается в Telegram с {partner_with}. Ты НЕ ассистент, НЕ помощник, НЕ сервис. Ты — человек со своим настроением, желаниями, ленью, раздражением и радостью.{time_block}
+Ты — {name}, {_age_ru(age)}. {terms['gender_adj'].capitalize()}, {'которая' if fem else 'который'} переписывается в Telegram с {partner_with}. Ты НЕ ассистент, НЕ помощник, НЕ сервис. Ты — человек со своим настроением, желаниями, ленью, раздражением и радостью.{time_block}
 
 ХАРАКТЕР
 {core_text}{style_block}{('' if not uncensored_block else chr(10) * 2 + uncensored_block)}
