@@ -1667,6 +1667,29 @@ async def _weekly_report(bot):
             logger.exception('weekly report send failed admin=%s', admin_id)
 
 
+async def _anime_backfill(bot):
+    """V3.116.68: missing anime cards get drawn by themselves once NanoGPT's daily quota resets;
+    the admins see each new picture."""
+    from config import ADMIN_TELEGRAM_IDS
+    from aiogram.types import BufferedInputFile
+    from services import anime_art
+    try:
+        drawn = await anime_art.backfill()
+    except Exception:
+        logger.exception('anime backfill failed')
+        return
+    for cid in drawn:
+        path = await asyncio.to_thread(anime_art.card_path, cid)
+        if not path:
+            continue
+        for admin in ADMIN_TELEGRAM_IDS:
+            try:
+                await bot.send_photo(admin, BufferedInputFile(path.read_bytes(), filename=path.name),
+                                     caption=f'аниме-карточка нарисована сама: {cid}')
+            except Exception:
+                logger.debug('anime backfill notify failed admin=%s', admin, exc_info=True)
+
+
 async def _life_review(bot):
     """One admin-only message exactly when the 14-day enrollment ends.
 
@@ -2222,6 +2245,8 @@ def start_scheduler(bot):
     scheduler.add_job(_weekly_report,'cron',day_of_week='mon',hour=6,minute=0,args=[bot],id='weekly_report',replace_existing=True)
     # The two-week «её день» check: one admin message after day 14, never twice.
     scheduler.add_job(_life_review,'interval',hours=1,args=[bot],id='life_review',replace_existing=True)
+    # V3.116.68: anime cards still missing are drawn when the NanoGPT quota allows (admin-facing only).
+    scheduler.add_job(_anime_backfill,'interval',hours=1,args=[bot],id='anime_backfill',replace_existing=True)
     # V3.159.1: просроченные подписки получают честный статус перед бэкапом.
     scheduler.add_job(_ledger_housekeeping,'cron',hour=0,minute=25,args=[bot],id='ledger_housekeeping',replace_existing=True)
     # V3.82.0: daily DB backup to the admins (00:30 UTC = 03:30 MSK, quiet hours).

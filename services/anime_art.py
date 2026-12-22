@@ -290,6 +290,31 @@ async def build_one(character_id: str) -> bool:
     raise RuntimeError(' | '.join(errors))
 
 
+_STOP_MARKERS = ('429', '402', 'quota', 'insufficient', 'balance')
+
+
+async def backfill(limit: int | None = None) -> list[str]:
+    """V3.116.68: draw the official heroines that still have no anime card (a new heroine, a failed one),
+    one at a time, at most ``limit``; stop at the first quota or balance error so nothing is retried in a loop.
+    Never redraws an existing card. Returns the ids drawn."""
+    from config import ANIME_BACKFILL_ENABLED, ANIME_BACKFILL_PER_RUN
+    from services import nanogpt_route
+    if not ANIME_BACKFILL_ENABLED or not nanogpt_route.api_key():
+        return []
+    have = await asyncio.to_thread(ready_ids)
+    todo = [i for i in await asyncio.to_thread(official_ids) if i not in have][: (limit or ANIME_BACKFILL_PER_RUN)]
+    drawn: list[str] = []
+    for cid in todo:
+        try:
+            if await build_one(cid):
+                drawn.append(cid)
+        except Exception as exc:
+            logger.warning('anime backfill failed character=%s %s', cid, str(exc)[:300])
+            if any(m in str(exc).lower() for m in _STOP_MARKERS):
+                break
+    return drawn
+
+
 def official_ids() -> list[str]:
     """Visible built-in heroines (no constructor girls)."""
     from services.character_card_service import list_cards
