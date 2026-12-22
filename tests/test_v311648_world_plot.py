@@ -261,7 +261,7 @@ def test_replay_keeps_outfits_and_dejavu_and_starts_from_chapter_one():
 
 def test_other_worlds_have_no_plot():
     tg = _tg()
-    assert mw.set_world(tg, [CID], 'medieval')
+    assert mw.set_world(tg, [CID], 'life')   # V3.116.53: medieval has its story now
     w = _w(tg)
     assert wp.turn(tg, CID, w) is None and wp.view(tg, CID) is None and wp.prompt_line(w, {'fork': 'x'}) == ''
 

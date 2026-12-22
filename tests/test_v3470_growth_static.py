@@ -74,8 +74,9 @@ def test_watermark_and_share_route():
 def test_webapp_share_and_cta():
     assert "function sharePhotoImage(shareUrl, imageId) {" in INDEX
     assert "async function inviteFriends() {" in INDEX
-    assert "me['invite'] = share_link(_me_bot.username or 'bot', telegram_id)" in MAIN
-    assert "data['invite'] = share_link(me.username or 'bot', telegram_id)" in MAIN
+    # V3.116.53: the bot's @username is asked once per process (a Telegram hiccup no longer breaks /me)
+    assert "me['invite'] = share_link(await _my_bot_username(), telegram_id)" in MAIN
+    assert "data['invite'] = share_link(await _my_bot_username(), telegram_id)" in MAIN
     # V3.164.0: owner — «кнопка скачет, убери из чата кнопку позвать друга». The
     # post-generation referral CTA is gone from the dialog; the invite stays on
     # the gallery tile, so nothing appears and disappears between her bubbles.

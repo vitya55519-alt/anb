@@ -1,0 +1,555 @@
+{
+ "world_id": "island",
+ "name": [
+  "Остров",
+  "The Island"
+ ],
+ "prefix": "il",
+ "default_place": "il_beach",
+ "nodes": {
+  "1": {
+   "q": [
+    "Океан выбросил вас на белый песок. С чего начнёте?",
+    "The ocean has thrown you onto white sand. Where do you start?"
+   ],
+   "opts": [
+    [
+     "shirt",
+     "💞 Отдать ей свою рубашку",
+     "💞 Give her your shirt",
+     "il_beach",
+     "rom",
+     2,
+     0,
+     false,
+     "Отдали ей свою рубашку на берегу",
+     "we gave her your shirt on the beach"
+    ],
+    [
+     "wreck",
+     "🗡 Обыскать остов яхты на рифе",
+     "🗡 Search the yacht wreck on the reef",
+     "il_wreck",
+     "reb",
+     2,
+     10,
+     false,
+     "Обыскали остов яхты на рифе",
+     "we searched the yacht wreck on the reef"
+    ],
+    [
+     "cave",
+     "🤫 Спрятаться в сухой пещере",
+     "🤫 Hide in the dry cave",
+     "il_cave",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались в сухой пещере у океана",
+     "we hid in the dry cave by the ocean"
+    ],
+    [
+     "sun",
+     "🔥 Согреть её в лучах солнца",
+     "🔥 Warm her in the sunlight",
+     "il_beach",
+     "pas",
+     2,
+     5,
+     true,
+     "Согревали друг друга в лучах солнца",
+     "we warmed each other in the sunlight"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Пора строить хижину. Какой она будет?",
+    "Time to build a hut. What will it be like?"
+   ],
+   "opts": [
+    [
+     "hammock",
+     "💞 Повесить один гамак на двоих",
+     "💞 Hang one hammock for two",
+     "il_hut",
+     "rom",
+     2,
+     0,
+     false,
+     "Повесили один гамак на двоих",
+     "we hung one hammock for two"
+    ],
+    [
+     "roof",
+     "🗡 Смастерить крышу из паруса",
+     "🗡 Make a roof from the sail",
+     "il_hut",
+     "reb",
+     2,
+     10,
+     false,
+     "Смастерили крышу из паруса",
+     "we made a roof from the sail"
+    ],
+    [
+     "jungle",
+     "🤫 Спрятать хижину в джунглях",
+     "🤫 Hide the hut in the jungle",
+     "il_jungle",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятали хижину в джунглях",
+     "we hid the hut in the jungle"
+    ],
+    [
+     "skirt",
+     "🔥 Одна постель из листьев на двоих",
+     "🔥 One bed of palm leaves for two",
+     "il_hut",
+     "pas",
+     2,
+     5,
+     true,
+     "Спали на одной постели из пальмовых листьев",
+     "we slept on one bed of palm leaves"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В джунглях слышен водопад. Пойдёте к нему?",
+    "A waterfall sounds in the jungle. Will you go to it?"
+   ],
+   "opts": [
+    [
+     "water",
+     "💞 Набрать воды и умыться",
+     "💞 Fetch water and wash up",
+     "il_waterfall",
+     "rom",
+     2,
+     0,
+     false,
+     "Набрали воды и умылись у водопада",
+     "we fetched water and washed at the waterfall"
+    ],
+    [
+     "climb",
+     "🗡 Взобраться на скалу над океаном",
+     "🗡 Climb the cliff over the ocean",
+     "il_cliff",
+     "reb",
+     2,
+     10,
+     false,
+     "Взобрались на скалу над океаном",
+     "we climbed the cliff over the ocean"
+    ],
+    [
+     "pool",
+     "🤫 Искупаться в тайном омуте",
+     "🤫 Swim in the secret pool",
+     "il_waterfall",
+     "sec",
+     2,
+     -10,
+     false,
+     "Искупались в тайном омуте у водопада",
+     "we swam in the secret pool by the waterfall"
+    ],
+    [
+     "turn",
+     "🔥 Встать вдвоём под струи водопада",
+     "🔥 Stand under the waterfall together",
+     "il_waterfall",
+     "pas",
+     2,
+     5,
+     true,
+     "Стояли вдвоём под струями водопада",
+     "we stood together under the waterfall"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Шторм сорвал крышу. Где переждёте бурю?",
+    "The storm tore the roof off. Where will you wait out the gale?"
+   ],
+   "opts": [
+    [
+     "fire",
+     "💞 Разжечь костёр в пещере",
+     "💞 Light a fire in the cave",
+     "il_cave",
+     "rom",
+     2,
+     0,
+     false,
+     "Разожгли костёр в сухой пещере",
+     "we lit a fire in the dry cave"
+    ],
+    [
+     "cliff",
+     "🗡 Смотреть на шторм со скалы",
+     "🗡 Watch the storm from the cliff",
+     "il_cliff",
+     "reb",
+     2,
+     10,
+     false,
+     "Смотрели на шторм со скалы",
+     "we watched the storm from the cliff"
+    ],
+    [
+     "cave",
+     "🤫 Спрятаться в пещере вдвоём",
+     "🤫 Hide in the cave together",
+     "il_cave",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались в пещере вдвоём",
+     "we hid in the cave together"
+    ],
+    [
+     "warm",
+     "🔥 Согревать друг друга у огня",
+     "🔥 Warm each other by the fire",
+     "il_cave",
+     "pas",
+     2,
+     5,
+     true,
+     "Согревали друг друга у огня в пещере",
+     "we warmed each other by the fire in the cave"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Она стала дикаркой. Как проведёте день?",
+    "She has become a wild woman. How will you spend the day?"
+   ],
+   "opts": [
+    [
+     "laugh",
+     "💞 Смеяться вместе с ней",
+     "💞 Laugh together with her",
+     "il_beach",
+     "rom",
+     2,
+     0,
+     false,
+     "Смеялись вместе с ней на берегу",
+     "we laughed together with her on the beach"
+    ],
+    [
+     "cliff",
+     "🗡 Покорить скалу над океаном",
+     "🗡 Conquer the cliff over the ocean",
+     "il_cliff",
+     "reb",
+     2,
+     10,
+     false,
+     "Покорили скалу над океаном",
+     "we conquered the cliff over the ocean"
+    ],
+    [
+     "lagoon",
+     "🤫 Уйти в лагуну от всех",
+     "🤫 Slip away to the lagoon",
+     "il_lagoon",
+     "sec",
+     2,
+     -10,
+     false,
+     "Ушли в лагуну от всех",
+     "we slipped away to the lagoon"
+    ],
+    [
+     "leaves",
+     "🔥 Снять с неё листья пальмы",
+     "🔥 Take the palm leaves off her",
+     "il_lagoon",
+     "pas",
+     2,
+     5,
+     true,
+     "Снимали с неё листья пальмы в лагуне",
+     "we took the palm leaves off her in the lagoon"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "На горизонте огни корабля. Одна ракета. Что делаешь?",
+    "Ship lights on the horizon. One flare left. What do you do?"
+   ],
+   "opts": [
+    [
+     "stay",
+     "💞 Остаться на острове вдвоём",
+     "💞 Stay on the island together",
+     "il_beach",
+     "rom",
+     3,
+     0,
+     false,
+     "Остались на острове вдвоём",
+     "we stayed on the island together"
+    ],
+    [
+     "flare",
+     "🗡 Запустить последнюю ракету",
+     "🗡 Fire the last flare",
+     "il_cliff",
+     "reb",
+     3,
+     0,
+     false,
+     "Запустили последнюю ракету со скалы",
+     "we fired the last flare from the cliff"
+    ],
+    [
+     "cave",
+     "🤫 Спрятаться в пещере от корабля",
+     "🤫 Hide in the cave from the ship",
+     "il_cave",
+     "sec",
+     3,
+     0,
+     false,
+     "Спрятались в пещере от корабля",
+     "we hid in the cave from the ship"
+    ],
+    [
+     "horizon",
+     "🔥 Любить друг друга под звёздами",
+     "🔥 Love each other under the stars",
+     "il_cliff",
+     "pas",
+     3,
+     0,
+     true,
+     "Любили друг друга под звёздами на скале",
+     "we loved each other under the stars on the cliff"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Навсегда вдвоём",
+   "Together forever",
+   "il_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не корабль и славу",
+   "Choose tenderness and each other over the ship and glory",
+   "Корабль уходит за горизонт, а вы остаётесь на своём острове. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь у нас есть всё время мира». Попугай Кеша кричит что-то радостное с пальмы.",
+   "The ship fades beyond the horizon, and you stay on your island. {her} leans against your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Now we have all the time in the world.\" The parrot Кеша shrieks something joyful from the palm."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Ракета над океаном",
+   "Flare over the ocean",
+   "il_end_reb.jpg",
+   "Выбирай смелость и приключения, а не тихий уголок",
+   "Choose boldness and adventure over a quiet corner",
+   "Ракета взлетает над скалой, и корабль меняет курс. {her} смеётся на ветру: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы сами выбрали этот остров, сами и покинем». Впереди — новые берега.",
+   "The flare rises over the cliff, and the ship changes course. {her} laughs into the wind: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We chose this island ourselves, and we'll leave it ourselves.\" New shores lie ahead."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Ночь на скале",
+   "Night on the cliff",
+   "il_end_pas.jpg",
+   "Выбирай близость и желание, а не корабль и славу",
+   "Choose closeness and desire over the ship and glory",
+   "Огни корабля тают вдали, а вы остаётесь под звёздами. {her} обнимает тебя крепче: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Эта ночь — только наша». Ветер шевелит её волосы.",
+   "The ship's lights fade into the distance, and you stay under the stars. {her} holds you tighter: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… This night is ours alone.\" The wind stirs her hair."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна острова",
+   "The island's secret",
+   "il_end_sec.jpg",
+   "Выбирай тайные тропы и уединение, а не шум и славу",
+   "Choose hidden paths and solitude over noise and glory",
+   "Корабль проходит мимо, так и не заметив вас. {her} шепчет в пещере: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть остров останется нашей тайной». Снаружи шумит океан.",
+   "The ship passes by without noticing you. {her} whispers in the cave: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the island stay our secret.\" Outside, the ocean murmurs."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A man and a woman seen from behind sit close together on a white sand beach at sunset, watching a ship's lights fade on the horizon, she wears a palm-leaf skirt and his shirt, he has an arm around her, a talkative parrot perched on a leaning palm above them, warm golden light, faces not visible.",
+  "reb": "A man and a woman seen from behind stand on a high cliff over a turquoise ocean at dusk, a bright red flare arcing into the sky above them, she wears a palm-leaf skirt and his shirt, wind in her hair, a ship's lights on the horizon, dramatic warm light, faces not visible.",
+  "pas": "A man and a woman seen from behind lie together on a sailcloth blanket on a cliff under a starry sky, she wears a loose shirt with bare shoulders, his arm around her, the ocean glittering far below, warm firelight, tasteful embrace, faces not visible.",
+  "sec": "A man and a woman seen from behind sit inside a dry sea cave at night, a small campfire glowing, palm-leaf bedding and sailcloth blankets, the ocean visible at the cave entrance, she wears a palm-leaf skirt and his shirt, warm firelight, faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось на белом песке",
+   "how it all began on the white sand"
+  ],
+  [
+   "как пахло солью и дымом костра",
+   "how the air smelled of salt and campfire smoke"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Отвлечь подарком",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "il_beach": [
+   "Краб",
+   "The crab",
+   "краб на песке",
+   "Краб ползёт по песку прямо к вам",
+   "🤫 Отойти тихо к пальмам",
+   "🪙 Бросить крабу ракушку",
+   "Краб подполз к вам. Что делаешь?"
+  ],
+  "il_hut": [
+   "Кеша",
+   "Кеша the parrot",
+   "попугай на крыше хижины",
+   "Кеша кричит с крыши и смотрит на вас",
+   "🤫 Уйти тихо в тень хижины",
+   "🪙 Дать Кеше кусочек кокоса",
+   "Кеша слетел к вам. Что делаешь?"
+  ],
+  "il_lagoon": [
+   "Черепаха",
+   "The sea turtle",
+   "морская черепаха в лагуне",
+   "Черепаха вынырнула рядом с вами",
+   "🤫 Отплыть тихо к пальме",
+   "🪙 Дать черепахе водорослей",
+   "Черепаха подплыла к вам. Что делаешь?"
+  ],
+  "il_waterfall": [
+   "Обезьяна",
+   "The monkey",
+   "обезьяна у водопада",
+   "Обезьяна скачет по лианам к вам",
+   "🤫 Уйти тихо за водопад",
+   "🪙 Дать обезьяне банан",
+   "Обезьяна прыгнула к вам. Что делаешь?"
+  ],
+  "il_cave": [
+   "Летучая мышь",
+   "The bat",
+   "летучая мышь в пещере",
+   "Летучая мышь кружит у входа",
+   "🤫 Отойти тихо в глубь пещеры",
+   "🪙 Дать мыши плод",
+   "Мышь метнулась к вам. Что делаешь?"
+  ],
+  "il_jungle": [
+   "Кеша",
+   "Кеша the parrot",
+   "попугай в джунглях",
+   "Кеша кричит где-то над вами",
+   "🤫 Уйти тихо по тропе",
+   "🪙 Дать Кеше ягоду",
+   "Кеша слетел к вам. Что делаешь?"
+  ],
+  "il_wreck": [
+   "Чайка",
+   "The seagull",
+   "чайка на палубе",
+   "Чайка села на борт и смотрит",
+   "🤫 Уйти тихо в каюту",
+   "🪙 Дать чайке рыбку",
+   "Чайка слетела к вам. Что делаешь?"
+  ],
+  "il_cliff": [
+   "Ветер",
+   "The wind",
+   "ветер на скале",
+   "Ветер рвёт одежду на скале",
+   "🤫 Уйти тихо за камни",
+   "🪙 Оставить ветру ленту",
+   "Ветер усилился. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Краб": "краба",
+  "Кеша": "Кеши",
+  "Черепаха": "черепахи",
+  "Обезьяна": "обезьяны",
+  "Летучая мышь": "летучей мыши",
+  "Чайка": "чайки",
+  "Ветер": "ветра"
+ },
+ "low": {
+  "Краб": "краб",
+  "Кеша": "Кеша",
+  "Черепаха": "черепаха",
+  "Обезьяна": "обезьяна",
+  "Летучая мышь": "летучая мышь",
+  "Чайка": "чайка",
+  "Ветер": "ветер"
+ },
+ "sex": {
+  "Краб": "m",
+  "Кеша": "m",
+  "Черепаха": "f",
+  "Обезьяна": "f",
+  "Летучая мышь": "f",
+  "Чайка": "f",
+  "Ветер": "m"
+ },
+ "heat": {
+  "il_beach": 2,
+  "il_hut": 3,
+  "il_lagoon": 1,
+  "il_waterfall": 4,
+  "il_cave": 0,
+  "il_jungle": 5,
+  "il_wreck": 6,
+  "il_cliff": 7
+ },
+ "npc_where": {
+  "il_beach": "scuttles across the sand toward you",
+  "il_hut": "shrieks from the ridge pole above you",
+  "il_lagoon": "surfaces near you in the lagoon",
+  "il_waterfall": "swings down the vines toward you",
+  "il_cave": "flutters at the cave entrance",
+  "il_jungle": "shrieks somewhere above you",
+  "il_wreck": "perches on the rail and watches you",
+  "il_cliff": "gusts across the cliff top"
+ }
+}

@@ -14,10 +14,19 @@ each other.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 STALKER_ID = 'stalker'
+NW_ID = 'new_world_colonies'
+# V3.116.53 («Делай все в одном… идем к финишу»): every other preset world got its own story — six crossroads, four
+# endings with their art, an album, new runs and the people who can catch them. Their data is JSON
+# (data/story_worlds/<id>.json); 🦴 goblins (admin-only), 🏠 life (its own NTR/NTS mechanics) and ✍️ custom stay out.
+DATA_DIR = Path(__file__).resolve().parent.parent / 'data' / 'story_worlds'
+MORE_IDS = ('medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'ottoman', 'arctic',
+            'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number', 'closet', 'lottery', 'no_rules', 'virus')
 
 
 @dataclass
@@ -36,23 +45,31 @@ class Story:
     low: dict = field(default_factory=dict)       # how the side character reads mid-sentence («Сыч», «патруль»)
     emission: dict | None = None                  # the Zone's ☢️ event (stalker only)
     outdoor: frozenset = frozenset()
+    sex: dict = field(default_factory=dict)       # V3.116.53: who -> 'm' | 'f' | 'p' (a group) for the verb forms
 
     # ── the world's own tables ──
     def chapters(self) -> list[tuple]:
+        if self.world_id == NW_ID:
+            from services import new_world as nw
+            return list(nw.CHAPTERS)
         if self.world_id == STALKER_ID:
             from services import extra_worlds
             return list(extra_worlds.CHAPTERS[STALKER_ID])
-        from services import new_world as nw
-        return list(nw.CHAPTERS)
+        from services import my_world   # V3.116.53: the world's own chapters (the old worlds got theirs from the JSON)
+        return list(my_world.CHAPTERS.get(self.world_id) or ())
 
     def loc(self, key: str, en: bool = False) -> str:
         """The place's label with its emoji («🍺 Бар «Сотка»»)."""
+        if self.world_id == NW_ID:
+            from services import new_world as nw
+            p = nw.LOCATIONS.get(key)
+            return (p[1] if en else p[0]) if p else key
         if self.world_id == STALKER_ID:
             from services import world_places
             p = world_places.PLACES.get(STALKER_ID, {}).get(key)
             return (p[1] if en else p[0]) if p else key
-        from services import new_world as nw
-        p = nw.LOCATIONS.get(key)
+        from services import my_world
+        p = (my_world.PLACE_WORLDS.get(self.world_id) or ({}, ''))[0].get(key)
         return (p[1] if en else p[0]) if p else key
 
     def loc_plain(self, key: str, en: bool = False) -> str:
@@ -60,24 +77,28 @@ class Story:
 
     def unlock_on_visit(self, key: str) -> str:
         """The look a first visit opens for good («Новый Свет» shores); '' — none."""
-        if self.world_id == STALKER_ID or not key:
+        if self.world_id != NW_ID or not key:
             return ''
         from services import new_world as nw
         return nw.regional_unlock(key)
 
     def outfit_name(self, oid: str, en: bool = False) -> str:
-        if self.world_id == STALKER_ID:
+        if self.world_id != NW_ID:
             return ''
         from services import new_world as nw
         o = nw.BY_ID.get(oid)
         return (o[3] if en else o[2]) if o else ''
 
     def chapter_outfits(self, n: int, en: bool = False) -> list[str]:
-        """The world looks that open in chapter ``n`` (1-based) — the Zone's chapter wardrobe."""
-        if self.world_id != STALKER_ID:
+        """The world looks that open in chapter ``n`` (1-based) — the world's chapter wardrobe."""
+        if self.world_id == NW_ID:
             return []
         from services import my_world_wear
-        return [(r[3] if en else r[2]) for r in my_world_wear.CHAPTER_WARDROBE.get(STALKER_ID, []) if int(r[0]) == n]
+        return [(r[3] if en else r[2]) for r in my_world_wear.CHAPTER_WARDROBE.get(self.world_id, []) if int(r[0]) == n]
+
+    def v(self, who: str, m: str, f: str, p: str) -> str:
+        """V3.116.53: the verb form that agrees with the side character («застал» / «застала» / «застали»)."""
+        return {'f': f, 'p': p}.get(self.sex.get(who, 'm'), m)
 
     def who_low(self, who: str) -> str:
         return self.low.get(who, who.lower())
@@ -114,13 +135,13 @@ STALKER_NODES: dict[int, dict] = {
               'The Heat warms her palm and the sky over the forest begins to redden. What now?'),
         'opts': [
             ('give', '💞 Отдать «Жар» ей — пусть греет', '💞 Give her the Heat — let it warm her', 'sk_lab', 'rom', 2, 0,
-             False, 'Ты отдал ей «Жар», и он грел её всю дорогу', 'you gave her the Heat and it warmed her all the way'),
+             False, 'Грелись «Жаром» всю дорогу до бункера', 'we kept warm with the Heat all the way to the bunker'),
             ('sell', '🗡 Продать «Жар» Сычу втридорога', '🗡 Sell the Heat to Сыч at triple price', 'sk_bar', 'reb', 2, 10,
              False, 'Продали «Жар» Сычу втридорога', 'we sold the Heat to Сыч at triple the price'),
             ('cache', '🤫 Спрятать «Жар» в тайнике депо', '🤫 Hide the Heat in a cache at the depot', 'sk_depot', 'sec', 2,
              -10, False, 'Спрятали «Жар» в тайнике старого депо', 'we hid the Heat in a cache at the old depot'),
             ('skin', '🔥 Приложить «Жар» к её коже', '🔥 Hold the Heat against her skin', 'sk_decon', 'pas', 2, 5, True,
-             '«Жар» на её коже — и мы забыли про выброс', 'the Heat on her skin — and we forgot about the emission'),
+             'Забыли про выброс, пока «Жар» грел её кожу', 'we forgot the emission while the Heat warmed her skin'),
         ]},
     4: {'q': ('Выброс прошёл, небо светлеет. Куда идём, пока Зона тихая?',
               'The emission has passed and the sky is clearing. Where to while the Zone is quiet?'),
@@ -298,7 +319,42 @@ def _new_world() -> Story:
                  low={'Купец': 'купец'}, outdoor=nw.OUTDOOR)
 
 
-IDS = ('new_world_colonies', STALKER_ID)
+def _load(world_id: str) -> dict | None:
+    try:
+        return json.loads((DATA_DIR / f'{world_id}.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
+def _from_json(world_id: str) -> Story | None:
+    """V3.116.53: a world's story from data/story_worlds/<id>.json (the same tables as «Сталкер», as lists)."""
+    d = _load(world_id)
+    if not d:
+        return None
+    from services import my_world
+    places = (my_world.PLACE_WORLDS.get(world_id) or ({}, ''))[0]
+    return Story(world_id=world_id, name=tuple(d['name']),
+                 nodes={int(k): {**v, 'q': tuple(v['q']), 'opts': [tuple(o) for o in v['opts']]}
+                        for k, v in d['nodes'].items()},
+                 endings={k: tuple(v) for k, v in d['endings'].items()},
+                 fallback_refs=tuple(tuple(r) for r in d['fallback_refs']), gen=dict(d.get('gen') or {}),
+                 threats={k: tuple(v) for k, v in d['threats'].items()}, heat=dict(d.get('heat') or {}),
+                 npc_where=dict(d.get('npc_where') or {}), default_place=d['default_place'],
+                 crisis_opts=tuple(tuple(c) for c in d.get('crisis') or ()), low=dict(d.get('low') or {}),
+                 sex=dict(d.get('sex') or {}), outdoor=frozenset(k for k in places if k in my_world.OUTDOOR_LOCATIONS))
+
+
+def extra_chapters() -> dict[str, list[tuple]]:
+    """V3.116.53: the chapters of the old worlds (medieval, dark fantasy, space…) that had none before the story."""
+    out = {}
+    for wid in MORE_IDS:
+        d = _load(wid) or {}
+        if d.get('chapters'):
+            out[wid] = [tuple(c) for c in d['chapters']]
+    return out
+
+
+IDS = (NW_ID, STALKER_ID) + MORE_IDS
 _CACHE: dict[str, Story] = {}
 
 
@@ -308,13 +364,16 @@ def get(world_id: str | None) -> Story | None:
     if wid not in IDS:
         return None
     if wid not in _CACHE:
-        _CACHE[wid] = _stalker() if wid == STALKER_ID else _new_world()
+        sp = _stalker() if wid == STALKER_ID else _new_world() if wid == NW_ID else _from_json(wid)
+        if sp is None:
+            return None
+        _CACHE[wid] = sp
     return _CACHE[wid]
 
 
 def nw() -> Story:
-    return get('new_world_colonies')
+    return get(NW_ID)
 
 
 def applies(world: dict | None) -> bool:
-    return bool(world) and str(world.get('world_id') or '') in IDS
+    return bool(world) and get(str(world.get('world_id') or '')) is not None

@@ -1,0 +1,558 @@
+{
+ "world_id": "zombie",
+ "name": [
+  "Зомби-апокалипсис",
+  "Zombie Apocalypse"
+ ],
+ "prefix": "zb",
+ "default_place": "zb_barricade",
+ "nodes": {
+  "1": {
+   "q": [
+    "Ночь, одна лампа и одна шинель на двоих. Как коротаем до рассвета?",
+    "Night, one lantern, one greatcoat for two. How do we pass it till dawn?"
+   ],
+   "opts": [
+    [
+     "blanket",
+     "💞 Укрыться одним одеялом до утра",
+     "💞 Share one blanket till morning",
+     "zb_barricade",
+     "rom",
+     2,
+     0,
+     false,
+     "Грелись под одним одеялом до рассвета",
+     "we warmed up under one blanket till dawn"
+    ],
+    [
+     "watch",
+     "🗡 Взять ночную вахту и слушать город",
+     "🗡 Take the night watch and listen to the city",
+     "zb_barricade",
+     "reb",
+     2,
+     10,
+     false,
+     "Держали ночную вахту у заколоченного окна",
+     "we kept the night watch by the boarded-up window"
+    ],
+    [
+     "chalk",
+     "🤫 Чертить мелом тайные метки на стене",
+     "🤫 Chalk secret marks on the wall",
+     "zb_barricade",
+     "sec",
+     2,
+     -10,
+     false,
+     "Чертили мелом тайные метки на стене",
+     "we chalked secret marks on the wall"
+    ],
+    [
+     "mattress",
+     "🔥 Забыть про вахту на старом матрасе",
+     "🔥 Forget the watch on the old mattress",
+     "zb_barricade",
+     "pas",
+     2,
+     5,
+     true,
+     "Забыли про вахту на старом матрасе",
+     "we forgot the watch on the old mattress"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "В аптеке тихо, а на крыше торгового центра ждут новые вещи. Куда идём?",
+    "The pharmacy is quiet, and new clothes wait on the mall roof. Where do we go?"
+   ],
+   "opts": [
+    [
+     "pharmacy",
+     "💞 В аптеку за бинтами и чаем",
+     "💞 To the pharmacy for bandages and tea",
+     "zb_pharmacy",
+     "rom",
+     2,
+     0,
+     false,
+     "Искали в аптеке бинты и чай",
+     "we looked for bandages and tea in the pharmacy"
+    ],
+    [
+     "roof",
+     "🗡 На крышу торгового центра за платьем",
+     "🗡 To the mall roof for a new dress",
+     "zb_mall",
+     "reb",
+     2,
+     10,
+     false,
+     "Нашли на крыше торгового центра платье",
+     "we found a dress on the mall roof"
+    ],
+    [
+     "blinds",
+     "🤫 Спрятаться за пыльными жалюзи",
+     "🤫 Hide behind the dusty blinds",
+     "zb_pharmacy",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за пыльными жалюзи в аптеке",
+     "we hid behind the dusty blinds in the pharmacy"
+    ],
+    [
+     "dress",
+     "🔥 Примерить платье и показать его тебе",
+     "🔥 Try the dress on and show it to you",
+     "zb_mall",
+     "pas",
+     2,
+     5,
+     true,
+     "Примерили платье и показали его тебе",
+     "we tried the dress on and showed it to you"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Старое радио ловит голос про «Северный» за рекой. Что делаем с сигналом?",
+    "The old radio catches a voice about «Северный» beyond the river. What do we do?"
+   ],
+   "opts": [
+    [
+     "radio",
+     "💞 Слушать голос вместе до утра",
+     "💞 Listen to the voice together till dawn",
+     "zb_barricade",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали радио про «Северный» до утра",
+     "we listened to the radio about «Северный» till dawn"
+    ],
+    [
+     "antenna",
+     "🗡 Вылезти на крышу и поймать сигнал",
+     "🗡 Climb to the roof and catch the signal",
+     "zb_mall",
+     "reb",
+     2,
+     10,
+     false,
+     "Ловили сигнал с крыши торгового центра",
+     "we caught the signal from the mall roof"
+    ],
+    [
+     "map",
+     "🤫 Спрятать карту и никому не говорить",
+     "🤫 Hide the map and tell no one",
+     "zb_bunker",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятали карту в бункере и молчали",
+     "we hid the map in the bunker and said nothing"
+    ],
+    [
+     "bunker",
+     "🔥 Заглушить радио и остаться в бункере",
+     "🔥 Mute the radio and stay in the bunker",
+     "zb_bunker",
+     "pas",
+     2,
+     5,
+     true,
+     "Заглушили радио и остались в бункере",
+     "we muted the radio and stayed in the bunker"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Заправка пуста, в пикапе бензин, а в мотеле одна кровать. Как едем?",
+    "The gas station is empty, the pickup has fuel, the motel has one bed. How do we go?"
+   ],
+   "opts": [
+    [
+     "pickup",
+     "💞 Завести пикап и ехать вдвоём",
+     "💞 Start the pickup and drive together",
+     "zb_gas",
+     "rom",
+     2,
+     0,
+     false,
+     "Завели старый пикап на заправке",
+     "we started the old pickup at the gas station"
+    ],
+    [
+     "motel",
+     "🗡 Занять мотель и зажечь неон",
+     "🗡 Take the motel and light the neon",
+     "zb_motel",
+     "reb",
+     2,
+     10,
+     false,
+     "Заняли мотель и зажгли неон",
+     "we took the motel and lit the neon"
+    ],
+    [
+     "metro",
+     "🤫 Спрятаться в метро у чужих",
+     "🤫 Hide in the metro with strangers",
+     "zb_metro",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались в метро у чужих",
+     "we hid in the metro with strangers"
+    ],
+    [
+     "onebed",
+     "🔥 Лечь на одну кровать в мотеле",
+     "🔥 Share the one bed at the motel",
+     "zb_motel",
+     "pas",
+     2,
+     5,
+     true,
+     "Легли на одну кровать в мотеле",
+     "we shared the one bed at the motel"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Блокпост пуст, на карте последний мост. Переходим реку?",
+    "The checkpoint is empty, the last bridge is on the map. Do we cross the river?"
+   ],
+   "opts": [
+    [
+     "bridge",
+     "💞 Перейти мост, держась за руки",
+     "💞 Cross the bridge holding hands",
+     "zb_gas",
+     "rom",
+     2,
+     0,
+     false,
+     "Перешли последний мост за руки",
+     "we crossed the last bridge holding hands"
+    ],
+    [
+     "checkpoint",
+     "🗡 Обыскать блокпост и забрать карту",
+     "🗡 Search the checkpoint and take the map",
+     "zb_metro",
+     "reb",
+     2,
+     10,
+     false,
+     "Обыскали блокпост и забрали карту",
+     "we searched the checkpoint and took the map"
+    ],
+    [
+     "ford",
+     "🤫 Найти брод в стороне от моста",
+     "🤫 Find a ford away from the bridge",
+     "zb_farm",
+     "sec",
+     2,
+     -10,
+     false,
+     "Нашли брод в стороне от моста",
+     "we found a ford away from the bridge"
+    ],
+    [
+     "bunker2",
+     "🔥 Задержаться в бункере до темноты",
+     "🔥 Linger in the bunker till dark",
+     "zb_bunker",
+     "pas",
+     2,
+     5,
+     true,
+     "Задержались в бункере до темноты",
+     "we lingered in the bunker till dark"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "На ферме тихо, лампа горит. Остаёмся здесь навсегда?",
+    "The farm is quiet, the lamp is lit. Do we stay here forever?"
+   ],
+   "opts": [
+    [
+     "farm",
+     "💞 Остаться на ферме навсегда",
+     "💞 Stay at the farm forever",
+     "zb_farm",
+     "rom",
+     3,
+     0,
+     false,
+     "Остались на ферме навсегда",
+     "we stayed at the farm forever"
+    ],
+    [
+     "loft",
+     "🗡 Подняться на сеновал и смотреть на звёзды",
+     "🗡 Climb to the loft and watch the stars",
+     "zb_farm",
+     "reb",
+     3,
+     0,
+     false,
+     "Поднялись на сеновал смотреть на звёзды",
+     "we climbed to the loft to watch the stars"
+    ],
+    [
+     "rifle",
+     "🤫 Спрятать карту и запереть дверь",
+     "🤫 Hide the map and lock the door",
+     "zb_farm",
+     "sec",
+     3,
+     0,
+     false,
+     "Спрятали карту и заперли дверь фермы",
+     "we hid the map and locked the farmhouse door"
+    ],
+    [
+     "hay",
+     "🔥 Уснуть в сене под тёплой лампой",
+     "🔥 Fall asleep in the hay under the warm lamp",
+     "zb_farm",
+     "pas",
+     3,
+     0,
+     true,
+     "Уснули в сене под тёплой лампой",
+     "we fell asleep in the hay under the warm lamp"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Тихая ферма вдвоём",
+   "A quiet farm for two",
+   "zb_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не карту и славу",
+   "Choose tenderness and each other over maps and glory",
+   "Лампа на ферме горит ровно, за окном тихо. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы дошли — вдвоём». Впервые за год ей не нужно слушать шорох за дверью.",
+   "The farm lamp burns steady, and outside it is quiet. {her} leans into your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We made it — together.\" For the first time in a year she need not listen for a shuffle at the door."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "За рекой, без карты",
+   "Beyond the river, without a map",
+   "zb_end_reb.jpg",
+   "Выбирай смелость и дорогу, а не уют и тишину",
+   "Choose boldness and the road over comfort and quiet",
+   "Последний мост остался позади, впереди — незнакомый берег. {her} смеётся и машет картой: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы сами себе блокпост». Она первой шагает вперёд, и ты идёшь за ней.",
+   "The last bridge is behind, an unknown bank ahead. {her} laughs and waves the map: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We are our own checkpoint.\" She steps forward first, and you follow."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Тёплый сеновал",
+   "The warm hayloft",
+   "zb_end_pas.jpg",
+   "Выбирай близость и ночь на двоих, а не подвиги",
+   "Choose closeness and a night for two over exploits",
+   "Сено пахнет летом, лампа светит тускло. {her} проводит рукой по твоей щеке: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… И всё это — только наше». Она улыбается и притягивает тебя ближе.",
+   "The hay smells of summer, the lamp glows dim. {her} runs a hand along your cheek: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… And all of it is only ours.\" She smiles and pulls you closer."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайна на двоих",
+   "A secret for two",
+   "zb_end_sec.jpg",
+   "Выбирай скрытность и тишину, а не шум и славу",
+   "Choose secrecy and silence over noise and glory",
+   "Дверь заперта, ставни закрыты, снаружи никто не знает о вас. {her} шепчет у самого уха: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть мир ищет нас сколько хочет». Она гасит лампу, и в темноте слышно только её дыхание.",
+   "The door is locked, the shutters closed, and outside no one knows about you. {her} whispers at your ear: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the world look for us as long as it likes.\" She puts out the lamp, and in the dark only her breathing is heard."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A quiet farmhouse at dusk seen from the yard: a man and a woman seen from behind stand close on the porch, her head on his shoulder, a warm lamp glowing in the window, hay and an old pickup nearby, she wears a simple linen dress and a knitted shawl, her hair loose, golden evening light, their faces not visible.",
+  "reb": "Two figures seen from behind on the far bank of a wide river at golden hour, an old rusty bridge behind them, a man and a woman with a backpack and a folded map, she wears a worn leather jacket and cargo pants, hair in a braid, wind in the grass, their faces not visible.",
+  "pas": "A hayloft at night lit by a single warm lamp: a man and a woman seen from behind lying close in the hay under a blanket, her bare shoulders and loose hair visible, his arm around her, soft golden light, dust in the air, their faces not visible, tasteful and intimate.",
+  "sec": "A dim barricaded room at night: a man and a woman seen from behind by a boarded window, a camping lantern on the sill, her hand on the shutter, she wears a dark hoodie and jeans, warm lantern light, quiet and secretive mood, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось у баррикады",
+   "how it all began at the barricade"
+  ],
+  [
+   "как пахло пылью и старым радио",
+   "how the air smelled of dust and the old radio"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться консервой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "zb_barricade": [
+   "Сосед Валера",
+   "Neighbour Valera",
+   "сосед с верхнего этажа",
+   "Валера стучит в дверь и просит спичек",
+   "🤫 Затаиться за шкафом",
+   "🪙 Дать Валeре банку консервов",
+   "Валера заглянул в щель. Что делаешь?"
+  ],
+  "zb_bunker": [
+   "Сторож Гриша",
+   "Watchman Grisha",
+   "сторож бункера",
+   "Гриша проверяет стальную дверь бункера",
+   "🤫 Спрятаться за ящиками",
+   "🪙 Отдать Грише фонарь и батарейки",
+   "Гриша открыл дверь. Что делаешь?"
+  ],
+  "zb_mall": [
+   "Дозорный Костя",
+   "Lookout Kostya",
+   "дозорный на крыше ТЦ",
+   "Костя обходит крышу с фонарём",
+   "🤫 Спрятаться за палаткой",
+   "🪙 Дать Косте банку тушёнки",
+   "Костя подходит к палатке. Что делаешь?"
+  ],
+  "zb_gas": [
+   "Механик Петрович",
+   "Mechanic Petrovich",
+   "механик на заправке",
+   "Петрович копается в старом пикапе",
+   "🤫 Уйти за ржавые колонки",
+   "🪙 Дать Петровичу канистру бензина",
+   "Петрович окликнул вас. Что делаешь?"
+  ],
+  "zb_pharmacy": [
+   "Аптекарь Нина",
+   "Pharmacist Nina",
+   "аптекарь-старушка",
+   "Нина перебирает полки за стойкой",
+   "🤫 Спрятаться за стеллажом",
+   "🪙 Дать Нине упаковку чая",
+   "Нина зашла в подсобку. Что делаешь?"
+  ],
+  "zb_motel": [
+   "Портье Лёша",
+   "Clerk Lyosha",
+   "портье мотеля",
+   "Лёша протирает стойку у входа",
+   "🤫 Уйти через запасной выход",
+   "🪙 Дать Лёше пачку сигарет",
+   "Лёша стучит в номер. Что делаешь?"
+  ],
+  "zb_metro": [
+   "Старший Тихон",
+   "Elder Tikhon",
+   "старший на платформе метро",
+   "Тихон обходит платформу с фонарём",
+   "🤫 Спрятаться за колонной",
+   "🪙 Дать Тихону банку тушёнки",
+   "Тихон светит фонарём. Что делаешь?"
+  ],
+  "zb_farm": [
+   "Хозяйка Марья",
+   "Farmer Marya",
+   "хозяйка фермы",
+   "Марья доит корову во дворе",
+   "🤫 Уйти на сеновал",
+   "🪙 Дать Марье банку мёда",
+   "Марья зашла в сени. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Сосед Валера": "соседа Валеры",
+  "Сторож Гриша": "сторожа Гриши",
+  "Дозорный Костя": "дозорного Кости",
+  "Механик Петрович": "механика Петровича",
+  "Аптекарь Нина": "аптекаря Нины",
+  "Портье Лёша": "портье Лёши",
+  "Старший Тихон": "старшего Тихона",
+  "Хозяйка Марья": "хозяйки Марьи"
+ },
+ "low": {
+  "Сосед Валера": "сосед Валера",
+  "Сторож Гриша": "сторож Гриша",
+  "Дозорный Костя": "дозорный Костя",
+  "Механик Петрович": "механик Петрович",
+  "Аптекарь Нина": "аптекарь Нина",
+  "Портье Лёша": "портье Лёша",
+  "Старший Тихон": "старший Тихон",
+  "Хозяйка Марья": "хозяйка Марья"
+ },
+ "sex": {
+  "Сосед Валера": "m",
+  "Сторож Гриша": "m",
+  "Дозорный Костя": "m",
+  "Механик Петрович": "m",
+  "Аптекарь Нина": "f",
+  "Портье Лёша": "m",
+  "Старший Тихон": "m",
+  "Хозяйка Марья": "f"
+ },
+ "heat": {
+  "zb_barricade": 5,
+  "zb_bunker": 2,
+  "zb_mall": 6,
+  "zb_gas": 4,
+  "zb_pharmacy": 3,
+  "zb_motel": 5,
+  "zb_metro": 8,
+  "zb_farm": 1
+ },
+ "npc_where": {
+  "zb_barricade": "knocks at the door asking for matches",
+  "zb_bunker": "checks the steel door of the bunker",
+  "zb_mall": "walks the roof with a flashlight",
+  "zb_gas": "tinkers with the old pickup",
+  "zb_pharmacy": "sorts shelves behind the counter",
+  "zb_motel": "wipes the desk by the entrance",
+  "zb_metro": "walks the platform with a lantern",
+  "zb_farm": "milks the cow in the yard"
+ }
+}

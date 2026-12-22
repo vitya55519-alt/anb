@@ -1,0 +1,568 @@
+{
+ "world_id": "japan",
+ "name": [
+  "Япония",
+  "Feudal Japan"
+ ],
+ "prefix": "jp",
+ "default_place": "jp_onsen",
+ "chapters": [
+  [
+   0,
+   "Пар над водой",
+   "Steam over the water",
+   "You meet her at the night onsen; steam, lanterns, and one long look."
+  ],
+  [
+   15,
+   "Шёпот в саду",
+   "Whispers in the garden",
+   "Sakura petals fall as you steal a quiet hour behind the stone lanterns."
+  ],
+  [
+   35,
+   "Чай и тени",
+   "Tea and shadows",
+   "In the teahouse, a nosy neighbour nearly catches your hands touching."
+  ],
+  [
+   60,
+   "Шёлк окии",
+   "Silk of the okiya",
+   "Behind the lacquered mirror, she lets you choose her kimono for the festival."
+  ],
+  [
+   90,
+   "Тропа к храму",
+   "The shrine path",
+   "At dawn you climb the mossy steps under red torii, breathless together."
+  ],
+  [
+   125,
+   "Рассвет вдвоём",
+   "Dawn for two",
+   "The last choice: slip away from the festival and keep each other."
+  ]
+ ],
+ "nodes": {
+  "1": {
+   "q": [
+    "Пар над онсэном. Она роняет кимоно с плеча. Что делаешь?",
+    "Steam over the onsen. She lets her kimono slip. What do you do?"
+   ],
+   "opts": [
+    [
+     "lantern",
+     "💞 Поправить ей воротник и укрыть плечи",
+     "💞 Fix her collar and cover her shoulders",
+     "jp_onsen",
+     "rom",
+     2,
+     0,
+     false,
+     "Кутали её в тёплое кимоно у воды",
+     "we wrapped her in a warm kimono by the water"
+    ],
+    [
+     "climb",
+     "🗡 Перелезть через камни к дальнему краю",
+     "🗡 Climb over the stones to the far edge",
+     "jp_onsen",
+     "reb",
+     2,
+     10,
+     false,
+     "Перебрались по камням к дальнему краю онсэна",
+     "we climbed the stones to the far edge of the onsen"
+    ],
+    [
+     "bamboo",
+     "🤫 Уйти за бамбуковую ширму от чужих глаз",
+     "🤫 Slip behind the bamboo screen from prying eyes",
+     "jp_onsen",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за бамбуковой ширмой у источника",
+     "we hid behind the bamboo screen by the spring"
+    ],
+    [
+     "steam",
+     "🔥 Шагнуть к ней в горячий пар",
+     "🔥 Step into the hot steam with her",
+     "jp_onsen",
+     "pas",
+     2,
+     5,
+     true,
+     "Встретились в горячем пару онсэна",
+     "we met in the hot steam of the onsen"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Сакура роняет лепестки. Где украдём этот час?",
+    "Sakura petals fall. Where do we steal this hour?"
+   ],
+   "opts": [
+    [
+     "bridge",
+     "💞 Повести её по красному мостику",
+     "💞 Lead her across the red bridge",
+     "jp_garden",
+     "rom",
+     2,
+     0,
+     false,
+     "Гуляли по красному мостику над прудом",
+     "we walked the red bridge over the koi pond"
+    ],
+    [
+     "wall",
+     "🗡 Перемахнуть через садовую стену",
+     "🗡 Vault over the garden wall",
+     "jp_garden",
+     "reb",
+     2,
+     10,
+     false,
+     "Перемахнули через садовую стену к пруду",
+     "we vaulted the garden wall down to the pond"
+    ],
+    [
+     "lanterns",
+     "🤫 Спрятаться за каменными фонарями",
+     "🤫 Hide behind the stone lanterns",
+     "jp_garden",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за каменными фонарями в саду",
+     "we hid behind the stone lanterns in the garden"
+    ],
+    [
+     "petals",
+     "🔥 Лечь с ней под цветущей сакурой",
+     "🔥 Lie with her under the blooming sakura",
+     "jp_garden",
+     "pas",
+     2,
+     5,
+     true,
+     "Лежали под сакурой, ловя лепестки губами",
+     "we lay under the sakura, catching petals on our lips"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В чайном домике слышны шаги. Как быть?",
+    "Footsteps in the teahouse. What now?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Налить ей чай и согреть ладони",
+     "💞 Pour her tea and warm her hands",
+     "jp_teahouse",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили чай и грели друг другу ладони",
+     "we drank tea and warmed each other's hands"
+    ],
+    [
+     "moss",
+     "🗡 Выскользнуть в моховой сад за экраном",
+     "🗡 Slip out to the moss garden behind the screen",
+     "jp_teahouse",
+     "reb",
+     2,
+     10,
+     false,
+     "Выскользнули в моховой сад за открытым экраном",
+     "we slipped into the moss garden behind the open screen"
+    ],
+    [
+     "alcove",
+     "🤫 Укрыться в нише за икебаной",
+     "🤫 Take cover in the alcove by the ikebana",
+     "jp_teahouse",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались в нише за икебаной от хозяйки",
+     "we hid in the alcove behind the ikebana from the hostess"
+    ],
+    [
+     "tatami",
+     "🔥 Притянуть её к себе на татами",
+     "🔥 Draw her close on the tatami",
+     "jp_teahouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались на татами, пока остывал чай",
+     "we kissed on the tatami while the tea went cold"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Окия гудит перед праздником. Как выбрать ей кимоно?",
+    "The okiya hums before the festival. How do we choose her kimono?"
+   ],
+   "opts": [
+    [
+     "silk",
+     "💞 Выбрать ей шёлк и завязать пояс",
+     "💞 Pick her silk and tie the sash",
+     "jp_okiya",
+     "rom",
+     2,
+     0,
+     false,
+     "Выбирали ей шёлк и завязывали пояс",
+     "we chose her silk and tied the sash"
+    ],
+    [
+     "mirror",
+     "🗡 Увести её от зеркала в переулок",
+     "🗡 Steal her from the mirror to the alley",
+     "jp_okiya",
+     "reb",
+     2,
+     10,
+     false,
+     "Увели её от зеркала в тихий переулок",
+     "we stole her from the mirror into a quiet alley"
+    ],
+    [
+     "screen",
+     "🤫 Спрятаться за стойками с кимоно",
+     "🤫 Hide among the kimono stands",
+     "jp_okiya",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за стойками с кимоно от мамы-сан",
+     "we hid among the kimono stands from the okami"
+    ],
+    [
+     "lacquer",
+     "🔥 Задержать её у лакового зеркала",
+     "🔥 Keep her at the lacquered mirror",
+     "jp_okiya",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались у лакового зеркала в окии",
+     "we kissed at the lacquered mirror in the okiya"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Туман на ступенях храма. Как подняться к тории?",
+    "Mist on the shrine steps. How do we climb to the torii?"
+   ],
+   "opts": [
+    [
+     "steps",
+     "💞 Взять её за руку на ступенях",
+     "💞 Take her hand on the steps",
+     "jp_shrine",
+     "rom",
+     2,
+     0,
+     false,
+     "Поднимались по замшелым ступеням за руку",
+     "we climbed the mossy steps hand in hand"
+    ],
+    [
+     "torii",
+     "🗡 Пройти под всеми красными тории",
+     "🗡 Pass under every red torii",
+     "jp_shrine",
+     "reb",
+     2,
+     10,
+     false,
+     "Прошли под всеми красными тории в тумане",
+     "we passed under every red torii in the mist"
+    ],
+    [
+     "cedars",
+     "🤫 Свернуть с тропы в кедровую тень",
+     "🤫 Turn off the path into cedar shade",
+     "jp_shrine",
+     "sec",
+     2,
+     -10,
+     false,
+     "Свернули с тропы в кедровую тень у храма",
+     "we turned off the path into cedar shade by the shrine"
+    ],
+    [
+     "mist",
+     "🔥 Прижать её к себе в тумане",
+     "🔥 Hold her close in the mist",
+     "jp_shrine",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались в тумане под горным храмом",
+     "we kissed in the mist below the mountain shrine"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Праздник шумит внизу. Как уйти вдвоём?",
+    "The festival roars below. How do we slip away together?"
+   ],
+   "opts": [
+    [
+     "tatami",
+     "💞 Увести её в тихую комнату с татами",
+     "💞 Lead her to the quiet tatami room",
+     "jp_tatami",
+     "rom",
+     3,
+     0,
+     false,
+     "Ушли в тихую комнату с татами вдвоём",
+     "we slipped into a quiet tatami room together"
+    ],
+    [
+     "roof",
+     "🗡 Сбежать с праздника по крышам",
+     "🗡 Escape the festival over the rooftops",
+     "jp_tatami",
+     "reb",
+     3,
+     0,
+     false,
+     "Сбежали с праздника по крышам к татами",
+     "we escaped the festival over the rooftops to the tatami"
+    ],
+    [
+     "shoji",
+     "🤫 Закрыть сёдзи и остаться в тени",
+     "🤫 Close the shoji and stay in the shadows",
+     "jp_tatami",
+     "sec",
+     3,
+     0,
+     false,
+     "Закрыли сёдзи и остались в тени вдвоём",
+     "we closed the shoji and stayed in the shadows together"
+    ],
+    [
+     "futon",
+     "🔥 Увлечь её на футон при свете фонаря",
+     "🔥 Draw her to the futon by lantern light",
+     "jp_tatami",
+     "pas",
+     3,
+     0,
+     true,
+     "Лежали на футоне при свете бумажного фонаря",
+     "we lay on the futon by the light of a paper lantern"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Рассвет над онсэном",
+   "Dawn over the onsen",
+   "jp_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не славу и тайны",
+   "Choose tenderness and each other over glory and secrets",
+   "Пар над источником редеет, и первые лучи ложатся на камни. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я остаюсь с тобой». Бумажные фонари гаснут один за другим, и ей впервые так спокойно.",
+   "The steam over the spring thins, and the first rays settle on the stones. {her} leans into your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… I am staying with you.\" The paper lanterns go out one by one, and for the first time she is so calm."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Вдвоём против правил",
+   "Two against the rules",
+   "jp_end_reb.jpg",
+   "Выбирай смелость и дорогу, а не тихий угол",
+   "Choose boldness and the open road over a quiet corner",
+   "Красные тории остаются позади, впереди — рассвет над горной тропой. {her} смеётся на бегу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь никто нас не догонит». Она сжимает твою руку, и мир впервые принадлежит вам двоим.",
+   "The red torii stay behind, a dawn over the mountain path ahead. {her} laughs as she runs: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… No one will catch us now.\" She squeezes your hand, and for the first time the world belongs to the two of you."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Ночь длинная",
+   "The night is long",
+   "jp_end_pas.jpg",
+   "Выбирай близость и жар, а не тишину и тайны",
+   "Choose closeness and heat over silence and secrets",
+   "Фонарь догорает, и пар над водой окутывает вас двоих. {her} кладёт голову тебе на грудь: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Ночь и правда была длинная». Она улыбается в темноте, и рассвет ещё не скоро.",
+   "The lantern burns low, and steam over the water wraps around you both. {her} rests her head on your chest: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… The night really was long.\" She smiles in the dark, and dawn is still far away."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Наша тайна",
+   "Our secret",
+   "jp_end_sec.jpg",
+   "Выбирай тишину и укрытие, а не шум и славу",
+   "Choose silence and shelter over noise and glory",
+   "Сёдзи закрыты, и праздник шумит где-то далеко. {her} шепчет в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть это будет только наше». За стеной слышны шаги, но она только улыбается и прижимается ближе.",
+   "The shoji are closed, and the festival roars somewhere far away. {her} whispers in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let this be only ours.\" Footsteps sound beyond the wall, but she only smiles and leans closer."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Dawn at a mountain onsen: a man and a woman seen from behind sit at the edge of a steaming stone pool, her kimono slipped to her shoulders, his arm around her, paper lanterns glowing softly among red maples, mist rising, warm golden light, their faces not visible.",
+  "reb": "Dawn on a mountain shrine path: a man and a woman seen from behind run hand in hand under a row of red torii gates, mist curling around mossy stone steps, her kimono sleeves flying, his haori fluttering, pale gold sunrise light, their faces not visible.",
+  "pas": "A steamy onsen at night: a man and a woman seen from behind in a warm embrace at the edge of the stone pool, her bare shoulders above the water, his arms around her, paper lanterns glowing through thick steam, red maples in the dark, their faces not visible.",
+  "sec": "A dim tatami room at night: a man and a woman seen from behind sit close together behind half-closed shoji screens, a single paper lantern glowing warm, her silk kimono loose at the shoulders, his hand on her back, shadows of the festival outside, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как пар поднимался над онсэном",
+   "how the steam rose over the onsen"
+  ],
+  [
+   "как лепестки сакуры падали на воду",
+   "how sakura petals fell on the water"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться монетой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "jp_onsen": [
+   "Смотритель онсэна",
+   "The onsen keeper",
+   "смотритель ночного источника",
+   "Смотритель идёт вдоль камней с фонарём и заглядывает за ширму",
+   "🤫 Уйти за бамбуковую ширму",
+   "🪙 Дать смотрителю монету за тишину",
+   "Смотритель заглянул за ширму. Что делаешь?"
+  ],
+  "jp_tatami": [
+   "Служанка",
+   "The maid",
+   "служанка в доме с татами",
+   "Служанка несёт фонарь по коридору и тянется к сёдзи",
+   "🤫 Закрыть сёдзи и затаиться",
+   "🪙 Дать служанке монету за молчание",
+   "Служанка тянется к сёдзи. Что делаешь?"
+  ],
+  "jp_garden": [
+   "Садовник",
+   "The gardener",
+   "садовник при храме",
+   "Садовник подрезает ветви у мостика и поглядывает на вас",
+   "🤫 Спрятаться за каменным фонарём",
+   "🪙 Дать садовнику монету за тишину",
+   "Садовник подошёл к мостику. Что делаешь?"
+  ],
+  "jp_teahouse": [
+   "Хозяйка чайного домика",
+   "The teahouse hostess",
+   "хозяйка чайного домика",
+   "Хозяйка разливает чай и поглядывает в сторону ниши",
+   "🤫 Укрыться в нише за икебаной",
+   "🪙 Дать хозяйке монету за тишину",
+   "Хозяйка заглянула в нишу. Что делаешь?"
+  ],
+  "jp_okiya": [
+   "Мама-сан",
+   "Mama-san",
+   "хозяйка окии",
+   "Мама-сан перебирает кимоно на стойках и ищет тебя взглядом",
+   "🤫 Спрятаться за стойками с кимоно",
+   "🪙 Дать маме-сан монету за тишину",
+   "Мама-сан заглянула за стойки. Что делаешь?"
+  ],
+  "jp_shrine": [
+   "Служитель храма",
+   "The shrine attendant",
+   "служитель горного храма",
+   "Служитель подметает ступени и поднимает глаза к тории",
+   "🤫 Свернуть в кедровую тень",
+   "🪙 Дать служителю монету за тишину",
+   "Служитель поднялся на ступени. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Смотритель онсэна": "смотрителя онсэна",
+  "Служанка": "служанки",
+  "Садовник": "садовника",
+  "Хозяйка чайного домика": "хозяйки чайного домика",
+  "Мама-сан": "мамы-сан",
+  "Служитель храма": "служителя храма"
+ },
+ "low": {
+  "Смотритель онсэна": "смотритель",
+  "Служанка": "служанка",
+  "Садовник": "садовник",
+  "Хозяйка чайного домика": "хозяйка",
+  "Мама-сан": "мама-сан",
+  "Служитель храма": "служитель"
+ },
+ "sex": {
+  "Смотритель онсэна": "m",
+  "Служанка": "f",
+  "Садовник": "m",
+  "Хозяйка чайного домика": "f",
+  "Мама-сан": "f",
+  "Служитель храма": "m"
+ },
+ "heat": {
+  "jp_onsen": 5,
+  "jp_tatami": 4,
+  "jp_garden": 3,
+  "jp_teahouse": 7,
+  "jp_okiya": 8,
+  "jp_shrine": 2
+ },
+ "npc_where": {
+  "jp_onsen": "walks the stone edge with a lantern, peering behind the screen",
+  "jp_tatami": "carries a lantern down the corridor toward the shoji",
+  "jp_garden": "trims branches by the red bridge and glances over",
+  "jp_teahouse": "pours tea across the room and glances toward the alcove",
+  "jp_okiya": "sorts kimonos on the stands and scans the room",
+  "jp_shrine": "sweeps the stone steps and looks up toward the torii"
+ }
+}

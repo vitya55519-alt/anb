@@ -190,6 +190,10 @@ logging.basicConfig(
     format='%(asctime)s %(levelname)s %(name)s: %(message)s',
     stream=sys.stdout,
 )
+# V3.116.53: an upstream outage (NanoGPT 503, a timeout, Telegram unreachable) logs one WARNING line instead of
+# a red traceback; real bugs keep theirs (services/log_quiet.py).
+from services import log_quiet as _log_quiet
+_log_quiet.install()
 # The 30-second reminder tick and the per-update aiogram lines flood the
 # log; keep them silent unless something actually warns.
 logging.getLogger('apscheduler').setLevel(logging.WARNING)
@@ -5853,8 +5857,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
     user = get_user(who.id)
     stats = partner_service.partner_stats(user.id) if user else {'invited': 0, 'earned_rub': 0.0, 'balance_rub': 0.0, 'pending_payout_id': None}
     try:
-        me = await bot.get_me()
-        link = referral_link(me.username or 'bot', who.id)
+        link = referral_link(await _my_bot_username(), who.id)
     except Exception:
         await message.answer('не удалось получить ссылку прямо сейчас, попробуй позже.')
         return
@@ -14469,7 +14472,7 @@ async def _platega_callback(request: web.Request) -> web.Response:
             try:
                 _created = order.get('created_at')
                 if _created:
-                    _age = round((dt.datetime.utcnow() - _created).total_seconds() / 60.0, 1)
+                    _age = round((dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - _created).total_seconds() / 60.0, 1)
             except Exception:
                 _age = None
             _why = ('chargeback' if new_status == 'chargedback' else
@@ -14739,6 +14742,26 @@ async def _webapp_spend_owner(request: web.Request, handler) -> web.StreamRespon
     return await handler(request)
 
 
+_BOT_NAME: list[str] = []
+
+
+async def _my_bot_username() -> str:
+    """V3.116.53: the bot's @username, asked from Telegram once per process — /me and the gallery used to call
+    getMe on every open, and a Telegram hiccup turned each open into an ERROR. Falls back to BOT_USERNAME."""
+    if _BOT_NAME:
+        return _BOT_NAME[0]
+    name = ''
+    try:
+        name = (await bot.get_me()).username or ''
+    except Exception as exc:
+        logger.warning('bot username lookup failed (%s) — using BOT_USERNAME', type(exc).__name__)
+    if name:
+        _BOT_NAME[:] = [name]
+        return name
+    from config import BOT_USERNAME as _bn
+    return _bn or 'bot'
+
+
 async def _webapp_api_me(request: web.Request) -> web.Response:
     # initData is signed by Telegram with the bot token — the official HMAC
     # check in webapp_service validates it before any user data is returned.
@@ -14794,8 +14817,7 @@ async def _webapp_api_me(request: web.Request) -> web.Response:
     # V3.47.0: the viral invite link (src_share attribution + credits this user
     # as referrer) rides along so the share / post-gen CTA works anywhere.
     try:
-        _me_bot = await bot.get_me()
-        me['invite'] = share_link(_me_bot.username or 'bot', telegram_id)
+        me['invite'] = share_link(await _my_bot_username(), telegram_id)
     except Exception:
         logger.exception('invite link resolution failed user=%s', telegram_id)
     # V3.107.0: «Без сюрпризов» — live numbers for the one-time honest card.
@@ -15040,8 +15062,7 @@ async def _webapp_api_gallery(request: web.Request) -> web.Response:
     # V3.47.0: attach the sharer's own invite link so the gallery / post-gen CTA
     # and the share sheet carry attribution that credits this user as referrer.
     try:
-        me = await bot.get_me()
-        data['invite'] = share_link(me.username or 'bot', telegram_id)
+        data['invite'] = share_link(await _my_bot_username(), telegram_id)
     except Exception:
         logger.exception('gallery invite link resolution failed user=%s', telegram_id)
     return web.json_response(data, headers={'Cache-Control': 'no-store'})
@@ -15115,8 +15136,7 @@ async def _webapp_api_gallery_prepare_share(request: web.Request) -> web.Respons
         return web.json_response({'ok': False, 'error': 'not_found'}, status=404)
     try:
         import uuid
-        me = await bot.get_me()
-        link = share_link(me.username or 'bot', int(telegram_id))
+        link = share_link(await _my_bot_username(), int(telegram_id))
         url = f'{PUBLIC_BASE_URL}/webapp/shared/{int(telegram_id)}/{image_id}/{_share_sig(int(telegram_id), image_id)}.jpg'
         result = types.InlineQueryResultPhoto(
             id=uuid.uuid4().hex[:32], photo_url=url, thumbnail_url=url,
@@ -15254,8 +15274,7 @@ async def _webapp_gallery_save(request: web.Request) -> web.Response:
     if not data:
         return web.json_response({'ok': False, 'error': 'not_found'}, status=404)
     try:
-        me = await bot.get_me()
-        caption = f'\u2764\ufe0f\u0445\u043e\u0447\u0435\u0448\u044c \u0442\u0430\u043a \u0436\u0435? \u043d\u0430\u0447\u043d\u0438 \u0437\u0434\u0435\u0441\u044c \u2192 {share_link(me.username or "bot", int(telegram_id))}'
+        caption = f'\u2764\ufe0f\u0445\u043e\u0447\u0435\u0448\u044c \u0442\u0430\u043a \u0436\u0435? \u043d\u0430\u0447\u043d\u0438 \u0437\u0434\u0435\u0441\u044c \u2192 {share_link(await _my_bot_username(), int(telegram_id))}'
         await bot.send_photo(int(telegram_id), types.BufferedInputFile(data, filename='share.jpg'), caption=caption)
     except Exception:
         logger.exception('gallery save-to-chat failed user=%s', telegram_id)
@@ -15464,8 +15483,7 @@ async def _webapp_api_partner(request: web.Request) -> web.Response:
 
     payload = await asyncio.to_thread(_load)
     try:
-        me = await bot.get_me()
-        payload['link'] = referral_link(me.username or 'bot', telegram_id)
+        payload['link'] = referral_link(await _my_bot_username(), telegram_id)
     except Exception:
         logger.exception('partner link resolution failed user=%s', telegram_id)
     return web.json_response({'ok': True, 'partner': payload})
@@ -16629,7 +16647,7 @@ def _schedule_sleep_hook_push(telegram_id: int, uid: int, character_id: str, tex
             with SessionLocal() as s:
                 opened = s.scalar(_sel(_PE.id).where(
                     _PE.user_id == uid, _PE.event_name == 'webapp_opened',
-                    _PE.created_at > dt.datetime.utcnow() - _td(minutes=10)).limit(1))
+                    _PE.created_at > dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - _td(minutes=10)).limit(1))
             if opened or not PUBLIC_BASE_URL:
                 return
             import httpx
@@ -25611,6 +25629,9 @@ async def _webapp_api_feedback(request: web.Request) -> web.Response:
     return web.json_response({'ok': True})
 
 
+SUPPORT_POLL_RETRY_S = 5
+
+
 async def _run_support_bot() -> None:
     """V3.43.3: the support desk bot — /start welcome + appeals to the admins.
 
@@ -25728,10 +25749,19 @@ async def _run_support_bot() -> None:
             last_ack[uid] = now
             await msg.answer(desk.ACK)
 
-    try:
-        await support_dp.start_polling(support_bot)
-    except Exception:
-        logger.exception('support bot polling crashed')
+    # V3.116.53: a Telegram outage at boot (getMe timed out) used to leave the support desk dead until the next
+    # deploy — polling now comes back by itself with a growing pause; a normal stop (shutdown) ends the loop.
+    delay = SUPPORT_POLL_RETRY_S
+    while True:
+        try:
+            await support_dp.start_polling(support_bot)
+            return
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception('support bot polling crashed — retry in %ss', delay)
+        await asyncio.sleep(delay)
+        delay = min(delay * 2, 300)
 
 
 

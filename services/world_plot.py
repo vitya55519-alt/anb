@@ -291,7 +291,8 @@ def on_risk(cfg: dict, opt: str, place: str, sp=None) -> None:
     who, who_en = t[0], t[1]
     gen = sp.gen.get(who, who.lower())
     ref = {'bribe': ('как ты откупился от ' + gen, 'how you paid off ' + who_en),
-           'stay': ('как ' + sp.who_low(who) + ' чуть не застал нас', 'how ' + who_en + ' nearly caught us'),
+           'stay': ('как ' + sp.who_low(who) + ' чуть не ' + sp.v(who, 'застал', 'застала', 'застали') + ' нас',
+                    'how ' + who_en + ' nearly caught us'),
            'hide': ('как мы прятались от ' + gen, 'how we hid from ' + who_en)}.get(opt)
     if em:
         ref = ('как мы ' + em[6][0].lower() + em[6][1:], em[7])

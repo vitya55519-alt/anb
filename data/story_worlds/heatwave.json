@@ -1,0 +1,558 @@
+{
+ "world_id": "heatwave",
+ "name": [
+  "Пекло +52",
+  "Heatwave +52"
+ ],
+ "prefix": "hw",
+ "default_place": "hw_flat",
+ "nodes": {
+  "1": {
+   "q": [
+    "До заката три часа. Как переживём жару вдвоём?",
+    "Three hours till sunset. How do we survive the heat together?"
+   ],
+   "opts": [
+    [
+     "fan",
+     "💞 Лечь под вентилятор на белые простыни",
+     "💞 Lie under the fan on white sheets",
+     "hw_flat",
+     "rom",
+     2,
+     0,
+     false,
+     "Лежали под вентилятором на белых простынях",
+     "we lay under the fan on white sheets"
+    ],
+    [
+     "dash",
+     "🗡 Рвануть за льдом через раскалённый двор",
+     "🗡 Dash for ice across the scorched yard",
+     "hw_highway",
+     "reb",
+     2,
+     10,
+     false,
+     "Рванули за льдом через раскалённый двор",
+     "we dashed for ice across the scorched yard"
+    ],
+    [
+     "blinds",
+     "🤫 Прикрыть ставни и не открывать до темноты",
+     "🤫 Shut the blinds and stay hidden till dark",
+     "hw_flat",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прикрыли ставни и не открывали до темноты",
+     "we shut the blinds and stayed hidden till dark"
+    ],
+    [
+     "neck",
+     "🔥 Приложить ледяную бутылку к её шее",
+     "🔥 Press a cold bottle to her neck",
+     "hw_flat",
+     "pas",
+     2,
+     5,
+     true,
+     "Остужали друг друга ледяной бутылкой",
+     "we cooled each other with an icy bottle"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "На крыше шумит ночной рынок. Как ищем лёд и платье?",
+    "The rooftop market hums. How do we find ice and a dress?"
+   ],
+   "opts": [
+    [
+     "fabric",
+     "💞 Выбрать ей платье у торговки тканями",
+     "💞 Pick her a dress from the fabric seller",
+     "hw_market",
+     "rom",
+     2,
+     0,
+     false,
+     "Выбрали ей платье у торговки тканями",
+     "we picked her a dress from the fabric seller"
+    ],
+    [
+     "trade",
+     "🗡 Выменять лёд у Зины на честное слово",
+     "🗡 Trade Zina ice for a promise",
+     "hw_market",
+     "reb",
+     2,
+     10,
+     false,
+     "Выменяли лёд у Зины на честное слово",
+     "we traded Zina ice for a promise"
+    ],
+    [
+     "shade",
+     "🤫 Проскользнуть за прилавки к бочкам со льдом",
+     "🤫 Slip behind the stalls to the ice barrels",
+     "hw_market",
+     "sec",
+     2,
+     -10,
+     false,
+     "Проскользнули за прилавки к бочкам со льдом",
+     "we slipped behind the stalls to the ice barrels"
+    ],
+    [
+     "dress",
+     "🔥 Примерить платье в темноте за тканью",
+     "🔥 Try the dress on in the dark behind fabric",
+     "hw_market",
+     "pas",
+     2,
+     5,
+     true,
+     "Примерили платье в темноте за тканью",
+     "we tried the dress on in the dark behind fabric"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В леднике холодно и людно. Как работаем до утра?",
+    "The ice house is cold and crowded. How do we work till dawn?"
+   ],
+   "opts": [
+    [
+     "scale",
+     "💞 Взвешивать лёд у тёти Зины вдвоём",
+     "💞 Weigh ice at Zina's scales together",
+     "hw_ice",
+     "rom",
+     2,
+     0,
+     false,
+     "Взвешивали лёд у тёти Зины вдвоём",
+     "we weighed ice at Zina's scales together"
+    ],
+    [
+     "blocks",
+     "🗡 Таскать глыбы льда наперегонки",
+     "🗡 Haul ice blocks in a race",
+     "hw_ice",
+     "reb",
+     2,
+     10,
+     false,
+     "Таскали глыбы льда наперегонки",
+     "we hauled ice blocks in a race"
+    ],
+    [
+     "mist",
+     "🤫 Прятаться за штабелями в холодном тумане",
+     "🤫 Hide behind the stacks in the cold mist",
+     "hw_ice",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за штабелями в холодном тумане",
+     "we hid behind the stacks in the cold mist"
+    ],
+    [
+     "warm",
+     "🔥 Согреть её ладони за ледяной стеной",
+     "🔥 Warm her hands behind the ice wall",
+     "hw_ice",
+     "pas",
+     2,
+     5,
+     true,
+     "Согревали её ладони за ледяной стеной",
+     "we warmed her hands behind the ice wall"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Отель пуст, бассейн светится. Как войдём в воду?",
+    "The hotel is empty, the pool glows. How do we enter the water?"
+   ],
+   "opts": [
+    [
+     "edge",
+     "💞 Сесть на край и опустить ноги в воду",
+     "💞 Sit on the edge and dip our feet in",
+     "hw_pool",
+     "rom",
+     2,
+     0,
+     false,
+     "Сидели на краю и опускали ноги в воду",
+     "we sat on the edge and dipped our feet in"
+    ],
+    [
+     "dive",
+     "🗡 Нырнуть с бортика в тёмную воду",
+     "🗡 Dive off the edge into the dark water",
+     "hw_pool",
+     "reb",
+     2,
+     10,
+     false,
+     "Нырнули с бортика в тёмную воду",
+     "we dove off the edge into the dark water"
+    ],
+    [
+     "palms",
+     "🤫 Пробраться к воде за пальмами в кадках",
+     "🤫 Reach the water behind the potted palms",
+     "hw_pool",
+     "sec",
+     2,
+     -10,
+     false,
+     "Пробрались к воде за пальмами в кадках",
+     "we reached the water behind the potted palms"
+    ],
+    [
+     "swim",
+     "🔥 Плыть вдвоём в тёплой светящейся воде",
+     "🔥 Swim together in the warm glowing water",
+     "hw_pool",
+     "pas",
+     2,
+     5,
+     true,
+     "Плыли вдвоём в тёплой светящейся воде",
+     "we swam together in the warm glowing water"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Свет погас навсегда. Где встречаем эту ночь?",
+    "The power is gone for good. Where do we meet this night?"
+   ],
+   "opts": [
+    [
+     "sheet",
+     "💞 Расстелить простыню на крыше вдвоём",
+     "💞 Spread a sheet on the roof together",
+     "hw_roof",
+     "rom",
+     2,
+     0,
+     false,
+     "Расстелили простыню на крыше вдвоём",
+     "we spread a sheet on the roof together"
+    ],
+    [
+     "fountain",
+     "🗡 Устроить ночлег у сухого фонтана",
+     "🗡 Make camp by the dry fountain",
+     "hw_fountain",
+     "reb",
+     2,
+     10,
+     false,
+     "Устроили ночлег у сухого фонтана",
+     "we made camp by the dry fountain"
+    ],
+    [
+     "stairs",
+     "🤫 Подняться на крышу тайной лестницей",
+     "🤫 Climb to the roof by the secret stairs",
+     "hw_roof",
+     "sec",
+     2,
+     -10,
+     false,
+     "Поднялись на крышу тайной лестницей",
+     "we climbed to the roof by the secret stairs"
+    ],
+    [
+     "stars",
+     "🔥 Считать звёзды, прижавшись друг к другу",
+     "🔥 Count stars pressed close together",
+     "hw_roof",
+     "pas",
+     2,
+     5,
+     true,
+     "Считали звёзды, прижавшись друг к другу",
+     "we counted stars pressed close together"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Первый дождь за три года. Как его встречаем?",
+    "The first rain in three years. How do we meet it?"
+   ],
+   "opts": [
+    [
+     "dance",
+     "💞 Танцевать под дождём посреди улицы",
+     "💞 Dance in the rain in the middle of the street",
+     "hw_fountain",
+     "rom",
+     3,
+     0,
+     false,
+     "Танцевали под дождём посреди улицы",
+     "we danced in the rain in the middle of the street"
+    ],
+    [
+     "sea",
+     "🗡 Завести старый кабриолет и ехать к морю",
+     "🗡 Start the old convertible and drive to the sea",
+     "hw_highway",
+     "reb",
+     3,
+     0,
+     false,
+     "Завели старый кабриолет и поехали к морю",
+     "we started the old convertible and drove to the sea"
+    ],
+    [
+     "roof",
+     "🤫 Подняться на крышу и смотреть на ливень",
+     "🤫 Go up to the roof and watch the downpour",
+     "hw_roof",
+     "sec",
+     3,
+     0,
+     false,
+     "Поднялись на крышу и смотрели на ливень",
+     "we went up to the roof and watched the downpour"
+    ],
+    [
+     "rain",
+     "🔥 Спрятаться от ливня вдвоём под навесом",
+     "🔥 Hide from the downpour together under an awning",
+     "hw_flat",
+     "pas",
+     3,
+     0,
+     true,
+     "Прятались от ливня вдвоём под навесом",
+     "we hid from the downpour together under an awning"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Дом за ставнями",
+   "Home behind the shutters",
+   "hw_end_rom.jpg",
+   "Выбирай нежность, простыни и друг друга, а не трассу и тайны",
+   "Choose tenderness, white sheets and each other over roads and secrets",
+   "Ставни остаются приоткрытыми, вентилятор лениво гоняет тёплый воздух, а на столе — одна бутылка холодной воды на двоих. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы пережили это лето, не растаяв». За окном наконец пахнет дождём.",
+   "The shutters stay half open, the fan lazily stirs the warm air, and one bottle of cold water stands on the table for two. {her} presses against your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We survived this summer without melting.\" Outside, it finally smells of rain."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "К морю на кабриолете",
+   "To the sea in a convertible",
+   "hw_end_reb.jpg",
+   "Выбирай смелость, дорогу и ветер, а не тихий угол",
+   "Choose boldness, the open road and wind over a quiet corner",
+   "Старый кабриолет пылит по пустой трассе, впереди — дымка и море. {her} смеётся, подставляя лицо ветру: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы уехали, пока город ещё спал». В зеркале тает раскалённый горизонт.",
+   "The old convertible kicks up dust along the empty highway, with haze and the sea ahead. {her} laughs, her face to the wind: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We left while the city was still asleep.\" The scorched horizon melts in the mirror."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Тёплая вода",
+   "Warm water",
+   "hw_end_pas.jpg",
+   "Выбирай близость и ночь на двоих, а не рынок и славу",
+   "Choose closeness and a night for two over the market and fame",
+   "Вода в бассейне светится, пальмы в кадках отбрасывают тени, а над городом висит огромная луна. {her} выходит из воды и обнимает тебя мокрыми руками: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Всё это — только наше». Капли падают на тёплый камень.",
+   "The pool water glows, potted palms cast shadows, and a huge moon hangs over the city. {her} steps out of the water and wraps her wet arms around you: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… All of this is only ours.\" Drops fall on the warm stone."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайный маршрут",
+   "The secret route",
+   "hw_end_sec.jpg",
+   "Выбирай тайные тропы и тишину, а не шум и толпу",
+   "Choose hidden paths and silence over noise and crowds",
+   "Вы идёте по крышам, где город не видит вас, и дождь стирает следы. {her} сжимает твою руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Никто так и не узнал». Внизу шумит чужая ночь.",
+   "You walk across rooftops where the city cannot see you, and the rain erases your tracks. {her} squeezes your hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… No one ever found out.\" Below, someone else's night hums."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A shuttered flat at dusk in a heatwave city: a man and a woman seen from behind sit on a white sheet by an open window, stripes of golden light through the blinds, a slow old fan, bottles of water on the sill, she wears a light summer dress with bare shoulders, he has a loose linen shirt, warm dusty light, their faces not visible.",
+  "reb": "Dawn on an empty desert highway in a heatwave: a man and a woman seen from behind in an old convertible driving toward a hazy horizon, she wears a light sundress and a scarf in her hair, he has a rolled-up linen shirt, heat shimmer on the asphalt, pale gold light, their faces not visible.",
+  "pas": "A secret rooftop pool at night in a heatwave city: a man and a woman seen from behind stand waist-deep in glowing water, her wet hair down and bare shoulders above the surface, he stands close behind her, potted palms, city lights far below, huge moon, warm blue light, no nudity, their faces not visible.",
+  "sec": "Rooftops at night in a heatwave city: a man and a woman seen from behind walk hand in hand along a narrow roof edge, she wears a light dress and a thin shawl, he has a dark shirt, warm lanterns and city lights below, wet tiles after rain, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось за ставнями в жару",
+   "how it all began behind the shutters in the heat"
+  ],
+  [
+   "как пахло льдом и тёплой водой",
+   "how it smelled of ice and warm water"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться льдом или водой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "hw_flat": [
+   "Тётя Валя",
+   "Aunt Valya",
+   "соседка с нижнего этажа",
+   "Тётя Валя стучит в дверь и просит воды",
+   "🤫 Затаиться за шкафом и не дышать",
+   "🪙 Выставить ей бутылку воды за дверь",
+   "Тётя Валя заглянула в комнату. Что делаешь?"
+  ],
+  "hw_ice": [
+   "Тётя Зина",
+   "Aunt Zina",
+   "хозяйка ледника у весов",
+   "Тётя Зина смотрит на весы и ищет вас глазами",
+   "🤫 Уйти за штабелями в холодный туман",
+   "🪙 Положить ей лишний кусок льда на весы",
+   "Тётя Зина заглянула за штабеля. Что делаешь?"
+  ],
+  "hw_cinema": [
+   "Киномеханик Гриша",
+   "Grisha the projectionist",
+   "киномеханик холодного зала",
+   "Гриша меняет бобину и светит фонарём в ряды",
+   "🤫 Спрятаться в последнем ряду",
+   "🪙 Сунуть Грише монету за лишний сеанс",
+   "Гриша светит фонарём в ваш ряд. Что делаешь?"
+  ],
+  "hw_pool": [
+   "Сторож Гоша",
+   "Gosha the watchman",
+   "сторож пустого отеля",
+   "Гоша обходит бассейн с фонарём и связкой ключей",
+   "🤫 Уйти в воду за пальмами в кадках",
+   "🪙 Оставить Гоше бутылку холодной воды",
+   "Гоша светит фонарём на воду. Что делаешь?"
+  ],
+  "hw_market": [
+   "Торговка Фатима",
+   "Fatima the trader",
+   "торговка тканями на рынке",
+   "Фатима раскладывает ткани и зовёт покупателей",
+   "🤫 Проскользнуть за прилавки к бочкам",
+   "🪙 Купить у Фатимы ленту за монету",
+   "Фатима заглянула за прилавок. Что делаешь?"
+  ],
+  "hw_fountain": [
+   "Водовоз Тимур",
+   "Timur the water carrier",
+   "водовоз с бочкой у фонтана",
+   "Водовоз Тимур ищет воду у сухого фонтана",
+   "🤫 Отойти в тень за колонной",
+   "🪙 Дать Тимуру монету за тишину",
+   "Водовоз Тимур уставился на вас. Что делаешь?"
+  ],
+  "hw_roof": [
+   "Сосед Аркадий",
+   "Arkady the neighbour",
+   "сосед с верхнего этажа",
+   "Аркадий выходит на крышу с фонарём и матрасом",
+   "🤫 Спрятаться за трубой в тени",
+   "🪙 Угостить Аркадия холодной водой",
+   "Аркадий подходит к вашему матрасу. Что делаешь?"
+  ],
+  "hw_highway": [
+   "Патруль",
+   "A patrol",
+   "ночной патруль на трассе",
+   "Патруль медленно едет по трассе и светит фарами",
+   "🤫 Залечь за кабриолетом в кювете",
+   "🪙 Показать патрулю бутылку воды и махнуть рукой",
+   "Патруль остановился рядом с вами. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Тётя Валя": "тёти Вали",
+  "Тётя Зина": "тёти Зины",
+  "Киномеханик Гриша": "киномеханика Гриши",
+  "Сторож Гоша": "сторожа Гоши",
+  "Торговка Фатима": "торговки Фатимы",
+  "Водовоз Тимур": "водовоза Тимура",
+  "Сосед Аркадий": "соседа Аркадия",
+  "Патруль": "патруля"
+ },
+ "low": {
+  "Тётя Валя": "тётя Валя",
+  "Тётя Зина": "тётя Зина",
+  "Киномеханик Гриша": "киномеханик Гриша",
+  "Сторож Гоша": "сторож Гоша",
+  "Торговка Фатима": "торговка Фатима",
+  "Водовоз Тимур": "водовоз Тимур",
+  "Сосед Аркадий": "сосед Аркадий",
+  "Патруль": "патруль"
+ },
+ "sex": {
+  "Тётя Валя": "f",
+  "Тётя Зина": "f",
+  "Киномеханик Гриша": "m",
+  "Сторож Гоша": "m",
+  "Торговка Фатима": "f",
+  "Водовоз Тимур": "m",
+  "Сосед Аркадий": "m",
+  "Патруль": "p"
+ },
+ "heat": {
+  "hw_flat": 3,
+  "hw_ice": 7,
+  "hw_cinema": 5,
+  "hw_pool": 2,
+  "hw_market": 9,
+  "hw_fountain": 4,
+  "hw_roof": 3,
+  "hw_highway": 1
+ },
+ "npc_where": {
+  "hw_flat": "knocks on the door and asks for water",
+  "hw_ice": "checks the scales and looks around for you",
+  "hw_cinema": "changes the reel and sweeps a flashlight over the rows",
+  "hw_pool": "walks around the pool with a flashlight and keys",
+  "hw_market": "spreads out fabrics and calls to customers",
+  "hw_fountain": "looks for water by the dry fountain",
+  "hw_roof": "comes out onto the roof with a flashlight and a mattress",
+  "hw_highway": "drives slowly along the highway, headlights sweeping"
+ }
+}

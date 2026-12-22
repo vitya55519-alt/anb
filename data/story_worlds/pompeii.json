@@ -1,0 +1,555 @@
+{
+ "world_id": "pompeii",
+ "name": [
+  "Помпеи → Рим",
+  "Pompeii → Rome"
+ ],
+ "prefix": "pm",
+ "default_place": "pm_villa",
+ "nodes": {
+  "1": {
+   "q": [
+    "Ты в моём атриуме, в руке чаша с мёдом. Куда пойдём?",
+    "You're in my atrium with a cup of honeyed wine. Where shall we go?"
+   ],
+   "opts": [
+    [
+     "figs",
+     "💞 Посидеть с фигами у бассейна",
+     "💞 Sit with figs by the rain pool",
+     "pm_villa",
+     "rom",
+     2,
+     0,
+     false,
+     "Ели фиги у бассейна в атриуме",
+     "we ate figs by the rain pool in the atrium"
+    ],
+    [
+     "fresco",
+     "🗡 Разглядеть фрески Венеры и Марса",
+     "🗡 Study the frescoes of Venus and Mars",
+     "pm_villa",
+     "reb",
+     2,
+     10,
+     false,
+     "Разглядывали фрески Венеры и Марса в триклинии",
+     "we studied the frescoes of Venus and Mars in the triclinium"
+    ],
+    [
+     "lamp",
+     "🤫 Погасить лампу и остаться в тени",
+     "🤫 Put out the lamp and stay in the shadows",
+     "pm_villa",
+     "sec",
+     2,
+     -10,
+     false,
+     "Погасили бронзовую лампу и остались в тени",
+     "we put out the bronze lamp and stayed in the shadows"
+    ],
+    [
+     "couch",
+     "🔥 Улечься на ложе в триклинии",
+     "🔥 Recline together on the triclinium couch",
+     "pm_villa",
+     "pas",
+     2,
+     5,
+     true,
+     "Лежали на ложе в триклинии под фресками",
+     "we lay on the triclinium couch beneath the frescoes"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "В термах жарко. Марк стережёт двери. Как проведём время?",
+    "The baths are hot. Марк guards the doors. How shall we spend the time?"
+   ],
+   "opts": [
+    [
+     "oil",
+     "💞 Налить масла и растереть плечи",
+     "💞 Pour oil and rub each other's shoulders",
+     "pm_thermae",
+     "rom",
+     2,
+     0,
+     false,
+     "Растирали маслом плечи в кальдарии",
+     "we rubbed oil on each other's shoulders in the caldarium"
+    ],
+    [
+     "frigid",
+     "🗡 Окунуться в холодный фригидарий",
+     "🗡 Plunge into the cold frigidarium",
+     "pm_thermae",
+     "reb",
+     2,
+     10,
+     false,
+     "Окунулись в ледяной фригидарий и смеялись",
+     "we plunged into the icy frigidarium and laughed"
+    ],
+    [
+     "strigil",
+     "🤫 Скрыться за занавесью со стригилем",
+     "🤫 Hide behind the curtain with a strigil",
+     "pm_thermae",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятались за занавесью со стригилем",
+     "we hid behind the curtain with a strigil"
+    ],
+    [
+     "steam",
+     "🔥 Остаться вдвоём в пару кальдария",
+     "🔥 Stay alone together in the caldarium steam",
+     "pm_thermae",
+     "pas",
+     2,
+     5,
+     true,
+     "Скрылись вдвоём в пару кальдария",
+     "we hid together in the steam of the caldarium"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В красной комнате фрески Диониса. Что выберешь?",
+    "In the red room, frescoes of Dionysus. What do you choose?"
+   ],
+   "opts": [
+    [
+     "scene",
+     "💞 Слушать рассказ о каждой сцене",
+     "💞 Listen to the story of every scene",
+     "pm_frescoes",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали рассказ о каждой сцене Диониса",
+     "we listened to the story of every scene of Dionysus"
+    ],
+    [
+     "dance",
+     "🗡 Повторить танец менад под фресками",
+     "🗡 Copy the maenads' dance by the frescoes",
+     "pm_frescoes",
+     "reb",
+     2,
+     10,
+     false,
+     "Повторили танец менад под красными фресками",
+     "we copied the dance of the maenads beneath the red frescoes"
+    ],
+    [
+     "couch",
+     "🤫 Устроиться на низком ложе в тени",
+     "🤫 Settle on the low couch in the shadows",
+     "pm_frescoes",
+     "sec",
+     2,
+     -10,
+     false,
+     "Устроились на низком ложе в тени ламп",
+     "we settled on the low couch in the lamplight's shadows"
+    ],
+    [
+     "wine",
+     "🔥 Разделить чашу вина и близость",
+     "🔥 Share a cup of wine and closeness",
+     "pm_frescoes",
+     "pas",
+     2,
+     5,
+     true,
+     "Делили чашу вина в красной комнате",
+     "we shared a cup of wine in the red room"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Земля дрожит, Луций предупреждает. Как уйдём из Помпей?",
+    "The earth trembles, Луций warns us. How do we leave Pompeii?"
+   ],
+   "opts": [
+    [
+     "garden",
+     "💞 Проститься в перистиле у фонтана",
+     "💞 Say goodbye in the peristyle by the fountain",
+     "pm_garden",
+     "rom",
+     2,
+     0,
+     false,
+     "Простились в перистиле у мраморного фонтана",
+     "we said goodbye in the peristyle by the marble fountain"
+    ],
+    [
+     "forum",
+     "🗡 Пробежать по форуму на закате",
+     "🗡 Run across the forum at sunset",
+     "pm_forum",
+     "reb",
+     2,
+     10,
+     false,
+     "Пробежали по форуму на закате, пока дымится Везувий",
+     "we ran across the forum at sunset while Vesuvius smoked"
+    ],
+    [
+     "ship",
+     "🤫 Тайком пробраться на ночной корабль",
+     "🤫 Sneak onto the night ship",
+     "pm_ship",
+     "sec",
+     2,
+     -10,
+     false,
+     "Тайком пробрались на ночной корабль до Рима",
+     "we sneaked onto the night ship to Rome"
+    ],
+    [
+     "deck",
+     "🔥 Укрыться вдвоём под полосатым парусом",
+     "🔥 Hide together under the striped sail",
+     "pm_ship",
+     "pas",
+     2,
+     5,
+     true,
+     "Укрылись вдвоём под полосатым парусом",
+     "we hid together under the striped sail"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "На Палатине ты служишь Венере. Юлия плетёт интриги. Что делать?",
+    "On the Palatine you serve Venus. Юлия weaves intrigues. What now?"
+   ],
+   "opts": [
+    [
+     "terrace",
+     "💞 Встретить закат на мраморной террасе",
+     "💞 Watch the sunset from the marble terrace",
+     "pm_palatine",
+     "rom",
+     2,
+     0,
+     false,
+     "Встретили закат на мраморной террасе Палатина",
+     "we watched the sunset from the marble terrace on the Palatine"
+    ],
+    [
+     "temple",
+     "🗡 Отстоять службу в храме Венеры",
+     "🗡 Stand your ground at the temple of Venus",
+     "pm_palatine",
+     "reb",
+     2,
+     10,
+     false,
+     "Отстояли службу в храме Венеры назло Юлии",
+     "we stood our ground at the temple of Venus despite Юлия"
+    ],
+    [
+     "cypress",
+     "🤫 Скрыться от Юлии за кипарисами",
+     "🤫 Hide from Юлия behind the cypresses",
+     "pm_palatine",
+     "sec",
+     2,
+     -10,
+     false,
+     "Скрылись от Юлии за кипарисами на террасе",
+     "we hid from Юлия behind the cypresses on the terrace"
+    ],
+    [
+     "roofs",
+     "🔥 Остаться вдвоём над крышами Рима",
+     "🔥 Stay alone together above the roofs of Rome",
+     "pm_palatine",
+     "pas",
+     2,
+     5,
+     true,
+     "Остались вдвоём над крышами Рима",
+     "we stayed alone together above the roofs of Rome"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Ночь Вакха в священной роще. Как проведём её?",
+    "Bacchus's night in the sacred grove. How shall we spend it?"
+   ],
+   "opts": [
+    [
+     "ivy",
+     "💞 Сплести венки из плюща вдвоём",
+     "💞 Weave ivy garlands together",
+     "pm_grove",
+     "rom",
+     3,
+     0,
+     false,
+     "Сплели венки из плюща в священной роще",
+     "we wove ivy garlands in the sacred grove"
+    ],
+    [
+     "drums",
+     "🗡 Пуститься в пляс под барабаны",
+     "🗡 Join the dance to the drums",
+     "pm_grove",
+     "reb",
+     3,
+     0,
+     false,
+     "Пустились в пляс под барабаны у факелов",
+     "we joined the dance to the drums by the torches"
+    ],
+    [
+     "masks",
+     "🤫 Надеть маски и уйти в тень рощи",
+     "🤫 Put on masks and slip into the grove's shadows",
+     "pm_grove",
+     "sec",
+     3,
+     0,
+     false,
+     "Надели маски и ушли в тень рощи",
+     "we put on masks and slipped into the grove's shadows"
+    ],
+    [
+     "wine",
+     "🔥 Укрыться с чашей вина в тишине",
+     "🔥 Hide away with a cup of wine in silence",
+     "pm_grove",
+     "pas",
+     3,
+     0,
+     true,
+     "Укрылись с чашей вина в тишине рощи",
+     "we hid away with a cup of wine in the grove's silence"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Под небом Помпей",
+   "Under the sky of Pompeii",
+   "pm_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не погоню за славой",
+   "Choose tenderness and each other over the chase for glory",
+   "Везувий дымится вдали, а вы уже на палубе ночного корабля. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы увезли из Помпей самое тёплое». Рим ждёт впереди, и ей не страшно.",
+   "Vesuvius smokes in the distance, and you are already on the deck of the night ship. {her} leans against your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We carried the warmest things out of Pompeii.\" Rome waits ahead, and she is not afraid."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Против правил Юлии",
+   "Against Юлия's rules",
+   "pm_end_reb.jpg",
+   "Дерзость и вызов, а не тихие тропы и покой",
+   "Boldness and defiance over quiet paths and calm",
+   "Ты стоишь в храме Венеры, и весь Палатин слышит твой голос. {her} поднимает факел выше: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Юлия пусть ворчит, а мы не отступим». Рим у ног, и она смеётся.",
+   "You stand in the temple of Venus, and the whole Palatine hears your voice. {her} lifts the torch higher: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let Юлия grumble, we will not step back.\" Rome lies at your feet, and she laughs."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Вдвоём до рассвета",
+   "Together till dawn",
+   "pm_end_pas.jpg",
+   "Выбирай близость и желание, а не шум и погоню",
+   "Choose closeness and desire over noise and the chase",
+   "Свечи догорают, за окном уже светлеет небо над Римом. {her} улыбается в полутьме: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Этой ночью весь мир был только наш». Ты притягиваешь её ближе, и она не отпускает.",
+   "The candles burn low, and the sky over Rome is already paling. {her} smiles in the half-light: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Tonight the whole world was only ours.\" You draw her closer, and she does not let go."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Тайная тропа",
+   "The secret path",
+   "pm_end_sec.jpg",
+   "Выбирай скрытность и тень, а не шум и славу",
+   "Choose secrecy and shadow over noise and fame",
+   "Вы уходите из рощи Вакха, когда факелы уже догорают. {her} сжимает твою ладонь в темноте: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Никто не узнает, а нам и не нужно». За спиной Рим, впереди — тихая дорога.",
+   "You leave the grove of Bacchus as the torches burn low. {her} squeezes your hand in the dark: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… No one will know, and we don't need them to.\" Rome is behind you, a quiet road ahead."
+  ]
+ },
+ "art_prompts": {
+  "rom": "Night ship on a dark sea, a man and a woman seen from behind leaning on the rail, her head on his shoulder, she wears a pale linen stola with a gold clasp, he a light tunic; a striped sail and lanterns glow, the distant shore of Pompeii is only a faint warm light, their faces not visible.",
+  "reb": "Marble terrace of a Roman temple at golden hour, a man and a woman seen from behind standing side by side before tall columns, she wears a deep-red palla over a white stola and a gold diadem, he a white toga with a purple border, the roofs of Rome below, warm light, their faces not visible.",
+  "pas": "Warm candlelit Roman bedroom, a man and a woman seen from behind in a loose embrace on a low bed with linen sheets, her bare shoulders and dark hair visible, a pale stola slipping from her shoulder, he in a light tunic, soft golden light, their faces not visible.",
+  "sec": "A torchlit sacred grove at night, a man and a woman seen from behind walking hand in hand down a narrow shadowed path between ivy-covered trees, she wears a dark hooded cloak over a pale stola, he a dark tunic, warm torchlight fading behind them, their faces not visible."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось с чаши вина с мёдом",
+   "how it all began with a cup of honeyed wine"
+  ],
+  [
+   "как пахло розами в перистиле",
+   "how the roses smelled in the peristyle"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться монетой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "pm_villa": [
+   "Клавдия",
+   "Клавдия the neighbor",
+   "любопытная соседка",
+   "Клавдия заглядывает в атриум через дверь",
+   "🤫 Уйти в тень за колонной",
+   "🪙 Подарить Клавдии корзину фиг",
+   "Клавдия вошла в атриум. Что делаешь?"
+  ],
+  "pm_thermae": [
+   "Марк",
+   "Марк the bath attendant",
+   "банщик у дверей терм",
+   "Марк приоткрывает дверь кальдария",
+   "🤫 Скользнуть за занавесь",
+   "🪙 Дать Марку монету за тишину",
+   "Марк заглянул в кальдарий. Что делаешь?"
+  ],
+  "pm_frescoes": [
+   "Луций",
+   "Луций the overseer",
+   "смотритель виллы Мистерий",
+   "Луций идёт по коридору с лампой",
+   "🤫 Замереть в тени фрески",
+   "🪙 Налить Луцию чашу вина",
+   "Луций замер у входа в красную комнату. Что делаешь?"
+  ],
+  "pm_forum": [
+   "Сторож",
+   "the forum watchman",
+   "ночной сторож форума",
+   "Сторож обходит колонны с факелом",
+   "🤫 Скрыться за храмом",
+   "🪙 Дать Сторожу монету за покой",
+   "Сторож заметил вас у колонн. Что делаешь?"
+  ],
+  "pm_garden": [
+   "Клавдия",
+   "Клавдия the neighbor",
+   "соседка через стену",
+   "Клавдия смотрит через стену перистиля",
+   "🤫 Уйти за розовые кусты",
+   "🪙 Подарить Клавдии розу",
+   "Клавдия окликнула вас из-за стены. Что делаешь?"
+  ],
+  "pm_ship": [
+   "Кормчий",
+   "the helmsman",
+   "кормчий ночного корабля",
+   "Кормчий проверяет парус у мачты",
+   "🤫 Спрятаться за тюками",
+   "🪙 Дать Кормчему монету за тишину",
+   "Кормчий идёт к вам по палубе. Что делаешь?"
+  ],
+  "pm_palatine": [
+   "Юлия",
+   "Юлия the matron",
+   "знатная матрона",
+   "Юлия поднимается по лестнице на террасу",
+   "🤫 Уйти за кипарисы",
+   "🪙 Подарить Юлии жемчужину",
+   "Юлия вышла на террасу. Что делаешь?"
+  ],
+  "pm_grove": [
+   "Жрица",
+   "the priestess of Bacchus",
+   "жрица Вакха",
+   "Жрица обходит факелы у алтаря",
+   "🤫 Уйти в тень плюща",
+   "🪙 Налить Жрице чашу вина",
+   "Жрица остановилась рядом с вами. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Клавдия": "Клавдии",
+  "Марк": "Марка",
+  "Луций": "Луция",
+  "Сторож": "сторожа",
+  "Кормчий": "кормчего",
+  "Юлия": "Юлии",
+  "Жрица": "жрицы"
+ },
+ "low": {
+  "Клавдия": "Клавдия",
+  "Марк": "Марк",
+  "Луций": "Луций",
+  "Сторож": "сторож",
+  "Кормчий": "кормчий",
+  "Юлия": "Юлия",
+  "Жрица": "жрица"
+ },
+ "sex": {
+  "Клавдия": "f",
+  "Марк": "m",
+  "Луций": "m",
+  "Сторож": "m",
+  "Кормчий": "m",
+  "Юлия": "f",
+  "Жрица": "f"
+ },
+ "heat": {
+  "pm_villa": 4,
+  "pm_thermae": 6,
+  "pm_frescoes": 3,
+  "pm_forum": 7,
+  "pm_garden": 2,
+  "pm_ship": 5,
+  "pm_palatine": 5,
+  "pm_grove": 8
+ },
+ "npc_where": {
+  "pm_villa": "peers through the atrium doorway",
+  "pm_thermae": "opens the caldarium door a crack",
+  "pm_frescoes": "walks the corridor with a lamp",
+  "pm_forum": "walks the columns with a torch",
+  "pm_garden": "peers over the garden wall",
+  "pm_ship": "checks the sail by the mast",
+  "pm_palatine": "climbs the stairs to the terrace",
+  "pm_grove": "circles the torches by the altar"
+ }
+}

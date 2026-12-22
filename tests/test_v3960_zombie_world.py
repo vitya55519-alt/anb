@@ -23,7 +23,7 @@ def test_content_is_rich():
 
 def test_chapters_follow_messages():
     assert mw.chapter_of(_w(0)) == 0 and mw.chapter_of(_w(15)) == 1 and mw.chapter_of(_w(500)) == 5
-    assert mw.chapter_of({'world_id': 'medieval', 'msg_count': 99}) == -1
+    assert mw.chapter_of({'world_id': 'custom', 'msg_count': 99}) == -1   # V3.116.53: medieval has chapters now
     info = mw.chapter_info(_w(20))
     assert info['n'] == 2 and info['title'] == 'Вылазка' and info['left'] == 15
     assert 'JUST STARTED' in mw.chapter_line(_w(35)) and 'Сигнал' in mw.chapter_line(_w(35))

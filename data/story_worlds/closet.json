@@ -1,0 +1,558 @@
+{
+ "world_id": "closet",
+ "name": [
+  "Шкаф",
+  "The Wardrobe"
+ ],
+ "prefix": "cl",
+ "default_place": "cl_flat",
+ "nodes": {
+  "1": {
+   "q": [
+    "В шкафу — костюм медсестры. Надеть его и посмотреть, что будет?",
+    "A nurse costume hangs in the wardrobe. Put it on and see what happens?"
+   ],
+   "opts": [
+    [
+     "cap",
+     "💞 Надеть медсестринский колпак",
+     "💞 Put on the nurse's cap",
+     "cl_flat",
+     "rom",
+     2,
+     0,
+     false,
+     "Примерили медсестринский колпак у открытого шкафа",
+     "we tried on a nurse's cap by the open wardrobe"
+    ],
+    [
+     "shrug",
+     "🗡 Накинуть халат прямо на платье",
+     "🗡 Throw the coat on over her dress",
+     "cl_flat",
+     "reb",
+     2,
+     10,
+     false,
+     "Накинули халат прямо на платье и открыли дверцу",
+     "we threw the coat on over her dress and opened the wardrobe door"
+    ],
+    [
+     "key",
+     "🤫 Запереть дверь на ключ",
+     "🤫 Lock the door and turn the key",
+     "cl_flat",
+     "sec",
+     2,
+     -10,
+     false,
+     "Заперли дверь на ключ и открыли шкаф",
+     "we locked the door and opened the wardrobe"
+    ],
+    [
+     "silk",
+     "🔥 Примерить костюм у зеркала",
+     "🔥 Try the costume on by the mirror",
+     "cl_flat",
+     "pas",
+     2,
+     5,
+     true,
+     "Примерили костюм у зеркала, не сводя глаз друг с друга",
+     "we tried the costume on by the mirror, eyes on each other"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Коридор клиники пуст, он один в палате. Как войти?",
+    "The clinic corridor is empty, he's alone in the ward. How do you walk in?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Внести ему чай на подносе",
+     "💞 Bring him tea on a tray",
+     "cl_clinic",
+     "rom",
+     2,
+     0,
+     false,
+     "Принесли ему чай на подносе в ночную палату",
+     "we brought him tea on a tray to the night ward"
+    ],
+    [
+     "chart",
+     "🗡 Заполнить карту наперекор дежурной",
+     "🗡 Fill the chart in spite of the duty nurse",
+     "cl_clinic",
+     "reb",
+     2,
+     10,
+     false,
+     "Заполнили карту наперекор дежурной сестре",
+     "we filled in the chart in spite of the duty nurse"
+    ],
+    [
+     "lamp",
+     "🤫 Погасить верхний свет и войти",
+     "🤫 Turn off the top light and step in",
+     "cl_clinic",
+     "sec",
+     2,
+     -10,
+     false,
+     "Погасили верхний свет и вошли в палату на цыпочках",
+     "we turned off the top light and tiptoed into the ward"
+    ],
+    [
+     "pulse",
+     "🔥 Проверить его пульс в темноте",
+     "🔥 Check his pulse in the dark",
+     "cl_clinic",
+     "pas",
+     2,
+     5,
+     true,
+     "Проверили его пульс в темноте, затаив дыхание",
+     "we checked his pulse in the dark, holding our breath"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "В участке тихо, лампа на столе. Как вести допрос?",
+    "The station is quiet, a lamp on the desk. How do you run the interrogation?"
+   ],
+   "opts": [
+    [
+     "coffee",
+     "💞 Угостить его кофе из автомата",
+     "💞 Treat him to coffee from the machine",
+     "cl_police",
+     "rom",
+     2,
+     0,
+     false,
+     "Угостили его кофе из автомата в допросной",
+     "we treated him to coffee from the machine in the interrogation room"
+    ],
+    [
+     "cuffs",
+     "🗡 Защёлкнуть наручники на столе",
+     "🗡 Snap the handcuffs on the desk",
+     "cl_police",
+     "reb",
+     2,
+     10,
+     false,
+     "Защёлкнули наручники на столе, не сводя с него глаз",
+     "we snapped the handcuffs on the desk, eyes locked on him"
+    ],
+    [
+     "blind",
+     "🤫 Закрыть жалюзи и прикрыть дверь",
+     "🤫 Close the blinds and pull the door to",
+     "cl_police",
+     "sec",
+     2,
+     -10,
+     false,
+     "Закрыли жалюзи и прикрыли дверь допросной",
+     "we closed the blinds and pulled the interrogation room door to"
+    ],
+    [
+     "lamp",
+     "🔥 Повернуть лампу к нему лицом",
+     "🔥 Turn the desk lamp toward his face",
+     "cl_police",
+     "pas",
+     2,
+     5,
+     true,
+     "Повернули лампу к его лицу и наклонились ближе",
+     "we turned the lamp toward his face and leaned in closer"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Бизнес-класс спит, в салоне тихо. Как разносить напитки?",
+    "Business class is asleep, the cabin is quiet. How do you serve the drinks?"
+   ],
+   "opts": [
+    [
+     "blanket",
+     "💞 Укрыть его пледом и принести чай",
+     "💞 Tuck a blanket over him and bring tea",
+     "cl_plane",
+     "rom",
+     2,
+     0,
+     false,
+     "Укрыли его пледом и принесли чай в ночном рейсе",
+     "we tucked a blanket over him and brought tea on the night flight"
+    ],
+    [
+     "galley",
+     "🗡 Увести его в служебный отсек",
+     "🗡 Lead him to the galley at the back",
+     "cl_plane",
+     "reb",
+     2,
+     10,
+     false,
+     "Увели его в служебный отсек между рядами",
+     "we led him to the galley at the back between the rows"
+    ],
+    [
+     "curtain",
+     "🤫 Задёрнуть шторку у его кресла",
+     "🤫 Draw the curtain by his seat",
+     "cl_plane",
+     "sec",
+     2,
+     -10,
+     false,
+     "Задёрнули шторку у его кресла и погасили свет",
+     "we drew the curtain by his seat and dimmed the light"
+    ],
+    [
+     "window",
+     "🔥 Наклониться к нему у окна",
+     "🔥 Lean in close to him by the window",
+     "cl_plane",
+     "pas",
+     2,
+     5,
+     true,
+     "Наклонились к нему у окна над облаками",
+     "we leaned in close to him by the window above the clouds"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "В храме горят факелы, за стеной водопад. Как идти к идолу?",
+    "Torches burn in the temple, a waterfall beyond the wall. How do you go for the idol?"
+   ],
+   "opts": [
+    [
+     "rope",
+     "💞 Подать ему руку у ступеней",
+     "💞 Offer him your hand at the steps",
+     "cl_temple",
+     "rom",
+     2,
+     0,
+     false,
+     "Подали друг другу руки у ступеней храма",
+     "we offered each other a hand at the temple steps"
+    ],
+    [
+     "altar",
+     "🗡 Снять идола прямо с алтаря",
+     "🗡 Lift the idol straight off the altar",
+     "cl_temple",
+     "reb",
+     2,
+     10,
+     false,
+     "Сняли золотого идола прямо с алтаря",
+     "we lifted the golden idol straight off the altar"
+    ],
+    [
+     "vines",
+     "🤫 Пройти за лианы к водопаду",
+     "🤫 Slip behind the vines to the waterfall",
+     "cl_temple",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прошли за лианы к водопаду, скрывшись от факелов",
+     "we slipped behind the vines to the waterfall, hidden from the torches"
+    ],
+    [
+     "pool",
+     "🔥 Спуститься с ним в тёплый бассейн",
+     "🔥 Step down with him into the warm pool",
+     "cl_temple",
+     "pas",
+     2,
+     5,
+     true,
+     "Спустились вместе в тёплый бассейн под водопадом",
+     "we stepped down together into the warm pool under the waterfall"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "На столе последний костюм — твоё платье. Надевать?",
+    "The last costume on the table is your own dress. Put it on?"
+   ],
+   "opts": [
+    [
+     "dress",
+     "💞 Надеть своё платье без ролей",
+     "💞 Put on your own dress, no roles",
+     "cl_flat",
+     "rom",
+     3,
+     0,
+     false,
+     "Надели твоё платье и вернулись в шкаф без ролей",
+     "we put on your dress and stepped back into the wardrobe with no roles"
+    ],
+    [
+     "door",
+     "🗡 Распахнуть дверцу и шагнуть",
+     "🗡 Flare the wardrobe door open and step out",
+     "cl_flat",
+     "reb",
+     3,
+     0,
+     false,
+     "Распахнули дверцу шкафа и шагнули вперёд вдвоём",
+     "we flared the wardrobe door open and stepped out together"
+    ],
+    [
+     "quiet",
+     "🤫 Закрыть шкаф и остаться с ним",
+     "🤫 Close the wardrobe and stay with him",
+     "cl_flat",
+     "sec",
+     3,
+     0,
+     false,
+     "Закрыли шкаф и остались вдвоём в тишине",
+     "we closed the wardrobe and stayed alone together in the quiet"
+    ],
+    [
+     "mirror",
+     "🔥 Обнять его у зеркала",
+     "🔥 Embrace him by the mirror",
+     "cl_flat",
+     "pas",
+     3,
+     0,
+     true,
+     "Обнялись у зеркала, не сводя глаз с отражения",
+     "we embraced by the mirror, eyes on our reflection"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Просто мы",
+   "Just the two of us",
+   "cl_end_rom.jpg",
+   "Выбирай нежность и друг друга, а не роли и славу",
+   "Choose tenderness and each other over roles and glory",
+   "Шкаф стоит открытым, костюмы висят, как тихие двери. {her} прижимается к твоему плечу: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Больше никаких ролей — просто мы». Она гасит лампу, и в комнате остаётся только тёплый свет из-под дверцы.",
+   "The wardrobe stands open, the costumes hanging like quiet doors. {her} leans into your shoulder: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… No more roles — just us.\" She switches off the lamp, and the room keeps only a warm strip of light under the door."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Без ролей и правил",
+   "No roles, no rules",
+   "cl_end_reb.jpg",
+   "Выбирай смелость и дорогу, а не покой у шкафа",
+   "Choose boldness and the road over the quiet by the wardrobe",
+   "Дверца шкафа распахнута, за ней — город и ветер. {her} смеётся и тянет тебя за руку: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Нам больше не нужен шкаф, чтобы стать кем угодно». Она делает шаг первой, и ты идёшь следом.",
+   "The wardrobe door is flung open, the city and the wind beyond it. {her} laughs and pulls you by the hand: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… We are our own wardrobe, and it is always open.\" She takes the first step, and you follow."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Только между нами",
+   "Only between us",
+   "cl_end_pas.jpg",
+   "Выбирай желание и близость, а не чужие взгляды",
+   "Choose desire and closeness over other people's eyes",
+   "Шкаф тихо прикрыт, за окном уже утро. {her} лежит рядом, натянув край простыни до плеч: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Всё это было только между нами». Она улыбается и кладёт голову тебе на грудь.",
+   "The wardrobe is quietly closed, morning already at the window. {her} lies beside you, the sheet pulled up to her shoulders: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… All of it was only between us.\" She smiles and rests her head on your chest."
+  ],
+  "sec": [
+   "🗝",
+   "Тайна",
+   "Secret",
+   "Наш тихий секрет",
+   "Our quiet secret",
+   "cl_end_sec.jpg",
+   "Выбирай тайные тропы и тишину, а не шум и славу",
+   "Choose secret paths and quiet over noise and glory",
+   "Шкаф закрыт, ключ лежит в кармане халата. {her} говорит шёпотом, будто нас ещё могут услышать: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть это останется только нашим». Она прижимает палец к губам и улыбается.",
+   "The wardrobe is closed, the key in the pocket of her robe. {her} speaks in a whisper, as if someone might still hear: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… Let this stay only ours.\" She presses a finger to her lips and smiles."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A cosy flat at night: a man and a woman seen from behind stand by an open antique oak wardrobe full of costumes, she wears a simple elegant dress, he has an arm around her waist, warm lamplight, a mirror and a worn rug, their faces not visible, soft golden tones, no text.",
+  "reb": "A city street at dusk: a man and a woman seen from behind walk hand in hand away from an old apartment building, she wears a bold fitted jacket and a long skirt, he carries a small bag, the open doorway of a flat glowing behind them, streetlights and a purple sky, their faces not visible, no text.",
+  "pas": "A warm bedroom at dawn: a man and a woman seen from behind lie close together under a light sheet, her bare shoulders and loose hair visible, his arm around her, an old oak wardrobe in the soft background, golden morning light through the curtain, tasteful and intimate, faces not visible, no text, no nudity.",
+  "sec": "A dim flat hallway at night: a man and a woman seen from behind stand close by a closed antique oak wardrobe, she wears a soft robe, he leans toward her, a single lamp glowing, shadows and quiet mood, their faces not visible, no text."
+ },
+ "fallback_refs": [
+  [
+   "как пахло нафталином и духами из шкафа",
+   "how the wardrobe smelled of mothballs and perfume"
+  ],
+  [
+   "как открывалась первая дверца",
+   "how the first wardrobe door swung open"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться и замереть",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться шоколадкой",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "cl_flat": [
+   "Белла",
+   "Bella",
+   "соседка по квартире",
+   "Белла ворчит у зеркала и косится на шкаф",
+   "🤫 Уйти в коридор, пока не видит",
+   "🪙 Сунуть Белле шоколадку — пусть отвлечётся",
+   "Белла стучит в дверь и зовёт тебя. Что делаешь?"
+  ],
+  "cl_clinic": [
+   "Старшая сестра",
+   "The head nurse",
+   "дежурная старшая сестра",
+   "Старшая сестра катит тележку по коридору",
+   "🤫 Скрыться в тёмной палате у окна",
+   "🪙 Оставить ей монету за автомат с кофе",
+   "Старшая сестра толкнула дверь палаты. Что делаешь?"
+  ],
+  "cl_police": [
+   "Дежурный",
+   "The duty officer",
+   "дежурный по участку",
+   "Дежурный пьёт чай у стойки и смотрит в коридор",
+   "🤫 Проскользнуть за стеллаж с папками",
+   "🪙 Принести дежурному стакан чая и пончик",
+   "Дежурный заглянул в допросную. Что делаешь?"
+  ],
+  "cl_plane": [
+   "Стюардесса",
+   "The stewardess",
+   "старшая стюардесса рейса",
+   "Стюардесса проверяет ремни в хвосте салона",
+   "🤫 Уйти за шторку в служебный отсек",
+   "🪙 Отдать ей шоколадку из бизнес-класса",
+   "Стюардесса идёт по проходу к вам. Что делаешь?"
+  ],
+  "cl_hotel": [
+   "Портье",
+   "The porter",
+   "портье на этаже",
+   "Портье везёт тележку с шампанским по коридору",
+   "🤫 Повесить «не беспокоить»",
+   "🪙 Дать портье монету за лишнее полотенце",
+   "Портье стучит в дверь номера. Что делаешь?"
+  ],
+  "cl_temple": [
+   "Проводник",
+   "The guide",
+   "местный проводник по джунглям",
+   "Проводник зажигает факел у входа в храм",
+   "🤫 Спрятаться за лианами у водопада",
+   "🪙 Дать проводнику горсть монет за факел",
+   "Проводник окликнул вас из темноты. Что делаешь?"
+  ],
+  "cl_casino": [
+   "Крупье",
+   "The croupier",
+   "крупье за рулеткой",
+   "Крупье объявляет ставки и смотрит на ваш стол",
+   "🤫 Уйти за бархатный шнур в ви-ай-пи",
+   "🪙 Поставить крупье фишку на удачу",
+   "Крупье подходит к вашему столу. Что делаешь?"
+  ],
+  "cl_gym": [
+   "Охранник",
+   "The guard",
+   "ночной охранник спортзала",
+   "Охранник обходит зал с фонариком у выхода",
+   "🤫 Уйти в тёмный угол у зеркал",
+   "🪙 Дать охраннику монету за кофе",
+   "Охранник посветил фонариком в зал. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Белла": "Беллы",
+  "Старшая сестра": "старшей сестры",
+  "Дежурный": "дежурного",
+  "Стюардесса": "стюардессы",
+  "Портье": "портье",
+  "Проводник": "проводника",
+  "Крупье": "крупье",
+  "Охранник": "охранника"
+ },
+ "low": {
+  "Белла": "Белла",
+  "Старшая сестра": "старшая сестра",
+  "Дежурный": "дежурный",
+  "Стюардесса": "стюардесса",
+  "Портье": "портье",
+  "Проводник": "проводник",
+  "Крупье": "крупье",
+  "Охранник": "охранник"
+ },
+ "sex": {
+  "Белла": "f",
+  "Старшая сестра": "f",
+  "Дежурный": "m",
+  "Стюардесса": "f",
+  "Портье": "m",
+  "Проводник": "m",
+  "Крупье": "m",
+  "Охранник": "m"
+ },
+ "heat": {
+  "cl_flat": 3,
+  "cl_clinic": 4,
+  "cl_police": 5,
+  "cl_plane": 6,
+  "cl_hotel": 5,
+  "cl_temple": 2,
+  "cl_casino": 8,
+  "cl_gym": 1
+ },
+ "npc_where": {
+  "cl_flat": "grumbles at the mirror across the room",
+  "cl_clinic": "rolls a cart down the corridor",
+  "cl_police": "drinks tea at the front desk across the room",
+  "cl_plane": "checks seat belts at the back of the cabin",
+  "cl_hotel": "pushes a champagne cart down the corridor",
+  "cl_temple": "lights a torch at the temple entrance",
+  "cl_casino": "calls the bets at the roulette table across the room",
+  "cl_gym": "walks the gym floor with a flashlight by the exit"
+ }
+}
