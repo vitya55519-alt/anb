@@ -51,7 +51,7 @@ def test_closeup_keeps_the_angle_and_carries_only_the_face():
     for m in ('offended', 'angry', 'aroused'):
         for kind in ('butt', 'chest'):
             p = undress_stages.closeup_prompt(kind, mood=m)
-            assert mv.face_base(m) in p and _face_in(m, p) and mv.ANATOMY_GUARD in p
+            assert mv.face_base(m) in p and _face_in(m, p) and undress_stages.CLOSE_GUARD in p   # V3.116.69: face may crop
             for b in ('posture', 'body language', 'hands on hips', 'arms crossed', 'chin raised'):
                 assert b not in mv.face_only(m)
     assert 'from behind' in undress_stages.closeup_prompt('butt', mood='offended')
