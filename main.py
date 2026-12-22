@@ -7563,6 +7563,10 @@ async def _send_oto_card(telegram_id: int) -> None:
     """Right after her unlock line: once per user, never to an active Premium."""
     try:
         from services import uncensored_oto as oto
+        # V3.116.57 (owner): abroad payments are in Stars — this card is a ruble-only Platega offer.
+        from services.ui_lang import full_user_lang
+        if await asyncio.to_thread(full_user_lang, telegram_id) != 'ru':
+            return
         premium = await asyncio.to_thread(is_premium, telegram_id)
         if not await asyncio.to_thread(oto.can_show, telegram_id, premium):
             return

@@ -3071,7 +3071,7 @@ const L_EN = {
   ms_spicy_t: 'Uncensored 18+',
   ms_spicy_b: n => ['Any fantasy of yours, no limits',
     'Explicit photos, voice notes and hot storylines',
-    'Test drive: 10 messages (then 50 ₽ or Premium)'],
+    'Test drive: 10 messages (then 75 ⭐ or Premium)'],
   ms_btn: 'Choose this mode', ms_btn_spicy: 'Choose 18+ mode',
   ms_note: 'Started chats are kept: story and memory survive the switch',
   mn_prem: '⭐ Premium — no ceiling',
@@ -10721,6 +10721,8 @@ function money(x) {
   const rub = x.price_rub || x.rub, usd = x.price_usd || x.usd;
   // V3.67.0: 1799 → «1 799 ₽» (thin-grouped like the peach figures).
   if (LANG === 'ru' && rub) return String(rub).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ' ₽';
+  // V3.116.57 (owner): outside Russian the price is in Telegram Stars, never rubles.
+  if (LANG !== 'ru' && x.stars) return x.stars + ' ⭐';
   if (usd) return '$' + usd;
   if (rub) return rub + ' ₽';
   return x.stars + ' ⭐';
@@ -10752,13 +10754,13 @@ function openPay(id, onPaid, waitReady) {
   // V3.107.0: without Wallet Pay the «💎 Криптовалюта» row opens the same
   // Platega page (crypto is an active method there; the payer picks it).
   const pgCryptoRow = _pgCrypto
-    ? `<button class="mrow" data-m="platega_crypto"><span class="ico">💎</span><span class="nm">${esc(L.pay_crypto_pg)}</span><span class="pr">${esc(x.rub)} ₽</span></button>` : '';
+    ? `<button class="mrow" data-m="platega_crypto"><span class="ico">💎</span><span class="nm">${esc(L.pay_crypto_pg)}</span><span class="pr">${LANG === 'ru' ? esc(x.rub) + ' ₽' : '$' + esc(x.usd || (x.stars * 0.02).toFixed(2))}</span></button>` : '';
   // V3.106.0: abroad a Russian card / SBP page is a dead end — Stars lead.
   if (LANG !== 'ru') {
     rows.push(starsRow);
     if (s.wallet_pay) rows.push(cryptoRow);
     if (pgCryptoRow) rows.push(pgCryptoRow);
-    if (x.rub && s.platega) rows.push(sbpRow);
+    // V3.116.57: no ruble card/SBP row abroad — Stars and crypto only.
   } else {
     if (x.rub && s.platega) rows.push(sbpRow);
     rows.push(starsRow);
@@ -10867,8 +10869,8 @@ function openPayCustom(units, unit, item) {
   document.getElementById('payEmo').textContent = '🍑';
   document.getElementById('payTitle').textContent = title;
   const rows = [`<button class="mrow" data-m="stars"><span class="ico">⭐</span><span class="nm">${esc(L.pay_stars)}</span><span class="pr">${stars} ⭐</span></button>`];
-  if (rub) rows.push(`<button class="mrow" data-m="sbp"><span class="ico">🏦</span><span class="nm">${esc(s.wallet_pay ? L.pay_sbp : L.pay_sbp_only)}</span><span class="pr">${rub} ₽</span></button>`);
-  if (rub && !s.wallet_pay) rows.push(`<button class="mrow" data-m="platega_crypto"><span class="ico">💎</span><span class="nm">${esc(L.pay_crypto_pg)}</span><span class="pr">${rub} ₽</span></button>`);
+  if (rub && LANG === 'ru') rows.push(`<button class="mrow" data-m="sbp"><span class="ico">🏦</span><span class="nm">${esc(s.wallet_pay ? L.pay_sbp : L.pay_sbp_only)}</span><span class="pr">${rub} ₽</span></button>`);
+  if (rub && !s.wallet_pay) rows.push(`<button class="mrow" data-m="platega_crypto"><span class="ico">💎</span><span class="nm">${esc(L.pay_crypto_pg)}</span><span class="pr">${esc(LANG === 'ru' ? rub + ' ₽' : '$' + (stars * 0.02).toFixed(2))}</span></button>`);
   if (s.wallet_pay) rows.push(`<button class="mrow" data-m="crypto"><span class="ico">💎</span><span class="nm">${esc(L.pay_crypto)}</span><span class="pr">$${(stars * 0.02).toFixed(2)}</span></button>`);
   document.getElementById('payRows').innerHTML = rows.join('');
   document.querySelectorAll('#payRows [data-m]').forEach(b =>
@@ -11355,7 +11357,7 @@ function showTrialOver(p) {
     title: ru ? 'Тест-драйв 18+ закончился (10/10) 🔥' : '18+ test drive is over (10/10) 🔥',
     text: ru ? 'Сюжет и память сохранены. Чтобы продолжить с этого же места без ограничений, открой „Без цензуры“ за ' + rub + ' ₽ или оформи Premium.'
              : 'Story and memory are saved. To go on from this very spot with no limits, unlock Uncensored or get Premium.',
-    unlock: ru ? '🔥 Открыть Без цензуры — ' + rub + ' ₽' : '🔥 Unlock Uncensored — ' + rub + ' ₽',
+    unlock: ru ? '🔥 Открыть Без цензуры — ' + rub + ' ₽' : '🔥 Unlock Uncensored — ' + ((p && p.stars) || (ME && ME.uncensored_stars) || 75) + ' ⭐',
     premium: ru ? '👑 Оформить Premium' : '👑 Get Premium',
     romance: ru ? '💬 Вернуться в Романтику и Поддержку' : '💬 Back to Romance & Support' };
   box.insertAdjacentHTML('beforeend', '<div class="trialwall"><b>' + esc(c.title) + '</b><p>' + esc(c.text) + '</p>' +
@@ -11434,6 +11436,7 @@ function _otoFmt(sec) {
   return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
 }
 async function checkOto(retry) {
+  if (LANG !== 'ru') return;  // V3.116.57: a ruble-only Platega offer — not shown abroad
   try {
     const r = await fetch('/webapp/api/oto?init_data=' + encodeURIComponent(tg.initData || ''));
     if (!r.ok) return;
