@@ -28,7 +28,7 @@ def test_english_hooks_parallel():
 
 
 def test_menu_layout_and_strings():
-    assert "fet_cap: 'Тайные желания'" in HTML and "fet_cap: 'Secret Desires'" in HTML
+    assert "fet_cap: 'Игры по твоим правилам'" in HTML and "fet_cap: 'Secret Desires'" in HTML
     assert "world_cap: '🌍 Мой мир'" in HTML and "world_cap: '🌍 My World'" in HTML
     assert 'id="featHotCircle" class="gone"' in HTML
     i_photo, i_world = HTML.index('id="mediaPhoto"'), HTML.index('id="featWorld"')
