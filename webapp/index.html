@@ -606,37 +606,29 @@
   #ageGate .no { background: var(--card2); color: var(--muted); }
   #modeScreen h2 { font-size: 21px; color: var(--text); text-align: center; }
   #modeScreen .ms-sub { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: -6px; }
-  /* V3.166.2 (Блок 1): the entry cards are full-bleed 3:4 portraits, one under
-     another, the screen scrolls. His 864x1152 shots fill the card and a 3:4 box
-     crops nothing of them. The caption sits on the bottom edge over a tall
-     gradient, everything left-aligned, with a strict hierarchy: 23px/800 pure
-     white title with a shadow, 14.5px/500 soft-white bullets at 1.4 leading, the
-     CTA pill under them. A card whose file is missing keeps the glyph block. */
-  #modeScreen .cards { display: grid; grid-template-columns: 1fr; gap: 14px; width: min(430px, 100%); margin-top: 6px; }
+  /* V3.116.54 (владелец: «карточки выбора режима большие… чтоб не надо было
+     прокручивать вниз, левый блок фото, правый описание»): both cards fit one
+     phone screen — a 3:4 photo column on the left, the title, bullets and the CTA
+     on the right. A card whose file is missing keeps the glyph block. */
+  #modeScreen .cards { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 12px; width: min(430px, 100%); margin-top: 2px; }
   .modecard {
-    position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; text-align: left; cursor: pointer;
-    padding: 0; overflow: hidden; color: #fff; border: 1px solid rgba(255,255,255,.14);
-    border-radius: 24px; background: var(--card);
+    position: relative; display: grid; grid-template-columns: 40% 1fr; align-items: stretch; width: 100%;
+    text-align: left; cursor: pointer; padding: 0; overflow: hidden; color: #fff;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 20px; background: var(--card);
   }
-  .modecard .pic { position: absolute; inset: 0; overflow: hidden; background: var(--card2); }
-  .modecard .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .modecard .ph { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 64px; background: var(--card2); }
+  .modecard .pic { position: relative; width: 100%; min-width: 0; min-height: 190px; overflow: hidden; background: var(--card2); }
+  .modecard .pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+  .modecard .ph { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 48px; background: var(--card2); }
   .modecard.nopic .pic img { display: none; }
   .modecard.nopic .ph { display: flex; }
-  .modecard .shade {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 52%; pointer-events: none;
-    background: linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.7) 40%, rgba(0,0,0,0) 100%);
-  }
-  .modecard .info { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px; text-align: left; }
-  .modecard b {
-    display: block; font-size: 23px; line-height: 1.14; font-weight: 800; letter-spacing: .2px;
-    color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5);
-  }
-  .modecard .d { display: block; margin-top: 10px; font-size: 14.5px; line-height: 1.4; font-weight: 500; color: rgba(255,255,255,.9); }
-  .modecard .d .bl { display: block; }
+  .modecard .shade { display: none; }
+  .modecard .info { display: flex; flex-direction: column; min-width: 0; padding: 12px 12px 12px 12px; text-align: left; }
+  .modecard b { display: block; font-size: 17px; line-height: 1.18; font-weight: 800; letter-spacing: .1px; color: #fff; }
+  .modecard .d { display: block; margin-top: 7px; font-size: 12.5px; line-height: 1.35; font-weight: 500; color: rgba(255,255,255,.86); margin-bottom: 8px; }
+  .modecard .d .bl { display: block; margin-bottom: 3px; }
   .modecard .go {
-    display: block; margin-top: 14px; border-radius: 14px; padding: 12px 10px; text-align: center;
-    font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--on); text-shadow: 0 1px 3px rgba(0,0,0,.35);
+    display: block; margin-top: auto; border-radius: 12px; padding: 10px 8px; text-align: center;
+    font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--on);
     background: linear-gradient(90deg, var(--accent), #ddbe7c);
   }
   .modecard.spicy { border-color: rgba(200,122,68,.5); }
@@ -5768,6 +5760,17 @@ function introItems() {
           'The first change is free, then 100 🍑.'],
       w: ru ? 'её карточка в каталоге → «🎭 Роль» → «💍 Семейное положение»' : 'her card in the catalogue → «🎭 Role» → «💍 Status»',
       go: ru ? 'Открыть семейное положение' : 'Open her status' },
+    // V3.116.54 (владелец: «а как же миры?»)
+    { k: 'world', ic: '🌍', t: ru ? 'Мир' : 'World',
+      s: ru ? 'Средневековье, космос, Сталкер, зомби, Помпеи… или свой' : 'Middle Ages, space, the Zone, zombies, Pompeii… or your own',
+      d: ru ? ['Она переносится в другой мир и живёт историю там: Средневековье, тёмное фэнтези, космос, киберпанк, пираты, зомби-апокалипсис, «Сталкер: Зона», Пекло +52, Помпеи, Япония — больше 20 готовых миров. Или опиши свой словами.',
+        'В мире у неё своя роль и обстановка, фото она присылает оттуда. Можно выбрать, кем играешь ты.',
+        'Часть миров открыта всем, миры с 💎 и свой мир — с Premium. Вернуться в наш мир можно в любой момент.']
+        : ['She moves to another world and lives the story there: Middle Ages, dark fantasy, space, cyberpunk, pirates, a zombie apocalypse, the Zone, Heatwave +52, Pompeii, Japan — over 20 ready worlds. Or describe your own.',
+          'In a world she has her own role and setting, and her photos come from there. You can pick who you play.',
+          'Some worlds are open to everyone, the 💎 ones and your own world come with Premium. You can come back to our world any time.'],
+      w: ru ? 'внизу чата «⚡ Ещё» → «🌍 Мой мир» или её карточка → «📖 Миры и сюжеты»' : 'chat bottom «⚡ More» → «🌍 My world» or her card → «📖 Worlds & stories»',
+      go: ru ? 'Открыть миры' : 'Open the worlds' },
   ];
 }
 function introCardHtml() {
@@ -5834,6 +5837,7 @@ function introGo(k) {
     return;
   }
   if (k === 'outfit') { openWardrobe(); return; }
+  if (k === 'world') { openWorldSheet(); return; }
   if (!CHARS.find(x => x.id === CHAT.id)) { toast(ru ? 'Открой её карточку в каталоге → «🎭 Роль»' : 'Open her card → «🎭 Role»'); return; }
   openCharPage({ dataset: { id: CHAT.id } });
   if (!document.getElementById('charview').classList.contains('open')) return;
@@ -11055,7 +11059,7 @@ function openModeScreen() {
   // V3.116.51: one line above the cards — «любую героиню можно настроить под себя», a tap opens «✨ Что можно поменять»
   const ru = LANG === 'ru', tune = document.getElementById('msTune');
   tune.innerHTML = '<span class="mtic">✨</span><span class="mttx"><b>' + esc(ru ? 'Любую героиню можно настроить под себя' : 'Make any heroine yours')
-    + '</b><small>' + esc(ru ? 'причёска · одежда · манера общения · семейное положение' : 'hair · outfit · manner · status')
+    + '</b><small>' + esc(ru ? 'причёска · одежда · манера общения · семейное положение · мир' : 'hair · outfit · manner · status · world')
     + '</small></span><span class="mtgo">' + esc(ru ? 'Как ›' : 'How ›') + '</span>';
   tune.onclick = () => openIntroView('', { nochat: true });
   const box = document.getElementById('msCards');
@@ -13023,7 +13027,7 @@ function capLabels() {
   g('capTabGifts').textContent = '🛍 ' + (ru ? 'Магазин' : 'Shop');
   g('capTabMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
   g('lbFeatIntro').textContent = ru ? 'Что можно поменять' : 'What you can change';
-  g('dsFeatIntro').textContent = ru ? 'причёска, одежда, манера общения, семейное положение — где что' : 'hair, outfit, manner, status — where each one is';
+  g('dsFeatIntro').textContent = ru ? 'причёска, одежда, манера общения, семейное положение, мир — где что' : 'hair, outfit, manner, status, world — where each one is';
   g('featIntro').style.display = introFits(CHAT) ? '' : 'none';
   g('lbPhFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
   g('dsPhFantasy').textContent = ru ? 'Напиши словами, что хочешь увидеть: фото 250🍑 · видео 400🍑' : 'Describe what you want to see: photo 250🍑 · video 400🍑';

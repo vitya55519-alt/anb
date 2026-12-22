@@ -46,7 +46,7 @@ def test_detail_screen_says_where_and_links_every_item():
     assert 'id="ixItem_\' + x.k' in view and 'ixfocus' in view
     assert '<div class="overlay" id="introView">' in HTML and 'id="introBody"' in HTML
     items = _fn('introItems')
-    assert items.count(' w: ru ?') == 4 and items.count(' go: ru ?') == 4
+    assert items.count(' w: ru ?') == 5 and items.count(' go: ru ?') == 5   # V3.116.54: + 🌍 Мир
     assert '«🎬 Готовые сцены» → большая кнопка «💇 Причёска»' in items
     assert '«📸 Фото» → «👗 Гардероб»' in items
     assert '«🎭 Роль» → «🎭 Характер в общении»' in items
@@ -91,3 +91,16 @@ def test_noir_gold_only():
     css = HTML[HTML.index('/* V3.116.50:'):HTML.index('.ps-card .ps-next {')]
     assert 'var(--accent)' in css and 'var(--gold-hi)' in css
     assert not re.search(r'#(?:e91e63|ff4081|9c27b0|8e24aa|ff69b4|c2185b)', css, re.I)
+
+
+def test_world_is_on_the_list_and_its_link_opens_the_worlds():
+    # V3.116.54 (владелец: «а как же миры?»)
+    items = _fn('introItems')
+    assert "k: 'world', ic: '🌍'" in items and "'Мир'" in items
+    assert '«⚡ Ещё» → «🌍 Мой мир»' in items and '«📖 Миры и сюжеты»' in items
+    assert "if (k === 'world') { openWorldSheet(); return; }" in _fn('introGo')
+    assert 'семейное положение · мир' in _fn('openModeScreen')
+    from services import my_world
+    ready = [w for w in my_world.catalog('ru') if w['id'] not in (my_world.DEFAULT, 'custom')]
+    assert len(ready) > 20 and 'больше 20 готовых миров' in items
+    assert 'custom' in my_world.PREMIUM_WORLDS and 'миры с 💎 и свой мир — с Premium' in items
