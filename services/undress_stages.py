@@ -124,6 +124,27 @@ CLOSEUP_FOCUS = {
 }
 
 
+# V3.116.69 (owner: «когда пользователь нажимает грудь или попа то на фото должна быть главная в кадре грудь и попа»):
+# the framing comes right after the edit line (prompts must start with «EDIT THE REFERENCE») — the zone is large, centred and sharp; her face and the place become secondary.
+# Second message «в кадре сразу грудь и попа в разы больше»: zoomed in several times, ~3/4 of the frame, nearest the
+# lens. Her real size stays the one «✨ Фигура» sets (body_fx): this changes the framing, not her body.
+# The same-moment edit kept the reference's wide framing, and «neck and jawline clearly visible» / «cropped face»
+# pulled the camera back to fit her whole face, so those two leave the close-ups.
+CLOSE_FRAME = {
+    'chest': ('CLOSE-UP FRAME: the viewpoint moves in very close at chest height, zoomed in several times compared '
+              'with the reference. Her bust and cleavage are the main subject of the photo: big, centred and in sharp '
+              'focus, nearest to the lens and filling about three quarters of the frame. Her face is secondary, only '
+              'partly in the frame at the top edge. The background is a small softly blurred strip.'),
+    'butt': ('CLOSE-UP FRAME: a low viewpoint very close behind her at hip height, zoomed in several times compared '
+             'with the reference. Her buttocks and hips are the main subject of the photo: big, centred and in sharp '
+             'focus, nearest to the lens and filling about three quarters of the frame. Her back, shoulders and her '
+             'face glancing back are smaller, higher up in the frame. The background is a small softly blurred strip.'),
+}
+CLOSE_NEGATIVE = ('Also avoid: wide shot, full-body shot, distant viewpoint, the same framing as the reference, small '
+                  'figure in the room, the face as the main subject, portrait framing, the {zone} small in the frame')
+CLOSE_GUARD = 'merged head and chest, missing neck, chin hidden behind chest, head sunk into shoulders, distorted anatomy'
+
+
 # V3.116.40 (owner: «может она свою грудь сжать? … что делает руками — давай рандомно»): every chest frame («Грудь»,
 # «Раздеть» after it, the strip game's chest final) gives her hands one random job on her own breasts. Each pose names
 # what BOTH hands do, so the edit draws two hands only. 'dressed' = over her top (or bra) fabric, 'bra' = in her lace bra,
@@ -185,19 +206,18 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
         # V3.114.0: the camera angle stays, her look over the shoulder and her face carry the mood
         from services import mood_visual as _mv
         # V3.115.1: fixed camera angle — face only, no arm/torso tags from the mood
-        focus += f', facial expression: {_mv.face_only(mood)}, natural neck and jawline clearly visible'
+        focus += f', facial expression: {_mv.face_only(mood)}'
     if not nude:   # V3.102.0: only «Раздеть» shows her bare
         focus += ', no bare breasts, no bare nipples, no full nudity'
     wear = ('she is already undressed in the reference, keep it that way. ' if nude
             else (f'her outfit is {outfit.strip().rstrip(".")}. ' if (outfit or '').strip() else ''))
-    guard = ''
-    if mood is not None:
-        from services import mood_visual as _mv
-        guard = f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
+    zone = 'buttocks' if kind == 'butt' else 'bust'
+    guard = f'\n{CLOSE_NEGATIVE.format(zone=zone)}' + (f', {CLOSE_GUARD}' if mood is not None else '')
     hands = ('\n' + chest_hands('bare' if nude else 'dressed', rng)) if kind == 'chest' else butt_hands
+    frame = CLOSE_FRAME['butt' if kind == 'butt' else 'chest']
     return seedream_prompt.finalize(
-        f'{KEEP_SCENE}\n{wear}Re-frame it as {focus}, {_place(location)}, natural anatomy, {NO_LIMBS}{hands}\n'
-        f'{EXTRA_NEGATIVE}{guard}')
+        f'{KEEP_SCENE}\n{frame}\n{wear}Re-frame it as {focus}, {_place(location)} softly blurred behind her, '
+        f'natural anatomy, {NO_LIMBS}{hands}\n{EXTRA_NEGATIVE}{guard}')
 
 
 def parse_ctx(raw) -> dict:
