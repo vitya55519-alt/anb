@@ -11436,7 +11436,6 @@ function _otoFmt(sec) {
   return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
 }
 async function checkOto(retry) {
-  if (LANG !== 'ru') return;  // V3.116.57: a ruble-only Platega offer — not shown abroad
   try {
     const r = await fetch('/webapp/api/oto?init_data=' + encodeURIComponent(tg.initData || ''));
     if (!r.ok) return;
@@ -11447,8 +11446,20 @@ async function checkOto(retry) {
     openOtoSheet(j);
   } catch (e) {}
 }
+// V3.116.58 (owner): abroad the 15-minute package is sold for Stars or crypto, in his language.
+const OTO_T = {
+  en: { h: '🔥 Limits off — a 15-minute offer', d: 'A week of unlimited Premium + {p} private photos for {s} ⭐ instead of {f} ⭐. It burns once closed.', s: '⭐ Get it for {s} ⭐', c: '💎 Pay with crypto', n: 'No, thanks', x: 'The offer has expired' },
+  es: { h: '🔥 Sin límites: oferta de 15 minutos', d: 'Una semana de Premium ilimitado + {p} fotos privadas por {s} ⭐ en vez de {f} ⭐. Al cerrarla, desaparece.', s: '⭐ Llévatelo por {s} ⭐', c: '💎 Pagar con cripto', n: 'No, gracias', x: 'La oferta ha caducado' },
+  it: { h: '🔥 Niente limiti: offerta di 15 minuti', d: 'Una settimana di Premium illimitato + {p} foto private a {s} ⭐ invece di {f} ⭐. Chiusa, sparisce.', s: '⭐ Prendila a {s} ⭐', c: '💎 Paga in cripto', n: 'No, grazie', x: "L'offerta è scaduta" },
+  fr: { h: '🔥 Plus de limites : offre de 15 minutes', d: 'Une semaine de Premium illimité + {p} photos privées pour {s} ⭐ au lieu de {f} ⭐. Fermée, elle disparaît.', s: '⭐ Je la prends pour {s} ⭐', c: '💎 Payer en crypto', n: 'Non, merci', x: "L'offre a expiré" },
+  zh: { h: '🔥 限制已解除——15 分钟专属优惠', d: '一周无限 Premium + {p} 张私密照片，只需 {s} ⭐（原价 {f} ⭐）。关闭后即失效。', s: '⭐ {s} ⭐ 立即领取', c: '💎 加密货币支付', n: '不用了，谢谢', x: '优惠已过期' },
+  ja: { h: '🔥 制限解除——15分間だけのオファー', d: '無制限Premium 1週間＋プライベート写真{p}枚が {f} ⭐ ではなく {s} ⭐。閉じると消えます。', s: '⭐ {s} ⭐ で受け取る', c: '💎 暗号資産で支払う', n: 'いいえ、結構です', x: 'オファーの期限が切れました' },
+  bn: { h: '🔥 সব সীমা উঠে গেছে — ১৫ মিনিটের অফার', d: 'এক সপ্তাহ আনলিমিটেড Premium + {p}টি একান্ত ছবি, {f} ⭐ নয়, মাত্র {s} ⭐। বন্ধ করলেই শেষ।', s: '⭐ {s} ⭐-এ নাও', c: '💎 ক্রিপ্টোতে পেমেন্ট', n: 'না, ধন্যবাদ', x: 'অফারের সময় শেষ' },
+};
 function openOtoSheet(j) {
   const ru = LANG === 'ru';
+  const T = OTO_T[LANG] || OTO_T.en;
+  const fill = t => String(t).replace('{p}', j.photos).replace('{s}', j.stars || 100).replace('{f}', j.stars_full || 150);
   const o = document.createElement('div');
   o.id = 'otoSheet';
   o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center';
@@ -11456,21 +11467,27 @@ function openOtoSheet(j) {
   box.style.cssText = 'width:100%;max-width:480px;background:#141210;color:#fff;border-radius:20px 20px 0 0;padding:22px 20px 26px;text-align:center';
   const h = document.createElement('div');
   h.style.cssText = 'font-size:20px;font-weight:700;margin-bottom:8px';
-  h.textContent = ru ? '🔥 Запреты сняты — предложение на 15 минут' : '🔥 Limits off — a 15-minute offer';
+  h.textContent = ru ? '🔥 Запреты сняты — предложение на 15 минут' : T.h;
   const timer = document.createElement('div');
   timer.style.cssText = 'font-size:38px;font-weight:800;margin:6px 0 10px;font-variant-numeric:tabular-nums';
   const d = document.createElement('div');
   d.style.cssText = 'font-size:15px;line-height:1.45;opacity:.9;margin-bottom:16px';
   d.textContent = ru
     ? 'Неделя полного безлимита (Premium) + ' + j.photos + ' личных фото за ' + j.rub + ' ₽ вместо 249 ₽. После закрытия предложение сгорит.'
-    : 'A week of unlimited Premium + ' + j.photos + ' private photos for ' + j.rub + ' RUB. It burns when closed.';
+    : fill(T.d);
   const pay = document.createElement('button');
   pay.style.cssText = 'width:100%;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:700;color:#1a1407;background:linear-gradient(90deg,#c9a45c,#c87a44);margin-bottom:10px';
-  pay.textContent = (ru ? '⚡ Забрать за ' : '⚡ Get it for ') + j.rub + ' ₽';
+  pay.textContent = ru ? '⚡ Забрать за ' + j.rub + ' ₽' : fill(T.s);
+  // V3.116.58: abroad — a second button for crypto (Wallet Pay when on, else the Platega page).
+  const cr = document.createElement('button');
+  cr.style.cssText = 'width:100%;padding:13px;border:1px solid rgba(201,164,92,.45);border-radius:14px;font-size:16px;font-weight:700;color:#e8cf95;background:transparent;margin-bottom:10px';
+  cr.textContent = T.c;
   const no = document.createElement('button');
   no.style.cssText = 'width:100%;padding:11px;border:0;background:transparent;color:#bbb;font-size:15px';
-  no.textContent = ru ? 'Нет, спасибо' : 'No, thanks';
-  box.appendChild(h); box.appendChild(timer); box.appendChild(d); box.appendChild(pay); box.appendChild(no);
+  no.textContent = ru ? 'Нет, спасибо' : T.n;
+  box.appendChild(h); box.appendChild(timer); box.appendChild(d); box.appendChild(pay);
+  if (!ru) box.appendChild(cr);
+  box.appendChild(no);
   o.appendChild(box);
   document.body.appendChild(o);
   let left = j.seconds_left;
@@ -11479,15 +11496,19 @@ function openOtoSheet(j) {
     left -= 1;
     if (left <= 0) {
       timer.textContent = '00:00';
-      d.textContent = ru ? 'Время спецпредложения истекло' : 'The offer has expired';
-      pay.disabled = true; pay.style.opacity = '.4';
+      d.textContent = ru ? 'Время спецпредложения истекло' : T.x;
+      pay.disabled = true; pay.style.opacity = '.4'; cr.disabled = true; cr.style.opacity = '.4';
       clearInterval(_otoTimer); _otoTimer = null;
       return;
     }
     timer.textContent = _otoFmt(left);
   }, 1000);
   no.addEventListener('click', _otoClose);
+  cr.addEventListener('click', () => {
+    payVia('uncensored_oto_149', (SHOP && SHOP.wallet_pay) ? 'crypto' : 'platega_crypto', cr, {}, () => _otoClose(), false);
+  });
   pay.addEventListener('click', async () => {
+    if (!ru) { payVia('uncensored_oto_149', 'stars', pay, {}, () => _otoClose(), false); return; }
     pay.disabled = true;
     try {
       const r = await fetch('/webapp/api/oto/pay?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST' });

@@ -37,6 +37,4 @@ def test_trial_wall_and_offer_abroad():
     assert "'🔥 Unlock Uncensored — ' + ((p && p.stars) || (ME && ME.uncensored_stars) || 75) + ' ⭐'" in HTML
     assert "Test drive: 10 messages (then 75 ⭐ or Premium)" in HTML
     oto = _fn('async function checkOto(retry)', '\n}\n')
-    assert "if (LANG !== 'ru') return;" in oto
-    card = MAIN[MAIN.index('async def _send_oto_card('):MAIN.index('oto.TEXT_RU')]
-    assert "full_user_lang, telegram_id) != 'ru'" in card
+    assert "if (LANG !== 'ru') return;" not in oto   # V3.116.58: abroad it sells for Stars / crypto

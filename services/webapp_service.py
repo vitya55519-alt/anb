@@ -944,6 +944,7 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
 
 from config import UNDRESS_ONE_ENABLED, UNDRESS_ONE_PRICE_RUB, UNDRESS_ONE_STARS  # V3.132.0
 from config import UNCENSORED_UNLOCK_RUB, UNCENSORED_UNLOCK_STARS  # V3.169
+import config as _cfg  # V3.116.58: UNCENSORED_OTO_STARS / _RUB
 from config import NEW_HEROINE_IDS  # V3.116.0
 
 
@@ -1020,6 +1021,19 @@ def api_invoice_products(lang: str = 'ru') -> list[dict]:
             'stars': UNCENSORED_UNLOCK_STARS,
             'payload': 'uncensored_unlock',
             'rub': UNCENSORED_UNLOCK_RUB if PLATEGA_ENABLED else None,
+            'usd': None,
+        },
+        # V3.116.58: the 15-minute package after «Без цензуры» (sold only from its
+        # own sheet while the window is open; no ``credits`` key — never in the grid).
+        {
+            'id': 'uncensored_oto_149',
+            'emoji': '⚡',
+            'title': 'Неделя Premium + фото' if not en else 'Premium week + photos',
+            'description': ('спецпредложение на 15 минут' if not en else 'a 15-minute offer'),
+            'gift': 0,
+            'stars': _cfg.UNCENSORED_OTO_STARS,
+            'payload': 'uncensored_oto_149',
+            'rub': _cfg.UNCENSORED_OTO_RUB if PLATEGA_ENABLED else None,
             'usd': None,
         },
         # V3.132.0: one «Раздеть» without Premium (sold from the button under her
