@@ -27,18 +27,33 @@ CACHE_DIR = ROOT / 'data' / 'anime_art'
 
 # Owner's reference (2026-12-22): glossy anime game-CG look (Illustrious-style), crisp and detailed.
 # V3.116.63: no «rim light» / «bokeh» — qwen-image drew a blue glow outline and a smeared background from them.
+# V3.116.65: the owner picked prompt «A» from a side-by-side on qwen-image: a full 2D repaint (lineart, anime
+# face and hair) that keeps her framing, pose and place. A style picture as a 2nd input leaked its black hair
+# into every heroine, so the look is described in words only.
 STYLE = (
-    'high-quality modern anime game CG illustration: crisp clean lineart, soft smooth shading, glossy skin '
-    'highlights and a light blush, large detailed anime eyes with catchlights and long lashes, glossy lips, '
-    'detailed hair strands, warm natural light, a sharp detailed anime background'
+    'semi-realistic 2.5D anime visual-novel CG: smooth airbrushed shading, glossy skin with a soft satin sheen, '
+    'glossy fabric, warm golden lamp light, a crisp painted detailed background in focus'
 )
 PROMPT = (
-    f'Redraw this exact woman as a {STYLE} that matches the original setting. '
-    'Keep her identity so she is clearly the same woman: the same hair colour, length and hairstyle, the same eye '
-    'colour, face shape, skin tone, makeup, figure, outfit and pose. '
-    'She is clearly an adult woman with a mature face and adult proportions — never childlike, never chibi. '
-    'No outline glow, no blur. Not a photograph, not photorealistic, not 3D, not western cartoon. '
-    'No text, no watermark.'
+    'Redraw this photo. Fully repaint it as a 2D anime illustration — nothing may stay photographic: every surface '
+    'is repainted with smooth digital brushwork, clean thin lineart outlines the figure, face and hands, her facial '
+    'features are anime-stylised (larger glossy eyes with bright catchlights, smaller nose and mouth, smooth flawless '
+    'skin), her hair is painted as smooth glossy anime strands with bright highlight bands, the background is '
+    'painted too. '
+    'Same framing and composition as the photo: if she is shown full-length, draw her full-length from head to toe; '
+    'do not zoom in, do not crop, do not turn it into a portrait, keep the same place and every object of the '
+    'background. '
+    'Redraw it as a frame from an adult visual novel, painted in this renderer: semi-realistic 2.5D anime, smooth '
+    'airbrushed shading, glossy skin with a soft satin sheen and small highlights on the lips, nose tip, shoulders '
+    'and thighs (no white blobs on the cheeks), glossy fabric, warm golden lamp light, natural true-to-photo colours '
+    'outside the window (no cyan or teal tint), crisp painted detailed background in focus, no depth-of-field blur. '
+    'Draw her face as polished anime game CG: slim V-shaped jaw, sultry half-lidded almond eyes with glossy '
+    'blue-grey irises and a soft confident gaze, natural lashes, tiny nose with a highlight, full glossy lips with a '
+    'wet shine, a faint natural blush only. '
+    'Keep from the photo: her pose, camera angle, body shape, outfit, hair colour, length and style, and the same '
+    'place and background. '
+    'She is an adult woman about 27 years old with a mature adult face and adult body, never childlike. '
+    'No text, no subtitles, no watermark, no outline glow, no freckles, no heavy blush, no clumpy doll eyelashes.'
 )
 # SDXL anime checkpoints (Illustrious) read tags; img2img keeps her colours, outfit and pose from the photo.
 SDXL_PROMPT = (
@@ -53,11 +68,12 @@ VARIANTS = {
     'wai2': {'model': 'wai-illustrious-sdxl', 'sdxl': True, 'strength': 0.7, 'size': '768x1024', 'usd': 0.005},
     'nova': {'model': 'persona:376130@2456367', 'sdxl': True, 'strength': 0.6, 'size': '768x1024', 'usd': 0.005},
     'seedream': {'model': 'bytedance/seedream-v5.5/edit', 'usd': 0.028},
-    'qwen': {'model': 'qwen-image', 'size': '768x1024', 'usd': 0.0},
+    'qwen': {'model': 'qwen-image', 'size': '768x1024', 'seed': 2024, 'usd': 0.0},
     'gpt': {'model': 'gpt-image-2', 'size': '1024x1536', 'usd': 0.054},
     'banana': {'model': 'nano-banana-edit', 'usd': 0.039},
 }
-DEFAULT_ORDER = ['wai', 'qwen']
+# qwen-image is in the NanoGPT subscription; the rest need a USD balance (402 at $0).
+DEFAULT_ORDER = ['qwen']
 VARIANT_SETTING = 'anime_art_variant'
 
 _IDS: set[str] | None = None
@@ -196,6 +212,8 @@ def _payload(v: dict, src: bytes, content_type: str) -> dict:
     }
     if v.get('strength') is not None:
         payload['strength'] = v['strength']
+    if v.get('seed') is not None:
+        payload['seed'] = v['seed']
     size = ANIME_ART_SIZE or v.get('size')
     if size:
         payload['size'] = size

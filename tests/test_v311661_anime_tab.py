@@ -83,6 +83,8 @@ def test_build_all_draws_missing_and_restores_from_db(monkeypatch, tmp_path):
 
 def test_variants_order_fallback_and_reason(monkeypatch):
     from services import anime_art, nanogpt_route
+    assert anime_art.models()[0] == 'qwen'
+    monkeypatch.setattr(anime_art, 'DEFAULT_ORDER', ['wai', 'qwen'])
     assert anime_art.models()[:2] == ['wai', 'qwen']
     monkeypatch.setattr(nanogpt_route, 'api_key', lambda: 'k')
     monkeypatch.setattr(anime_art, '_source', lambda cid: (b'src', 'image/jpeg'))
@@ -153,6 +155,17 @@ def test_prompt_keeps_her_an_adult():
     assert 'adult woman' in anime_art.PROMPT and 'never childlike' in anime_art.PROMPT
     # owner's reference: glossy semi-realistic visual-novel anime, not flat cel-shading
     assert 'anime game CG' in anime_art.PROMPT and 'adult woman' in anime_art.SDXL_PROMPT
+
+
+def test_owner_picked_prompt_a_on_qwen():
+    # V3.116.65: full 2D repaint that keeps framing; qwen-image (subscription) first, fixed seed
+    from services import anime_art
+    assert anime_art.DEFAULT_ORDER[0] == 'qwen'
+    q = anime_art._payload(anime_art.VARIANTS['qwen'], b'x', 'image/jpeg')
+    assert q['model'] == 'qwen-image' and q['seed'] == 2024 and q['size'] == '768x1024'
+    assert q['prompt'] == anime_art.PROMPT and 'imageDataUrls' not in q
+    assert 'Fully repaint it as a 2D anime illustration' in anime_art.PROMPT
+    assert 'do not zoom in' in anime_art.PROMPT and len(anime_art.PROMPT) < 3000
 
 
 def test_routes_and_admin_command():
