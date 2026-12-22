@@ -63,8 +63,8 @@ def test_build_all_draws_missing_and_restores_from_db(monkeypatch, tmp_path):
     monkeypatch.setattr(anime_art, '_source', lambda cid: (b'src', 'image/jpeg'))
     calls = []
 
-    async def fake_draw(src, ctype, key, model):
-        calls.append(model)
+    async def fake_draw(src, ctype, key, name):
+        calls.append(name)
         return PNG
 
     monkeypatch.setattr(anime_art, '_draw', fake_draw)
@@ -81,38 +81,67 @@ def test_build_all_draws_missing_and_restores_from_db(monkeypatch, tmp_path):
     assert anime_art.card_path('../x') is None
 
 
-def test_subscription_model_first_then_fallback_and_reason(monkeypatch):
+def test_variants_order_fallback_and_reason(monkeypatch):
     from services import anime_art, nanogpt_route
-    assert anime_art.models()[0] == 'qwen-image'  # in the NanoGPT subscription
-    monkeypatch.setattr(anime_art, 'models', lambda: ['qwen-image', 'bytedance/seedream-v5.5/edit'])
+    assert anime_art.models()[:2] == ['wai', 'qwen']
     monkeypatch.setattr(nanogpt_route, 'api_key', lambda: 'k')
     monkeypatch.setattr(anime_art, '_source', lambda cid: (b'src', 'image/jpeg'))
     tried = []
 
-    async def first_fails(src, ctype, key, model):
-        tried.append(model)
-        if model == 'qwen-image':
-            raise RuntimeError('402 insufficient balance')
+    async def first_fails(src, ctype, key, name):
+        tried.append(name)
+        if name == 'wai':
+            raise RuntimeError('400 bad strength')
         return PNG
 
     monkeypatch.setattr(anime_art, '_draw', first_fails)
     res = asyncio.run(anime_art.build_all(['c_01']))
-    assert res['done'] == 1 and tried == ['qwen-image', 'bytedance/seedream-v5.5/edit']
+    assert res['done'] == 1 and tried == ['wai', 'qwen']
 
-    async def all_fail(src, ctype, key, model):
+    async def all_fail(src, ctype, key, name):
         raise RuntimeError('402 insufficient balance')
 
     monkeypatch.setattr(anime_art, '_draw', all_fail)
     res = asyncio.run(anime_art.build_all(['d_01']))
     assert res['failed'] == ['d_01'] and '402 insufficient balance' in res['errors']['d_01']
-    assert 'qwen-image' in res['errors']['d_01']
+    assert 'wai' in res['errors']['d_01']
+
+
+def test_admin_pick_goes_first_and_try_saves_nothing(monkeypatch):
+    from services import anime_art, nanogpt_route
+    anime_art.choose('nova')
+    assert anime_art.models()[0] == 'nova'
+    monkeypatch.setattr(nanogpt_route, 'api_key', lambda: 'k')
+    monkeypatch.setattr(anime_art, '_source', lambda cid: (b'src', 'image/jpeg'))
+
+    async def draw(src, ctype, key, name):
+        if name == 'seedream':
+            raise RuntimeError('402')
+        return PNG
+
+    monkeypatch.setattr(anime_art, '_draw', draw)
+    res = asyncio.run(anime_art.try_variants('e_01'))
+    assert [r[0] for r in res] == list(anime_art.VARIANTS)
+    assert [r[0] for r in res if r[1] is None] == ['seedream']
+    assert 'e_01' not in anime_art.ready_ids()
+    anime_art.choose('')
+
+
+def test_payload_sdxl_uses_tags_strength_and_portrait():
+    from services import anime_art
+    p = anime_art._payload(anime_art.VARIANTS['wai'], b'x', 'image/jpeg')
+    assert p['model'] == 'wai-illustrious-sdxl' and p['strength'] == 0.55 and p['size'] == '768x1024'
+    assert p['prompt'] == anime_art.SDXL_PROMPT and 'mature female' in p['prompt']
+    q = anime_art._payload(anime_art.VARIANTS['seedream'], b'x', 'image/jpeg')
+    assert 'strength' not in q and q['prompt'] == anime_art.PROMPT
+    assert 'rim light' not in anime_art.PROMPT and 'bokeh' not in anime_art.PROMPT
 
 
 def test_prompt_keeps_her_an_adult():
     from services import anime_art
     assert 'adult woman' in anime_art.PROMPT and 'never childlike' in anime_art.PROMPT
     # owner's reference: glossy semi-realistic visual-novel anime, not flat cel-shading
-    assert 'glossy semi-realistic anime' in anime_art.PROMPT and 'not flat cel-shading' in anime_art.PROMPT
+    assert 'anime game CG' in anime_art.PROMPT and 'adult woman' in anime_art.SDXL_PROMPT
 
 
 def test_routes_and_admin_command():
@@ -125,6 +154,7 @@ def test_routes_and_admin_command():
     assert "'not_ready'" in MAIN[j:j + 1500]
     k = MAIN.index('async def admin_anime_build')
     assert "res.get('errors')" in MAIN[k:k + 2500] and 'answer_photo' in MAIN[k:k + 2500]
+    assert "Command('anime_try')" in MAIN and "Command('anime_model')" in MAIN
 
 
 def test_frontend_tab():

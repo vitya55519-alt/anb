@@ -50,9 +50,9 @@ NANOGPT_MODEL = os.getenv("NANOGPT_MODEL", "deepseek/deepseek-v4.1-flash-1214-un
 NANOGPT_FALLBACK_MODEL = os.getenv("NANOGPT_FALLBACK_MODEL", "qwen/qwen3.8-27b-queen").strip()
 # V3.116.61: the «Аниме» tab — each heroine's card is redrawn once as anime on NanoGPT (image-to-image, same key).
 ANIME_ART_URL = os.getenv("ANIME_ART_URL", "https://api.nano-gpt.com/v1/images/generations").strip()
-# V3.116.62: qwen-image is in the NanoGPT subscription (image-to-image, ~100 a day included); Seedream is
-# pay-as-you-go and only the fallback. Comma-separated: tried in order.
-ANIME_ART_MODEL = os.getenv("ANIME_ART_MODEL", "qwen-image,bytedance/seedream-v5.5/edit").strip()
+# V3.116.63: variant names from services/anime_art.VARIANTS tried in order (empty = the admin's /anime_model
+# pick, then wai-illustrious img2img, then qwen-image from the subscription).
+ANIME_ART_MODEL = os.getenv("ANIME_ART_MODEL", "").strip()
 ANIME_ART_SIZE = os.getenv("ANIME_ART_SIZE", "").strip()
 NANOGPT_CONCURRENCY = max(1, int(os.getenv("NANOGPT_CONCURRENCY", "16") or 16))
 NANOGPT_RPM = max(1, int(os.getenv("NANOGPT_RPM", "60") or 60))

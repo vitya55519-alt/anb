@@ -3701,6 +3701,53 @@ async def admin_testmode(message: types.Message, command: CommandObject):
     await message.answer(_ar.status_text() + '\n' + _ar.last_text())
 
 
+@dp.message(Command('anime_try'))
+async def admin_anime_try(message: types.Message, command: CommandObject):
+    """V3.116.63: /anime_try vika_01 — the same heroine in every drawing variant, side by side, nothing saved.
+    /anime_try vika_01 wai nova — only those. Then /anime_model <name> picks the one /anime_build uses."""
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import anime_art
+    args = (command.args or '').split()
+    if not args:
+        await message.answer('формат: /anime_try vika_01 [варианты]\nварианты: ' + ', '.join(anime_art.VARIANTS))
+        return
+    cid, names = args[0], args[1:] or list(anime_art.VARIANTS)
+    await message.answer(f"рисую {cid} в {len(names)} вариантах: {', '.join(names)}. пришлю по готовности")
+
+    async def _run():
+        try:
+            res = await anime_art.try_variants(cid, names)
+        except Exception as exc:
+            await message.answer(f'аниме: ошибка {type(exc).__name__}: {str(exc)[:300]}')
+            return
+        for name, data, err in res:
+            v = anime_art.VARIANTS[name]
+            if data:
+                await message.answer_photo(BufferedInputFile(data, filename=f'{cid}_{name}.jpg'),
+                                           caption=f"{name} · {v['model']} · ${v['usd']}")
+            else:
+                await message.answer(f'{name}: не вышло — {err}')
+        await message.answer('выбрать вариант для всех: /anime_model <имя>, потом /anime_build redo')
+
+    asyncio.create_task(_run())
+
+
+@dp.message(Command('anime_model'))
+async def admin_anime_model(message: types.Message, command: CommandObject):
+    """V3.116.63: pick the drawing variant for /anime_build."""
+    if message.from_user.id not in ADMIN_TELEGRAM_IDS:
+        return
+    from services import anime_art
+    name = (command.args or '').strip()
+    if name not in anime_art.VARIANTS:
+        await message.answer(f"сейчас: {', '.join(anime_art.models())}\nварианты: {', '.join(anime_art.VARIANTS)}")
+        return
+    await asyncio.to_thread(anime_art.choose, name)
+    await message.answer(f"рисую вариантом {name} ({anime_art.VARIANTS[name]['model']}). "
+                         'перерисовать всех: /anime_build redo')
+
+
 @dp.message(Command('anime_build'))
 async def admin_anime_build(message: types.Message, command: CommandObject):
     """V3.116.61: draw the «Аниме» cards on NanoGPT. /anime_build — every missing one;
