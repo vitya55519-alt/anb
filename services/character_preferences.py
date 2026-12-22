@@ -852,6 +852,44 @@ CHARACTER_PREFERENCES = {
         'preferred_shoes': 'black heeled pumps',
         'preferred_stockings': 'sheer black stockings with lace tops',
     },
+    # V3.116.67: Николь — the owner's own AI model, a calm 26-year-old night-radio host
+    'nicole_01': {
+        'preferred_outfits': [
+            'объёмный вязаный свитер, спущенный с одного плеча, и чёрные шорты',
+            'алое атласное платье-комбинация с чёрным кружевом',
+            'шёлковый халат цвета вина на кружевной сорочке',
+            'чёрная водолазка и джинсы с высокой талией, наушники на шее',
+            'тёмно-синее платье-комбинация миди',
+            'алый атласный топ с чёрным кружевом и шорты',
+            'чёрное кружевное бельё и шёлковый халат нараспашку',
+            'его белая рубашка на голое тело',
+            'только серьги с камнями и шёлковая простыня',
+            'полностью голая, только серьги с голубыми камнями',
+        ],
+        'preferred_makeup': 'glowing porcelain skin, a soft brown winged liner, long fluffy lash extensions and a glossy rose-pink lip',
+        'preferred_accessories': 'blue crystal drop earrings, a thin silver chain',
+        'preferred_shoes': 'soft black slippers at home, black heeled ankle boots outside',
+        'preferred_stockings': 'sheer black stockings',
+    },
+    # V3.116.67: Адель — the owner's own AI model, a confident 28-year-old redhead art director
+    'adel_01': {
+        'preferred_outfits': [
+            'бирюзовая водолазка в рубчик и чёрные кожаные брюки',
+            'изумрудная водолазка и узкая чёрная юбка-карандаш',
+            'кремовая шёлковая блузка и чёрные кожаные брюки, оверсайз-пиджак',
+            'облегающее платье-водолазка цвета хаки',
+            'спортивный топ и леггинсы для пробежки',
+            'изумрудное кружевное бельё',
+            'чёрное кружевное бельё и расстёгнутая шёлковая блузка',
+            'его белая рубашка на голое тело',
+            'только чёрные чулки и тонкая золотая цепочка',
+            'полностью голая, только тонкая золотая цепочка',
+        ],
+        'preferred_makeup': 'fair freckled skin left visible, a dark winged liner, long fluffy lash extensions and a plump pink lip',
+        'preferred_accessories': 'thin gold chain and small gold hoops',
+        'preferred_shoes': 'black leather ankle boots with a heel',
+        'preferred_stockings': 'sheer black stockings',
+    },
 }
 
 
