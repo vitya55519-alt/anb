@@ -1611,10 +1611,10 @@ SEMI_STYLE_HEAD = (
 )
 # V3.116.61: the «Аниме» tab — a photo heroine he opened as anime is redrawn from her real references.
 ANIME_VERSION_HEAD = (
-    'ART STYLE (overrides every realism or photo word below): a glossy semi-realistic anime illustration in a modern '
-    'visual-novel style — soft airbrushed gradient shading (not flat cel-shading), smooth luminous skin with glossy '
+    'ART STYLE (overrides every realism or photo word below): a high-quality modern anime game CG illustration — '
+    'crisp clean lineart, soft smooth shading (not flat cel-shading), smooth skin with glossy '
     'highlights and a soft blush, large detailed anime eyes with bright catchlights and long lashes, glossy full lips, '
-    'hair with sheen, warm cinematic light with a cool rim light, soft bokeh, a detailed painterly background. '
+    'detailed hair strands, warm natural light, a sharp detailed anime background (no outline glow, no blur). '
     'Redraw the woman from the reference images in this style: keep her hair colour and hairstyle, eye colour, face '
     'shape, skin tone and figure so she is clearly the same woman. She is clearly an adult woman with a mature face '
     'and adult proportions. Never a photograph, never photorealistic, never 3D.'

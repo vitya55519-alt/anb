@@ -25,20 +25,40 @@ logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / 'data' / 'anime_art'
 
-# Owner's reference (2026-12-22): glossy semi-realistic anime, visual-novel look — not flat cel-shading.
+# Owner's reference (2026-12-22): glossy anime game-CG look (Illustrious-style), crisp and detailed.
+# V3.116.63: no «rim light» / «bokeh» — qwen-image drew a blue glow outline and a smeared background from them.
 STYLE = (
-    'glossy semi-realistic anime illustration in a modern visual-novel style: soft airbrushed gradient shading '
-    '(not flat cel-shading), smooth luminous skin with glossy specular highlights and a soft blush, large detailed '
-    'anime eyes with bright catchlights and long lashes, glossy full lips, fine flowing hair strands with sheen, '
-    'warm cinematic lighting with a cool rim light, soft bokeh, a detailed painterly background'
+    'high-quality modern anime game CG illustration: crisp clean lineart, soft smooth shading, glossy skin '
+    'highlights and a light blush, large detailed anime eyes with catchlights and long lashes, glossy lips, '
+    'detailed hair strands, warm natural light, a sharp detailed anime background'
 )
 PROMPT = (
     f'Redraw this exact woman as a {STYLE} that matches the original setting. '
     'Keep her identity so she is clearly the same woman: the same hair colour, length and hairstyle, the same eye '
     'colour, face shape, skin tone, makeup, figure, outfit and pose. '
     'She is clearly an adult woman with a mature face and adult proportions — never childlike, never chibi. '
-    'Not a photograph, not photorealistic, not 3D. No text, no watermark.'
+    'No outline glow, no blur. Not a photograph, not photorealistic, not 3D, not western cartoon. '
+    'No text, no watermark.'
 )
+# SDXL anime checkpoints (Illustrious) read tags; img2img keeps her colours, outfit and pose from the photo.
+SDXL_PROMPT = (
+    'masterpiece, best quality, amazing quality, very aesthetic, absurdres, anime coloring, game cg, 1girl, solo, '
+    'mature female, adult woman, beautiful detailed face, beautiful detailed eyes, long eyelashes, glossy lips, '
+    'shiny skin, soft shading, detailed hair, detailed background, looking at viewer'
+)
+
+# name -> how to draw. /anime_try shows them side by side, /anime_model picks the one /anime_build uses.
+VARIANTS = {
+    'wai': {'model': 'wai-illustrious-sdxl', 'sdxl': True, 'strength': 0.55, 'size': '768x1024', 'usd': 0.005},
+    'wai2': {'model': 'wai-illustrious-sdxl', 'sdxl': True, 'strength': 0.7, 'size': '768x1024', 'usd': 0.005},
+    'nova': {'model': 'persona:376130@2456367', 'sdxl': True, 'strength': 0.6, 'size': '768x1024', 'usd': 0.005},
+    'seedream': {'model': 'bytedance/seedream-v5.5/edit', 'usd': 0.028},
+    'qwen': {'model': 'qwen-image', 'size': '768x1024', 'usd': 0.0},
+    'gpt': {'model': 'gpt-image-2', 'size': '1024x1536', 'usd': 0.054},
+    'banana': {'model': 'nano-banana-edit', 'usd': 0.039},
+}
+DEFAULT_ORDER = ['wai', 'qwen']
+VARIANT_SETTING = 'anime_art_variant'
 
 _IDS: set[str] | None = None
 _IDS_AT = 0.0
@@ -141,22 +161,50 @@ def _source(character_id: str) -> tuple[bytes, str] | None:
     return None
 
 
+def chosen() -> str:
+    try:
+        from services import arliai_route
+        v = (arliai_route._get(VARIANT_SETTING) or '').strip()
+    except Exception:
+        v = ''
+    return v if v in VARIANTS else ''
+
+
+def choose(name: str) -> None:
+    from services import arliai_route
+    arliai_route._set(VARIANT_SETTING, name)
+    try:
+        arliai_route._cache.pop(VARIANT_SETTING, None)
+    except Exception:
+        pass
+
+
 def models() -> list[str]:
-    """V3.116.62: subscription model first (qwen-image), pay-as-you-go Seedream as the fallback."""
-    return [m.strip() for m in (ANIME_ART_MODEL or '').split(',') if m.strip()] or ['qwen-image']
+    """Variant names tried in order: the admin's pick first, then the defaults."""
+    env = [m.strip() for m in (ANIME_ART_MODEL or '').split(',') if m.strip() in VARIANTS]
+    order = ([chosen()] if chosen() else []) + (env or DEFAULT_ORDER)
+    return list(dict.fromkeys(order))
 
 
-async def _draw(src: bytes, content_type: str, key: str, model: str) -> bytes:
-    import httpx
+def _payload(v: dict, src: bytes, content_type: str) -> dict:
     payload = {
-        'model': model,
-        'prompt': PROMPT,
+        'model': v['model'],
+        'prompt': SDXL_PROMPT if v.get('sdxl') else PROMPT,
         'n': 1,
         'response_format': 'b64_json',
         'imageDataUrl': f'data:{content_type or "image/jpeg"};base64,' + base64.b64encode(src).decode(),
     }
-    if ANIME_ART_SIZE:
-        payload['size'] = ANIME_ART_SIZE
+    if v.get('strength') is not None:
+        payload['strength'] = v['strength']
+    size = ANIME_ART_SIZE or v.get('size')
+    if size:
+        payload['size'] = size
+    return payload
+
+
+async def _draw(src: bytes, content_type: str, key: str, variant: str) -> bytes:
+    import httpx
+    payload = _payload(VARIANTS[variant], src, content_type)
     async with httpx.AsyncClient(timeout=180) as client:
         r = await client.post(ANIME_ART_URL, json=payload,
                               headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
@@ -172,25 +220,45 @@ async def _draw(src: bytes, content_type: str, key: str, model: str) -> bytes:
     raise RuntimeError('no image in the answer')
 
 
-async def build_one(character_id: str) -> bool:
-    """Draw her card: each model in turn until one answers. Raises with every model's reason."""
+def _key_and_source(character_id: str) -> tuple[str, tuple[bytes, str]]:
     from services import nanogpt_route
     key = nanogpt_route.api_key()
     if not key:
         raise RuntimeError('no NanoGPT key')
-    src = await asyncio.to_thread(_source, character_id)
+    src = _source(character_id)
     if not src:
         raise RuntimeError('no card photo to draw from')
-    errors = []
-    for model in models():
+    return key, src
+
+
+async def try_variants(character_id: str, names: list[str] | None = None) -> list[tuple[str, bytes | None, str]]:
+    """/anime_try: the same heroine in every variant, nothing saved. [(name, bytes|None, error)]."""
+    key, src = await asyncio.to_thread(_key_and_source, character_id)
+    names = [n for n in (names or list(VARIANTS)) if n in VARIANTS]
+
+    async def one(n: str):
         try:
-            data = await _draw(src[0], src[1], key, model)
+            return n, await _draw(src[0], src[1], key, n), ''
         except Exception as exc:
-            logger.warning('anime draw failed character=%s model=%s %s', character_id, model, exc)
-            errors.append(f'{model}: {exc}')
+            return n, None, str(exc)[:300]
+
+    return list(await asyncio.gather(*(one(n) for n in names)))
+
+
+async def build_one(character_id: str) -> bool:
+    """Draw her card: each variant in turn until one answers. Raises with every variant's reason."""
+    key, src = await asyncio.to_thread(_key_and_source, character_id)
+    errors = []
+    for name in models():
+        try:
+            data = await _draw(src[0], src[1], key, name)
+        except Exception as exc:
+            logger.warning('anime draw failed character=%s variant=%s %s', character_id, name, exc)
+            errors.append(f'{name}: {exc}')
             continue
+        model = VARIANTS[name]['model']
         await asyncio.to_thread(save, character_id, data, model)
-        logger.info('anime card drawn character=%s bytes=%d model=%s', character_id, len(data), model)
+        logger.info('anime card drawn character=%s bytes=%d variant=%s', character_id, len(data), name)
         return True
     raise RuntimeError(' | '.join(errors))
 
