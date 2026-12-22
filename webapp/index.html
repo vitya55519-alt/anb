@@ -3894,6 +3894,8 @@ const L_OV = {
 };
 const L = LANG === 'ru' ? L_RU : Object.assign({}, L_EN, (L_OV[LANG] || {}));
 // V3.116.53: «23 года», «21 год», «25 лет» — not «23 лет»
+// V3.116.55: a shot that failed to load shows a quiet dark placeholder instead of the browser's broken-image icon
+const NOIMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#1c1916"/><text x="150" y="225" font-size="96" text-anchor="middle">👩</text></svg>');
 function ageText(n) {
   const a = parseInt(n, 10);
   if (LANG !== 'ru' || !isFinite(a)) return n + ' ' + L.years;
@@ -9658,7 +9660,7 @@ function openCharPage(el) {
   // on the photo itself opens the full-screen lightbox (data-lb delegate).
   // V3.44.7: lazy loading + decoding=async for faster page open.
   strip.innerHTML = shots.map((u, i) =>
-    `<img src="${esc(u)}" data-lb="1" class="${i === 0 ? 'on' : ''}" alt="" loading="lazy" decoding="async">`).join('');
+    `<img src="${esc(u)}" data-lb="1" class="${i === 0 ? 'on' : ''}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=NOIMG">`).join('');
   const dots = document.getElementById('charDots');
   dots.innerHTML = shots.map((u, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
   const multi = shots.length > 1;

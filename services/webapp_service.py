@@ -766,6 +766,25 @@ def _batch_tags(character_ids: list[str]) -> dict[str, str]:
     return out
 
 
+def _batch_photoless(character_ids: list[str]) -> set[str]:
+    """V3.116.55: constructor personas with no picture anywhere — no Telegram
+    avatar to heal from and no cached file. Their card and page only show an
+    empty placeholder, so the storefront hides them from everyone but the author."""
+    if not character_ids:
+        return set()
+    from models.app_models import CustomCharacter
+    try:
+        with SessionLocal() as session:
+            rows = session.execute(
+                select(CustomCharacter.character_id, CustomCharacter.avatar_file_id)
+                .where(CustomCharacter.character_id.in_(character_ids))
+            ).all()
+    except Exception:
+        logger.exception('batch photoless read failed')
+        return set()
+    return {cid for cid, fid in rows if not fid and not character_gallery(cid)}
+
+
 def _batch_official(character_ids: list[str]) -> set[str]:
     """V3.167.24: constructor personas an admin made for «🍑 Персиковый сад»."""
     if not character_ids:
@@ -828,6 +847,12 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
         for extra in list_cards(visible_only=False):
             if extra.character_id in mine_ids and extra.character_id not in visible_ids:
                 cards.append(extra)
+    # V3.116.55: a player-made girl with no picture at all stays on her author's grid only
+    photoless = _batch_photoless([c.character_id for c in cards
+                                  if is_custom_character(c.character_id) and c.character_id not in mine_ids
+                                  and c.character_id != selected])
+    if photoless:
+        cards = [c for c in cards if c.character_id not in photoless]
     # V3.43.9: relationship levels for the progress bar (batched, one query).
     rel_levels = _batch_rel_levels(telegram_id, [c.character_id for c in cards])
     # V3.45.28: one batched read of the free-text tags for every custom card
@@ -1693,6 +1718,10 @@ def edit_creator_character(
         if not str(age).isdigit() or not 18 <= int(age) <= 99:
             return {'ok': False, 'error': 'bad_age'}
         age_int = int(age)
+    old_name = (row.display_name or '').strip()
+    if bio and old_name and old_name != name:
+        # V3.116.55: a renamed girl must not keep the old name in her card text («Алина» with «Лиза знает…»)
+        bio = re.sub(r'(?<![\w-])' + re.escape(old_name) + r'(?![\w-])', name, bio)
     card_changes: dict = {'display_name': name}
     if bio:
         card_changes['short_bio'] = bio
