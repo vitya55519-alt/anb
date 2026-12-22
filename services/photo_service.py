@@ -1609,8 +1609,19 @@ SEMI_STYLE_HEAD = (
     'realistic adult proportions, detailed painted background. The same character as in the '
     'reference images, clearly an adult woman. Not a camera photo, not flat anime.'
 )
-_STYLE_HEADS = {'anime': ANIME_STYLE_HEAD, 'semi': SEMI_STYLE_HEAD}
-_STYLE_WORD = {'anime': 'anime illustration', 'semi': 'semi-realistic digital painting'}
+# V3.116.61: the «Аниме» tab — a photo heroine he opened as anime is redrawn from her real references.
+ANIME_VERSION_HEAD = (
+    'ART STYLE (overrides every realism or photo word below): a glossy semi-realistic anime illustration in a modern '
+    'visual-novel style — soft airbrushed gradient shading (not flat cel-shading), smooth luminous skin with glossy '
+    'highlights and a soft blush, large detailed anime eyes with bright catchlights and long lashes, glossy full lips, '
+    'hair with sheen, warm cinematic light with a cool rim light, soft bokeh, a detailed painterly background. '
+    'Redraw the woman from the reference images in this style: keep her hair colour and hairstyle, eye colour, face '
+    'shape, skin tone and figure so she is clearly the same woman. She is clearly an adult woman with a mature face '
+    'and adult proportions. Never a photograph, never photorealistic, never 3D.'
+)
+_STYLE_HEADS = {'anime': ANIME_STYLE_HEAD, 'semi': SEMI_STYLE_HEAD, 'anime_v': ANIME_VERSION_HEAD}
+_STYLE_WORD = {'anime': 'anime illustration', 'semi': 'semi-realistic digital painting',
+               'anime_v': 'glossy anime illustration'}
 _REALISM_WORDS = re.compile(
     r'(photo-?realistic|hyper-?realistic|realistic smartphone-style photo|smartphone-style photo|'
     r'realistic smartphone photo|smartphone photo|natural skin texture|natural skin|real photo|'
@@ -1619,8 +1630,15 @@ _ART_STYLE_CACHE: dict[str, str] = {}
 
 
 def art_style(character_id: str | None) -> str:
-    """'anime', 'semi' or 'photo' (custom girls and unknown ids are 'photo')."""
+    """'anime', 'semi' or 'photo' (custom girls and unknown ids are 'photo').
+    V3.116.61: 'anime_v' — the user of this request opened her from the «Аниме» tab."""
     cid = character_id or ''
+    try:
+        from services import anime_art
+        if cid and anime_art.current_on(cid):
+            return 'anime_v'
+    except Exception:
+        pass
     if cid not in _ART_STYLE_CACHE:
         style = 'photo'
         try:

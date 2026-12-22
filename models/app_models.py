@@ -1398,3 +1398,26 @@ class WorldEnding(Base):
     title: Mapped[str] = mapped_column(String(80), default="")
     epilogue: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class AnimeArt(Base):
+    """V3.116.61: the anime version of a heroine's storefront card (drawn once on NanoGPT from her card photo).
+    Bytes live in PostgreSQL; data/anime_art/<id>.<ext> is only a disk cache (web has no volume)."""
+    __tablename__ = "anime_art"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    ext: Mapped[str] = mapped_column(String(8), default=".jpg")
+    image_bytes: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    model: Mapped[str] = mapped_column(String(96), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class AnimeMode(Base):
+    """V3.116.61: he opened this heroine from the «Аниме» tab — her photos are drawn as anime for him."""
+    __tablename__ = "anime_mode"
+    __table_args__ = (UniqueConstraint("telegram_id", "character_id", name="uq_anime_mode"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    character_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    on: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

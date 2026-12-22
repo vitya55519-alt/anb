@@ -1456,6 +1456,11 @@
   .card .tags span { font-size: 11px; color: var(--accent); background: rgba(201,164,92,.12);
     border: 1px solid rgba(201,164,92,.25); padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
   .seg button.on { background: var(--acg); color: var(--on); }
+  /* V3.116.61: four catalogue tabs (🌸 Аниме joined) — one row that scrolls sideways on narrow phones. */
+  #charSeg { overflow-x: auto; scrollbar-width: none; }
+  #charSeg::-webkit-scrollbar { display: none; }
+  #charSeg button { flex: 1 0 auto; white-space: nowrap; padding: 10px 10px; font-size: 13px; }
+  .animehint { margin: -2px 16px 10px; font-size: 12px; line-height: 1.4; color: var(--muted); }
   /* V3.48.2: character cards are paginated 6 per page in both segments. */
   /* V3.116.0: one vertical scroll of the roster — dark placeholder while a photo loads, room above the phone bar */
   #chargrid { gap: 12px; padding-bottom: 24px; }
@@ -2069,6 +2074,7 @@
          for non-premium users (tap → paywall toast + shop). -->
     <div class="seg" id="charSeg">
       <button class="on" data-seg="official" id="segOfficial"></button>
+      <button data-seg="anime" id="segAnime"></button>
       <button data-seg="community" id="segCommunity"></button>
       <button data-seg="prem" id="segPrem"></button>
     </div>
@@ -2982,7 +2988,7 @@ const L_EN = {
       gen_row: '🛠 User generations', gen_title: 'User generations', gen_empty: 'Nothing generated yet', gen_more: 'Load more',
     comments_lbl: '💬 Comments', comment_placeholder: 'Write a comment...', comment_submit: 'Submit', comment_empty: 'No comments yet — be the first!',
   wiz_save: 'Save', wiz_skip: 'Skip', wiz_skip_hint: 'Write or skip...', wiz_upload_photo: 'Upload photo',
-  seg_official: '🍑 Peach Garden', seg_community: '👥 Community', seg_premium: '⭐ Premium',
+  seg_official: '🍑 Peach Garden', seg_community: '👥 Community', seg_premium: '⭐ Premium', seg_anime: '🌸 Anime', anime_hint: 'The same heroines drawn as anime: one chat, one memory — her photos come out drawn', anime_empty: 'Anime versions are on their way',
   char_search_ph: 'Search the community by name or #tag…',
   media_busy: 'Wait a moment, she is still busy with the previous photo…', media_wait_photo: 'Sending a photo…', media_wait_circle: 'Recording a circle — 1–3 min…',
   media_wait_voice: 'Recording her voice…', media_wait_video: 'Rendering a video — 1–3 min…',
@@ -3346,7 +3352,7 @@ const L_RU = {
       gen_row: '🛠 Генерации пользователей', gen_title: 'Генерации пользователей', gen_empty: 'Пока ничего не сгенерировано', gen_more: 'Загрузить ещё',
     comments_lbl: '💬 Комментарии', comment_placeholder: 'Напиши комментарий...', comment_submit: 'Отправить', comment_empty: 'Пока нет комментариев — будь первым!',
   wiz_save: 'Сохранить', wiz_skip: 'Пропустить', wiz_skip_hint: 'Напиши или пропусти...', wiz_upload_photo: 'Загрузить фото',
-  seg_official: '🍑 Персиковый сад', seg_community: '👥 Сообщество', seg_premium: '⭐ Премиум',
+  seg_official: '🍑 Персиковый сад', seg_community: '👥 Сообщество', seg_premium: '⭐ Премиум', seg_anime: '🌸 Аниме', anime_hint: 'Те же героини в аниме-стиле: чат и память общие, а фото приходят нарисованными', anime_empty: 'Аниме-версии героинь скоро появятся',
   char_search_ph: 'Поиск по сообществу: имя или #тег…',
   media_busy: 'Подожди, она ещё занята прошлым фото…', media_wait_photo: 'Отправляю фото…', media_wait_circle: 'Записываю кружочек — 1–3 минуты…',
   media_wait_voice: 'Записываю голос…', media_wait_video: 'Рисую видео — 1–3 минуты…',
@@ -3485,7 +3491,7 @@ const L_OV = {
     partner_title: 'Programa de socios', my_chars: 'MIS PERSONAJES', create_char: '＋ Crear',
     no_chars: 'Aún no tienes personaje: crea a tu chica.', partner_row: '💰 Programa de socios',
     docs_row: '📜 Documentos y precios', open_chat: 'chat', start_chat: 'Iniciar chat',
-    make_mine: '❤️ Hacerla tuya', seg_official: '🍑 Oficiales', seg_community: '👥 Comunidad', seg_premium: '⭐ Premium',
+    make_mine: '❤️ Hacerla tuya', seg_official: '🍑 Oficiales', seg_community: '👥 Comunidad', seg_premium: '⭐ Premium', seg_anime: '🌸 Anime', anime_hint: 'Las mismas heroínas en estilo anime: el mismo chat y la misma memoria, y sus fotos llegan dibujadas', anime_empty: 'Las versiones anime llegan pronto',
     create_own: 'Crea la tuya', create_sub: 'Apariencia, figura y carácter: ella hablará como tú elijas',
     chats_title: 'Chats', pic_title: 'Crear imagen',
     pic_prompt_ph: 'Describe la imagen: quién, dónde, ambiente…', pic_style: 'Estilo',
@@ -4199,7 +4205,7 @@ const L_OV = {
     partner_title: 'Programma partner', my_chars: 'I MIEI PERSONAGGI', create_char: '＋ Crea',
     no_chars: 'Nessun personaggio: crea la tua ragazza.', partner_row: '💰 Programma partner',
     docs_row: '📜 Documenti e prezzi', open_chat: 'chat', start_chat: 'Avvia la chat',
-    make_mine: '❤️ Rendila tua', seg_official: '🍑 Ufficiali', seg_community: '👥 Community', seg_premium: '⭐ Premium',
+    make_mine: '❤️ Rendila tua', seg_official: '🍑 Ufficiali', seg_community: '👥 Community', seg_premium: '⭐ Premium', seg_anime: '🌸 Anime', anime_hint: 'Le stesse eroine in stile anime: stessa chat e stessa memoria, e le sue foto arrivano disegnate', anime_empty: 'Le versioni anime arrivano presto',
     create_own: 'Crea la tua', create_sub: 'Aspetto, fisico e carattere: parlerà come vorrai tu',
     chats_title: 'Chat', pic_title: 'Crea immagine',
     pic_prompt_ph: 'Descrivi l\'immagine: chi, dove, atmosfera…', pic_style: 'Stile',
@@ -4913,7 +4919,7 @@ const L_OV = {
     partner_title: 'Programme de partenariat', my_chars: 'MES PERSONNAGES', create_char: '＋ Créer',
     no_chars: 'Pas encore de personnage : crée ta fille.', partner_row: '💰 Programme de partenariat',
     docs_row: '📜 Documents et tarifs', open_chat: 'tchat', start_chat: 'Lancer le tchat',
-    make_mine: '❤️ Fais-en ta fille', seg_official: '🍑 Officielles', seg_community: '👥 Communauté', seg_premium: '⭐ Premium',
+    make_mine: '❤️ Fais-en ta fille', seg_official: '🍑 Officielles', seg_community: '👥 Communauté', seg_premium: '⭐ Premium', seg_anime: '🌸 Anime', anime_hint: 'Les mêmes héroïnes en style anime : même chat, même mémoire, et ses photos arrivent dessinées', anime_empty: 'Les versions anime arrivent bientôt',
     create_own: 'Crée la tienne', create_sub: 'Look, silhouette et caractère : elle parlera comme tu le choisiras',
     chats_title: 'Tchats', pic_title: 'Créer une image',
     pic_prompt_ph: 'Décris l\'image : qui, où, ambiance…', pic_style: 'Style',
@@ -5627,7 +5633,7 @@ const L_OV = {
     partner_title: '合作伙伴计划', my_chars: '我的角色', create_char: '＋ 创建',
     no_chars: '还没有角色——创建属于你的女孩吧。', partner_row: '💰 合作伙伴计划',
     docs_row: '📜 文档与价格', open_chat: '聊天', start_chat: '开始聊天',
-    make_mine: '❤️ 成为我的女孩', seg_official: '🍑 官方精选', seg_community: '👥 社区', seg_premium: '⭐ 高级',
+    make_mine: '❤️ 成为我的女孩', seg_official: '🍑 官方精选', seg_community: '👥 社区', seg_premium: '⭐ 高级', seg_anime: '🌸 动漫', anime_hint: '同样的女主角，动漫画风：聊天和记忆不变，她的照片会以手绘形式发来', anime_empty: '动漫版即将上线',
     create_own: '创建专属', create_sub: '外貌、身材和性格——她将按你的选择来聊天',
     chats_title: '聊天', pic_title: '创建图片',
     pic_prompt_ph: '描述这张图片——人物、场景、氛围…', pic_style: '风格',
@@ -6341,7 +6347,7 @@ const L_OV = {
     partner_title: 'パートナープログラム', my_chars: 'マイキャラクター', create_char: '＋ 作成',
     no_chars: 'まだキャラクターがいません——あなただけの女の子を作りましょう。', partner_row: '💰 パートナープログラム',
     docs_row: '📜 資料と料金', open_chat: 'チャット', start_chat: 'チャットを始める',
-    make_mine: '❤️ 私のものにする', seg_official: '🍑 公式', seg_community: '👥 コミュニティ', seg_premium: '⭐ プレミアム',
+    make_mine: '❤️ 私のものにする', seg_official: '🍑 公式', seg_community: '👥 コミュニティ', seg_premium: '⭐ プレミアム', seg_anime: '🌸 アニメ', anime_hint: '同じヒロインをアニメ風に：チャットも記憶もそのまま、写真はイラストで届きます', anime_empty: 'アニメ版はまもなく登場',
     create_own: 'オリジナルを作る', create_sub: '外見・スタイル・性格——あなたが選んだ通りに彼女は話します',
     chats_title: 'チャット', pic_title: '画像を作る',
     pic_prompt_ph: '画像を説明してください——誰が、どこで、どんな雰囲気…', pic_style: 'スタイル',
@@ -7053,7 +7059,7 @@ const L_OV = {
     partner_title: 'পার্টনার প্রোগ্রাম', my_chars: 'আমার চরিত্র', create_char: '＋ তৈরি করো',
     no_chars: 'এখনও কোনো চরিত্র নেই — নিজের মেয়ে তৈরি করো।', partner_row: '💰 পার্টনার প্রোগ্রাম',
     docs_row: '📜 ডকুমেন্ট ও দাম', open_chat: 'চ্যাট', start_chat: 'চ্যাট শুরু করো',
-    make_mine: '❤️ ওকে আমার করো', seg_official: '🍑 অফিসিয়াল', seg_community: '👥 কমিউনিটি', seg_premium: '⭐ প্রিমিয়াম',
+    make_mine: '❤️ ওকে আমার করো', seg_official: '🍑 অফিসিয়াল', seg_community: '👥 কমিউনিটি', seg_premium: '⭐ প্রিমিয়াম', seg_anime: '🌸 অ্যানিমে', anime_hint: 'একই নায়িকারা অ্যানিমে স্টাইলে: চ্যাট ও মেমরি একই, তার ছবি আসবে আঁকা হয়ে', anime_empty: 'অ্যানিমে ভার্সন শিগগিরই আসছে',
     create_own: 'নিজেরটা তৈরি করো', create_sub: 'চেহারা, ফিগার আর স্বভাব — তুমি যেমন বেছে নেবে, ও তেমনই কথা বলবে',
     chats_title: 'চ্যাট', pic_title: 'ছবি তৈরি করো',
     pic_prompt_ph: 'ছবির বর্ণনা দাও — কে, কোথায়, কেমন মুড…', pic_style: 'স্টাইল',
@@ -7796,6 +7802,7 @@ document.getElementById('l_profile_title').textContent = L.profile_title;
 document.getElementById('l_loading').textContent = L.loading;
 document.getElementById('l_chars_hint').textContent = L.chars_hint;
 document.getElementById('segOfficial').textContent = L.seg_official;
+document.getElementById('segAnime').textContent = L.seg_anime;
 document.getElementById('segCommunity').textContent = L.seg_community;
 document.getElementById('segPrem').textContent = L.seg_premium;
 // V3.45.28: community search placeholder (lives in the characters tab).
@@ -7988,6 +7995,9 @@ function renderCharacters(list) {
     // live only on «⭐ Premium»; the other two walk the non-premium pool.
     if (CHAR_SEG === 'prem') {
       if (c.status !== 'premium') return false;
+    } else if (CHAR_SEG === 'anime') {
+      // V3.116.61: the same built-in heroines, only the ones already drawn as anime.
+      if (c.custom || !c.anime_card) return false;
     } else if (CHAR_SEG === 'official') {
       // V3.167.24: an admin-made persona flagged official lives here too.
       if ((!!c.custom && !c.official) || c.status === 'premium') return false;
@@ -8055,7 +8065,9 @@ function renderCharacters(list) {
     // V3.44.7: lazy loading + decoding=async for faster grid render.
     // V3.116.0: the first screen loads at once, the rest lazily
   let _ix = 0;
-  const cardMedia = c => c.live
+  const cardMedia = c => (CHAR_SEG === 'anime' && c.anime_card)
+      ? `<img src="${esc(c.anime_card)}" alt="" loading="${(_ix++ < 3) ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`
+      : c.live
       ? `<video src="${esc(c.live)}" muted loop autoplay playsinline preload="metadata" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"></video>`
       : `<img src="${esc(c.card || c.photo)}" alt="" loading="${(_ix++ < 3) ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`;
     return `<div class="card${c.selected ? ' selected' : ''}${wideCls(c)}" data-id="${esc(c.id)}" data-status="${esc(c.status)}" data-name="${esc(c.name)}" data-photo="${esc(c.photo)}" data-emoji="${esc(c.emoji)}" data-custom="${c.custom ? '1' : '0'}">
@@ -8083,6 +8095,18 @@ function renderCharacters(list) {
         <div class="body"><div class="lbl2">${esc(L.create_own)}</div><div class="sub2">${esc(L.create_sub)}</div></div>
       </div>` : '';
   grid.innerHTML = cards + createCard;
+  // V3.116.61: one line on what the «Аниме» tab is (or that the drawings are still coming).
+  let ah = document.getElementById('animeHint');
+  if (CHAR_SEG === 'anime') {
+    if (!ah) {
+      ah = document.createElement('div');
+      ah.id = 'animeHint';
+      ah.className = 'animehint';
+      grid.parentNode.insertBefore(ah, grid);
+    }
+    ah.textContent = shown.length ? L.anime_hint : L.anime_empty;
+    ah.style.display = 'block';
+  } else if (ah) ah.style.display = 'none';
   const pgr = document.getElementById('charPager');
   if (pgr) { pgr.style.display = 'none'; pgr.innerHTML = ''; }
   // V3.55.3: the admin-only premium create card rides next to the ➕ in the
@@ -13522,7 +13546,17 @@ function openCharPage(el) {
   document.getElementById('charMeta').textContent =
     `${esc(ageText(c.age))} · ${status === 'premium' ? L.prem : L.active}` + (c.selected ? ` · ❤️ ${L.selected}` : '');
   const strip = document.getElementById('charStrip');
-  const shots = (c.gallery && c.gallery.length) ? c.gallery : [c.photo];
+  // V3.116.61: opened from «Аниме» — her anime card on the page and her photos drawn as anime;
+  // opened from the usual tab — back to photos. Same chat and memory either way.
+  const animeView = CHAR_SEG === 'anime' && !!c.anime_card;
+  if (!c.custom && !!c.anime !== animeView && (animeView || c.anime)) {
+    c.anime = animeView;
+    fetch('/webapp/api/anime_mode?init_data=' + encodeURIComponent(tg.initData || ''), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: c.id, on: animeView }),
+    }).catch(() => {});
+  }
+  const shots = animeView ? [c.anime_card] : ((c.gallery && c.gallery.length) ? c.gallery : [c.photo]);
   // V3.43.0: Come Closer carousel — arrows + dots switch the shot while a tap
   // on the photo itself opens the full-screen lightbox (data-lb delegate).
   // V3.44.7: lazy loading + decoding=async for faster page open.
