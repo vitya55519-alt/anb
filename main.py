@@ -19388,8 +19388,16 @@ async def _webapp_api_subscenarios(request: web.Request) -> web.Response:
         if sub_scenarios.status_of(picked) != status:
             picked = ''
         opts = sub_scenarios.options(status)
+        # V3.117.0: the partner toggle under her status (None for «Свободна» — the block is hidden)
+        from services import npc_partner
+        role = npc_partner.role_for(status, picked)
+        npc = None
+        if role:
+            on, mode = npc_partner.get(uid, character_id)
+            npc = {'label': role['label'], 'subtitle': role['subtitle'], 'tag': role['tag'], 'pills': role['pills'],
+                   'enabled': on, 'mode': mode}
         return {'status': status, 'options': opts, 'current': picked or (opts[0]['id'] if status == 'mar_single' else ''),
-                'is_admin': telegram_id in ADMIN_TELEGRAM_IDS}
+                'is_admin': telegram_id in ADMIN_TELEGRAM_IDS, 'npc_partner': npc}
 
     data = await asyncio.to_thread(_read)
     return web.json_response({'ok': True, **data}, headers={'Cache-Control': 'no-store'})
@@ -19427,6 +19435,42 @@ async def _webapp_api_chat_subscenario(request: web.Request) -> web.Response:
     if err:
         return web.json_response({'ok': False, 'error': err}, status=403 if err == 'consent' else 400)
     return web.json_response({'ok': True, 'sub_scenario': sub_id})
+
+
+async def _webapp_api_chat_npc_partner(request: web.Request) -> web.Response:
+    """V3.117.0: the partner toggle + «Тайно за спиной» / «На его глазах»; the next reply plays it."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    character_id = str(body.get('character_id', ''))[:64]
+    mode = str(body.get('mode') or 'secret')[:12]
+    if not telegram_id or not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    from services import npc_partner
+
+    def _save():
+        if not has_accepted(telegram_id):
+            return 'consent'
+        uid = ensure_user(telegram_id, user_info.get('first_name') or '', language_code=user_info.get('language_code'))
+        if not npc_partner.role_for(_effective_marital(uid, character_id)):
+            return 'bad_request'
+        npc_partner.set_for(uid, character_id, bool(body.get('enabled')), mode)
+        track_event(uid, 'npc_partner_set', character_id=character_id,
+                    metadata={'enabled': bool(body.get('enabled')), 'mode': mode})
+        return None
+
+    err = await asyncio.to_thread(_save)
+    if err:
+        return web.json_response({'ok': False, 'error': err}, status=403 if err == 'consent' else 400)
+    return web.json_response({'ok': True, 'enabled': bool(body.get('enabled')),
+                              'mode': mode if mode in npc_partner.MODES else 'secret'})
 
 
 async def _webapp_api_pov(request: web.Request) -> web.Response:
@@ -24199,6 +24243,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/voice', _webapp_api_chat_voice)
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
+    app.router.add_post('/webapp/api/chat/npc_partner', _webapp_api_chat_npc_partner)
     app.router.add_get('/webapp/api/pov', _webapp_api_pov)
     app.router.add_post('/webapp/api/pov', _webapp_api_pov)
     app.router.add_get('/webapp/api/admin/personality', _webapp_api_admin_personality)

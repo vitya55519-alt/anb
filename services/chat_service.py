@@ -1716,6 +1716,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _arli = bool(_arr.enabled_for(user_id)) and not duo_chat
     except Exception:
         _arli = False
+    _npp_ctx = None
     if _arli:
         try:
             from services import deepseek_prompt as _dsp
@@ -1724,6 +1725,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             if not foreign and messages and messages[0].get('role') == 'system':
                 from services import npc_lines as _npl
                 messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
+                # V3.117.0: the partner of her status speaks as [NPC: Роль] only when he switched it on
+                try:
+                    from services import npc_partner as _npp
+                    _npp_ctx = _npp.context(db_user_id, character_id)
+                    _npp_block = _npp.prompt_block(*_npp_ctx, world_on=bool(_world_early))
+                    if _npp_block:
+                        messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npp_block}
+                except Exception:
+                    _npp_ctx = None
+                    _logger.warning('npc partner block failed user=%s', user_id, exc_info=True)
                 _who = _npl.addressed(user_text, str((character or {}).get('name') or ''))
                 if _who:   # «Дед Коля, ответь» — his line must come from Коля, not her retelling
                     _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
@@ -1794,6 +1805,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         try:
             from services import npc_lines as _npl
             _her, _npcs = _npl.split(r.text)
+            if _npp_ctx:
+                from services import npc_partner as _npp
+                _npcs = _npp.drop_when_off(_npcs, *_npp_ctx[:3], world_on=bool(_world_early))
             if _her != r.text:
                 import dataclasses as _dc
                 r = _dc.replace(r, text=_her)

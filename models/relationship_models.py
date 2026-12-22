@@ -43,6 +43,9 @@ class UserCharacterRelationship(Base):
     # V3.74.1: owner-only «От лица девушки»: he plays her, the AI plays the man he picked
     pov_mode: Mapped[str | None] = mapped_column(String(12), nullable=True)      # None/'default' | 'as_girl'
     ai_male_role: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    # V3.117.0: the partner of her status speaks as [NPC: Роль] (off by default); 'secret' | 'watching'
+    npc_partner_enabled: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    npc_partner_mode: Mapped[str | None] = mapped_column(String(12), nullable=True)
     ai_male_trait: Mapped[str | None] = mapped_column(String(24), nullable=True)
     pov_since: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # V3.62.0: the path he chose at the level-3 fork — 'romance' / 'passion' /

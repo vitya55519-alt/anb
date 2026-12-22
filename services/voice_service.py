@@ -426,7 +426,9 @@ async def synthesize_bytes(text: str, voice: str | None = None, character_id: st
     v = voice if voice in _EDGE_VOICE_MAP else TTS_VOICE
     # V3.73.4: the last guard before the voice — service lines are cut, an empty rest is not spoken
     from services.output_sanitizer import sanitize_for_output
-    text = sanitize_for_output(text)
+    # V3.117.0: every [NPC: Муж / Парень / Отец / …] block is cut before the voice — only her words are spoken
+    from services.npc_lines import split as _npc_split
+    text = sanitize_for_output(_npc_split(text or '')[0])
     # V3.104.0: emojis stay in the chat bubble and the DB, never in the voice
     from services.output_sanitizer import strip_emoji as _strip_emoji
     text = _strip_emoji(text).strip()

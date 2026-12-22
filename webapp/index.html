@@ -900,6 +900,18 @@
   .msubs > .msubs_in { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   .msub { text-align: left; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: inherit; font: inherit; font-size: 13px; width: 100%; box-sizing: border-box; }
   .msub small { display: block; opacity: .65; margin-top: 2px; font-size: 12px; }
+  /* V3.117.0: the partner toggle under the status */
+  .npcp { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
+  .npcp .nrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .npcp .nt { font-size: 14px; font-weight: 700; }
+  .npcp .ns { font-size: 12px; opacity: .65; margin-top: 2px; }
+  .npcp .nsw { flex: 0 0 auto; width: 44px; height: 26px; border-radius: 13px; border: 0; background: rgba(255,255,255,.18); position: relative; }
+  .npcp .nsw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .npcp .nsw.on { background: var(--accent, #ff5d8f); }
+  .npcp .nsw.on::after { left: 21px; }
+  .npcp .npills { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .npcp .npill { padding: 7px 11px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: inherit; font: inherit; font-size: 13px; }
+  .npcp .npill.on { border-color: var(--accent, #ff5d8f); background: rgba(255,93,143,.14); }
   .msub.on { border-color: var(--accent, #ff5d8f); background: rgba(255,93,143,.14); }
   .mchip { width: 100%; box-sizing: border-box; text-align: left; background: var(--card2); border: 1px solid rgba(255,255,255,.12); color: var(--text); font-size: 14px; padding: 10px 14px; border-radius: 14px; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
   .chat-offer { margin: 4px 0 10px; display: flex; }
@@ -2094,7 +2106,7 @@
     <button class="tunebtn" id="charTune" style="display:none"></button>
     <!-- V3.51.0: story player entry, right under the path bar (choice -> result) -->
     <!-- V3.59.5: her relationship status for this user — bends how she chats -->
-    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="mh" style="margin-top:10px">🎭 Характер в общении</div><div class="mchips" id="charVoice"></div><div class="marc" id="charArc"></div></div></div>
+    <div class="charblock foldable fold" id="charMarital" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charMaritalLbl"></span><span class="pv" id="charMaritalVal"></span></div><div class="pbody"><div class="mchips" id="charMaritalChips"></div><div class="msubs" id="charSubs"></div><div class="npcp" id="charNpc" style="display:none"></div><div class="mh" style="margin-top:10px">🎭 Характер в общении</div><div class="mchips" id="charVoice"></div><div class="marc" id="charArc"></div></div></div>
     <!-- V3.78.0: «🎬 Сюжеты» — Premium role-play storylines -->
     <div class="charblock plotblock foldable fold" id="charPlots" style="display:none;white-space:normal"><div class="foldhead"><span class="pl" id="charPlotsLbl"></span><span class="pv" id="charPlotsVal"></span></div><div class="pbody"><div class="plotlist" id="charPlotList"></div></div></div>
     <!-- V3.75.0: «🌍 Мой мир» row between storylines and fantasies -->
@@ -5745,6 +5757,32 @@ async function loadSubs(c) {
     '<small>' + esc(o.desc) + '</small></button>').join('') + '</div>';
   box.classList.toggle('open', SUBS_OPEN && (j.options || []).length > 0);
   box.querySelectorAll('.msub').forEach(b => b.addEventListener('click', () => pickSub(c, b.dataset.sid)));
+  renderNpcPartner(c, j.npc_partner);
+}
+// V3.117.0: «🎭 Муж / Парень / Отец … участвует в диалоге» — hidden for «Свободна», off by default.
+function renderNpcPartner(c, n) {
+  const box = document.getElementById('charNpc');
+  if (!box) return;
+  if (!n) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div class="nrow"><div><div class="nt">' + esc(n.label) + '</div><div class="ns">' + esc(n.subtitle) + '</div></div>' +
+    '<button class="nsw' + (n.enabled ? ' on' : '') + '" type="button" aria-label="toggle"></button></div>' +
+    (n.enabled ? '<div class="npills">' + ['secret', 'watching'].map(m =>
+      '<button class="npill' + (n.mode === m ? ' on' : '') + '" data-m="' + m + '">' + esc((n.pills || {})[m] || m) + '</button>').join('') + '</div>' : '');
+  const save = async (enabled, mode) => {
+    try {
+      const r = await fetch('/webapp/api/chat/npc_partner?init_data=' + encodeURIComponent(tg.initData), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ character_id: c.id, enabled: enabled, mode: mode }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) { toast(j.error === 'consent' ? L.consent_needed : L.reply_err); return; }
+      n.enabled = j.enabled; n.mode = j.mode;
+      renderNpcPartner(c, n);
+      toast(L.marital_saved);
+    } catch (e) { toast(L.reply_err); }
+  };
+  box.querySelector('.nsw').addEventListener('click', () => save(!n.enabled, n.mode || 'secret'));
+  box.querySelectorAll('.npill').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== n.mode) save(true, b.dataset.m); }));
 }
 async function pickSub(c, sid) {
   if (!tg.initData) { toast(L.auth_short); return; }
@@ -5758,6 +5796,7 @@ async function pickSub(c, sid) {
     if (SUBS) SUBS.current = sid;
     document.querySelectorAll('#charSubs .msub').forEach(x => x.classList.toggle('on', x.dataset.sid === sid));
     toast(L.marital_saved);
+    loadSubs(c);   // V3.117.0: the partner toggle label follows the завязка
   } catch (e) { toast(L.reply_err); }
 }
 

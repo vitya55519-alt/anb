@@ -50,7 +50,12 @@ def _source_part(telegram_id: int, message: Message, part: int) -> tuple[str, st
     from services.chat_guest_service import speakers
 
     # Historical <think> blocks predate the structured THOUGHT/DRAFT parser.
+    # V3.117.0: a side character's line ([NPC: Муж] …) is never read in her voice
+    if (getattr(message, 'sender_type', '') or '') == 'npc':
+        return None
     visible = message_block(_THINK.sub('', message.content or '')).strip()
+    from services.npc_lines import split as _npc_split
+    visible = _npc_split(visible)[0].strip()
     from services.output_sanitizer import sanitize_for_output
     # V3.74.1: the duo format still separates speakers with « | » in stored text, so the lines are split
     # first and every line is cleaned (pipes included) afterwards.
