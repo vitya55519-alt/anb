@@ -87,5 +87,5 @@ def test_webapp_has_no_obsolete_unlimited_countdown():
     # V3.107.0 the copy moved into the «Честно о нас» row; V3.165.0 the owner
     # deleted that sheet, so only the plain «Unlimited messages» caption is left
     # and the old counted-down sentence must not come back.
-    assert INDEX.count("unlim_title:") == 2
+    assert INDEX.count("unlim_title:") == 8   # ru + en + 6 overlays
     assert 'free_messages' not in INDEX

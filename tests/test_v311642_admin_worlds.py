@@ -219,7 +219,7 @@ def test_every_sheet_button_wears_the_gold_line():
 def test_wardrobe_is_easy_to_find():
     photo = HTML.split('id="photoList"', 1)[1].split('</div>', 1)[0]
     assert 'id="phWardrobe" class="hot"' in photo and 'id="phBuild" class="hot"' in photo   # a pair under «Готовые сцены»
-    assert "g('lbPhWardrobe').textContent = ru ? 'Гардероб' : 'Wardrobe';" in HTML
+    assert "g('lbPhWardrobe').textContent = ru ? 'Гардероб' : tx('Wardrobe');" in HTML
     assert "getElementById('phWardrobe').addEventListener('click', () => { closeCapSheet(); openWardrobe(); });" in HTML
     sheet = HTML.split('function renderSceneSheet()', 1)[1].split('function pbOpenBuilder', 1)[0]
     assert sheet.index('class="ps-top"') < sheet.index('data-psid=') and sheet.count('data-pswd="1"') == 1

@@ -7734,6 +7734,24 @@ const L = LANG === 'ru' ? L_RU : Object.assign({}, L_EN, (L_OV[LANG] || {}));
 // V3.116.59: the brand line in the header, tab title and share card follows the app language.
 const BRAND = ({ ru: 'Амура · ИИ девушки', en: 'Amura · AI girlfriends', es: 'Amura · Novias IA', it: 'Amura · Fidanzate IA',
   fr: 'Amura · Copines IA', zh: 'Amura · AI 女友', ja: 'Amura · AI彼女', bn: 'Amura · AI গার্লফ্রেন্ড' })[LANG] || 'Amura · AI girlfriends';
+// V3.116.60: inline `ru ? 'RU' : 'EN'` strings follow the app language too. tx() maps the English
+// text to es/it/fr/zh/ja/bn (keeps surrounding spaces); unknown text stays English.
+const TXK = ["Updating the app…","👕 Clothes","🩱 Lingerie","Shop 💎","🌍 World looks","🎞 Look + photo","💝 Gifts","✓ Wearing","✓ Yours","Wear what you own, buy the rest for good with 🍑","She wears:","her own clothes","Paid peaches only 💎🍑 · you have:","From other worlds","Buy:","👗 Wear","Already yours ✓","Yours for good! Now put it on 👗","This look is still locked 🔒","Done ✓ Today she wears it in chat and photos","Back in her own clothes","✓ worn","yours · wear","🔓 unlock","This look is for private 18+ frames only","🔓 Yours for good:","Hairstyle","bob, ponytail, waves, braids, pixie — 32 styles","chat bottom «📸 Photo» → «🎬 Ready scenes» → the big «💇 Hair» button on top","Open hairstyles","Outfit","a 180-outfit wardrobe: clothes, lingerie, looks","chat bottom «📸 Photo» → «👗 Wardrobe»","Open the wardrobe","Manner of speech","78 manners: temptress, hard-to-get, mistress…","her card in the catalogue → «🎭 Role» → «🎭 Manner»","Open her manner","Relationship status","single, has a boyfriend, married, divorced…","her card in the catalogue → «🎭 Role» → «💍 Status»","Open her status","World","Middle Ages, space, the Zone, zombies, Pompeii… or your own","chat bottom «⚡ More» → «🌍 My world» or her card → «📖 Worlds & stories»","Open the worlds","✨ Make her yours","Before you start: you can change all of this — now or any time later","Details","▶ Start chatting","✨ What you can change","for any heroine","Each of these is set per heroine and can be changed any time. Pick how you chat, open any heroine — and it is all in her chat: «📸 Photo» and «⚡ More» → «✨ What you can change» at the bottom.","Each of these is set per heroine and can be changed any time — before the dialogue or during it. Every item says where it lives, and its button opens it right away.","Where:","Got it — back to the start","Got it","💇 Hairstyle","Open her card → «🎭 Role»","Duo:","Remove","Duo","Invite her friend","🔊 Loading the voice…","Could not play the voice","Secret video","Record a circle","Still preparing. Tap again shortly; no duplicate charge.","This world has its own scenes","This scene is not available now","Play strip? Rock-paper-scissors, if I lose I take something off 😏","🎲 Play","She is getting the shot ready…","Game reset — start again","Failed, peaches returned","💇 Hair:","💇 Pick a hairstyle","for 24 h on every photo · bob, ponytail, waves…","Loading…","Could not load","💇 Hairstyle for 24 h","On all her photos for 24 h, then her usual hair. Hair colour stays hers.","Now:","✨ Her usual","Styling · her length","✂️ Haircuts · bob and shorter","← Back","Not saved","— for 24 h","✨ Her usual hair again","👗 Wardrobe","🧩 Build your own photo","📸 Pick a scene","✨ Dressed for the scene","👗 My current outfit","No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe","Wearing:","Look:","🔓 from lvl","World looks","Private 18+","💳 Card / SBP","Make any heroine yours","hair · outfit · manner · status · world","How ›","💬 Romance & Support","🔥 Uncensored 18+","🎭 Role · 100 🍑","📖 Worlds & stories","🖼️ Gallery","❤️ Intimacy","Her manner, relationship status, taboo scenario and a third person. A new manner or status costs 100 🍑 (the first status change is free).","Done","Close","No stories or worlds yet — start the chat.","Nothing yet — tell her about yourself.","Memory is full","Could not save","She will remember 💭","🧠 What she remembers","✍️ Add a fact about me","E.g. I work as a pilot","💕 Bond level:","18+ test drive is over (10/10) 🔥","👑 Get Premium","💬 Back to Romance & Support","Romance & Support — she goes on from the same spot","The offer has expired","Show yourself 👁️ — a shot through my eyes","🎬 Describe the scene — where we are and what is happening","· Ch.","Chapter","World ▾","👗 New outfit in the wardrobe:","Let us go:","· choice","· choice made","Message deleted","you are in this world with her","Places","Actions","Search","tomorrow","Bag","Memory","Back to our world","run #","chapter","Events","People","Chapters","Memory starts with your story in a world","Run #","events","Ch.","from chat","kept","Choices, close calls and bribes stay — the story rests on them. What you remove with ✕ she forgets","Suspicion","Bribes:","Nobody yet. People of the world appear here once they speak in the chat","Everyone has their own suspicion — what they know, she remembers too","now","The retelling appears when the chapter ends.","A retelling is written after every chapter — the model reads it to keep the plot","No badge — free to play · 💎 — opens with Premium","This world opens with Premium 💎","Photo","Shop","More","What you can change","hair, outfit, manner, status, world — where each one is","Fantasy","Describe what you want to see: photo 250🍑 · video 400🍑","Ready scenes","20 scenes: shower, gym, bed… she dresses for the scene","Build your own","place → outfit → 💇 hair → pose","Wardrobe","wear what you bought, buy new","explicit photos ·","Cosplay","in character ·","All girls · 50","switch to another heroine","Video 5s","s","Circle","Describe the scene","First-person shot (POV)","Relationship level","Clothes","Gifts","bought","bonus","Bought items go straight to 🎒 · only bought 🍑 are spent","The shop, photos and videos spend bought peaches only.","Top up peaches","Stars ⭐ or card","from ch.","worn","Buy for","A world look is yours for good. Buy it — she tries it on and sends a photo · bought 🍑 only","Yours for good — she is trying it on 📸","✓ She has it on","Taken off","in 🎒","Already in 🎒","Yours for good — it is in 🎒","Her figure changes gently and the same on every photo","in 🎒 · put on","in 🎒 · use","she has it","from chapter","in 🎒:","Opens at chapter","She already has it","Sold in another world","In 🎒:","— open the bag to use it","everything you bought or found for her","wearing · in chat and photos","yours for good","Take off","Wear","Empty — clothes are in 🛍 Shop","given · she remembers","Nothing given yet","free","done today — again tomorrow","Give","Start","Gift","Offer","Undo","Empty — buy from the trader or find it on a search","Empty — see 🛍 Shop","To the shop","Wearing ✓","Sure? It stays","Undone","Already searched today","Found:","— in 🎒","🎬 Animate ·"];
+const TXV = {"es":["Actualizando la app…","👕 Ropa","🩱 Lencería","Tienda 💎","🌍 Looks de mundos","🎞 Look + foto","💝 Regalos","✓ Lo lleva","✓ Tuyo","Ponle lo que ya tienes, compra el resto para siempre con 🍑","Lleva:","su propia ropa","Solo melocotones comprados 💎🍑 · tienes:","De otros mundos","Comprar:","👗 Poner","Ya es tuyo ✓","¡Tuyo para siempre! Ahora pónselo 👗","Este look aún está bloqueado 🔒","Hecho ✓ Hoy lo lleva en el chat y en las fotos","De vuelta con su propia ropa","✓ puesto","tuyo · poner","🔓 desbloquear","Este look es solo para fotos privadas 18+","🔓 Tuyo para siempre:","Peinado","bob, coleta, ondas, trenzas, pixie — 32 estilos","abajo en el chat «📸 Foto» → «🎬 Escenas listas» → el gran botón «💇 Pelo» de arriba","Abrir peinados","Ropa","un armario de 180 conjuntos: ropa, lencería, looks","abajo en el chat «📸 Foto» → «👗 Armario»","Abrir el armario","Forma de hablar","78 estilos: seductora, difícil, dominante…","su tarjeta en el catálogo → «🎭 Rol» → «🎭 Estilo»","Abrir su estilo","Estado sentimental","soltera, con novio, casada, divorciada…","su tarjeta en el catálogo → «🎭 Rol» → «💍 Estado»","Abrir su estado","Mundo","Edad Media, el espacio, la Zona, zombis, Pompeya… o el tuyo","abajo en el chat «⚡ Más» → «🌍 Mi mundo» o su tarjeta → «📖 Mundos e historias»","Abrir los mundos","✨ Hazla tuya","Antes de empezar: puedes cambiar todo esto — ahora o cuando quieras","Detalles","▶ Empezar a chatear","✨ Qué puedes cambiar","en cualquier heroína","Cada cosa se ajusta por heroína y se puede cambiar cuando quieras. Elige cómo chatear, abre cualquier heroína — y todo está en su chat: «📸 Foto» y «⚡ Más» → «✨ Qué puedes cambiar» abajo.","Cada cosa se ajusta por heroína y se puede cambiar cuando quieras — antes del diálogo o durante. Cada punto dice dónde está, y su botón lo abre al instante.","Dónde:","Entendido — volver al inicio","Entendido","💇 Peinado","Abre su tarjeta → «🎭 Rol»","Dúo:","Quitar","Dúo","Invitar a su amiga","🔊 Cargando la voz…","No se pudo reproducir la voz","Vídeo secreto","Grabar un círculo","Aún se está preparando. Toca de nuevo en un momento; no se cobra dos veces.","Este mundo tiene sus propias escenas","Esta escena no está disponible ahora","¿Jugamos al strip? Piedra, papel o tijera: si pierdo, me quito algo 😏","🎲 Jugar","Está preparando la foto…","Juego reiniciado — empieza de nuevo","Falló, melocotones devueltos","💇 Pelo:","💇 Elige un peinado","durante 24 h en todas las fotos · bob, coleta, ondas…","Cargando…","No se pudo cargar","💇 Peinado durante 24 h","En todas sus fotos durante 24 h, luego su pelo de siempre. El color del pelo no cambia.","Ahora:","✨ El de siempre","Peinado · su largo","✂️ Cortes · bob y más corto","← Atrás","No guardado","— durante 24 h","✨ Vuelve su pelo de siempre","👗 Armario","🧩 Crea tu propia foto","📸 Elige una escena","✨ Vestida para la escena","👗 Mi conjunto actual","Aún no hay conjunto elegido — se viste según la escena. Elige uno en 👗 Armario","Lleva:","Look:","🔓 desde el nivel","Looks de mundos","Privado 18+","💳 Tarjeta / SBP","Haz tuya a cualquier heroína","pelo · ropa · forma de hablar · estado · mundo","Cómo ›","💬 Romance y apoyo","🔥 Sin censura 18+","🎭 Rol · 100 🍑","📖 Mundos e historias","🖼️ Galería","❤️ Intimidad","Su forma de hablar, estado sentimental, escenario tabú y una tercera persona. Un nuevo estilo o estado cuesta 100 🍑 (el primer cambio de estado es gratis).","Hecho","Cerrar","Aún no hay historias ni mundos — empieza el chat.","Aún nada — háblale de ti.","La memoria está llena","No se pudo guardar","Lo recordará 💭","🧠 Lo que recuerda","✍️ Añadir un dato sobre mí","P. ej.: trabajo de piloto","💕 Nivel de vínculo:","La prueba 18+ ha terminado (10/10) 🔥","👑 Obtener Premium","💬 Volver a Romance y apoyo","Romance y apoyo — ella sigue desde el mismo punto","La oferta ha caducado","Muéstrate 👁️ — una foto desde mis ojos","🎬 Describe la escena — dónde estamos y qué pasa","· Cap.","Capítulo","Mundo ▾","👗 Nuevo conjunto en el armario:","Vamos:","· elección","· elección hecha","Mensaje eliminado","estás en este mundo con ella","Lugares","Acciones","Buscar","mañana","Bolsa","Memoria","Volver a nuestro mundo","partida n.º","capítulo","Sucesos","Personas","Capítulos","La memoria empieza con tu historia en un mundo","Partida n.º","sucesos","Cap.","del chat","guardado","Las decisiones, los momentos críticos y los sobornos se quedan — la historia se apoya en ellos. Lo que quites con ✕ lo olvidará","Sospecha","Sobornos:","Aún nadie. La gente del mundo aparece aquí cuando habla en el chat","Cada uno tiene su propia sospecha — lo que saben, ella también lo recuerda","ahora","El resumen aparece al terminar el capítulo.","Tras cada capítulo se escribe un resumen — el modelo lo lee para mantener la trama","Sin insignia — gratis · 💎 — se abre con Premium","Este mundo se abre con Premium 💎","Foto","Tienda","Más","Qué puedes cambiar","pelo, ropa, forma de hablar, estado, mundo — dónde está cada cosa","Fantasía","Describe lo que quieres ver: foto 250🍑 · vídeo 400🍑","Escenas listas","20 escenas: ducha, gimnasio, cama… se viste según la escena","Crea la tuya","lugar → ropa → 💇 pelo → pose","Armario","ponle lo comprado, compra algo nuevo","fotos explícitas ·","Cosplay","caracterizada ·","Todas las chicas · 50","cambiar a otra heroína","Vídeo 5 s","s","Círculo","Describe la escena","Foto en primera persona (POV)","Nivel de relación","Ropa","Regalos","comprados","bono","Lo comprado va directo a 🎒 · solo se gastan 🍑 comprados","La tienda, las fotos y los vídeos solo gastan melocotones comprados.","Recargar melocotones","Stars ⭐ o tarjeta","desde el cap.","puesto","Comprar por","Un look de mundo es tuyo para siempre. Cómpralo — se lo prueba y te manda una foto · solo 🍑 comprados","Tuyo para siempre — se lo está probando 📸","✓ Lo lleva puesto","Quitado","en 🎒","Ya está en 🎒","Tuyo para siempre — está en 🎒","Su figura cambia con suavidad y igual en todas las fotos","en 🎒 · ponérselo","en 🎒 · usar","ya lo tiene","desde el capítulo","en 🎒:","Se abre en el capítulo","Ya lo tiene","Se vende en otro mundo","En 🎒:","— abre la bolsa para usarlo","todo lo que le compraste o encontraste","lo lleva · en el chat y en las fotos","tuyo para siempre","Quitar","Poner","Vacío — la ropa está en 🛍 Tienda","regalado · lo recuerda","Aún no le has regalado nada","gratis","hecho hoy — de nuevo mañana","Dar","Empezar","Regalar","Ofrecer","Deshacer","Vacío — compra al comerciante o encuéntralo buscando","Vacío — mira 🛍 Tienda","A la tienda","Lo lleva ✓","¿Seguro? Se queda","Deshecho","Ya buscaste hoy","Encontrado:","— en 🎒","🎬 Animar ·"],"it":["Aggiornamento dell'app…","👕 Vestiti","🩱 Lingerie","Negozio 💎","🌍 Look dei mondi","🎞 Look + foto","💝 Regali","✓ Lo indossa","✓ Tuo","Mettile ciò che hai, compra il resto per sempre con 🍑","Indossa:","i suoi vestiti","Solo pesche acquistate 💎🍑 · hai:","Da altri mondi","Compra:","👗 Metti","Già tuo ✓","Tuo per sempre! Ora faglielo indossare 👗","Questo look è ancora bloccato 🔒","Fatto ✓ Oggi lo indossa in chat e nelle foto","Di nuovo nei suoi vestiti","✓ indossato","tuo · metti","🔓 sblocca","Questo look è solo per scatti privati 18+","🔓 Tuo per sempre:","Acconciatura","caschetto, coda, onde, trecce, pixie — 32 stili","in fondo alla chat «📸 Foto» → «🎬 Scene pronte» → il grande pulsante «💇 Capelli» in alto","Apri le acconciature","Outfit","un guardaroba da 180 outfit: vestiti, lingerie, look","in fondo alla chat «📸 Foto» → «👗 Guardaroba»","Apri il guardaroba","Modo di parlare","78 stili: tentatrice, difficile, padrona…","la sua scheda nel catalogo → «🎭 Ruolo» → «🎭 Stile»","Apri il suo stile","Stato sentimentale","single, fidanzata, sposata, divorziata…","la sua scheda nel catalogo → «🎭 Ruolo» → «💍 Stato»","Apri il suo stato","Mondo","Medioevo, spazio, la Zona, zombie, Pompei… o il tuo","in fondo alla chat «⚡ Altro» → «🌍 Il mio mondo» o la sua scheda → «📖 Mondi e storie»","Apri i mondi","✨ Rendila tua","Prima di iniziare: puoi cambiare tutto questo — ora o quando vuoi","Dettagli","▶ Inizia a chattare","✨ Cosa puoi cambiare","per ogni eroina","Ogni voce si imposta per eroina e si può cambiare quando vuoi. Scegli come chattare, apri un'eroina — ed è tutto nella sua chat: «📸 Foto» e «⚡ Altro» → «✨ Cosa puoi cambiare» in fondo.","Ogni voce si imposta per eroina e si può cambiare quando vuoi — prima del dialogo o durante. Ogni voce dice dove si trova, e il suo pulsante la apre subito.","Dove:","Capito — torna all'inizio","Capito","💇 Acconciatura","Apri la sua scheda → «🎭 Ruolo»","Duo:","Rimuovi","Duo","Invita la sua amica","🔊 Carico la voce…","Impossibile riprodurre la voce","Video segreto","Registra un cerchio","Ancora in preparazione. Tocca di nuovo tra poco; nessun doppio addebito.","Questo mondo ha le sue scene","Questa scena non è disponibile ora","Giochiamo a strip? Sasso-carta-forbici, se perdo mi tolgo qualcosa 😏","🎲 Gioca","Sta preparando lo scatto…","Gioco azzerato — ricomincia","Non riuscito, pesche restituite","💇 Capelli:","💇 Scegli un'acconciatura","per 24 h in ogni foto · caschetto, coda, onde…","Caricamento…","Impossibile caricare","💇 Acconciatura per 24 h","In tutte le sue foto per 24 h, poi i suoi capelli di sempre. Il colore resta il suo.","Ora:","✨ La solita","Piega · la sua lunghezza","✂️ Tagli · caschetto e più corti","← Indietro","Non salvato","— per 24 h","✨ Di nuovo i suoi capelli di sempre","👗 Guardaroba","🧩 Crea la tua foto","📸 Scegli una scena","✨ Vestita per la scena","👗 Il mio outfit attuale","Nessun outfit scelto — si veste per la scena. Scegline uno in 👗 Guardaroba","Indossa:","Look:","🔓 dal livello","Look dei mondi","Privato 18+","💳 Carta / SBP","Rendi tua qualsiasi eroina","capelli · outfit · modo di parlare · stato · mondo","Come ›","💬 Romanticismo e supporto","🔥 Senza censura 18+","🎭 Ruolo · 100 🍑","📖 Mondi e storie","🖼️ Galleria","❤️ Intimità","Il suo modo di parlare, lo stato sentimentale, uno scenario tabù e una terza persona. Un nuovo stile o stato costa 100 🍑 (il primo cambio di stato è gratis).","Fatto","Chiudi","Ancora nessuna storia o mondo — inizia la chat.","Ancora niente — raccontale di te.","La memoria è piena","Impossibile salvare","Se lo ricorderà 💭","🧠 Cosa ricorda","✍️ Aggiungi un fatto su di me","Es.: faccio il pilota","💕 Livello di legame:","La prova 18+ è finita (10/10) 🔥","👑 Ottieni Premium","💬 Torna a Romanticismo e supporto","Romanticismo e supporto — lei riprende dallo stesso punto","L'offerta è scaduta","Mostrati 👁️ — uno scatto dai miei occhi","🎬 Descrivi la scena — dove siamo e cosa succede","· Cap.","Capitolo","Mondo ▾","👗 Nuovo outfit nel guardaroba:","Andiamo:","· scelta","· scelta fatta","Messaggio eliminato","sei in questo mondo con lei","Luoghi","Azioni","Cerca","domani","Borsa","Memoria","Torna al nostro mondo","partita n.","capitolo","Eventi","Persone","Capitoli","La memoria inizia con la tua storia in un mondo","Partita n.","eventi","Cap.","dalla chat","salvato","Scelte, momenti critici e tangenti restano — la storia si regge su di essi. Ciò che togli con ✕ lei lo dimentica","Sospetto","Tangenti:","Ancora nessuno. Le persone del mondo compaiono qui quando parlano in chat","Ognuno ha il suo sospetto — ciò che sanno, lo ricorda anche lei","ora","Il riassunto compare alla fine del capitolo.","Dopo ogni capitolo viene scritto un riassunto — il modello lo legge per tenere la trama","Senza badge — gratis · 💎 — si apre con Premium","Questo mondo si apre con Premium 💎","Foto","Negozio","Altro","Cosa puoi cambiare","capelli, outfit, modo di parlare, stato, mondo — dove si trova ognuno","Fantasia","Descrivi cosa vuoi vedere: foto 250🍑 · video 400🍑","Scene pronte","20 scene: doccia, palestra, letto… si veste per la scena","Crea la tua","luogo → outfit → 💇 capelli → posa","Guardaroba","metti ciò che hai comprato, compra di nuovo","foto esplicite ·","Cosplay","in costume ·","Tutte le ragazze · 50","passa a un'altra eroina","Video 5 s","s","Cerchio","Descrivi la scena","Scatto in prima persona (POV)","Livello della relazione","Vestiti","Regali","acquistate","bonus","Gli acquisti vanno subito in 🎒 · si spendono solo 🍑 acquistate","Negozio, foto e video spendono solo pesche acquistate.","Ricarica pesche","Stars ⭐ o carta","dal cap.","indossato","Compra per","Un look del mondo è tuo per sempre. Compralo — lei lo prova e ti manda una foto · solo 🍑 acquistate","Tuo per sempre — lo sta provando 📸","✓ Lo indossa","Tolto","in 🎒","Già in 🎒","Tuo per sempre — è in 🎒","La sua figura cambia con delicatezza e uguale in ogni foto","in 🎒 · indossa","in 🎒 · usa","ce l'ha","dal capitolo","in 🎒:","Si apre al capitolo","Ce l'ha già","In vendita in un altro mondo","In 🎒:","— apri la borsa per usarlo","tutto ciò che hai comprato o trovato per lei","indossato · in chat e nelle foto","tuo per sempre","Togli","Metti","Vuoto — i vestiti sono in 🛍 Negozio","regalato · se lo ricorda","Ancora nessun regalo","gratis","fatto oggi — di nuovo domani","Dai","Inizia","Regala","Offri","Annulla","Vuoto — compra dal mercante o trovalo cercando","Vuoto — vedi 🛍 Negozio","Al negozio","Lo indossa ✓","Sicuro? Resta così","Annullato","Hai già cercato oggi","Trovato:","— in 🎒","🎬 Anima ·"],"fr":["Mise à jour de l'app…","👕 Vêtements","🩱 Lingerie","Boutique 💎","🌍 Looks des mondes","🎞 Look + photo","💝 Cadeaux","✓ Elle le porte","✓ À toi","Mets-lui ce que tu as, achète le reste pour toujours avec des 🍑","Elle porte :","ses propres vêtements","Pêches achetées uniquement 💎🍑 · tu as :","D'autres mondes","Acheter :","👗 Porter","Déjà à toi ✓","À toi pour toujours ! Mets-le-lui maintenant 👗","Ce look est encore verrouillé 🔒","C'est fait ✓ Aujourd'hui elle le porte dans le chat et sur les photos","De retour dans ses propres vêtements","✓ porté","à toi · porter","🔓 débloquer","Ce look est réservé aux photos privées 18+","🔓 À toi pour toujours :","Coiffure","carré, queue de cheval, ondulations, tresses, pixie — 32 styles","en bas du chat «📸 Photo» → «🎬 Scènes prêtes» → le grand bouton «💇 Cheveux» en haut","Ouvrir les coiffures","Tenue","une garde-robe de 180 tenues : vêtements, lingerie, looks","en bas du chat «📸 Photo» → «👗 Garde-robe»","Ouvrir la garde-robe","Façon de parler","78 styles : séductrice, inaccessible, dominatrice…","sa carte dans le catalogue → «🎭 Rôle» → «🎭 Style»","Ouvrir son style","Situation amoureuse","célibataire, en couple, mariée, divorcée…","sa carte dans le catalogue → «🎭 Rôle» → «💍 Situation»","Ouvrir sa situation","Monde","Moyen Âge, espace, la Zone, zombies, Pompéi… ou le tien","en bas du chat «⚡ Plus» → «🌍 Mon monde» ou sa carte → «📖 Mondes et histoires»","Ouvrir les mondes","✨ Rends-la tienne","Avant de commencer : tu peux tout changer — maintenant ou plus tard","Détails","▶ Commencer à discuter","✨ Ce que tu peux changer","pour chaque héroïne","Chaque réglage est propre à l'héroïne et se change quand tu veux. Choisis comment discuter, ouvre une héroïne — et tout est dans son chat : «📸 Photo» et «⚡ Plus» → «✨ Ce que tu peux changer» en bas.","Chaque réglage est propre à l'héroïne et se change quand tu veux — avant le dialogue ou pendant. Chaque point indique où il se trouve, et son bouton l'ouvre tout de suite.","Où :","Compris — retour au début","Compris","💇 Coiffure","Ouvre sa carte → «🎭 Rôle»","Duo :","Retirer","Duo","Inviter son amie","🔊 Chargement de la voix…","Impossible de lire la voix","Vidéo secrète","Enregistrer un cercle","Toujours en préparation. Touche à nouveau dans un instant ; pas de double débit.","Ce monde a ses propres scènes","Cette scène n'est pas disponible pour l'instant","On joue au strip ? Pierre-feuille-ciseaux, si je perds j'enlève quelque chose 😏","🎲 Jouer","Elle prépare la photo…","Partie réinitialisée — recommence","Échec, pêches remboursées","💇 Cheveux :","💇 Choisis une coiffure","pendant 24 h sur chaque photo · carré, queue de cheval, ondulations…","Chargement…","Chargement impossible","💇 Coiffure pour 24 h","Sur toutes ses photos pendant 24 h, puis ses cheveux habituels. La couleur reste la sienne.","Actuellement :","✨ Comme d'habitude","Coiffage · sa longueur","✂️ Coupes · carré et plus court","← Retour","Non enregistré","— pour 24 h","✨ De nouveau ses cheveux habituels","👗 Garde-robe","🧩 Crée ta propre photo","📸 Choisis une scène","✨ Habillée pour la scène","👗 Ma tenue actuelle","Aucune tenue choisie — elle s'habille selon la scène. Choisis-en une dans 👗 Garde-robe","Elle porte :","Look :","🔓 dès le niveau","Looks des mondes","Privé 18+","💳 Carte / SBP","Personnalise n'importe quelle héroïne","cheveux · tenue · façon de parler · situation · monde","Comment ›","💬 Romance et soutien","🔥 Sans censure 18+","🎭 Rôle · 100 🍑","📖 Mondes et histoires","🖼️ Galerie","❤️ Intimité","Sa façon de parler, sa situation amoureuse, un scénario tabou et une tierce personne. Un nouveau style ou une nouvelle situation coûte 100 🍑 (le premier changement de situation est gratuit).","Terminé","Fermer","Pas encore d'histoire ni de monde — commence le chat.","Rien pour l'instant — parle-lui de toi.","La mémoire est pleine","Enregistrement impossible","Elle s'en souviendra 💭","🧠 Ce dont elle se souvient","✍️ Ajouter un fait sur moi","Ex. : je suis pilote","💕 Niveau de lien :","L'essai 18+ est terminé (10/10) 🔥","👑 Obtenir Premium","💬 Retour à Romance et soutien","Romance et soutien — elle reprend au même endroit","L'offre a expiré","Montre-toi 👁️ — une photo à travers mes yeux","🎬 Décris la scène — où on est et ce qui se passe","· Ch.","Chapitre","Monde ▾","👗 Nouvelle tenue dans la garde-robe :","On y va :","· choix","· choix fait","Message supprimé","tu es dans ce monde avec elle","Lieux","Actions","Fouiller","demain","Sac","Mémoire","Retour à notre monde","partie n°","chapitre","Événements","Personnes","Chapitres","La mémoire commence avec ton histoire dans un monde","Partie n°","événements","Ch.","du chat","gardé","Les choix, les moments critiques et les pots-de-vin restent — l'histoire repose dessus. Ce que tu retires avec ✕, elle l'oublie","Soupçon","Pots-de-vin :","Personne pour l'instant. Les gens du monde apparaissent ici dès qu'ils parlent dans le chat","Chacun a ses propres soupçons — ce qu'ils savent, elle s'en souvient aussi","maintenant","Le résumé apparaît à la fin du chapitre.","Un résumé est écrit après chaque chapitre — le modèle le lit pour garder l'intrigue","Sans badge — gratuit · 💎 — s'ouvre avec Premium","Ce monde s'ouvre avec Premium 💎","Photo","Boutique","Plus","Ce que tu peux changer","cheveux, tenue, façon de parler, situation, monde — où se trouve chaque chose","Fantasme","Décris ce que tu veux voir : photo 250🍑 · vidéo 400🍑","Scènes prêtes","20 scènes : douche, salle de sport, lit… elle s'habille selon la scène","Crée la tienne","lieu → tenue → 💇 cheveux → pose","Garde-robe","mets ce que tu as acheté, achète du neuf","photos explicites ·","Cosplay","en personnage ·","Toutes les filles · 50","passer à une autre héroïne","Vidéo 5 s","s","Cercle","Décris la scène","Photo à la première personne (POV)","Niveau de relation","Vêtements","Cadeaux","achetées","bonus","Les achats vont directement dans 🎒 · seules les 🍑 achetées sont dépensées","La boutique, les photos et les vidéos ne dépensent que des pêches achetées.","Recharger des pêches","Stars ⭐ ou carte","dès le ch.","porté","Acheter pour","Un look de monde est à toi pour toujours. Achète-le — elle l'essaie et t'envoie une photo · 🍑 achetées uniquement","À toi pour toujours — elle l'essaie 📸","✓ Elle le porte","Retiré","dans 🎒","Déjà dans 🎒","À toi pour toujours — c'est dans 🎒","Sa silhouette change en douceur et de la même façon sur chaque photo","dans 🎒 · porter","dans 🎒 · utiliser","elle l'a","dès le chapitre","dans 🎒 :","S'ouvre au chapitre","Elle l'a déjà","Vendu dans un autre monde","Dans 🎒 :","— ouvre le sac pour l'utiliser","tout ce que tu lui as acheté ou trouvé","porté · dans le chat et sur les photos","à toi pour toujours","Enlever","Porter","Vide — les vêtements sont dans 🛍 Boutique","offert · elle s'en souvient","Rien offert pour l'instant","gratuit","fait aujourd'hui — de nouveau demain","Donner","Commencer","Offrir","Proposer","Annuler","Vide — achète chez le marchand ou trouve-le en fouillant","Vide — vois 🛍 Boutique","Vers la boutique","Elle le porte ✓","Sûr ? Ça reste","Annulé","Déjà fouillé aujourd'hui","Trouvé :","— dans 🎒","🎬 Animer ·"],"zh":["应用更新中…","👕 服装","🩱 内衣","商店 💎","🌍 世界造型","🎞 造型 + 照片","💝 礼物","✓ 正在穿","✓ 已拥有","给她穿你已有的，其余用 🍑 永久购买","她穿着：","她自己的衣服","仅限购买的桃子 💎🍑 · 你有：","来自其他世界","购买：","👗 穿上","已拥有 ✓","永久属于你！现在给她穿上 👗","这个造型仍未解锁 🔒","完成 ✓ 今天她在聊天和照片里都穿着它","换回她自己的衣服","✓ 已穿","已拥有 · 穿上","🔓 解锁","这个造型仅用于私密 18+ 照片","🔓 永久拥有：","发型","波波头、马尾、波浪、辫子、精灵短发 — 32 种","聊天底部「📸 照片」→「🎬 现成场景」→ 顶部大按钮「💇 发型」","打开发型","服装","180 套服装的衣橱：衣服、内衣、造型","聊天底部「📸 照片」→「👗 衣橱」","打开衣橱","说话风格","78 种风格：诱惑型、欲擒故纵、女王…","目录中她的卡片 →「🎭 角色」→「🎭 风格」","打开她的风格","感情状态","单身、有男友、已婚、离异…","目录中她的卡片 →「🎭 角色」→「💍 状态」","打开她的状态","世界","中世纪、太空、禁区、僵尸、庞贝… 或你自己的","聊天底部「⚡ 更多」→「🌍 我的世界」或她的卡片 →「📖 世界与故事」","打开世界","✨ 让她成为你的","开始之前：这些都可以更改 — 现在或以后随时","详情","▶ 开始聊天","✨ 你可以更改什么","适用于任何女主角","每一项都按女主角单独设置，随时可改。选择聊天方式，打开任意女主角 — 一切都在她的聊天里：底部「📸 照片」和「⚡ 更多」→「✨ 你可以更改什么」。","每一项都按女主角单独设置，随时可改 — 对话前或对话中都行。每一项都写明位置，按钮可以直接打开。","位置：","明白了 — 回到开头","明白了","💇 发型","打开她的卡片 →「🎭 角色」","双人：","移除","双人","邀请她的闺蜜","🔊 正在加载语音…","无法播放语音","秘密视频","录制圆形视频","仍在准备中。稍后再点一次；不会重复扣费。","这个世界有自己的场景","此场景目前不可用","玩脱衣游戏吗？石头剪刀布，我输了就脱一件 😏","🎲 开玩","她正在准备照片…","游戏已重置 — 重新开始","失败，桃子已退回","💇 发型：","💇 选择发型","24 小时内所有照片生效 · 波波头、马尾、波浪…","加载中…","无法加载","💇 24 小时发型","24 小时内她的所有照片都用这个发型，之后恢复平常发型。发色保持不变。","当前：","✨ 平常的","造型 · 她的长度","✂️ 剪发 · 波波头及更短","← 返回","未保存","— 24 小时","✨ 恢复平常发型","👗 衣橱","🧩 自己搭一张照片","📸 选择场景","✨ 按场景着装","👗 我当前的服装","还没选服装 — 她会按场景穿搭。在 👗 衣橱 里选一套","穿着：","造型：","🔓 等级","世界造型","私密 18+","💳 银行卡 / SBP","把任何女主角变成你的","发型 · 服装 · 说话风格 · 状态 · 世界","怎么做 ›","💬 恋爱与陪伴","🔥 无审查 18+","🎭 角色 · 100 🍑","📖 世界与故事","🖼️ 相册","❤️ 亲密","她的说话风格、感情状态、禁忌情景和第三人。新风格或新状态需 100 🍑（第一次更改状态免费）。","完成","关闭","还没有故事或世界 — 开始聊天吧。","还没有内容 — 跟她说说你自己。","记忆已满","无法保存","她会记住的 💭","🧠 她记得什么","✍️ 添加一条关于我的信息","例如：我是飞行员","💕 亲密等级：","18+ 试用已结束（10/10）🔥","👑 获取 Premium","💬 回到恋爱与陪伴","恋爱与陪伴 — 她从同一处继续","优惠已过期","让我看看你 👁️ — 从我眼中看到的画面","🎬 描述场景 — 我们在哪里、发生了什么","· 第","第","世界 ▾","👗 衣橱里有新服装：","出发：","· 选择","· 已选择","消息已删除","你和她一起在这个世界里","地点","行动","搜索","明天","背包","记忆","回到我们的世界","第 # 局","章节","事件","人物","章节","记忆从你在某个世界的故事开始","第 # 局","个事件","第","来自聊天","已保留","选择、险境和贿赂会保留 — 故事建立在它们之上。你用 ✕ 删除的内容她会忘记","怀疑","贿赂：","还没有人。世界里的人在聊天中说话后会出现在这里","每个人都有自己的怀疑 — 他们知道的，她也记得","刚刚","章节结束时会出现回顾。","每章结束后都会写一段回顾 — 模型读它来保持剧情","无标记 — 免费 · 💎 — 开通 Premium 后开放","这个世界需开通 Premium 💎","照片","商店","更多","你可以更改什么","发型、服装、说话风格、状态、世界 — 各在哪里","幻想","描述你想看的：照片 250🍑 · 视频 400🍑","现成场景","20 个场景：淋浴、健身房、床上… 她按场景着装","自己搭","地点 → 服装 → 💇 发型 → 姿势","衣橱","穿上已购买的，买新的","露骨照片 ·","角色扮演服","扮演角色 ·","所有女孩 · 50","切换到另一位女主角","视频 5 秒","秒","圆形视频","描述场景","第一人称视角（POV）","关系等级","服装","礼物","已购买","奖励","购买的物品直接进入 🎒 · 只消耗购买的 🍑","商店、照片和视频只消耗购买的桃子。","充值桃子","Stars ⭐ 或银行卡","自第","已穿","购买，价格","世界造型永久属于你。买下它 — 她会试穿并发来照片 · 仅限购买的 🍑","永久属于你 — 她正在试穿 📸","✓ 她穿上了","已脱下","在 🎒 中","已在 🎒 中","永久属于你 — 已放入 🎒","她的身材会柔和地变化，每张照片都一致","在 🎒 中 · 穿上","在 🎒 中 · 使用","她已拥有","自章节","🎒 中：","开放于章节","她已经有了","在另一个世界出售","🎒 中：","— 打开背包使用","你为她买的或找到的一切","正在穿 · 聊天和照片中","永久属于你","脱下","穿上","空的 — 衣服在 🛍 商店","已赠送 · 她记得","还没送过东西","免费","今天已完成 — 明天再来","给","开始","赠送","提议","撤销","空的 — 从商人处购买或在搜索中找到","空的 — 去 🛍 商店看看","去商店","正在穿 ✓","确定吗？将会保留","已撤销","今天已经搜过了","找到：","— 已放入 🎒","🎬 动起来 ·"],"ja":["アプリを更新中…","👕 服","🩱 ランジェリー","ショップ 💎","🌍 ワールドルック","🎞 ルック + 写真","💝 ギフト","✓ 着用中","✓ 所有済み","持っている服を着せて、残りは 🍑 でずっと使えるように購入","着ているもの：","彼女自身の服","購入した桃のみ 💎🍑 · 所持：","ほかのワールドから","購入：","👗 着せる","所有済み ✓","ずっとあなたのもの！さっそく着せよう 👗","このルックはまだロック中 🔒","完了 ✓ 今日はチャットでも写真でもこれを着ています","彼女自身の服に戻りました","✓ 着用","所有 · 着せる","🔓 解放","このルックはプライベート 18+ 写真専用です","🔓 ずっとあなたのもの：","ヘアスタイル","ボブ、ポニーテール、ウェーブ、三つ編み、ピクシー — 32 種類","チャット下の「📸 写真」→「🎬 シーン」→ 上の大きな「💇 ヘア」ボタン","ヘアスタイルを開く","服装","180 着のワードローブ：服、ランジェリー、ルック","チャット下の「📸 写真」→「👗 ワードローブ」","ワードローブを開く","話し方","78 種類：誘惑系、つれない系、女王様…","カタログの彼女のカード →「🎭 ロール」→「🎭 話し方」","彼女の話し方を開く","恋愛ステータス","独身、彼氏あり、既婚、離婚…","カタログの彼女のカード →「🎭 ロール」→「💍 ステータス」","彼女のステータスを開く","ワールド","中世、宇宙、ゾーン、ゾンビ、ポンペイ… またはあなたのオリジナル","チャット下の「⚡ その他」→「🌍 マイワールド」または彼女のカード →「📖 ワールドとストーリー」","ワールドを開く","✨ 彼女を自分好みに","始める前に：これらはすべて変更できます — 今でも、あとからいつでも","詳細","▶ チャットを始める","✨ 変更できること","どのヒロインでも","それぞれヒロインごとに設定でき、いつでも変更できます。チャットの仕方を選んで、ヒロインを開けば — すべて彼女のチャットにあります：下の「📸 写真」と「⚡ その他」→「✨ 変更できること」。","それぞれヒロインごとに設定でき、いつでも変更できます — 会話の前でも途中でも。各項目に場所が書いてあり、ボタンからすぐ開けます。","場所：","わかった — 最初に戻る","わかった","💇 ヘアスタイル","彼女のカードを開く →「🎭 ロール」","デュオ：","外す","デュオ","彼女の友達を招待","🔊 ボイスを読み込み中…","ボイスを再生できませんでした","シークレット動画","丸動画を撮る","まだ準備中です。少ししてからもう一度タップしてください。二重請求はされません。","このワールドには専用のシーンがあります","このシーンは現在利用できません","脱衣じゃんけんする？負けたら一枚脱ぐね 😏","🎲 遊ぶ","写真を準備しています…","ゲームをリセットしました — もう一度どうぞ","失敗しました。桃は返却されました","💇 ヘア：","💇 ヘアスタイルを選ぶ","24 時間すべての写真に · ボブ、ポニーテール、ウェーブ…","読み込み中…","読み込めませんでした","💇 24 時間のヘアスタイル","24 時間すべての写真に適用、その後はいつもの髪型に。髪色は彼女のままです。","現在：","✨ いつもの髪型","スタイリング · 彼女の長さ","✂️ カット · ボブ以下","← 戻る","保存されませんでした","— 24 時間","✨ いつもの髪型に戻りました","👗 ワードローブ","🧩 自分で写真を作る","📸 シーンを選ぶ","✨ シーンに合わせた服","👗 現在の服装","まだ服が選ばれていません — シーンに合わせて着替えます。👗 ワードローブで選んでください","着用中：","ルック：","🔓 レベル","ワールドルック","プライベート 18+","💳 カード / SBP","どのヒロインも自分好みに","髪 · 服装 · 話し方 · ステータス · ワールド","方法 ›","💬 恋愛とサポート","🔥 無修正 18+","🎭 ロール · 100 🍑","📖 ワールドとストーリー","🖼️ ギャラリー","❤️ 親密さ","彼女の話し方、恋愛ステータス、タブーなシナリオ、第三者。新しい話し方やステータスは 100 🍑（最初のステータス変更は無料）。","完了","閉じる","まだストーリーやワールドはありません — チャットを始めましょう。","まだ何もありません — 自分のことを話してみて。","メモリーがいっぱいです","保存できませんでした","覚えておくね 💭","🧠 彼女が覚えていること","✍️ 自分のことを追加","例：パイロットをしています","💕 絆レベル：","18+ お試しが終了しました（10/10）🔥","👑 Premium を入手","💬 恋愛とサポートに戻る","恋愛とサポート — 同じところから続きます","オファーの期限が切れました","あなたを見せて 👁️ — 私の目から見た一枚","🎬 シーンを描写 — どこにいて何が起きているか","· 第","第","ワールド ▾","👗 ワードローブに新しい服：","行こう：","· 選択","· 選択済み","メッセージは削除されました","あなたは彼女とこのワールドにいます","場所","アクション","探索","明日","バッグ","メモリー","私たちの世界に戻る","プレイ #","章","出来事","人物","章","メモリーはワールドでのあなたの物語から始まります","プレイ #","件の出来事","第","チャットから","保持","選択、危機一髪、賄賂は残ります — 物語はそれらの上に成り立っています。✕ で消したものは彼女も忘れます","疑い","賄賂：","まだ誰もいません。ワールドの人々はチャットで話すとここに表示されます","それぞれに疑いがあります — 彼らが知っていることは、彼女も覚えています","今","あらすじは章の終わりに表示されます。","各章の後にあらすじが書かれます — モデルはそれを読んで筋を保ちます","バッジなし — 無料 · 💎 — Premium で解放","このワールドは Premium で解放 💎","写真","ショップ","その他","変更できること","髪、服装、話し方、ステータス、ワールド — それぞれの場所","ファンタジー","見たいものを描写：写真 250🍑 · 動画 400🍑","シーン","20 シーン：シャワー、ジム、ベッド… シーンに合わせて着替えます","自分で作る","場所 → 服装 → 💇 髪 → ポーズ","ワードローブ","買った服を着せる、新しく買う","過激な写真 ·","コスプレ","キャラになりきって ·","すべての女の子 · 50","別のヒロインに切り替え","動画 5 秒","秒","丸動画","シーンを描写","一人称視点（POV）","関係レベル","服","ギフト","購入分","ボーナス","購入したものはすぐ 🎒 へ · 使われるのは購入した 🍑 のみ","ショップ、写真、動画は購入した桃のみ消費します。","桃をチャージ","Stars ⭐ またはカード","第","着用","購入：","ワールドルックはずっとあなたのもの。購入すると — 彼女が試着して写真を送ります · 購入した 🍑 のみ","ずっとあなたのもの — 試着中 📸","✓ 着ています","脱ぎました","🎒 内","すでに 🎒 にあります","ずっとあなたのもの — 🎒 に入りました","体型はやさしく、どの写真でも同じように変わります","🎒 内 · 着せる","🎒 内 · 使う","持っています","章から","🎒 内：","解放される章：","彼女はもう持っています","別のワールドで販売中","🎒 内：","— バッグを開いて使う","彼女のために買ったもの・見つけたものすべて","着用中 · チャットと写真で","ずっとあなたのもの","脱ぐ","着せる","空です — 服は 🛍 ショップにあります","贈った · 彼女は覚えています","まだ何も贈っていません","無料","今日は完了 — また明日","あげる","始める","贈る","提案する","元に戻す","空です — 商人から買うか、探索で見つけてください","空です — 🛍 ショップへ","ショップへ","着用中 ✓","本当に？そのまま残ります","元に戻しました","今日はもう探索しました","見つけた：","— 🎒 に入りました","🎬 動かす ·"],"bn":["অ্যাপ আপডেট হচ্ছে…","👕 পোশাক","🩱 লঁজারি","শপ 💎","🌍 জগতের লুক","🎞 লুক + ছবি","💝 উপহার","✓ পরে আছে","✓ তোমার","যা আছে তা পরাও, বাকিটা 🍑 দিয়ে চিরকালের জন্য কেনো","সে পরে আছে:","তার নিজের পোশাক","শুধু কেনা পিচ 💎🍑 · তোমার আছে:","অন্য জগৎ থেকে","কেনো:","👗 পরাও","ইতিমধ্যে তোমার ✓","চিরকাল তোমার! এবার তাকে পরাও 👗","এই লুক এখনো লক করা 🔒","হয়ে গেছে ✓ আজ সে চ্যাটে ও ছবিতে এটা পরে আছে","আবার তার নিজের পোশাকে","✓ পরা","তোমার · পরাও","🔓 আনলক","এই লুক শুধু প্রাইভেট 18+ ছবির জন্য","🔓 চিরকাল তোমার:","হেয়ারস্টাইল","বব, পনিটেল, ঢেউ, বেণি, পিক্সি — 32টি স্টাইল","চ্যাটের নিচে «📸 ছবি» → «🎬 তৈরি দৃশ্য» → উপরের বড় «💇 চুল» বোতাম","হেয়ারস্টাইল খোলো","পোশাক","180টি পোশাকের আলমারি: জামা, লঁজারি, লুক","চ্যাটের নিচে «📸 ছবি» → «👗 আলমারি»","আলমারি খোলো","কথা বলার ধরন","78টি ধরন: মোহিনী, ধরা-না-দেওয়া, কর্ত্রী…","ক্যাটালগে তার কার্ড → «🎭 রোল» → «🎭 ধরন»","তার ধরন খোলো","সম্পর্কের অবস্থা","সিঙ্গেল, বয়ফ্রেন্ড আছে, বিবাহিত, ডিভোর্সি…","ক্যাটালগে তার কার্ড → «🎭 রোল» → «💍 অবস্থা»","তার অবস্থা খোলো","জগৎ","মধ্যযুগ, মহাকাশ, জোন, জম্বি, পম্পেই… বা তোমার নিজের","চ্যাটের নিচে «⚡ আরও» → «🌍 আমার জগৎ» বা তার কার্ড → «📖 জগৎ ও গল্প»","জগৎ খোলো","✨ তাকে তোমার মতো করো","শুরু করার আগে: এসব বদলাতে পারো — এখন বা পরে যেকোনো সময়","বিস্তারিত","▶ চ্যাট শুরু করো","✨ কী বদলাতে পারো","যেকোনো নায়িকার জন্য","প্রতিটি নায়িকার জন্য আলাদা সেট হয় এবং যেকোনো সময় বদলানো যায়। কীভাবে চ্যাট করবে বেছে নাও, যেকোনো নায়িকা খোলো — সব তার চ্যাটেই আছে: নিচে «📸 ছবি» ও «⚡ আরও» → «✨ কী বদলাতে পারো»।","প্রতিটি নায়িকার জন্য আলাদা সেট হয় এবং যেকোনো সময় বদলানো যায় — কথোপকথনের আগে বা মাঝে। প্রতিটি আইটেমে লেখা আছে কোথায়, আর তার বোতাম সেটি সঙ্গে সঙ্গে খোলে।","কোথায়:","বুঝেছি — শুরুতে ফিরে যাও","বুঝেছি","💇 হেয়ারস্টাইল","তার কার্ড খোলো → «🎭 রোল»","ডুয়ো:","সরাও","ডুয়ো","তার বান্ধবীকে ডাকো","🔊 ভয়েস লোড হচ্ছে…","ভয়েস চালানো গেল না","গোপন ভিডিও","গোল ভিডিও রেকর্ড করো","এখনো তৈরি হচ্ছে। একটু পরে আবার ট্যাপ করো; দুবার চার্জ হবে না।","এই জগতের নিজস্ব দৃশ্য আছে","এই দৃশ্য এখন পাওয়া যাচ্ছে না","স্ট্রিপ খেলবে? রক-পেপার-সিজার্স, হারলে আমি কিছু খুলে ফেলব 😏","🎲 খেলো","সে ছবি তৈরি করছে…","গেম রিসেট — আবার শুরু করো","ব্যর্থ, পিচ ফেরত দেওয়া হয়েছে","💇 চুল:","💇 হেয়ারস্টাইল বাছো","24 ঘণ্টা প্রতিটি ছবিতে · বব, পনিটেল, ঢেউ…","লোড হচ্ছে…","লোড করা গেল না","💇 24 ঘণ্টার হেয়ারস্টাইল","24 ঘণ্টা তার সব ছবিতে, তারপর তার স্বাভাবিক চুল। চুলের রং তারই থাকবে।","এখন:","✨ তার স্বাভাবিক","স্টাইলিং · তার দৈর্ঘ্য","✂️ হেয়ারকাট · বব ও আরও ছোট","← ফিরে যাও","সেভ হয়নি","— 24 ঘণ্টার জন্য","✨ আবার তার স্বাভাবিক চুল","👗 আলমারি","🧩 নিজের ছবি বানাও","📸 দৃশ্য বাছো","✨ দৃশ্য অনুযায়ী পোশাক","👗 আমার বর্তমান পোশাক","এখনো কোনো পোশাক বাছা হয়নি — সে দৃশ্য অনুযায়ী পরবে। 👗 আলমারি থেকে একটি বাছো","পরে আছে:","লুক:","🔓 লেভেল থেকে","জগতের লুক","প্রাইভেট 18+","💳 কার্ড / SBP","যেকোনো নায়িকাকে তোমার মতো করো","চুল · পোশাক · কথার ধরন · অবস্থা · জগৎ","কীভাবে ›","💬 রোমান্স ও সাপোর্ট","🔥 আনসেন্সরড 18+","🎭 রোল · 100 🍑","📖 জগৎ ও গল্প","🖼️ গ্যালারি","❤️ ঘনিষ্ঠতা","তার কথার ধরন, সম্পর্কের অবস্থা, ট্যাবু দৃশ্যপট ও তৃতীয় ব্যক্তি। নতুন ধরন বা অবস্থা 100 🍑 (প্রথমবার অবস্থা বদল ফ্রি)।","হয়ে গেছে","বন্ধ করো","এখনো কোনো গল্প বা জগৎ নেই — চ্যাট শুরু করো।","এখনো কিছু নেই — তাকে নিজের কথা বলো।","মেমরি ভরে গেছে","সেভ করা গেল না","সে মনে রাখবে 💭","🧠 সে কী মনে রাখে","✍️ আমার সম্পর্কে একটি তথ্য যোগ করো","যেমন: আমি পাইলট হিসেবে কাজ করি","💕 বন্ধনের লেভেল:","18+ টেস্ট ড্রাইভ শেষ (10/10) 🔥","👑 Premium নাও","💬 রোমান্স ও সাপোর্টে ফিরে যাও","রোমান্স ও সাপোর্ট — সে একই জায়গা থেকে চালিয়ে যাবে","অফারের মেয়াদ শেষ","নিজেকে দেখাও 👁️ — আমার চোখ দিয়ে একটি ছবি","🎬 দৃশ্য বর্ণনা করো — আমরা কোথায় আর কী ঘটছে","· অধ্যায়","অধ্যায়","জগৎ ▾","👗 আলমারিতে নতুন পোশাক:","চলো:","· পছন্দ","· পছন্দ করা হয়েছে","মেসেজ মুছে ফেলা হয়েছে","তুমি তার সাথে এই জগতে আছো","জায়গা","কাজ","খোঁজো","আগামীকাল","ব্যাগ","মেমরি","আমাদের জগতে ফিরে যাও","খেলা #","অধ্যায়","ঘটনা","মানুষ","অধ্যায়গুলো","মেমরি শুরু হয় কোনো জগতে তোমার গল্প দিয়ে","খেলা #","টি ঘটনা","অধ্যায়","চ্যাট থেকে","রাখা হয়েছে","পছন্দ, বিপজ্জনক মুহূর্ত ও ঘুষ থেকে যায় — গল্প এগুলোর উপর দাঁড়িয়ে। ✕ দিয়ে যা সরাবে, সে ভুলে যাবে","সন্দেহ","ঘুষ:","এখনো কেউ নেই। জগতের মানুষ চ্যাটে কথা বললেই এখানে দেখা যাবে","প্রত্যেকের নিজের সন্দেহ আছে — তারা যা জানে, সেও তা মনে রাখে","এখন","অধ্যায় শেষ হলে সারাংশ দেখা যাবে।","প্রতিটি অধ্যায়ের পর একটি সারাংশ লেখা হয় — মডেল সেটা পড়ে গল্প ধরে রাখে","ব্যাজ নেই — ফ্রি · 💎 — Premium দিয়ে খোলে","এই জগৎ Premium দিয়ে খোলে 💎","ছবি","শপ","আরও","কী বদলাতে পারো","চুল, পোশাক, কথার ধরন, অবস্থা, জগৎ — কোনটা কোথায়","ফ্যান্টাসি","যা দেখতে চাও বর্ণনা করো: ছবি 250🍑 · ভিডিও 400🍑","তৈরি দৃশ্য","20টি দৃশ্য: শাওয়ার, জিম, বিছানা… সে দৃশ্য অনুযায়ী পরে","নিজে বানাও","জায়গা → পোশাক → 💇 চুল → ভঙ্গি","আলমারি","কেনা জিনিস পরাও, নতুন কেনো","খোলামেলা ছবি ·","কসপ্লে","চরিত্রে ·","সব মেয়ে · 50","অন্য নায়িকায় যাও","ভিডিও 5 সে","সে","গোল ভিডিও","দৃশ্য বর্ণনা করো","ফার্স্ট-পারসন ছবি (POV)","সম্পর্কের লেভেল","পোশাক","উপহার","কেনা","বোনাস","কেনা জিনিস সরাসরি 🎒-এ যায় · শুধু কেনা 🍑 খরচ হয়","শপ, ছবি ও ভিডিওতে শুধু কেনা পিচ খরচ হয়।","পিচ টপ আপ করো","Stars ⭐ বা কার্ড","অধ্যায় থেকে","পরা","কেনো:","জগতের লুক চিরকাল তোমার। কিনে নাও — সে পরে দেখে ছবি পাঠাবে · শুধু কেনা 🍑","চিরকাল তোমার — সে পরে দেখছে 📸","✓ সে পরে আছে","খুলে ফেলা হয়েছে","🎒-এ","ইতিমধ্যে 🎒-এ আছে","চিরকাল তোমার — এটা 🎒-এ আছে","তার শরীরের গড়ন আলতো করে বদলায় এবং প্রতিটি ছবিতে একই থাকে","🎒-এ · পরাও","🎒-এ · ব্যবহার করো","তার আছে","অধ্যায় থেকে","🎒-এ:","খুলবে অধ্যায়ে","তার ইতিমধ্যে আছে","অন্য জগতে বিক্রি হয়","🎒-এ:","— ব্যবহার করতে ব্যাগ খোলো","তার জন্য যা কিনেছ বা খুঁজে পেয়েছ সব","পরে আছে · চ্যাটে ও ছবিতে","চিরকাল তোমার","খোলো","পরাও","খালি — পোশাক আছে 🛍 শপে","দেওয়া হয়েছে · সে মনে রাখে","এখনো কিছু দেওয়া হয়নি","ফ্রি","আজ হয়ে গেছে — কাল আবার","দাও","শুরু করো","উপহার দাও","প্রস্তাব দাও","ফেরাও","খালি — ব্যবসায়ীর কাছ থেকে কেনো বা খুঁজে পাও","খালি — 🛍 শপ দেখো","শপে যাও","পরে আছে ✓","নিশ্চিত? এটা থেকে যাবে","ফেরানো হয়েছে","আজ ইতিমধ্যে খোঁজা হয়েছে","পাওয়া গেছে:","— 🎒-এ","🎬 অ্যানিমেট ·"]};
+let _txMap = null;
+function tx(en) {
+  if (LANG === 'ru' || LANG === 'en' || typeof en !== 'string') return en;
+  const arr = TXV[LANG];
+  if (!arr) return en;
+  if (!_txMap) { _txMap = new Map(); TXK.forEach((k, i) => _txMap.set(k, i)); }
+  const core = en.trim();
+  const i = _txMap.get(core);
+  const v = i === undefined ? '' : arr[i];
+  if (!v) return en;
+  const lead = en.slice(0, en.length - en.trimStart().length);
+  const trail = en.slice(en.trimEnd().length);
+  return lead + v + trail;
+}
 if (LANG !== 'ru') {
   try {
     document.title = BRAND;
@@ -8194,7 +8212,7 @@ function reloadIfStale() {
     if (sessionStorage.getItem('amura_reload_for') === STALE_BUILD) return false;
     sessionStorage.setItem('amura_reload_for', STALE_BUILD);
   } catch (e) {}
-  try { toast(LANG === 'ru' ? 'Обновляю приложение…' : 'Updating the app…'); } catch (e) {}
+  try { toast(LANG === 'ru' ? 'Обновляю приложение…' : tx('Updating the app…')); } catch (e) {}
   setTimeout(() => location.reload(), 400);
   return true;
 }
@@ -8503,10 +8521,10 @@ async function openWardrobe() {
   document.getElementById('wdSub').textContent = L.wd_sub;
   document.getElementById('wdMoodL').textContent = L.wd_mood;
   // V3.116.23: 180 outfits — Одежда / Бельё / Магазин 💎 / Наряды мира, then the old gifts and «🏠 Дом»
-  const _t2 = { base: _ru ? '👕 Одежда' : '👕 Clothes', lingerie: _ru ? '🩱 Бельё' : '🩱 Lingerie',
-                shop: _ru ? 'Магазин 💎' : 'Shop 💎', world: _ru ? '🌍 Наряды мира' : '🌍 World looks' };
+  const _t2 = { base: _ru ? '👕 Одежда' : tx('👕 Clothes'), lingerie: _ru ? '🩱 Бельё' : tx('🩱 Lingerie'),
+                shop: _ru ? 'Магазин 💎' : tx('Shop 💎'), world: _ru ? '🌍 Наряды мира' : tx('🌍 World looks') };
   WD2_TABS.forEach(k => { document.getElementById('wdTab2' + k).textContent = _t2[k]; });
-  document.getElementById('wdTabWear').textContent = worldOn() ? (_ru ? '🎞 Образ + фото' : '🎞 Look + photo') : (_ru ? '💝 Подарки' : '💝 Gifts');
+  document.getElementById('wdTabWear').textContent = worldOn() ? (_ru ? '🎞 Образ + фото' : tx('🎞 Look + photo')) : (_ru ? '💝 Подарки' : tx('💝 Gifts'));
   document.getElementById('wdTabRoom').textContent = L.wd_tab_room;
   document.getElementById('wdClose').textContent = L.cap_close || '✕';
   document.getElementById('wdList').innerHTML = '<div class="loading">' + esc(L.loading) + '</div>';
@@ -8542,9 +8560,9 @@ function wd2Find(id) {
 }
 function wd2Badge(it) {
   const ru = LANG === 'ru';
-  if (it.equipped) return ru ? '✓ Надето' : '✓ Wearing';
+  if (it.equipped) return ru ? '✓ Надето' : tx('✓ Wearing');
   if (it.paid_only && !it.owned) return '💎 ' + it.price + ' 🍑';
-  if (it.paid_only) return ru ? '✓ Куплено' : '✓ Yours';
+  if (it.paid_only) return ru ? '✓ Куплено' : tx('✓ Yours');
   if (!it.unlocked) return '🔒 ' + (it.note || '');
   if (it.adult && !WD2.adult_confirmed) return '18+';
   return it.note || '';
@@ -8562,27 +8580,27 @@ function renderWardrobe2() {
     document.getElementById('wdMoodV').textContent = WD.mood_label + ' · ' + WD.mood;
     document.getElementById('wdMoodBar').style.width = Math.max(4, Math.min(100, WD.mood)) + '%';
   }
-  document.getElementById('wdSub').textContent = ru ? 'Купленное — надень, остальное покупается навсегда за 🍑 · сегодня она в нём и в чате, и на фото' : 'Wear what you own, buy the rest for good with 🍑';
+  document.getElementById('wdSub').textContent = ru ? 'Купленное — надень, остальное покупается навсегда за 🍑 · сегодня она в нём и в чате, и на фото' : tx('Wear what you own, buy the rest for good with 🍑');
   const tab = WD2.tabs.find(t => t.key === WD_TAB) || WD2.tabs[0];
-  let h = '<div class="wd2-now">' + esc((ru ? 'Сейчас на ней: ' : 'She wears: ') + (WD2.current_label || (ru ? 'её обычная одежда' : 'her own clothes'))) + '</div>';
-  if (tab.key === 'shop') h += '<div class="cap-sub">' + esc((ru ? 'Только за платные персики 💎🍑 · доступно: ' : 'Paid peaches only 💎🍑 · you have: ') + WD2.paid_peaches_balance) + '</div>';
+  let h = '<div class="wd2-now">' + esc((ru ? 'Сейчас на ней: ' : tx('She wears: ')) + (WD2.current_label || (ru ? 'её обычная одежда' : tx('her own clothes')))) + '</div>';
+  if (tab.key === 'shop') h += '<div class="cap-sub">' + esc((ru ? 'Только за платные персики 💎🍑 · доступно: ' : tx('Paid peaches only 💎🍑 · you have: ')) + WD2.paid_peaches_balance) + '</div>';
   if (tab.key === 'lingerie' && !WD2.adult_confirmed) h += '<div class="cap-sub">' + esc(L.adult_confirm_needed) + '</div>';
   if (tab.key === 'world') {
     if (tab.world_title) h += '<div class="wd-sec">' + esc(tab.world_title) + '</div>';
     if (tab.hint) h += '<div class="cap-sub">' + esc(tab.hint) + '</div>';
   } else if (tab.hint) h += '<div class="cap-sub">' + esc(tab.hint) + '</div>';   // V3.116.28: modern tabs closed in a themed world
   if (tab.items.length) h += '<div class="wd2-grid">' + tab.items.map(wd2Btn).join('') + '</div>';
-  if ((tab.owned_elsewhere || []).length) h += '<div class="wd-sec">' + esc(ru ? 'Из других миров' : 'From other worlds') + '</div><div class="wd2-grid">' + tab.owned_elsewhere.map(wd2Btn).join('') + '</div>';
+  if ((tab.owned_elsewhere || []).length) h += '<div class="wd-sec">' + esc(ru ? 'Из других миров' : tx('From other worlds')) + '</div><div class="wd2-grid">' + tab.owned_elsewhere.map(wd2Btn).join('') + '</div>';
   const list = document.getElementById('wdList');
   list.innerHTML = h;
   list.querySelectorAll('[data-w2]').forEach(b => b.onclick = () => { WD_SEL = b.dataset.w2; renderWardrobe2(); });
   const it = WD_SEL ? wd2Find(WD_SEL) : null;
   let a = '';
   if (!it) a = '<div class="cap-sub">' + esc(L.wd_pick) + '</div>';
-  else if (it.paid_only && !it.owned) a = '<button type="button" id="wd2Buy">' + esc((ru ? 'Купить: ' : 'Buy: ') + it.label + ' · 💎 ' + it.price + ' 🍑') + '</button>';
+  else if (it.paid_only && !it.owned) a = '<button type="button" id="wd2Buy">' + esc((ru ? 'Купить: ' : tx('Buy: ')) + it.label + ' · 💎 ' + it.price + ' 🍑') + '</button>';
   else if (!it.unlocked) a = '<div class="cap-sub">' + esc(it.note || '🔒') + '</div>';
   else if (it.equipped) a = '<button type="button" class="sec" id="wd2Off">' + esc(L.wd_unwear) + '</button>';
-  else a = '<button type="button" id="wd2On">' + esc(ru ? '👗 Надеть' : '👗 Wear') + '</button>';
+  else a = '<button type="button" id="wd2On">' + esc(ru ? '👗 Надеть' : tx('👗 Wear')) + '</button>';
   const box = document.getElementById('wdAct');
   box.innerHTML = a;
   const bb = document.getElementById('wd2Buy'); if (bb) bb.onclick = () => wardrobe2Buy(it);
@@ -8603,8 +8621,8 @@ async function wardrobe2Buy(it) {
     if (status === 401) { toast(L.auth_short); return; }
     if (status === 402) { toast(j.message || needPeaches(it.price)); if (j.show_topup !== false) quickBuy('peaches'); return; }
     if (!j.ok) { toast(j.message || L.reply_err); return; }
-    if (j.status === 'already_owned') toast(ru ? 'Этот образ уже твой ✓' : 'Already yours ✓');
-    else { celebrate(['👗', '💎', '✨']); toast(ru ? 'Куплено навсегда! Теперь можно надеть 👗' : 'Yours for good! Now put it on 👗'); }
+    if (j.status === 'already_owned') toast(ru ? 'Этот образ уже твой ✓' : tx('Already yours ✓'));
+    else { celebrate(['👗', '💎', '✨']); toast(ru ? 'Куплено навсегда! Теперь можно надеть 👗' : tx('Yours for good! Now put it on 👗')); }
     if (typeof loadMe === 'function') loadMe();
     WD_SEL = it.id;
     await loadWardrobe();
@@ -8615,8 +8633,8 @@ async function wardrobe2Equip(id) {
   try {
     const { status, j } = await wd2Post('equip', { outfit_id: id });
     if (status === 401) { toast(L.auth_short); return; }
-    if (!j.ok) { toast(j.error === 'adult' ? L.adult_confirm_needed : (j.error === 'locked' ? (ru ? 'Этот образ ещё закрыт 🔒' : 'This look is still locked 🔒') : L.reply_err)); return; }
-    toast(id ? (ru ? 'Надето ✓ Сегодня она в этом — в чате и на фото' : 'Done ✓ Today she wears it in chat and photos') : (ru ? 'Сняла — снова в своём' : 'Back in her own clothes'));
+    if (!j.ok) { toast(j.error === 'adult' ? L.adult_confirm_needed : (j.error === 'locked' ? (ru ? 'Этот образ ещё закрыт 🔒' : tx('This look is still locked 🔒')) : L.reply_err)); return; }
+    toast(id ? (ru ? 'Надето ✓ Сегодня она в этом — в чате и на фото' : tx('Done ✓ Today she wears it in chat and photos')) : (ru ? 'Сняла — снова в своём' : tx('Back in her own clothes')));
     await loadWardrobe();
   } catch (e) { toast(L.reply_err); }
 }
@@ -8633,7 +8651,7 @@ function renderWorldWardrobe() {
   document.getElementById('wdTabRoom').classList.toggle('on', false);
   const items = WORLD.wardrobe || [];
   document.getElementById('wdList').innerHTML = '<div class="featlist">' + items.map(it => '<button type="button" class="plotitem" data-wo="' + esc(it.id) + '"' + (it.locked ? ' style="opacity:.5"' : '') + '>'
-    + '<span class="pe">' + (it.locked ? '\ud83d\udd12' : esc(it.emoji)) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + (it.paid_only && it.worn ? (LANG === 'ru' ? '✓ надето' : '✓ worn') : it.paid_only && it.owned ? (LANG === 'ru' ? 'твоё · надеть' : 'yours · wear') : (it.buy ? (LANG === 'ru' ? '\ud83d\udd13 открыть ' : '\ud83d\udd13 unlock ') : '') + esc(String(it.price)) + ' \ud83c\udf51') + '</div>'
+    + '<span class="pe">' + (it.locked ? '\ud83d\udd12' : esc(it.emoji)) + '</span><span class="pt"><div class="pn">' + esc(it.name) + ' \u00b7 ' + (it.paid_only && it.worn ? (LANG === 'ru' ? '✓ надето' : tx('✓ worn')) : it.paid_only && it.owned ? (LANG === 'ru' ? 'твоё · надеть' : tx('yours · wear')) : (it.buy ? (LANG === 'ru' ? '\ud83d\udd13 открыть ' : tx('\ud83d\udd13 unlock ')) : '') + esc(String(it.price)) + ' \ud83c\udf51') + '</div>'
     + (it.locked && it.unlock ? '<div class="ps">' + esc(it.unlock) + '</div>' : '') + '</span></button>').join('') + '</div>';
   document.getElementById('wdAct').innerHTML = '<div class="cap-sub">' + esc(L.wd_pick) + '</div>';
   document.querySelectorAll('#wdList [data-wo]').forEach(b => b.onclick = async () => {
@@ -8641,7 +8659,7 @@ function renderWorldWardrobe() {
     if (!it || !CHAT) return;
     if (it.locked && !it.buy) { toast(it.unlock || L.reply_err); return; }
     // V3.116.11: a nude «Новый Свет» look she owns shows only in a private 18+ frame
-    if (it.owned && it.private) { toast(LANG === 'ru' ? 'Этот образ — только в приватных 18+ кадрах' : 'This look is for private 18+ frames only'); return; }
+    if (it.owned && it.private) { toast(LANG === 'ru' ? 'Этот образ — только в приватных 18+ кадрах' : tx('This look is for private 18+ frames only')); return; }
     document.querySelectorAll('#wdList [data-wo]').forEach(x => x.disabled = true);
     try {
       const r = await fetch('/webapp/api/world/outfit?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
@@ -8650,7 +8668,7 @@ function renderWorldWardrobe() {
       if (r.status === 402) { toast(needPeaches(j.cost || it.price)); quickBuy('peaches'); return; }
       if (!j.ok) { toast(L.reply_err); return; }
       if (j.wardrobe) WORLD.wardrobe = j.wardrobe;
-      if (j.unlocked) toast((LANG === 'ru' ? '\ud83d\udd13 Открыто навсегда: ' : '\ud83d\udd13 Yours for good: ') + j.unlocked);
+      if (j.unlocked) toast((LANG === 'ru' ? '\ud83d\udd13 Открыто навсегда: ' : tx('\ud83d\udd13 Yours for good: ')) + j.unlocked);
       if (j.photo_pending === false) { if (typeof loadMe === 'function') loadMe(); renderWorldWardrobe(); return; }
       document.getElementById('wdSheet').style.display = 'none';
       celebrate(['\ud83d\udc57', '\ud83d\udc97', '\u2728']);
@@ -9572,67 +9590,67 @@ function introWanted(c) { return introFits(c) && !!(ME && ME.new_user); }
 function introItems() {
   const ru = LANG === 'ru';
   return [
-    { k: 'hair', ic: '💇', t: ru ? 'Причёска' : 'Hairstyle',
-      s: ru ? 'каре, хвост, волны, косы, пикси — 32 варианта' : 'bob, ponytail, waves, braids, pixie — 32 styles',
+    { k: 'hair', ic: '💇', t: ru ? 'Причёска' : tx('Hairstyle'),
+      s: ru ? 'каре, хвост, волны, косы, пикси — 32 варианта' : tx('bob, ponytail, waves, braids, pixie — 32 styles'),
       d: ru ? ['32 укладки и стрижки: распущенные, голливудская волна, хвост, пучок, косы, каре, боб, пикси, чёлка.',
         'Новая причёска держится 24 часа на всех её фото, потом снова её обычная. Цвет волос остаётся её.',
         'Бесплатно, менять можно сколько угодно.']
         : ['32 styles and cuts: loose, Hollywood waves, ponytail, bun, braids, bob, pixie, bangs.',
           'A new hairstyle stays on all her photos for 24 hours, then her usual hair is back. Her hair colour stays hers.', 'Free, change it as often as you like.'],
       w: ru ? 'внизу чата «📸 Фото» → «🎬 Готовые сцены» → большая кнопка «💇 Причёска» сверху'
-        : 'chat bottom «📸 Photo» → «🎬 Ready scenes» → the big «💇 Hair» button on top',
-      go: ru ? 'Открыть причёски' : 'Open hairstyles' },
-    { k: 'outfit', ic: '👗', t: ru ? 'Одежда' : 'Outfit',
-      s: ru ? 'гардероб на 180 нарядов: одежда, бельё, образы' : 'a 180-outfit wardrobe: clothes, lingerie, looks',
+        : tx('chat bottom «📸 Photo» → «🎬 Ready scenes» → the big «💇 Hair» button on top'),
+      go: ru ? 'Открыть причёски' : tx('Open hairstyles') },
+    { k: 'outfit', ic: '👗', t: ru ? 'Одежда' : tx('Outfit'),
+      s: ru ? 'гардероб на 180 нарядов: одежда, бельё, образы' : tx('a 180-outfit wardrobe: clothes, lingerie, looks'),
       d: ru ? ['Гардероб на 180 нарядов: «👕 Одежда», «🩱 Бельё», «Магазин 💎» и «🌍 Наряды мира».',
         'Подаренный наряд остаётся у неё навсегда, в цену входит фото примерки. Дальше она носит его в чате и на фото.',
         'В «📸 Фото» можно выбрать «👗 Мой текущий наряд» или «✨ Одежда под сцену».']
         : ['A 180-outfit wardrobe: «👕 Clothes», «🩱 Lingerie», «Shop 💎» and «🌍 World looks».',
           'A gifted outfit stays hers forever, the price includes a try-on photo. Then she wears it in the chat and on photos.',
           'In «📸 Photo» pick «👗 My current outfit» or «✨ Dressed for the scene».'],
-      w: ru ? 'внизу чата «📸 Фото» → «👗 Гардероб»' : 'chat bottom «📸 Photo» → «👗 Wardrobe»',
-      go: ru ? 'Открыть гардероб' : 'Open the wardrobe' },
-    { k: 'manner', ic: '🗣', t: ru ? 'Манера общения' : 'Manner of speech',
-      s: ru ? '78 характеров: соблазнительница, недотрога, госпожа…' : '78 manners: temptress, hard-to-get, mistress…',
+      w: ru ? 'внизу чата «📸 Фото» → «👗 Гардероб»' : tx('chat bottom «📸 Photo» → «👗 Wardrobe»'),
+      go: ru ? 'Открыть гардероб' : tx('Open the wardrobe') },
+    { k: 'manner', ic: '🗣', t: ru ? 'Манера общения' : tx('Manner of speech'),
+      s: ru ? '78 характеров: соблазнительница, недотрога, госпожа…' : tx('78 manners: temptress, hard-to-get, mistress…'),
       d: ru ? ['Как она с тобой разговаривает: её собственный характер или один из 78: «Соблазнительница», «Послушная кошечка», «Колючая недотрога», «Ночная шептунья», «Властная госпожа» и другие.',
         'У каждого характера свой голос — нажми 🔊, чтобы послушать.',
         'Действует со следующего сообщения. Смена — 100 🍑, вернуть её собственный — бесплатно.']
         : ['How she talks to you: her own manner or one of 78 — temptress, obedient kitten, hard-to-get, night whisperer, dominant mistress and more.',
           'Every manner has its own voice — tap 🔊 to listen.', 'Works from the next message. A change is 100 🍑, back to her own is free.'],
-      w: ru ? 'её карточка в каталоге → «🎭 Роль» → «🎭 Характер в общении»' : 'her card in the catalogue → «🎭 Role» → «🎭 Manner»',
-      go: ru ? 'Открыть манеру общения' : 'Open her manner' },
-    { k: 'marital', ic: '💍', t: ru ? 'Семейное положение' : 'Relationship status',
-      s: ru ? 'свободна, есть парень, замужем, в разводе…' : 'single, has a boyfriend, married, divorced…',
+      w: ru ? 'её карточка в каталоге → «🎭 Роль» → «🎭 Характер в общении»' : tx('her card in the catalogue → «🎭 Role» → «🎭 Manner»'),
+      go: ru ? 'Открыть манеру общения' : tx('Open her manner') },
+    { k: 'marital', ic: '💍', t: ru ? 'Семейное положение' : tx('Relationship status'),
+      s: ru ? 'свободна, есть парень, замужем, в разводе…' : tx('single, has a boyfriend, married, divorced…'),
       d: ru ? ['Свободна, есть парень, замужем, в разводе или свободные отношения — от этого зависит, как она с тобой общается и чем рискует.',
         'У каждого статуса свои сюжеты: у «Замужем» — жена лучшего друга, жена начальника, мачеха, скучный брак, муж в командировке. Можно включить участие третьего лица: «тайно за спиной» или «на его глазах».',
         'Первая смена бесплатно, дальше 100 🍑.']
         : ['Single, has a boyfriend, married, divorced or an open relationship — it changes how she talks to you and what she risks.',
           'Every status has its own stories: «Married» has the best friend\'s wife, the boss\'s wife, the stepmother, a boring marriage, a husband away. A third person can join: secretly behind his back or right in front of him.',
           'The first change is free, then 100 🍑.'],
-      w: ru ? 'её карточка в каталоге → «🎭 Роль» → «💍 Семейное положение»' : 'her card in the catalogue → «🎭 Role» → «💍 Status»',
-      go: ru ? 'Открыть семейное положение' : 'Open her status' },
+      w: ru ? 'её карточка в каталоге → «🎭 Роль» → «💍 Семейное положение»' : tx('her card in the catalogue → «🎭 Role» → «💍 Status»'),
+      go: ru ? 'Открыть семейное положение' : tx('Open her status') },
     // V3.116.54 (владелец: «а как же миры?»)
-    { k: 'world', ic: '🌍', t: ru ? 'Мир' : 'World',
-      s: ru ? 'Средневековье, космос, Сталкер, зомби, Помпеи… или свой' : 'Middle Ages, space, the Zone, zombies, Pompeii… or your own',
+    { k: 'world', ic: '🌍', t: ru ? 'Мир' : tx('World'),
+      s: ru ? 'Средневековье, космос, Сталкер, зомби, Помпеи… или свой' : tx('Middle Ages, space, the Zone, zombies, Pompeii… or your own'),
       d: ru ? ['Она переносится в другой мир и живёт историю там: Средневековье, тёмное фэнтези, космос, киберпанк, пираты, зомби-апокалипсис, «Сталкер: Зона», Пекло +52, Помпеи, Япония — больше 20 готовых миров. Или опиши свой словами.',
         'В мире у неё своя роль и обстановка, фото она присылает оттуда. Можно выбрать, кем играешь ты.',
         'Часть миров открыта всем, миры с 💎 и свой мир — с Premium. Вернуться в наш мир можно в любой момент.']
         : ['She moves to another world and lives the story there: Middle Ages, dark fantasy, space, cyberpunk, pirates, a zombie apocalypse, the Zone, Heatwave +52, Pompeii, Japan — over 20 ready worlds. Or describe your own.',
           'In a world she has her own role and setting, and her photos come from there. You can pick who you play.',
           'Some worlds are open to everyone, the 💎 ones and your own world come with Premium. You can come back to our world any time.'],
-      w: ru ? 'внизу чата «⚡ Ещё» → «🌍 Мой мир» или её карточка → «📖 Миры и сюжеты»' : 'chat bottom «⚡ More» → «🌍 My world» or her card → «📖 Worlds & stories»',
-      go: ru ? 'Открыть миры' : 'Open the worlds' },
+      w: ru ? 'внизу чата «⚡ Ещё» → «🌍 Мой мир» или её карточка → «📖 Миры и сюжеты»' : tx('chat bottom «⚡ More» → «🌍 My world» or her card → «📖 Worlds & stories»'),
+      go: ru ? 'Открыть миры' : tx('Open the worlds') },
   ];
 }
 function introCardHtml() {
   const ru = LANG === 'ru';
-  return '<div class="chat-empty introcard" id="introCard"><div class="ixh">' + esc(ru ? '✨ Настрой её под себя' : '✨ Make her yours') + '</div>'
+  return '<div class="chat-empty introcard" id="introCard"><div class="ixh">' + esc(ru ? '✨ Настрой её под себя' : tx('✨ Make her yours')) + '</div>'
     + '<div class="ixsub">' + esc(ru ? 'Перед диалогом: у героини можно поменять всё это — сейчас и в любой момент потом'
-      : 'Before you start: you can change all of this — now or any time later') + '</div>'
+      : tx('Before you start: you can change all of this — now or any time later')) + '</div>'
     + introItems().map(x => '<button type="button" class="ixrow" data-ixrow="' + x.k + '"><span class="ixic">' + x.ic + '</span><span class="ixtx"><b>'
       + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span><span class="ixar">›</span></button>').join('')
-    + '<div class="ixbtns"><button type="button" class="ixmore" data-ixmore="1">' + esc(ru ? 'Подробнее' : 'Details') + '</button>'
-    + '<button type="button" class="ixgo" data-ixstart="1">' + esc(ru ? '▶ Начать диалог' : '▶ Start chatting') + '</button></div></div>';
+    + '<div class="ixbtns"><button type="button" class="ixmore" data-ixmore="1">' + esc(ru ? 'Подробнее' : tx('Details')) + '</button>'
+    + '<button type="button" class="ixgo" data-ixstart="1">' + esc(ru ? '▶ Начать диалог' : tx('▶ Start chatting')) + '</button></div></div>';
 }
 function showIntroCard(characterId) {
   const box = document.getElementById('chatMsgs');
@@ -9648,20 +9666,20 @@ function introStart() {
 function openIntroView(focus, opts) {
   const ru = LANG === 'ru';
   const nochat = !!(opts && opts.nochat) || !CHAT;   // V3.116.51: from the entry screen — no heroine open yet
-  document.getElementById('introTitle').textContent = ru ? '✨ Что можно поменять' : '✨ What you can change';
-  document.getElementById('introSub').textContent = nochat ? (ru ? 'у любой героини' : 'for any heroine') : ((CHAT && CHAT.name) || '');
+  document.getElementById('introTitle').textContent = ru ? '✨ Что можно поменять' : tx('✨ What you can change');
+  document.getElementById('introSub').textContent = nochat ? (ru ? 'у любой героини' : tx('for any heroine')) : ((CHAT && CHAT.name) || '');
   document.getElementById('introView').classList.toggle('ixtop', !!(opts && opts.nochat));
   const pending = !nochat && !!document.getElementById('introCard');
   let h = nochat ? '<div class="ixlead">' + esc(ru ? 'У каждой героини это настраивается отдельно и меняется в любой момент. Выбери режим, открой любую героиню — и всё это будет в её чате: внизу «📸 Фото» и «⚡ Ещё» → «✨ Что можно поменять».'
-    : 'Each of these is set per heroine and can be changed any time. Pick how you chat, open any heroine — and it is all in her chat: «📸 Photo» and «⚡ More» → «✨ What you can change» at the bottom.') + '</div>'
+    : tx('Each of these is set per heroine and can be changed any time. Pick how you chat, open any heroine — and it is all in her chat: «📸 Photo» and «⚡ More» → «✨ What you can change» at the bottom.')) + '</div>'
     : '<div class="ixlead">' + esc(ru ? 'Всё это настраивается для каждой героини отдельно и меняется в любой момент — до диалога и во время него. У каждого пункта написано, где он лежит, а кнопка откроет его сразу.'
-    : 'Each of these is set per heroine and can be changed any time — before the dialogue or during it. Every item says where it lives, and its button opens it right away.') + '</div>';
+    : tx('Each of these is set per heroine and can be changed any time — before the dialogue or during it. Every item says where it lives, and its button opens it right away.')) + '</div>';
   h += introItems().map(x => '<div class="ixitem' + (x.k === focus ? ' ixfocus' : '') + '" id="ixItem_' + x.k + '"><div class="ixit"><span class="ixic">' + x.ic + '</span><b>' + esc(x.t) + '</b></div>'
     + x.d.map(p => '<p>' + esc(p) + '</p>').join('')
-    + '<div class="ixwhere">📍 ' + esc((ru ? 'Где: ' : 'Where: ') + x.w) + '</div>'
+    + '<div class="ixwhere">📍 ' + esc((ru ? 'Где: ' : tx('Where: ')) + x.w) + '</div>'
     + (nochat ? '' : '<button type="button" class="ixlink" data-ixgo="' + x.k + '">' + esc(x.go) + ' ›</button>') + '</div>').join('');
-  h += pending ? '<button type="button" class="ixgo ixwide" data-ixstart="1">' + esc(ru ? '▶ Начать диалог' : '▶ Start chatting') + '</button>'
-    : '<button type="button" class="' + (nochat ? 'ixgo' : 'ixmore') + ' ixwide" data-ixclose="1">' + esc(nochat ? (ru ? 'Понятно — выбрать режим' : 'Got it — back to the start') : (ru ? 'Понятно' : 'Got it')) + '</button>';
+  h += pending ? '<button type="button" class="ixgo ixwide" data-ixstart="1">' + esc(ru ? '▶ Начать диалог' : tx('▶ Start chatting')) + '</button>'
+    : '<button type="button" class="' + (nochat ? 'ixgo' : 'ixmore') + ' ixwide" data-ixclose="1">' + esc(nochat ? (ru ? 'Понятно — выбрать режим' : tx('Got it — back to the start')) : (ru ? 'Понятно' : tx('Got it'))) + '</button>';
   const body = document.getElementById('introBody');
   body.innerHTML = h;
   body.scrollTop = 0;
@@ -9682,14 +9700,14 @@ function introGo(k) {
   const ru = LANG === 'ru';
   closeIntroView();
   if (k === 'hair') {
-    document.getElementById('featTitle').textContent = ru ? '💇 Причёска' : '💇 Hairstyle';
+    document.getElementById('featTitle').textContent = ru ? '💇 Причёска' : tx('💇 Hairstyle');
     document.getElementById('featview').classList.add('open');
     openHairSheet(closeFeature);
     return;
   }
   if (k === 'outfit') { openWardrobe(); return; }
   if (k === 'world') { openWorldSheet(); return; }
-  if (!CHARS.find(x => x.id === CHAT.id)) { toast(ru ? 'Открой её карточку в каталоге → «🎭 Роль»' : 'Open her card → «🎭 Role»'); return; }
+  if (!CHARS.find(x => x.id === CHAT.id)) { toast(ru ? 'Открой её карточку в каталоге → «🎭 Роль»' : tx('Open her card → «🎭 Role»')); return; }
   openCharPage({ dataset: { id: CHAT.id } });
   if (!document.getElementById('charview').classList.contains('open')) return;
   openRoleSheet();
@@ -10149,12 +10167,12 @@ function duoRowRender() {
   row.style.display = (g || CHAT_DUO_CAN) ? 'flex' : 'none';
   const id = CHAT.id;
   if (g) {
-    t.textContent = '👯 ' + (LANG === 'ru' ? 'Дуэт: ' : 'Duo: ') + CHAT.name + ' + ' + g.name;
-    b.textContent = '✕ ' + (LANG === 'ru' ? 'Убрать ' : 'Remove ') + g.name;
+    t.textContent = '👯 ' + (LANG === 'ru' ? 'Дуэт: ' : tx('Duo: ')) + CHAT.name + ' + ' + g.name;
+    b.textContent = '✕ ' + (LANG === 'ru' ? 'Убрать ' : tx('Remove ')) + g.name;
     b.onclick = () => setGuest(id, '');
   } else {
-    t.textContent = '👯 ' + (LANG === 'ru' ? 'Дуэт' : 'Duo');
-    b.textContent = '+ ' + (LANG === 'ru' ? 'Позвать вторую' : 'Invite her friend');
+    t.textContent = '👯 ' + (LANG === 'ru' ? 'Дуэт' : tx('Duo'));
+    b.textContent = '+ ' + (LANG === 'ru' ? 'Позвать вторую' : tx('Invite her friend'));
     b.onclick = () => { closeCapSheet(); openGuestPicker(id); };
   }
 }
@@ -10377,10 +10395,10 @@ async function loadVoice(c, pick) {
   box.querySelectorAll('.vsmp').forEach(sp => sp.addEventListener('click', ev => {
     ev.stopPropagation();
     try { if (window._roleSample) window._roleSample.pause(); } catch (e) {}
-    toast(LANG === 'ru' ? '🔊 Слушаем голос…' : '🔊 Loading the voice…');
+    toast(LANG === 'ru' ? '🔊 Слушаем голос…' : tx('🔊 Loading the voice…'));
     const a = new Audio('/webapp/api/chat/voice_sample?init_data=' + encodeURIComponent(tg.initData) + '&vid=' + encodeURIComponent(sp.dataset.s));
     window._roleSample = a;
-    a.play().catch(() => toast(LANG === 'ru' ? 'Не удалось включить голос' : 'Could not play the voice'));
+    a.play().catch(() => toast(LANG === 'ru' ? 'Не удалось включить голос' : tx('Could not play the voice')));
   }));
   box.querySelectorAll('.mchip').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.v === j.current) return;
@@ -11005,7 +11023,7 @@ function insertChatReply(j, chatId) {
   if (j.native_nudge && j.native_nudge.offer) {
     const nn = j.native_nudge;
     const hotN = nn.kind === 'hotcircle';
-    const lab = hotN ? ('🤫 ' + (LANG === 'ru' ? 'Тайное видео' : 'Secret video')) : ('⭕ ' + (LANG === 'ru' ? 'Записать кружочек' : 'Record a circle'));
+    const lab = hotN ? ('🤫 ' + (LANG === 'ru' ? 'Тайное видео' : tx('Secret video'))) : ('⭕ ' + (LANG === 'ru' ? 'Записать кружочек' : tx('Record a circle')));
     box.insertAdjacentHTML('beforeend', '<div class="chat-offer"><button class="mchip on" type="button" data-cmedia="' + esc(nn.kind) +
       '" data-nudge="' + esc(nn.offer) + '">' + esc(lab + ' · ' + peachNum(nn.price || 0) + ' 🍑') + '</button></div>');
   }
@@ -11422,7 +11440,7 @@ async function speakLazy(vp) {
       if (!current()) return;
     }
     if (j.error === 'voice_pending') {
-      toast(LANG === 'ru' ? 'Голосовое ещё готовится. Нажми чуть позже — повторной оплаты не будет.' : 'Still preparing. Tap again shortly; no duplicate charge.'); return;
+      toast(LANG === 'ru' ? 'Голосовое ещё готовится. Нажми чуть позже — повторной оплаты не будет.' : tx('Still preparing. Tap again shortly; no duplicate charge.')); return;
     }
     if (j.error === 'insufficient_peaches') {
       const price = Number(j.price);
@@ -11659,7 +11677,7 @@ async function requestMedia(kind, scene, opts) {
     // key / transport error) while a normal user still gets the generic text.
     // V3.64.0: a failed photo said «Не получилось ответить» — it is a photo.
     if (!j.ok && String(j.error || '').startsWith('builder_')) { toast(j.note || (j.error === 'builder_nude_needs_uncensored' ? 'Ню открывается в режиме «Без цензуры»' : 'Этот вариант сейчас недоступен')); return; }
-    if (!j.ok && String(j.error || '').startsWith('scene_')) { toast(j.error === 'scene_world_unsupported' ? (LANG === 'ru' ? 'В этом мире — свои сцены: «Готовые сцены»' : 'This world has its own scenes') : (LANG === 'ru' ? 'Эта сцена сейчас недоступна' : 'This scene is not available now')); return; }
+    if (!j.ok && String(j.error || '').startsWith('scene_')) { toast(j.error === 'scene_world_unsupported' ? (LANG === 'ru' ? 'В этом мире — свои сцены: «Готовые сцены»' : tx('This world has its own scenes')) : (LANG === 'ru' ? 'Эта сцена сейчас недоступна' : tx('This scene is not available now'))); return; }
     if (!j.ok) { toast(j.error === 'theme_refused' ? L.fet_refused : (j.reason || L.pic_gen_fail || L.reply_err)); return; }
     if (j.photo_block === 'duo') {
       // V3.139.0: owner ТЗ (Задача 5) — he asked the two of them for a joint
@@ -11946,8 +11964,8 @@ function stripOfferShow(chatId) {
   if (!box || !sameChat(chatId) || box.querySelector('[data-strip-offer]')) return;
   const ru = LANG === 'ru';
   box.insertAdjacentHTML('beforeend', '<div class="modenote" data-strip-offer="1">' +
-    esc(ru ? 'Сыграем на раздевание? Камень, ножницы, бумага — проиграю, сниму что-нибудь 😏' : 'Play strip? Rock-paper-scissors, if I lose I take something off 😏') +
-    '<button type="button" class="mn-b">' + esc(ru ? '🎲 Сыграть' : '🎲 Play') + '</button></div>');
+    esc(ru ? 'Сыграем на раздевание? Камень, ножницы, бумага — проиграю, сниму что-нибудь 😏' : tx('Play strip? Rock-paper-scissors, if I lose I take something off 😏')) +
+    '<button type="button" class="mn-b">' + esc(ru ? '🎲 Сыграть' : tx('🎲 Play')) + '</button></div>');
   const b = box.lastElementChild.querySelector('.mn-b');
   if (b) b.addEventListener('click', () => { const w = b.closest('[data-strip-offer]'); if (w) w.remove(); stripRun('start', ''); });
   box.scrollTop = box.scrollHeight;
@@ -11972,7 +11990,7 @@ async function stripRun(act, arg) {
   STRIP_BUSY = true;
   // V3.104.0: a round photo takes 20–60 s — show a loader bubble right away, the photo replaces it
   const wait = (act === 'start' || act === 'pick' || act === 'final' || act === 'animate')
-    ? (box.insertAdjacentHTML('beforeend', '<div class="modenote stripwait">📸 ' + esc(LANG === 'ru' ? 'Она готовит кадр…' : 'She is getting the shot ready…') + '</div>'), box.lastElementChild) : null;
+    ? (box.insertAdjacentHTML('beforeend', '<div class="modenote stripwait">📸 ' + esc(LANG === 'ru' ? 'Она готовит кадр…' : tx('She is getting the shot ready…')) + '</div>'), box.lastElementChild) : null;
   if (wait) box.scrollTop = box.scrollHeight;
   try {
     const r = await fetch('/webapp/api/chat/strip?init_data=' + encodeURIComponent(tg.initData), {
@@ -11989,8 +12007,8 @@ async function stripRun(act, arg) {
       return;
     }
     if (!j.ok) {
-      if (j.error === 'bad_state' || j.error === 'no_game') { toast(LANG === 'ru' ? 'Игра сбилась — начни заново' : 'Game reset — start again'); return; }
-      if (j.refunded) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(LANG === 'ru' ? 'Не вышло, персики вернулись на баланс' : 'Failed, peaches returned') + '</div>');
+      if (j.error === 'bad_state' || j.error === 'no_game') { toast(LANG === 'ru' ? 'Игра сбилась — начни заново' : tx('Game reset — start again')); return; }
+      if (j.refunded) box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(LANG === 'ru' ? 'Не вышло, персики вернулись на баланс' : tx('Failed, peaches returned')) + '</div>');
       else toast(j.error === 'busy' ? '…' : (L.pic_gen_fail || L.reply_err));
       if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
       return;
@@ -12226,9 +12244,9 @@ async function renderPhotoBuilder(oldMenu) {
 let HAIR_CUR;
 function hairBtnHtml() {
   const ru = LANG === 'ru', c = HAIR_CUR;
-  const t = c ? (ru ? '💇 Причёска: ' : '💇 Hair: ') + c.title : (ru ? '💇 Выбрать причёску' : '💇 Pick a hairstyle');
+  const t = c ? (ru ? '💇 Причёска: ' : tx('💇 Hair: ')) + c.title : (ru ? '💇 Выбрать причёску' : tx('💇 Pick a hairstyle'));
   const sub = c ? (ru ? 'держится ещё ' + c.hours_left + ' ч на всех фото · потом снова её обычная' : c.hours_left + ' h left on every photo')
-    : (ru ? 'на 24 часа на всех фото · каре, хвост, волны, пикси…' : 'for 24 h on every photo · bob, ponytail, waves…');
+    : (ru ? 'на 24 часа на всех фото · каре, хвост, волны, пикси…' : tx('for 24 h on every photo · bob, ponytail, waves…'));
   return '<button type="button" class="hair-big" data-hairbig="1"><b>' + esc(t) + '</b><span>' + esc(sub) + '</span></button>';
 }
 function hairBtnWire(box, back, refresh) {
@@ -12241,28 +12259,28 @@ function hairBtnWire(box, back, refresh) {
 }
 async function openHairSheet(back) {
   const ru = LANG === 'ru', box = pbBox();
-  box.innerHTML = '<div class="featlist"><div class="featgroup">' + esc(ru ? 'Загружаю…' : 'Loading…') + '</div></div>';
+  box.innerHTML = '<div class="featlist"><div class="featgroup">' + esc(ru ? 'Загружаю…' : tx('Loading…')) + '</div></div>';
   let H = null;
   try {
     H = await fetch('/webapp/api/photo/hair?init_data=' + encodeURIComponent(tg.initData || '') + '&character_id=' + encodeURIComponent(CHAT.id), { cache: 'no-store' }).then(r => r.json());
   } catch (e) { H = null; }
-  if (!H || !H.ok) { toast(ru ? 'Не загрузилось, попробуй ещё раз' : 'Could not load'); back(); return; }
+  if (!H || !H.ok) { toast(ru ? 'Не загрузилось, попробуй ещё раз' : tx('Could not load')); back(); return; }
   HAIR_CUR = H.current || null;
   const cur = (H.current || {}).id || '';
-  let h = '<div class="featlist"><div class="featgroup">' + esc(ru ? '💇 Причёска на 24 часа' : '💇 Hairstyle for 24 h') + '</div>'
+  let h = '<div class="featlist"><div class="featgroup">' + esc(ru ? '💇 Причёска на 24 часа' : tx('💇 Hairstyle for 24 h')) + '</div>'
     + '<div class="cap-sub" style="margin:0 2px 8px">' + esc(ru ? 'Будет на всех её фото 24 часа, потом снова её обычная. Цвет волос остаётся её.'
-      : 'On all her photos for 24 h, then her usual hair. Hair colour stays hers.') + '</div>';
-  if (H.current) h += '<div class="cap-sub" style="margin:0 2px 8px">' + esc((ru ? 'Сейчас: ' : 'Now: ') + H.current.title + (ru ? ' · ещё ' + H.current.hours_left + ' ч' : ' · ' + H.current.hours_left + ' h left')) + '</div>';
-  h += '<div class="hair-grid"><button type="button" data-hairset="" class="' + (cur ? '' : 'on') + '">' + esc(ru ? '✨ Как обычно' : '✨ Her usual') + '</button></div>';
+      : tx('On all her photos for 24 h, then her usual hair. Hair colour stays hers.')) + '</div>';
+  if (H.current) h += '<div class="cap-sub" style="margin:0 2px 8px">' + esc((ru ? 'Сейчас: ' : tx('Now: ')) + H.current.title + (ru ? ' · ещё ' + H.current.hours_left + ' ч' : ' · ' + H.current.hours_left + ' h left')) + '</div>';
+  h += '<div class="hair-grid"><button type="button" data-hairset="" class="' + (cur ? '' : 'on') + '">' + esc(ru ? '✨ Как обычно' : tx('✨ Her usual')) + '</button></div>';
   const grp = (g, title) => {
     const xs = (H.options || []).filter(x => x.group === g);
     if (!xs.length) return '';
     return '<div class="featgroup">' + esc(title) + '</div><div class="hair-grid">' + xs.map(x =>
       '<button type="button" data-hairset="' + esc(x.id) + '" class="' + (x.id === cur ? 'on' : '') + '">' + esc(x.title) + '</button>').join('') + '</div>';
   };
-  h += grp('style', ru ? 'Укладки · её длина' : 'Styling · her length');
-  h += grp('cut', ru ? '✂️ Стрижки · каре и короче' : '✂️ Haircuts · bob and shorter');
-  h += '<button class="featitem" data-hairback="1" style="opacity:.75">' + esc(ru ? '← Назад' : '← Back') + '</button></div>';
+  h += grp('style', ru ? 'Укладки · её длина' : tx('Styling · her length'));
+  h += grp('cut', ru ? '✂️ Стрижки · каре и короче' : tx('✂️ Haircuts · bob and shorter'));
+  h += '<button class="featitem" data-hairback="1" style="opacity:.75">' + esc(ru ? '← Назад' : tx('← Back')) + '</button></div>';
   box.innerHTML = h;
   box.querySelector('[data-hairback]').onclick = () => back();
   box.querySelectorAll('[data-hairset]').forEach(b => b.onclick = async () => {
@@ -12271,9 +12289,9 @@ async function openHairSheet(back) {
       j = await fetch('/webapp/api/photo/hair?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: CHAT.id, hair_id: b.dataset.hairset }) }).then(r => r.json());
     } catch (e) { j = null; }
-    if (!j || !j.ok) { toast(ru ? 'Не сохранилось' : 'Not saved'); return; }
+    if (!j || !j.ok) { toast(ru ? 'Не сохранилось' : tx('Not saved')); return; }
     HAIR_CUR = j.current || null;
-    toast(HAIR_CUR ? '💇 ' + HAIR_CUR.title + (ru ? ' — на 24 часа' : ' — for 24 h') : (ru ? '✨ Снова её обычная причёска' : '✨ Her usual hair again'));
+    toast(HAIR_CUR ? '💇 ' + HAIR_CUR.title + (ru ? ' — на 24 часа' : tx(' — for 24 h')) : (ru ? '✨ Снова её обычная причёска' : tx('✨ Her usual hair again')));
     back();
   });
 }
@@ -12282,16 +12300,16 @@ function renderSceneSheet() {
   const keep = PS.photo_outfit_mode === 'keep_current';
   if (PS.hair !== undefined) HAIR_CUR = PS.hair || null;
   // V3.116.42 (владелец: «этот гардероб вообще не найти»): «👗 Гардероб» and «🧩 Собрать своё» on top, not under 20 scenes
-  const top = '<div class="ps-top"><button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : '👗 Wardrobe') + '</button>'
-    + '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : '🧩 Build your own photo') + '</button></div>';
-  let h = '<div class="featlist">' + hairBtnHtml() + top + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : '📸 Pick a scene') + '</div>'
-    + '<div class="ps-chips"><button type="button" class="' + (keep ? '' : 'on') + '" data-psmode="scene_auto">' + esc(ru ? '✨ Одежда под сцену' : '✨ Dressed for the scene') + '</button>'
-    + '<button type="button" class="' + (keep ? 'on' : '') + '" data-psmode="keep_current">' + esc(ru ? '👗 Мой текущий наряд' : '👗 My current outfit') + '</button></div>';
-  if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : 'No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe') + '</div>';
+  const top = '<div class="ps-top"><button class="featitem" data-pswd="1">' + esc(ru ? '👗 Гардероб' : tx('👗 Wardrobe')) + '</button>'
+    + '<button class="featitem" data-psbuild="1">' + esc(ru ? '🧩 Собрать своё фото' : tx('🧩 Build your own photo')) + '</button></div>';
+  let h = '<div class="featlist">' + hairBtnHtml() + top + '<div class="featgroup">' + esc(ru ? '📸 Выбери сцену' : tx('📸 Pick a scene')) + '</div>'
+    + '<div class="ps-chips"><button type="button" class="' + (keep ? '' : 'on') + '" data-psmode="scene_auto">' + esc(ru ? '✨ Одежда под сцену' : tx('✨ Dressed for the scene')) + '</button>'
+    + '<button type="button" class="' + (keep ? 'on' : '') + '" data-psmode="keep_current">' + esc(ru ? '👗 Мой текущий наряд' : tx('👗 My current outfit')) + '</button></div>';
+  if (keep && !PS.current_label) h += '<div class="cap-sub">' + esc(ru ? 'Наряд ещё не выбран — одену под сцену. Выбрать: 👗 Гардероб' : tx('No outfit picked yet — she dresses for the scene. Pick one in 👗 Wardrobe')) + '</div>';
   h += '<div class="ps-grid">' + PS.scenes.map(sc => {
-    const sub = (keep && PS.current_label) ? (ru ? 'В наряде: ' : 'Wearing: ') + PS.current_label : (ru ? 'Образ: ' : 'Look: ') + sc.outfit_name_ru;
+    const sub = (keep && PS.current_label) ? (ru ? 'В наряде: ' : tx('Wearing: ')) + PS.current_label : (ru ? 'Образ: ' : tx('Look: ')) + sc.outfit_name_ru;
     // V3.116.30: the look follows the closeness level — the card says what the next level opens
-    const nxt = (!keep && sc.outfit_next_ru && sc.next_level) ? '<i class="ps-next">' + esc((ru ? '🔓 с ур. ' : '🔓 from lvl ') + sc.next_level + ': ' + sc.outfit_next_ru) + '</i>' : '';
+    const nxt = (!keep && sc.outfit_next_ru && sc.next_level) ? '<i class="ps-next">' + esc((ru ? '🔓 с ур. ' : tx('🔓 from lvl ')) + sc.next_level + ': ' + sc.outfit_next_ru) + '</i>' : '';
     return '<button type="button" class="ps-card" data-psid="' + esc(sc.scene_id) + '"><b>' + esc(sc.label) + '</b><span>' + esc(sub + (sc.is_wet ? ' 💧' : '')) + '</span>' + nxt + '</button>';
   }).join('') + '</div>';
   h += '</div>';
@@ -12441,8 +12459,8 @@ function renderPhotoScenes(j) {
     const _grid = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 8px">';
     const _reg = (WORLD.scenes || []).filter(sc => !sc.private), _prv = (WORLD.scenes || []).filter(sc => sc.private);
     html = '<div class="featlist">' + (CHAT ? hairBtnHtml() : '');
-    if (_reg.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Образы мира' : 'World looks') + '</div>' + _grid + _reg.map(_wsc).join('') + '</div>';
-    if (_prv.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Приват 18+' : 'Private 18+') + '</div>' + _grid + _prv.map(_wsc).join('') + '</div>';
+    if (_reg.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Образы мира' : tx('World looks')) + '</div>' + _grid + _reg.map(_wsc).join('') + '</div>';
+    if (_prv.length) html += '<div class="featgroup">' + esc(LANG === 'ru' ? 'Приват 18+' : tx('Private 18+')) + '</div>' + _grid + _prv.map(_wsc).join('') + '</div>';
     html += '</div>';
     box.innerHTML = html;
     if (CHAT) hairBtnWire(box, () => renderPhotoScenes(j), true);
@@ -14326,7 +14344,7 @@ async function loadShop() {
     // do not (it used to repeat «18+ картинки» and fill the first screen).
     const tiles = L.prem_tiles.map(t => `<div class="ptile"><span class="pt-i">${esc(t[0])}</span><span class="pt-t">${esc(t[1])}</span></div>`).join('');
     const feats = L.prem_list.slice(1, 4).map(f => `<li>${esc(f)}</li>`).join('');
-    const swCard = LANG === 'ru' ? '💳 Карта / СБП ₽' : '💳 Card / SBP';
+    const swCard = LANG === 'ru' ? '💳 Карта / СБП ₽' : tx('💳 Card / SBP');
     const paySw = rubOk ? `<div class="paysw" id="paySw"><button data-pm="sbp">${esc(swCard)}</button><button data-pm="stars">⭐ Telegram Stars</button></div>` : '';
     const premCard = `
       <div class="premcard">
@@ -14911,9 +14929,9 @@ function openModeScreen() {
   document.getElementById('msNote').textContent = L.ms_note;
   // V3.116.51: one line above the cards — «любую героиню можно настроить под себя», a tap opens «✨ Что можно поменять»
   const ru = LANG === 'ru', tune = document.getElementById('msTune');
-  tune.innerHTML = '<span class="mtic">✨</span><span class="mttx"><b>' + esc(ru ? 'Любую героиню можно настроить под себя' : 'Make any heroine yours')
-    + '</b><small>' + esc(ru ? 'причёска · одежда · манера общения · семейное положение · мир' : 'hair · outfit · manner · status · world')
-    + '</small></span><span class="mtgo">' + esc(ru ? 'Как ›' : 'How ›') + '</span>';
+  tune.innerHTML = '<span class="mtic">✨</span><span class="mttx"><b>' + esc(ru ? 'Любую героиню можно настроить под себя' : tx('Make any heroine yours'))
+    + '</b><small>' + esc(ru ? 'причёска · одежда · манера общения · семейное положение · мир' : tx('hair · outfit · manner · status · world'))
+    + '</small></span><span class="mtgo">' + esc(ru ? 'Как ›' : tx('How ›')) + '</span>';
   tune.onclick = () => openIntroView('', { nochat: true });
   const box = document.getElementById('msCards');
   box.innerHTML = modeCard(false) + modeCard(true);
@@ -15078,13 +15096,13 @@ function syncModePills() {
 function cardTiles(c) {
   const ru = LANG === 'ru';
   const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-  set('charModeR', ru ? '💬 Романтика и Поддержка' : '💬 Romance & Support');
+  set('charModeR', ru ? '💬 Романтика и Поддержка' : tx('💬 Romance & Support'));
   const used = (ME && ME.uncensored_trial_used) || 0, max = (ME && ME.uncensored_trial_max) || 10;
-  set('charModeU', (ru ? '🔥 Без цензуры 18+' : '🔥 Uncensored 18+') + (ME && !ME.premium && used > 0 && used < max ? ' · ' + used + '/' + max : ''));
-  set('tileRole', ru ? '🎭 Роль · 100 🍑' : '🎭 Role · 100 🍑');
-  set('tileStory', ru ? '📖 Миры и сюжеты' : '📖 Worlds & stories');
-  set('tileGallery', ru ? '🖼️ Галерея' : '🖼️ Gallery');
-  set('tileIntim', ru ? '❤️ Близость' : '❤️ Intimacy');
+  set('charModeU', (ru ? '🔥 Без цензуры 18+' : tx('🔥 Uncensored 18+')) + (ME && !ME.premium && used > 0 && used < max ? ' · ' + used + '/' + max : ''));
+  set('tileRole', ru ? '🎭 Роль · 100 🍑' : tx('🎭 Role · 100 🍑'));
+  set('tileStory', ru ? '📖 Миры и сюжеты' : tx('📖 Worlds & stories'));
+  set('tileGallery', ru ? '🖼️ Галерея' : tx('🖼️ Gallery'));
+  set('tileIntim', ru ? '❤️ Близость' : tx('❤️ Intimacy'));
   syncModePills();
 }
 async function cardMode(on) {
@@ -15099,11 +15117,11 @@ document.getElementById('charModeR').addEventListener('click', () => cardMode(fa
 document.getElementById('charModeU').addEventListener('click', () => cardMode(true));
 function openRoleSheet() {
   const ru = LANG === 'ru';
-  document.getElementById('roleTitle').textContent = ru ? '🎭 Роль · 100 🍑' : '🎭 Role · 100 🍑';
+  document.getElementById('roleTitle').textContent = ru ? '🎭 Роль · 100 🍑' : tx('🎭 Role · 100 🍑');
   document.getElementById('roleSub').textContent = ru
     ? 'Характер общения, семейное положение, табу-сценарий и участие третьего лица. Смена характера или статуса — 100 🍑 (первая смена статуса бесплатно).'
-    : 'Her manner, relationship status, taboo scenario and a third person. A new manner or status costs 100 🍑 (the first status change is free).';
-  document.getElementById('roleClose').textContent = ru ? 'Готово' : 'Done';
+    : tx('Her manner, relationship status, taboo scenario and a third person. A new manner or status costs 100 🍑 (the first status change is free).');
+  document.getElementById('roleClose').textContent = ru ? 'Готово' : tx('Done');
   const m = document.getElementById('charMarital');
   if (m) m.classList.remove('fold');
   const slot = document.getElementById('roleSlot');
@@ -15112,11 +15130,11 @@ function openRoleSheet() {
 }
 function openStorySheet() {
   const ru = LANG === 'ru';
-  document.getElementById('storyTitle').textContent = ru ? '📖 Миры и сюжеты' : '📖 Worlds & stories';
-  document.getElementById('storyClose').textContent = ru ? 'Закрыть' : 'Close';
+  document.getElementById('storyTitle').textContent = ru ? '📖 Миры и сюжеты' : tx('📖 Worlds & stories');
+  document.getElementById('storyClose').textContent = ru ? 'Закрыть' : tx('Close');
   const any = CARD_SHEETS.storySlot.some(id => { const el = document.getElementById(id); return el && el.style.display !== 'none'; });
   const e = document.getElementById('storyEmpty');
-  e.textContent = ru ? 'У неё пока нет сюжетов и миров — начни чат, и они появятся.' : 'No stories or worlds yet — start the chat.';
+  e.textContent = ru ? 'У неё пока нет сюжетов и миров — начни чат, и они появятся.' : tx('No stories or worlds yet — start the chat.');
   e.style.display = any ? 'none' : '';
   cardSheet('storySheet', true);
 }
@@ -15137,7 +15155,7 @@ function renderMemory(c, j) {
   const items = (j && j.ok && j.items) || [];
   list.innerHTML = items.length ? items.map(it => '<div class="memrow"><span><small>' + (it.kind === 'user' ? '👤' : '📖') + '</small>' + esc(it.text) +
       '</span><button type="button" data-mid="' + esc(it.id) + '" aria-label="✕">✕</button></div>').join('')
-    : '<div class="cap-sub">' + esc(ru ? 'Пока ничего — расскажи ей о себе.' : 'Nothing yet — tell her about yourself.') + '</div>';
+    : '<div class="cap-sub">' + esc(ru ? 'Пока ничего — расскажи ей о себе.' : tx('Nothing yet — tell her about yourself.')) + '</div>';
   list.querySelectorAll('[data-mid]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
     try {
@@ -15156,21 +15174,21 @@ async function addMemoryFact() {
     const r = await fetch('/webapp/api/characters/' + encodeURIComponent(c.id) + '/memory?init_data=' + encodeURIComponent(tg.initData), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) });
     const j = await r.json();
-    if (!j.ok) { toast(j.error === 'full' ? (ru ? 'Память заполнена — удали лишнее' : 'Memory is full') : (ru ? 'Не получилось сохранить' : 'Could not save')); return; }
+    if (!j.ok) { toast(j.error === 'full' ? (ru ? 'Память заполнена — удали лишнее' : tx('Memory is full')) : (ru ? 'Не получилось сохранить' : tx('Could not save'))); return; }
     inp.value = '';
     renderMemory(c, j);
-    toast(ru ? 'Она запомнила 💭' : 'She will remember 💭');
+    toast(ru ? 'Она запомнила 💭' : tx('She will remember 💭'));
   } catch (e) { toast(L.reply_err); }
 }
 function openIntimSheet() {
   const c = CHARPAGE, ru = LANG === 'ru';
-  document.getElementById('intimTitle').textContent = ru ? '❤️ Близость' : '❤️ Intimacy';
-  document.getElementById('memTitle').textContent = ru ? '🧠 Что она помнит' : '🧠 What she remembers';
-  document.getElementById('memAdd').textContent = ru ? '✍️ Добавить факт о себе' : '✍️ Add a fact about me';
-  document.getElementById('memInput').placeholder = ru ? 'Например: я работаю пилотом' : 'E.g. I work as a pilot';
-  document.getElementById('intimClose').textContent = ru ? 'Закрыть' : 'Close';
+  document.getElementById('intimTitle').textContent = ru ? '❤️ Близость' : tx('❤️ Intimacy');
+  document.getElementById('memTitle').textContent = ru ? '🧠 Что она помнит' : tx('🧠 What she remembers');
+  document.getElementById('memAdd').textContent = ru ? '✍️ Добавить факт о себе' : tx('✍️ Add a fact about me');
+  document.getElementById('memInput').placeholder = ru ? 'Например: я работаю пилотом' : tx('E.g. I work as a pilot');
+  document.getElementById('intimClose').textContent = ru ? 'Закрыть' : tx('Close');
   const lvl = document.getElementById('charRelPct');
-  document.getElementById('intimLvl').textContent = (ru ? '💕 Уровень близости: ' : '💕 Bond level: ') + ((lvl && lvl.textContent) || (c && c.level ? c.level + '/10' : '—'));
+  document.getElementById('intimLvl').textContent = (ru ? '💕 Уровень близости: ' : tx('💕 Bond level: ')) + ((lvl && lvl.textContent) || (c && c.level ? c.level + '/10' : '—'));
   CARD_SHEETS.intimSlot.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('fold'); });
   document.getElementById('memList').innerHTML = '<div class="loading">…</div>';
   cardSheet('intimSheet', true);
@@ -15201,12 +15219,12 @@ function showTrialOver(p) {
   const ru = LANG === 'ru';
   const rub = (p && p.rub) || (ME && ME.uncensored_rub) || 50;
   const c = (p && p.card) || {
-    title: ru ? 'Тест-драйв 18+ закончился (10/10) 🔥' : '18+ test drive is over (10/10) 🔥',
+    title: ru ? 'Тест-драйв 18+ закончился (10/10) 🔥' : tx('18+ test drive is over (10/10) 🔥'),
     text: ru ? 'Сюжет и память сохранены. Чтобы продолжить с этого же места без ограничений, открой „Без цензуры“ за ' + rub + ' ₽ или оформи Premium.'
              : 'Story and memory are saved. To go on from this very spot with no limits, unlock Uncensored or get Premium.',
     unlock: ru ? '🔥 Открыть Без цензуры — ' + rub + ' ₽' : '🔥 Unlock Uncensored — ' + ((p && p.stars) || (ME && ME.uncensored_stars) || 75) + ' ⭐',
-    premium: ru ? '👑 Оформить Premium' : '👑 Get Premium',
-    romance: ru ? '💬 Вернуться в Романтику и Поддержку' : '💬 Back to Romance & Support' };
+    premium: ru ? '👑 Оформить Premium' : tx('👑 Get Premium'),
+    romance: ru ? '💬 Вернуться в Романтику и Поддержку' : tx('💬 Back to Romance & Support') };
   box.insertAdjacentHTML('beforeend', '<div class="trialwall"><b>' + esc(c.title) + '</b><p>' + esc(c.text) + '</p>' +
     '<button type="button" class="tw-u">' + esc(c.unlock) + '</button>' +
     '<button type="button" class="tw-p">' + esc(c.premium) + '</button>' +
@@ -15218,7 +15236,7 @@ function showTrialOver(p) {
     try { await postMode(false, false); } catch (e) {}
     if (ME) ME.spicy_mode = false;
     w.remove();
-    toast(ru ? 'Романтика и Поддержка — она продолжит с того же места' : 'Romance & Support — she goes on from the same spot');
+    toast(ru ? 'Романтика и Поддержка — она продолжит с того же места' : tx('Romance & Support — she goes on from the same spot'));
     if (typeof syncModePills === 'function') syncModePills();
   };
   box.scrollTop = box.scrollHeight;
@@ -15361,7 +15379,7 @@ function openOtoSheet(j) {
       const r = await fetch('/webapp/api/oto/pay?init_data=' + encodeURIComponent(tg.initData || ''), { method: 'POST' });
       const jj = await r.json();
       if (r.status === 410 || jj.error === 'expired') {
-        d.textContent = ru ? 'Время спецпредложения истекло' : 'The offer has expired';
+        d.textContent = ru ? 'Время спецпредложения истекло' : tx('The offer has expired');
         return;
       }
       if (!jj.ok || !jj.url) { toast(L.pay_link_err); pay.disabled = false; return; }
@@ -15884,10 +15902,10 @@ function sendSceneWish(kind) {
   closeCapSheet();
   const ru = LANG === 'ru';
   if (kind === 'pov') {
-    sendChat(ru ? 'Покажи себя 👁️ — кадр от моего лица' : 'Show yourself 👁️ — a shot through my eyes', null,
+    sendChat(ru ? 'Покажи себя 👁️ — кадр от моего лица' : tx('Show yourself 👁️ — a shot through my eyes'), null,
       { flags: { pov_mode: true } });
   } else {
-    sendChat(ru ? '🎬 Опиши сцену — где мы и что происходит' : '🎬 Describe the scene — where we are and what is happening', null,
+    sendChat(ru ? '🎬 Опиши сцену — где мы и что происходит' : tx('🎬 Describe the scene — where we are and what is happening'), null,
       { flags: { scene_description: true } });
   }
 }
@@ -15939,7 +15957,7 @@ function worldBarLine(w) {
   const ch = w.chapter;
   const _act = (w.buttons || []).find(b => b.key && b.active);
   document.getElementById('worldBarText').textContent = w.name
-    + (ch ? (LANG === 'ru' ? ' \u00b7 Гл. ' : ' \u00b7 Ch. ') + ch.n : '')
+    + (ch ? (LANG === 'ru' ? ' \u00b7 Гл. ' : tx(' \u00b7 Ch. ')) + ch.n : '')
     + (_act ? ' \u00b7 \ud83d\udccd ' + _act.label.replace(/^[^\wА-Яа-яЁё]+/u, '').trim() : '');
 }
 function applyWorldBar(w) {
@@ -15950,13 +15968,13 @@ function applyWorldBar(w) {
   const ch = w.chapter;
   // V3.116.25 «Пульт мира» (variant A): one line «Мир · Гл. 3 · 📍 место  [Мир ▾]»; a tap opens the pult
   worldBarLine(w);
-  document.getElementById('worldBarText').title = ch ? (LANG === 'ru' ? 'Глава ' : 'Chapter ') + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : '';
+  document.getElementById('worldBarText').title = ch ? (LANG === 'ru' ? 'Глава ' : tx('Chapter ')) + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : '';
   if (ch && w.new_chapter) {
     celebrate(['\ud83d\udcd6', '\ud83d\udc57', '\u2728']);
     toast(LANG === 'ru' ? 'Новая глава: \u00ab' + ch.title + '\u00bb. В гардеробе открылась новая одежда'
       : 'New chapter: \u00ab' + ch.title + '\u00bb. New clothes unlocked in the wardrobe');
   }
-  document.getElementById('worldBarExit').textContent = LANG === 'ru' ? 'Мир \u25be' : 'World \u25be';
+  document.getElementById('worldBarExit').textContent = LANG === 'ru' ? 'Мир \u25be' : tx('World \u25be');
   bar.style.display = '';
   bar.onclick = (e) => { if (e.target && (e.target.id === 'worldBarExit' || e.target.id === 'worldBarMem')) return; openPult(); };
   const btns = w.buttons || [];
@@ -15988,11 +16006,11 @@ function applyWorldBar(w) {
         if (lj.wardrobe && WORLD) WORLD.wardrobe = lj.wardrobe;
         if (lj.unlocked && lj.unlocked.length) {
           celebrate(['\ud83d\udc57', '\ud83c\udf34', '\u2728']);
-          toast((LANG === 'ru' ? '\ud83d\udc57 Новый наряд в гардеробе: ' : '\ud83d\udc57 New outfit in the wardrobe: ') + lj.unlocked.join(', '));
+          toast((LANG === 'ru' ? '\ud83d\udc57 Новый наряд в гардеробе: ' : tx('\ud83d\udc57 New outfit in the wardrobe: ')) + lj.unlocked.join(', '));
         }
       } catch (e) {}
     }
-    sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : 'Let us go: ') + b.label);
+    sendChat((LANG === 'ru' ? 'Пойдём сюда: ' : tx('Let us go: ')) + b.label);
   });
   document.getElementById('worldBarExit').onclick = (e) => { if (e) e.stopPropagation(); openPult(); };
   lifeApply(w);   // V3.116.44: 💍 Mode: Life — the meters bar and her phone
@@ -16204,7 +16222,7 @@ function plotAfterReply(chatId) {
   if (plotOn()) setTimeout(() => plotGet(chatId), 600);
 }
 function plotCardHtml(card, picked) {
-  const kick = picked ? card.kick.replace(LANG === 'ru' ? '· выбор' : '· choice', LANG === 'ru' ? '· выбор сделан' : '· choice made') : card.kick;
+  const kick = picked ? card.kick.replace(LANG === 'ru' ? '· выбор' : tx('· choice'), LANG === 'ru' ? '· выбор сделан' : tx('· choice made')) : card.kick;
   return '<div class="rkcard plc' + (card.kind === 'final' ? ' final' : '') + (picked ? ' done' : '') + '"><div class="kick">' + esc(kick)
     + '</div><div class="q">' + esc(card.question) + '</div>' + (card.options || []).map(o => {
     const st = picked ? (o.id === picked ? ' on' : ' off') : '';
@@ -16591,7 +16609,7 @@ function phRender() {
       ? [['allow', LF.allow, LF.allow_ds, 'g'], ['not_now', LF.not_now, LF.not_now_ds], ['ask', LF.discuss], ['remember', LF.remember]]
       : [['save', LF.save, '', img ? '' : 'off'], ['remember', LF.remember], ['ask', LF.ask, LF.ask_cost, 'g'], ['put_back', LF.back_put]]);
     body.innerHTML = '<div class="lfp-chat">' + (c.rows || []).map(r => {
-      if (r.del) return '<div class="lfp-hb del' + (r.f === 'h' ? ' out' : '') + '">🗑 ' + (LANG === 'ru' ? 'Сообщение удалено' : 'Message deleted') + '<small>' + esc(r.w || '') + '</small></div>';
+      if (r.del) return '<div class="lfp-hb del' + (r.f === 'h' ? ' out' : '') + '">🗑 ' + (LANG === 'ru' ? 'Сообщение удалено' : tx('Message deleted')) + '<small>' + esc(r.w || '') + '</small></div>';
       const out = r.f === 'h';   // her own lines go out (in «Любимый ❤️» his lines come in)
       return '<div class="lfp-hb' + (out ? ' out' : '') + '">' + (r.img ? '<img src="' + esc(lifeMedia(r.img)) + '" alt="">' : '')
         + esc(r.x || '') + '<small>' + esc(r.w || '') + (out ? ' ✓✓' : '') + '</small></div>';
@@ -16695,18 +16713,18 @@ function pultRender() {
   const ru = LANG === 'ru';
   const ch = w.chapter;
   document.getElementById('pultTitle').textContent = w.name || '';
-  document.getElementById('pultSub').textContent = ch ? (ru ? 'Глава ' : 'Chapter ') + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : (ru ? 'ты в этом мире вместе с ней' : 'you are in this world with her');
+  document.getElementById('pultSub').textContent = ch ? (ru ? 'Глава ' : tx('Chapter ')) + ch.n + '/' + ch.total + ' \u00ab' + ch.title + '\u00bb' : (ru ? 'ты в этом мире вместе с ней' : tx('you are in this world with her'));
   const btns = w.buttons || [], acts = w.actions || [];
   let h = '';
-  if (btns.length) h += '<div class="pultsec">\ud83d\udccd ' + esc(ru ? 'Места' : 'Places') + '</div><div class="pultgrid">'
+  if (btns.length) h += '<div class="pultsec">\ud83d\udccd ' + esc(ru ? 'Места' : tx('Places')) + '</div><div class="pultgrid">'
     + btns.map((b, i) => '<button type="button" class="' + (b.key && b.active ? 'on' : '') + '" data-pq="' + i + '">' + esc(b.label) + '</button>').join('') + '</div>';
-  h += '<div class="pultsec">\u26a1 ' + esc(ru ? 'Действия' : 'Actions') + '</div><div class="pultgrid">'
+  h += '<div class="pultsec">\u26a1 ' + esc(ru ? 'Действия' : tx('Actions')) + '</div><div class="pultgrid">'
     + acts.map((a, i) => '<button type="button" data-pa="' + i + '">' + esc(a.label) + '</button>').join('');
   const raid = PULT_RAID;
-  h += '<button type="button" data-praid="1"' + (raid && raid.raid_ready === false ? ' disabled style="opacity:.55"' : '') + '>\ud83d\udd26 ' + esc(ru ? 'Вылазка' : 'Search') + (raid && raid.raid_ready === false ? ' \u00b7 ' + esc(ru ? 'завтра' : 'tomorrow') : '') + '</button>';
-  h += '<button type="button" data-pbag="1">' + esc((raid && raid.bag) || '\ud83c\udf92 ' + (ru ? 'Рюкзак' : 'Bag')) + (raid && raid.count ? ' \u00b7 ' + raid.count : '') + '</button>';
-  h += '<button type="button" data-pmem="1">\ud83d\udcd6 ' + esc(ru ? 'Память' : 'Memory') + '</button></div>';   // V3.116.46
-  h += '<button type="button" class="pultexit" data-pexit="1">\ud83d\udeaa ' + esc(ru ? 'Выйти в наш мир' : 'Back to our world') + '</button>';
+  h += '<button type="button" data-praid="1"' + (raid && raid.raid_ready === false ? ' disabled style="opacity:.55"' : '') + '>\ud83d\udd26 ' + esc(ru ? 'Вылазка' : tx('Search')) + (raid && raid.raid_ready === false ? ' \u00b7 ' + esc(ru ? 'завтра' : tx('tomorrow')) : '') + '</button>';
+  h += '<button type="button" data-pbag="1">' + esc((raid && raid.bag) || '\ud83c\udf92 ' + (ru ? 'Рюкзак' : tx('Bag'))) + (raid && raid.count ? ' \u00b7 ' + raid.count : '') + '</button>';
+  h += '<button type="button" data-pmem="1">\ud83d\udcd6 ' + esc(ru ? 'Память' : tx('Memory')) + '</button></div>';   // V3.116.46
+  h += '<button type="button" class="pultexit" data-pexit="1">\ud83d\udeaa ' + esc(ru ? 'Выйти в наш мир' : tx('Back to our world')) + '</button>';
   const box = document.getElementById('pultBody');
   box.innerHTML = h;
   const q = document.getElementById('worldQuick');
@@ -16741,10 +16759,10 @@ async function openMem(tab) {
 function memRender() {
   const ru = LANG === 'ru', m = MEM || {}, w = WORLD || {};
   const ch = m.chapter || w.chapter;
-  document.getElementById('memTitle').textContent = ru ? 'Память' : 'Memory';
-  document.getElementById('memSub').textContent = [(m.world && m.world.name) || w.name || '', (ru ? 'забег #' : 'run #') + (m.run || w.run || 1),
-    ch ? (ru ? 'глава ' : 'chapter ') + ch.n + '/' + ch.total : ''].filter(Boolean).join(' \u00b7 ');
-  const tabs = [['ev', ru ? 'События' : 'Events'], ['npc', ru ? 'Персонажи' : 'People'], ['ch', ru ? 'Главы' : 'Chapters']]
+  document.getElementById('memTitle').textContent = ru ? 'Память' : tx('Memory');
+  document.getElementById('memSub').textContent = [(m.world && m.world.name) || w.name || '', (ru ? 'забег #' : tx('run #')) + (m.run || w.run || 1),
+    ch ? (ru ? 'глава ' : tx('chapter ')) + ch.n + '/' + ch.total : ''].filter(Boolean).join(' \u00b7 ');
+  const tabs = [['ev', ru ? 'События' : tx('Events')], ['npc', ru ? 'Персонажи' : tx('People')], ['ch', ru ? 'Главы' : tx('Chapters')]]
     .concat(plotOn() ? [['end', PLT.tab]] : []);   // V3.116.48: the album of endings («Новый Свет»)
   if (MEM_TAB === 'end' && !plotOn()) MEM_TAB = 'ev';
   const tb = document.getElementById('memTabs');
@@ -16758,35 +16776,35 @@ function memRender() {
     return;
   }
   if (!MEM) { box.innerHTML = '<div class="memempty">' + esc(L.loading) + '</div>'; return; }
-  if (m.err || !m.world) { box.innerHTML = '<div class="memempty">' + esc(m.err ? L.load_failed : (ru ? 'Память появится, когда вы начнёте историю в мире' : 'Memory starts with your story in a world')) + '</div>'; return; }
+  if (m.err || !m.world) { box.innerHTML = '<div class="memempty">' + esc(m.err ? L.load_failed : (ru ? 'Память появится, когда вы начнёте историю в мире' : tx('Memory starts with your story in a world'))) + '</div>'; return; }
   const note = t => '<div class="memnote">' + esc(t) + '</div>';
   let h = '';
   if (MEM_TAB === 'ev') {
     const evs = m.events || [];
-    h = '<div class="memstat"><span>' + esc((ru ? 'Забег #' : 'Run #') + (m.run || 1) + ' \u00b7 ' + evs.length + (ru ? ' событ.' : ' events')) + '</span><span>\ud83d\udccc ' + (m.pinned || 0) + '</span></div>'
+    h = '<div class="memstat"><span>' + esc((ru ? 'Забег #' : tx('Run #')) + (m.run || 1) + ' \u00b7 ' + evs.length + (ru ? ' событ.' : tx(' events'))) + '</span><span>\ud83d\udccc ' + (m.pinned || 0) + '</span></div>'
       + evs.map(e => '<div class="mev' + (e.pinned ? ' pin' : '') + '"><div class="ic">' + esc(e.icon) + '</div><div class="t"><small>'
-        + esc((e.chapter ? (ru ? 'Гл. ' : 'Ch. ') + e.chapter + ' \u00b7 ' : '') + e.label) + (e.chat ? '<span class="src">' + esc(ru ? 'из чата' : 'from chat') + '</span>' : '')
+        + esc((e.chapter ? (ru ? 'Гл. ' : tx('Ch. ')) + e.chapter + ' \u00b7 ' : '') + e.label) + (e.chat ? '<span class="src">' + esc(ru ? 'из чата' : tx('from chat')) + '</span>' : '')
         + '</small>' + esc(e.text) + '</div>'
         + (e.photo ? '<img src="' + esc(e.photo + '?init_data=' + encodeURIComponent(tg.initData || '')) + '" alt="" loading="lazy">' : '')
-        + (e.pinned ? '<span class="pd" title="' + esc(ru ? 'не удаляется' : 'kept') + '"></span>'
+        + (e.pinned ? '<span class="pd" title="' + esc(ru ? 'не удаляется' : tx('kept')) + '"></span>'
           : '<button type="button" class="dx" data-mdel="' + esc(String(e.id)) + '" aria-label="✕">✕</button>') + '</div>').join('')
       + note(ru ? 'Выборы, кризисы и подкупы не удаляются — на них держится история. Что удалишь ✕ — она забудет'
-        : 'Choices, close calls and bribes stay — the story rests on them. What you remove with ✕ she forgets');
+        : tx('Choices, close calls and bribes stay — the story rests on them. What you remove with ✕ she forgets'));
   } else if (MEM_TAB === 'npc') {
     const ps = m.npcs || [];
     h = ps.length ? ps.map(p => '<div class="mnpc"><div class="h"><div class="av">' + esc(p.emoji) + '</div><b>' + esc(p.name)
         + (p.role ? '<small>' + esc(p.role) + '</small>' : '') + '</b><span class="st ' + esc(p.status) + '">' + esc(p.status_label) + '</span></div>'
-        + '<div class="sb2">' + esc(ru ? 'Подозрение' : 'Suspicion') + '<div class="bar"><i style="width:' + (+p.suspicion || 0) + '%;background:' + (MEM_ST[p.status] || MEM_ST.no) + '"></i></div><b>' + (+p.suspicion || 0) + '%</b></div>'
-        + (p.bribes ? '<div class="sb2">\ud83e\ude99 ' + esc(ru ? 'Подкупов: ' : 'Bribes: ') + p.bribes + '×</div>' : '')
+        + '<div class="sb2">' + esc(ru ? 'Подозрение' : tx('Suspicion')) + '<div class="bar"><i style="width:' + (+p.suspicion || 0) + '%;background:' + (MEM_ST[p.status] || MEM_ST.no) + '"></i></div><b>' + (+p.suspicion || 0) + '%</b></div>'
+        + (p.bribes ? '<div class="sb2">\ud83e\ude99 ' + esc(ru ? 'Подкупов: ' : tx('Bribes: ')) + p.bribes + '×</div>' : '')
         + (p.quote ? '<div class="nt">«' + esc(p.quote) + '»</div>' : '') + '</div>').join('')
-      : '<div class="memempty">' + esc(ru ? 'Пока никого. Люди мира появятся здесь, когда заговорят в чате' : 'Nobody yet. People of the world appear here once they speak in the chat') + '</div>';
-    h += note(ru ? 'У каждого своё подозрение — что он знает, помнит и она' : 'Everyone has their own suspicion — what they know, she remembers too');
+      : '<div class="memempty">' + esc(ru ? 'Пока никого. Люди мира появятся здесь, когда заговорят в чате' : tx('Nobody yet. People of the world appear here once they speak in the chat')) + '</div>';
+    h += note(ru ? 'У каждого своё подозрение — что он знает, помнит и она' : tx('Everyone has their own suspicion — what they know, she remembers too'));
   } else {
     const cs = m.chapters || [];
     h = cs.map(c => '<div class="mchp' + (c.now ? ' now' : '') + '"><div class="h"><b><i>' + esc(c.roman) + '</i>' + esc(c.title) + '</b><span class="tone">'
-        + esc(c.now ? (ru ? 'идёт сейчас' : 'now') : (c.tone || '')) + '</span></div>'
-        + esc(c.summary || (c.now ? (ru ? 'Пересказ появится, когда глава закончится.' : 'The retelling appears when the chapter ends.') : '…')) + '</div>').join('')
-      + note(ru ? 'Пересказ пишется сам после каждой главы — его видит модель, чтобы помнить сюжет' : 'A retelling is written after every chapter — the model reads it to keep the plot');
+        + esc(c.now ? (ru ? 'идёт сейчас' : tx('now')) : (c.tone || '')) + '</span></div>'
+        + esc(c.summary || (c.now ? (ru ? 'Пересказ появится, когда глава закончится.' : tx('The retelling appears when the chapter ends.')) : '…')) + '</div>').join('')
+      + note(ru ? 'Пересказ пишется сам после каждой главы — его видит модель, чтобы помнить сюжет' : tx('A retelling is written after every chapter — the model reads it to keep the plot'));
   }
   box.innerHTML = h;
   box.querySelectorAll('[data-mdel]').forEach(b => b.onclick = async () => {
@@ -16845,7 +16863,7 @@ async function openWorldSheet(chat) {
     // V3.116.51: half of the worlds are free, the other half open with Premium (💎)
     const lockedPrem = !(ME && (ME.premium || ME.admin));
     list.innerHTML = (lockedPrem ? '<div class="wfree">' + esc(LANG === 'ru' ? 'Без значка — играй бесплатно · 💎 — открывается с Премиумом'
-      : 'No badge — free to play · 💎 — opens with Premium') + '</div>' : '')
+      : tx('No badge — free to play · 💎 — opens with Premium')) + '</div>' : '')
       + j.presets.map(w => '<button class="plotitem' + (pick === w.id ? ' on' : '') + '" data-w="' + esc(w.id) + '">'
       + '<span class="pe">' + esc(w.emoji) + '</span><span class="pt"><div class="pn">' + esc(w.name)
       + (w.admin ? '<span class="wnew">ADMIN</span>' : (w.new ? '<span class="wnew">NEW</span>' : ''))
@@ -16882,7 +16900,7 @@ async function openWorldSheet(chat) {
     finally { g('worldGo').disabled = false; }
   };
 }
-function worldPremText() { return LANG === 'ru' ? 'Этот мир открывается с Premium 💎' : 'This world opens with Premium 💎'; }   // V3.116.51
+function worldPremText() { return LANG === 'ru' ? 'Этот мир открывается с Premium 💎' : tx('This world opens with Premium 💎'); }   // V3.116.51
 if (document.getElementById('featWorld')) document.getElementById('featWorld').addEventListener('click', () => openWorldSheet());
 // V3.78.0: «🎬 Сюжеты» row and its sheet.
 if (document.getElementById('featPlots')) document.getElementById('featPlots').addEventListener('click', openPlotSheet);
@@ -16895,37 +16913,37 @@ function capLabels() {
   const ru = LANG === 'ru';
   const g = id => document.getElementById(id);
   // V3.116.25: «📸 Фото · 🛍 Магазин · ⚡ Ещё»
-  g('chipFantasy').textContent = '📸 ' + (ru ? 'Фото' : 'Photo');
-  g('chipGifts').textContent = '🛍 ' + (ru ? 'Магазин' : 'Shop');
-  g('chipMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
-  g('capTabFantasy').textContent = '📸 ' + (ru ? 'Фото' : 'Photo');
-  g('capTabGifts').textContent = '🛍 ' + (ru ? 'Магазин' : 'Shop');
-  g('capTabMore').textContent = '⚡ ' + (ru ? 'Ещё' : 'More');
-  g('lbFeatIntro').textContent = ru ? 'Что можно поменять' : 'What you can change';
-  g('dsFeatIntro').textContent = ru ? 'причёска, одежда, манера общения, семейное положение, мир — где что' : 'hair, outfit, manner, status, world — where each one is';
+  g('chipFantasy').textContent = '📸 ' + (ru ? 'Фото' : tx('Photo'));
+  g('chipGifts').textContent = '🛍 ' + (ru ? 'Магазин' : tx('Shop'));
+  g('chipMore').textContent = '⚡ ' + (ru ? 'Ещё' : tx('More'));
+  g('capTabFantasy').textContent = '📸 ' + (ru ? 'Фото' : tx('Photo'));
+  g('capTabGifts').textContent = '🛍 ' + (ru ? 'Магазин' : tx('Shop'));
+  g('capTabMore').textContent = '⚡ ' + (ru ? 'Ещё' : tx('More'));
+  g('lbFeatIntro').textContent = ru ? 'Что можно поменять' : tx('What you can change');
+  g('dsFeatIntro').textContent = ru ? 'причёска, одежда, манера общения, семейное положение, мир — где что' : tx('hair, outfit, manner, status, world — where each one is');
   g('featIntro').style.display = introFits(CHAT) ? '' : 'none';
-  g('lbPhFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : 'Fantasy');
-  g('dsPhFantasy').textContent = ru ? 'Напиши словами, что хочешь увидеть: фото 250🍑 · видео 400🍑' : 'Describe what you want to see: photo 250🍑 · video 400🍑';
-  g('lbPhScenes').textContent = ru ? 'Готовые сцены' : 'Ready scenes';
-  g('dsPhScenes').textContent = ru ? '20 сцен: душ, спортзал, кровать… она оденется под сцену' : '20 scenes: shower, gym, bed… she dresses for the scene';
-  g('lbPhBuild').textContent = ru ? 'Собрать своё' : 'Build your own';
-  g('dsPhBuild').textContent = ru ? 'место → одежда → 💇 причёска → поза' : 'place → outfit → 💇 hair → pose';
-  g('lbPhWardrobe').textContent = ru ? 'Гардероб' : 'Wardrobe';
-  g('dsPhWardrobe').textContent = ru ? 'купленное — надеть, новое — купить' : 'wear what you bought, buy new';
-  g('lbPhHot').textContent = ru ? 'Наедине 18+' : 'Private 18+';
-  g('dsPhHot').textContent = (ru ? 'откровенные фото · ' : 'explicit photos · ') + peachNum(PP('private')) + ' 🍑';
-  g('lbPhCosplay').textContent = ru ? 'Косплей' : 'Cosplay';
-  g('dsPhCosplay').textContent = (ru ? 'в образе персонажа · ' : 'in character · ') + peachNum(PP('cosplay')) + ' 🍑';
-  g('lbFeatAll').textContent = '👥 ' + (ru ? 'Все девушки · 50' : 'All girls · 50');
-  g('dsFeatAll').textContent = ru ? 'перейти к другой героине' : 'switch to another heroine';
-  g('wishV5').textContent = '🎬 ' + (ru ? 'Видео 5с' : 'Video 5s') + '\n400 🍑';
-  g('wishV10').textContent = '🎞 10' + (ru ? 'с' : 's') + '\n800 🍑';
-  g('wishPh').textContent = '📸 ' + (ru ? 'Фото' : 'Photo') + '\n250 🍑';
-  g('wishCircle').textContent = '⭕ ' + (ru ? 'Кружочек' : 'Circle') + ' · ' + peachNum(PP('circle'));
-  g('wishSecret').textContent = '🤫 ' + (ru ? 'Тайное видео' : 'Secret video') + ' · ' + peachNum(PP('hot_circle'));
-  g('wishScene').textContent = '🎬 ' + (ru ? 'Описать сцену' : 'Describe the scene');
-  g('wishPov').textContent = '👁️ ' + (ru ? 'Кадр от 1-го лица (POV)' : 'First-person shot (POV)');
-  g('lbFeatLevel').textContent = '❤️ ' + (ru ? 'Уровень отношений' : 'Relationship level');
+  g('lbPhFantasy').textContent = '✨ ' + (ru ? 'Фантазия' : tx('Fantasy'));
+  g('dsPhFantasy').textContent = ru ? 'Напиши словами, что хочешь увидеть: фото 250🍑 · видео 400🍑' : tx('Describe what you want to see: photo 250🍑 · video 400🍑');
+  g('lbPhScenes').textContent = ru ? 'Готовые сцены' : tx('Ready scenes');
+  g('dsPhScenes').textContent = ru ? '20 сцен: душ, спортзал, кровать… она оденется под сцену' : tx('20 scenes: shower, gym, bed… she dresses for the scene');
+  g('lbPhBuild').textContent = ru ? 'Собрать своё' : tx('Build your own');
+  g('dsPhBuild').textContent = ru ? 'место → одежда → 💇 причёска → поза' : tx('place → outfit → 💇 hair → pose');
+  g('lbPhWardrobe').textContent = ru ? 'Гардероб' : tx('Wardrobe');
+  g('dsPhWardrobe').textContent = ru ? 'купленное — надеть, новое — купить' : tx('wear what you bought, buy new');
+  g('lbPhHot').textContent = ru ? 'Наедине 18+' : tx('Private 18+');
+  g('dsPhHot').textContent = (ru ? 'откровенные фото · ' : tx('explicit photos · ')) + peachNum(PP('private')) + ' 🍑';
+  g('lbPhCosplay').textContent = ru ? 'Косплей' : tx('Cosplay');
+  g('dsPhCosplay').textContent = (ru ? 'в образе персонажа · ' : tx('in character · ')) + peachNum(PP('cosplay')) + ' 🍑';
+  g('lbFeatAll').textContent = '👥 ' + (ru ? 'Все девушки · 50' : tx('All girls · 50'));
+  g('dsFeatAll').textContent = ru ? 'перейти к другой героине' : tx('switch to another heroine');
+  g('wishV5').textContent = '🎬 ' + (ru ? 'Видео 5с' : tx('Video 5s')) + '\n400 🍑';
+  g('wishV10').textContent = '🎞 10' + (ru ? 'с' : tx('s')) + '\n800 🍑';
+  g('wishPh').textContent = '📸 ' + (ru ? 'Фото' : tx('Photo')) + '\n250 🍑';
+  g('wishCircle').textContent = '⭕ ' + (ru ? 'Кружочек' : tx('Circle')) + ' · ' + peachNum(PP('circle'));
+  g('wishSecret').textContent = '🤫 ' + (ru ? 'Тайное видео' : tx('Secret video')) + ' · ' + peachNum(PP('hot_circle'));
+  g('wishScene').textContent = '🎬 ' + (ru ? 'Описать сцену' : tx('Describe the scene'));
+  g('wishPov').textContent = '👁️ ' + (ru ? 'Кадр от 1-го лица (POV)' : tx('First-person shot (POV)'));
+  g('lbFeatLevel').textContent = '❤️ ' + (ru ? 'Уровень отношений' : tx('Relationship level'));
 }
 function capTabSet(tab) {
   CAP_TAB = tab;
@@ -17042,19 +17060,19 @@ async function shopRender(reload) {
   const bx = document.getElementById('capPaneGifts');
   if (!bx || !CHAT) return;
   const ru = LANG === 'ru';
-  const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : 'Clothes')], ['fig', figTabLabel(SHOP_FIG ? SHOP_FIG.world_id : (WORLD && WORLD.id !== 'default' ? WORLD.id : ''))],
-                ['gifts', '🎁 ' + (ru ? 'Подарки' : 'Gifts')], ['peach', '🍑']];
+  const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : tx('Clothes'))], ['fig', figTabLabel(SHOP_FIG ? SHOP_FIG.world_id : (WORLD && WORLD.id !== 'default' ? WORLD.id : ''))],
+                ['gifts', '🎁 ' + (ru ? 'Подарки' : tx('Gifts'))], ['peach', '🍑']];
   bx.innerHTML = '<div class="shopchips" id="shopTabs">' + tabs.map(t => '<button type="button" data-stab="' + t[0] + '" class="' + (SHOP_TAB === t[0] ? 'on' : '') + '">' + esc(t[1]) + '</button>').join('') + '</div>'
     + '<div id="shopBody"><div class="loading">' + esc(L.loading) + '</div></div>';
   bx.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { SHOP_TAB = b.dataset.stab; SHOP_ASK = ''; shopRender(); });
   const body = document.getElementById('shopBody');
-  const wal = (paid, bonus) => '<div class="shopwal"><span><b>🍑 ' + peachNum(paid || 0) + '</b> ' + esc(ru ? 'купленных' : 'bought') + (bonus ? ' · 🎁 ' + peachNum(bonus) + ' ' + esc(ru ? 'бонусных' : 'bonus') : '') + '</span><button type="button" data-topup="1">＋</button></div>';
-  const note = '<div class="shopnote">' + esc(ru ? 'Купленное сразу попадает в 🎒 · списываются только купленные 🍑' : 'Bought items go straight to 🎒 · only bought 🍑 are spent') + '</div>';
+  const wal = (paid, bonus) => '<div class="shopwal"><span><b>🍑 ' + peachNum(paid || 0) + '</b> ' + esc(ru ? 'купленных' : tx('bought')) + (bonus ? ' · 🎁 ' + peachNum(bonus) + ' ' + esc(ru ? 'бонусных' : tx('bonus')) : '') + '</span><button type="button" data-topup="1">＋</button></div>';
+  const note = '<div class="shopnote">' + esc(ru ? 'Купленное сразу попадает в 🎒 · списываются только купленные 🍑' : tx('Bought items go straight to 🎒 · only bought 🍑 are spent')) + '</div>';
   const wire = () => { body.querySelectorAll('[data-topup]').forEach(t => t.onclick = () => quickBuy('peaches')); };
   if (SHOP_TAB === 'gifts') { capGiftsRender('shopBody'); return; }
   if (SHOP_TAB === 'peach') {
-    body.innerHTML = '<div class="cap-sub">' + esc(ru ? 'В Магазине, на фото и видео тратятся только купленные персики. Бонусные — на чат и мелочи.' : 'The shop, photos and videos spend bought peaches only.') + '</div>'
-      + '<button type="button" class="invraid" data-topup="1">🍑 ' + esc(ru ? 'Пополнить персики' : 'Top up peaches') + '<small>' + esc(ru ? 'звёзды ⭐ или карта' : 'Stars ⭐ or card') + '</small></button>';
+    body.innerHTML = '<div class="cap-sub">' + esc(ru ? 'В Магазине, на фото и видео тратятся только купленные персики. Бонусные — на чат и мелочи.' : tx('The shop, photos and videos spend bought peaches only.')) + '</div>'
+      + '<button type="button" class="invraid" data-topup="1">🍑 ' + esc(ru ? 'Пополнить персики' : tx('Top up peaches')) + '<small>' + esc(ru ? 'звёзды ⭐ или карта' : tx('Stars ⭐ or card')) + '</small></button>';
     wire(); return;
   }
   if (SHOP_TAB === 'clothes') {
@@ -17066,7 +17084,7 @@ async function shopRender(reload) {
     if ((!SHOP_W2 || !SHOP_W2.ok) && !inW) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
     let tlist = ((SHOP_W2 && SHOP_W2.ok && SHOP_W2.tabs) || []).filter(t => (t.items || []).length);
     if (inW && !WORLD.everyday) tlist = tlist.filter(t => t.key === 'world');
-    if (inW) tlist = [{ key: 'xw', title: '🌍 ' + (ru ? 'Наряды мира' : 'World looks'), items: WORLD.wardrobe }].concat(tlist);
+    if (inW) tlist = [{ key: 'xw', title: '🌍 ' + (ru ? 'Наряды мира' : tx('World looks')), items: WORLD.wardrobe }].concat(tlist);
     if (!tlist.length && SHOP_W2 && SHOP_W2.world_only) {   // V3.116.28: a themed world without its own looks
       body.innerHTML = wal(SHOP_W2.paid_peaches_balance, SHOP_W2.bonus_peaches_balance) + '<div class="cap-sub">' + esc(((SHOP_W2.tabs || [])[0] || {}).hint || '') + '</div>';
       wire(); return;
@@ -17076,21 +17094,21 @@ async function shopRender(reload) {
     let b = wal(SHOP_W2 && SHOP_W2.paid_peaches_balance, SHOP_W2 && SHOP_W2.bonus_peaches_balance)
       + '<div class="shopchips">' + tlist.map(t => '<button type="button" data-w2t="' + esc(t.key) + '" class="' + (t.key === SHOP_W2_TAB ? 'on' : '') + '">' + esc(t.key === 'world' && t.world_title ? t.world_title : t.title) + '</button>').join('') + '</div>';
     if (tab && tab.key === 'xw') {
-      const xwBadge = it => it.locked && !it.buy ? '🔒 ' + (ru ? 'с главы ' : 'from ch. ') + it.chapter
-        : it.worn ? '✓ ' + (ru ? 'надето' : 'worn')
-        : (it.owned && it.paid_only) ? (ru ? 'твоё · надеть' : 'yours · wear')
-        : SHOP_ASK === 'x:' + it.id ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑';
+      const xwBadge = it => it.locked && !it.buy ? '🔒 ' + (ru ? 'с главы ' : tx('from ch. ')) + it.chapter
+        : it.worn ? '✓ ' + (ru ? 'надето' : tx('worn'))
+        : (it.owned && it.paid_only) ? (ru ? 'твоё · надеть' : tx('yours · wear'))
+        : SHOP_ASK === 'x:' + it.id ? (ru ? 'Купить за ' : tx('Buy for ')) + it.price + ' 🍑?' : it.price + ' 🍑';
       b += '<div class="wd2-grid">' + tab.items.map(it => {
         const own = !!(it.owned && it.paid_only), ask = SHOP_ASK === 'x:' + it.id;
         return '<button type="button" class="wd2-it' + (own ? ' own' : ' shop') + (ask ? ' ask' : '') + '" data-xw="' + esc(it.id) + '"' + (it.locked && !it.buy ? ' style="opacity:.5"' : '') + '><b>' + esc((it.emoji ? it.emoji + ' ' : '') + it.name) + '</b><span>' + esc(xwBadge(it)) + '</span></button>';
-      }).join('') + '</div><div class="shopnote">' + esc(ru ? 'Наряд мира — твой навсегда. Купил — она сразу примеряет и присылает фото · только купленные 🍑' : 'A world look is yours for good. Buy it — she tries it on and sends a photo · bought 🍑 only') + '</div>';
+      }).join('') + '</div><div class="shopnote">' + esc(ru ? 'Наряд мира — твой навсегда. Купил — она сразу примеряет и присылает фото · только купленные 🍑' : tx('A world look is yours for good. Buy it — she tries it on and sends a photo · bought 🍑 only')) + '</div>';
       body.innerHTML = b; wire();
       body.querySelectorAll('[data-w2t]').forEach(x => x.onclick = () => { SHOP_W2_TAB = x.dataset.w2t; SHOP_ASK = ''; shopRender(); });
       body.querySelectorAll('[data-xw]').forEach(x => x.onclick = async () => {
         const it = (WORLD.wardrobe || []).find(i => i.id === x.dataset.xw);
         if (!it || !CHAT) return;
         if (it.locked && !it.buy) { toast(it.unlock || L.reply_err); return; }
-        if (it.owned && it.private) { toast(ru ? 'Этот образ — только в приватных 18+ кадрах' : 'This look is for private 18+ frames only'); return; }
+        if (it.owned && it.private) { toast(ru ? 'Этот образ — только в приватных 18+ кадрах' : tx('This look is for private 18+ frames only')); return; }
         const mine = !!(it.owned && it.paid_only);
         if (!mine && SHOP_ASK !== 'x:' + it.id) { SHOP_ASK = 'x:' + it.id; shopRender(); return; }
         SHOP_ASK = '';
@@ -17103,12 +17121,12 @@ async function shopRender(reload) {
         if (typeof loadMe === 'function') loadMe();
         if (j.photo_pending) {
           celebrate(['👗', '💎', '✨']);
-          toast(ru ? 'Куплено навсегда — она уже примеряет 📸' : 'Yours for good — she is trying it on 📸');
+          toast(ru ? 'Куплено навсегда — она уже примеряет 📸' : tx('Yours for good — she is trying it on 📸'));
           closeCapSheet();
           waitForDatePhoto(CHAT.id, L.wd_wait);
           return;
         }
-        toast(j.worn ? (ru ? '✓ Надела' : '✓ She has it on') : (ru ? 'Сняла' : 'Taken off'));
+        toast(j.worn ? (ru ? '✓ Надела' : tx('✓ She has it on')) : (ru ? 'Сняла' : tx('Taken off')));
         shopRender();
       });
       return;
@@ -17117,7 +17135,7 @@ async function shopRender(reload) {
     b += '<div class="wd2-grid">' + (tab ? tab.items : []).map(it => {
       const own = !!it.owned;
       const ask = SHOP_ASK === 'w:' + it.id;
-      const badge = own ? '✓ ' + (ru ? 'в 🎒' : 'in 🎒') : (ask ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑');
+      const badge = own ? '✓ ' + (ru ? 'в 🎒' : tx('in 🎒')) : (ask ? (ru ? 'Купить за ' : tx('Buy for ')) + it.price + ' 🍑?' : it.price + ' 🍑');
       return '<button type="button" class="wd2-it' + (own ? ' own' : ' shop') + (ask ? ' ask' : '') + '" data-w2buy="' + esc(it.id) + '"><b>' + esc(it.label) + '</b><span>' + esc(badge) + '</span></button>';
     }).join('') + '</div>' + note;
     body.innerHTML = b; wire();
@@ -17125,7 +17143,7 @@ async function shopRender(reload) {
     body.querySelectorAll('[data-w2buy]').forEach(x => x.onclick = async () => {
       const it = (tab ? tab.items : []).find(i => i.id === x.dataset.w2buy);
       if (!it) return;
-      if (it.owned) { toast(ru ? 'Уже в 🎒 — надеть можно в рюкзаке' : 'Already in 🎒'); return; }
+      if (it.owned) { toast(ru ? 'Уже в 🎒 — надеть можно в рюкзаке' : tx('Already in 🎒')); return; }
       if (SHOP_ASK !== 'w:' + it.id) { SHOP_ASK = 'w:' + it.id; shopRender(); return; }
       SHOP_ASK = '';
       const { status, j } = await wd2Post('buy', { outfit_id: it.id });
@@ -17134,7 +17152,7 @@ async function shopRender(reload) {
       if (status === 403) { toast(L.adult_confirm_needed); shopRender(); return; }
       if (!j.ok) { toast(j.message || L.reply_err); shopRender(true); return; }
       celebrate(['👗', '💎', '✨']);
-      toast(ru ? 'Куплено навсегда — лежит в 🎒' : 'Yours for good — it is in 🎒');
+      toast(ru ? 'Куплено навсегда — лежит в 🎒' : tx('Yours for good — it is in 🎒'));
       if (typeof loadMe === 'function') loadMe();
       invBadge();
       shopRender(true);
@@ -17148,17 +17166,17 @@ async function shopRender(reload) {
   const ft = document.querySelector('#shopTabs [data-stab="fig"]'); if (ft) ft.textContent = figTabLabel(SHOP_FIG.world_id);
   let b = wal(SHOP_FIG.paid_peaches_balance, SHOP_FIG.bonus_peaches_balance);
   if (SHOP_FIG.trader) b += '<div class="cap-sub">' + esc('🛒 ' + SHOP_FIG.trader + (SHOP_FIG.where ? ' · ' + SHOP_FIG.where : '') + (ru ? ' · или найди в «🔦 Вылазке» бесплатно' : '')) + '</div>';
-  else b += '<div class="cap-sub">' + esc(ru ? 'Фигура меняется аккуратно и одинаково на всех фото; бельё под одеждой не видно' : 'Her figure changes gently and the same on every photo') + '</div>';
+  else b += '<div class="cap-sub">' + esc(ru ? 'Фигура меняется аккуратно и одинаково на всех фото; бельё под одеждой не видно' : tx('Her figure changes gently and the same on every photo')) + '</div>';
   b += '<div class="wd2-grid">' + (SHOP_FIG.items || []).map(it => {
     const ask = SHOP_ASK === 'f:' + it.id;
     // V3.116.29: underwear is bought once for every heroine; a course / clinic is used up on one heroine
     const worn = it.kind === 'worn';
-    let badge = it.owned ? (worn ? (it.on_her ? '✓ ' + (ru ? 'надето' : 'worn') : '✓ ' + (ru ? 'в 🎒 · надеть ей' : 'in 🎒 · put on'))
-                                 : '✓ ' + (ru ? 'в 🎒 · применить' : 'in 🎒 · use'))
-      : (it.on_her && it.kind !== 'salon' && it.kind !== 'temp' ? '✓ ' + (ru ? 'уже у неё' : 'she has it')
-      : (ask ? (ru ? 'Купить за ' : 'Buy for ') + it.price + ' 🍑?' : it.price + ' 🍑'));
-    if (it.locked) badge = '🔒 ' + (ru ? 'с главы ' : 'from chapter ') + it.min_chapter;
-    else if (!it.owned && !it.on_her && it.qty > 0) badge += ' · ' + (ru ? 'в 🎒: ' : 'in 🎒: ') + it.qty;
+    let badge = it.owned ? (worn ? (it.on_her ? '✓ ' + (ru ? 'надето' : tx('worn')) : '✓ ' + (ru ? 'в 🎒 · надеть ей' : tx('in 🎒 · put on')))
+                                 : '✓ ' + (ru ? 'в 🎒 · применить' : tx('in 🎒 · use')))
+      : (it.on_her && it.kind !== 'salon' && it.kind !== 'temp' ? '✓ ' + (ru ? 'уже у неё' : tx('she has it'))
+      : (ask ? (ru ? 'Купить за ' : tx('Buy for ')) + it.price + ' 🍑?' : it.price + ' 🍑'));
+    if (it.locked) badge = '🔒 ' + (ru ? 'с главы ' : tx('from chapter ')) + it.min_chapter;
+    else if (!it.owned && !it.on_her && it.qty > 0) badge += ' · ' + (ru ? 'в 🎒: ' : tx('in 🎒: ')) + it.qty;
     const own = it.owned || (it.on_her && it.kind !== 'salon' && it.kind !== 'temp');
     return '<button type="button" class="wd2-it' + (own ? ' own' : ' shop') + (it.locked ? ' lock' : '') + (ask ? ' ask' : '') + '" data-fbuy="' + esc(it.id) + '"><b>' + esc(it.emoji + ' ' + it.name) + '</b><span class="fx">' + esc(it.fx + (it.note ? ' · ' + it.note : '')) + '</span><span>' + esc(badge) + '</span></button>';
   }).join('') + '</div>' + note;
@@ -17166,7 +17184,7 @@ async function shopRender(reload) {
   body.querySelectorAll('[data-fbuy]').forEach(x => x.onclick = async () => {
     const it = (SHOP_FIG.items || []).find(i => i.id === x.dataset.fbuy);
     if (!it) return;
-    if (it.locked) { toast((ru ? 'Откроется с главы ' : 'Opens at chapter ') + it.min_chapter); return; }
+    if (it.locked) { toast((ru ? 'Откроется с главы ' : tx('Opens at chapter ')) + it.min_chapter); return; }
     if (it.owned) {   // V3.116.29: the one in the bag goes on / to THIS heroine right from the shop
       const r = await apiPost('/webapp/api/body/use', { item_id: it.id });
       if (r.status === 401) { toast(L.auth_short); return; }
@@ -17177,15 +17195,15 @@ async function shopRender(reload) {
       shopRender(true);
       return;
     }
-    if (it.on_her && it.kind !== 'salon' && it.kind !== 'temp') { toast(ru ? 'Это уже у неё — для другой героини купи в её чате' : 'She already has it'); return; }
+    if (it.on_her && it.kind !== 'salon' && it.kind !== 'temp') { toast(ru ? 'Это уже у неё — для другой героини купи в её чате' : tx('She already has it')); return; }
     if (SHOP_ASK !== 'f:' + it.id) { SHOP_ASK = 'f:' + it.id; shopRender(); return; }
     SHOP_ASK = '';
     const { status, j } = await apiPost('/webapp/api/body/buy', { item_id: it.id });
     if (status === 401) { toast(L.auth_short); return; }
     if (status === 402) { toast(j.message || needPeaches(it.price)); quickBuy('peaches'); shopRender(); return; }
-    if (!j.ok) { toast(j.status === 'not_here' ? (ru ? 'Это продаётся в другом мире' : 'Sold in another world') : L.reply_err); shopRender(true); return; }
-    if (j.status === 'already_owned') toast(ru ? 'Уже в 🎒' : 'Already in 🎒');
-    else { celebrate(['✨', '🎒', it.emoji]); toast((ru ? 'В 🎒: ' : 'In 🎒: ') + it.name + (ru ? ' — открой рюкзак, чтобы применить' : ' — open the bag to use it')); }
+    if (!j.ok) { toast(j.status === 'not_here' ? (ru ? 'Это продаётся в другом мире' : tx('Sold in another world')) : L.reply_err); shopRender(true); return; }
+    if (j.status === 'already_owned') toast(ru ? 'Уже в 🎒' : tx('Already in 🎒'));
+    else { celebrate(['✨', '🎒', it.emoji]); toast((ru ? 'В 🎒: ' : tx('In 🎒: ')) + it.name + (ru ? ' — открой рюкзак, чтобы применить' : tx(' — open the bag to use it'))); }
     if (typeof loadMe === 'function') loadMe();
     invBadge();
     shopRender(true);
@@ -17232,35 +17250,35 @@ function invRender() {
   if (!INV || !INV.ok) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
   const inWorld = !!INV.world_id;
   document.getElementById('invTitle').textContent = INV.bag || '🎒 Инвентарь';
-  document.getElementById('invSub').textContent = ru ? 'всё, что ты ей купил или нашёл' : 'everything you bought or found for her';
-  const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : 'Clothes')], ['fig', figTabLabel(INV.world_id)], ['gifts', '🎁 ' + (ru ? 'Подарки' : 'Gifts')]];
+  document.getElementById('invSub').textContent = ru ? 'всё, что ты ей купил или нашёл' : tx('everything you bought or found for her');
+  const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : tx('Clothes'))], ['fig', figTabLabel(INV.world_id)], ['gifts', '🎁 ' + (ru ? 'Подарки' : tx('Gifts'))]];
   const tb = document.getElementById('invTabs');
   tb.innerHTML = tabs.map(t => '<button type="button" data-itab="' + t[0] + '" class="' + (INV_TAB === t[0] ? 'on' : '') + '">' + esc(t[1]) + '</button>').join('');
   tb.querySelectorAll('[data-itab]').forEach(b => b.onclick = () => { INV_TAB = b.dataset.itab; invRender(); });
   let h = '';
   if (INV_TAB === 'clothes') {
     h += (INV.clothes || []).map(c => '<div class="invrow"><div class="ic">👗</div><div class="tx"><b>' + esc(c.label) + '</b>'
-      + (c.equipped ? '<span class="on">' + esc(ru ? 'надето · видно в чате и на фото' : 'wearing · in chat and photos') + '</span>' : '<span>' + esc(ru ? 'твоё навсегда' : 'yours for good') + '</span>')
-      + '</div><button type="button" class="' + (c.equipped ? 'sec' : '') + '" data-wear2="' + esc(c.equipped ? '' : c.id) + '">' + esc(c.equipped ? (ru ? 'Снять' : 'Take off') : (ru ? 'Надеть' : 'Wear')) + '</button></div>').join('');
-    if (!(INV.clothes || []).length) h += '<div class="cap-sub">' + esc(ru ? 'Пока пусто — одежда покупается в 🛍 Магазине' : 'Empty — clothes are in 🛍 Shop') + '</div>';
+      + (c.equipped ? '<span class="on">' + esc(ru ? 'надето · видно в чате и на фото' : tx('wearing · in chat and photos')) + '</span>' : '<span>' + esc(ru ? 'твоё навсегда' : tx('yours for good')) + '</span>')
+      + '</div><button type="button" class="' + (c.equipped ? 'sec' : '') + '" data-wear2="' + esc(c.equipped ? '' : c.id) + '">' + esc(c.equipped ? (ru ? 'Снять' : tx('Take off')) : (ru ? 'Надеть' : tx('Wear'))) + '</button></div>').join('');
+    if (!(INV.clothes || []).length) h += '<div class="cap-sub">' + esc(ru ? 'Пока пусто — одежда покупается в 🛍 Магазине' : tx('Empty — clothes are in 🛍 Shop')) + '</div>';
   } else if (INV_TAB === 'gifts') {
-    h += (INV.gifts || []).map(g => '<div class="invrow"><div class="ic">' + esc(g.emoji) + '</div><div class="tx"><b>' + esc(g.name) + '</b><span>' + esc(ru ? 'подарено · она помнит' : 'given · she remembers') + '</span></div></div>').join('');
-    if (!(INV.gifts || []).length) h += '<div class="cap-sub">' + esc(ru ? 'Пока ничего не дарил' : 'Nothing given yet') + '</div>';
+    h += (INV.gifts || []).map(g => '<div class="invrow"><div class="ic">' + esc(g.emoji) + '</div><div class="tx"><b>' + esc(g.name) + '</b><span>' + esc(ru ? 'подарено · она помнит' : tx('given · she remembers')) + '</span></div></div>').join('');
+    if (!(INV.gifts || []).length) h += '<div class="cap-sub">' + esc(ru ? 'Пока ничего не дарил' : tx('Nothing given yet')) + '</div>';
   } else {
     const F = INV.figure || {};
-    if ((F.figure || []).length) h += '<div class="invfig">' + esc((ru ? 'Сейчас: ' : 'Now: ') + F.figure.map(x => x.text).join(', ')) + '</div>';
-    if (F.raid) h += '<button type="button" class="invraid" data-raid="1"' + (F.raid.ready ? '' : ' disabled') + '>🔦 ' + esc(ru ? 'Вылазка' : 'Search') + (F.raid.ready ? ' · ' + esc(ru ? 'бесплатно' : 'free') : '')
-      + '<small>' + esc(F.raid.ready ? (F.raid.where || '') + (ru ? ' · раз в день, иногда находит что-то для фигуры' : '') : (ru ? 'сегодня уже были — завтра снова' : 'done today — again tomorrow')) + '</small></button>';
-    const lbl = { wear: ru ? 'Надеть' : 'Wear', off: ru ? 'Снять' : 'Take off', give: ru ? 'Дать ей' : 'Give', start: ru ? 'Начать' : 'Start',
-                  gift: ru ? 'Подарить' : 'Gift', clinic: ru ? 'Предложить' : 'Offer', antidote: ru ? 'Дать' : 'Give', revert: ru ? 'Вернуть как было' : 'Undo' };
+    if ((F.figure || []).length) h += '<div class="invfig">' + esc((ru ? 'Сейчас: ' : tx('Now: ')) + F.figure.map(x => x.text).join(', ')) + '</div>';
+    if (F.raid) h += '<button type="button" class="invraid" data-raid="1"' + (F.raid.ready ? '' : ' disabled') + '>🔦 ' + esc(ru ? 'Вылазка' : tx('Search')) + (F.raid.ready ? ' · ' + esc(ru ? 'бесплатно' : tx('free')) : '')
+      + '<small>' + esc(F.raid.ready ? (F.raid.where || '') + (ru ? ' · раз в день, иногда находит что-то для фигуры' : '') : (ru ? 'сегодня уже были — завтра снова' : tx('done today — again tomorrow'))) + '</small></button>';
+    const lbl = { wear: ru ? 'Надеть' : tx('Wear'), off: ru ? 'Снять' : tx('Take off'), give: ru ? 'Дать ей' : tx('Give'), start: ru ? 'Начать' : tx('Start'),
+                  gift: ru ? 'Подарить' : tx('Gift'), clinic: ru ? 'Предложить' : tx('Offer'), antidote: ru ? 'Дать' : tx('Give'), revert: ru ? 'Вернуть как было' : tx('Undo') };
     h += (F.items || []).map(it => {
       const sub = it.active ? '<span class="on">' + esc((it.left ? it.left + ' · ' : '') + it.fx) + '</span>' : '<span>' + esc([it.fx, it.qty > 1 ? '×' + it.qty : '', it.note].filter(Boolean).join(' · ')) + '</span>';
       return '<div class="invrow"><div class="ic">' + esc(it.emoji) + '</div><div class="tx"><b>' + esc(it.name) + '</b>' + sub + '</div>'
         + (it.action ? '<button type="button" class="' + (it.action === 'off' || it.action === 'revert' ? 'sec' : '') + '" data-iuse="' + esc(it.id) + '" data-act="' + esc(it.action) + '">' + esc(lbl[it.action] || '•') + '</button>' : '') + '</div>';
     }).join('');
-    if (!(F.items || []).filter(i => i.kind !== 'antidote').length) h += '<div class="cap-sub">' + esc(inWorld ? (ru ? 'Пока пусто — купи у торговца в 🛍 Магазине или найди в «🔦 Вылазке»' : 'Empty — buy from the trader or find it on a search') : (ru ? 'Пока пусто — пуш-ап, корсет, фитнес и салон в 🛍 Магазине' : 'Empty — see 🛍 Shop')) + '</div>';
+    if (!(F.items || []).filter(i => i.kind !== 'antidote').length) h += '<div class="cap-sub">' + esc(inWorld ? (ru ? 'Пока пусто — купи у торговца в 🛍 Магазине или найди в «🔦 Вылазке»' : tx('Empty — buy from the trader or find it on a search')) : (ru ? 'Пока пусто — пуш-ап, корсет, фитнес и салон в 🛍 Магазине' : tx('Empty — see 🛍 Shop'))) + '</div>';
   }
-  h += '<button type="button" class="invlink" data-toshop="1">🛍 ' + esc(ru ? 'В магазин' : 'To the shop') + '</button>';
+  h += '<button type="button" class="invlink" data-toshop="1">🛍 ' + esc(ru ? 'В магазин' : tx('To the shop')) + '</button>';
   body.innerHTML = h;
   body.querySelector('[data-toshop]').onclick = () => { closeInv(); SHOP_TAB = INV_TAB; SHOP_FIG = null; SHOP_W2 = null; SHOP_ASK = ''; openCapSheet('gifts', 'inventory'); };
   body.querySelectorAll('[data-wear2]').forEach(b => b.onclick = async () => {
@@ -17269,7 +17287,7 @@ function invRender() {
       const { status, j } = await wd2Post('equip', { outfit_id: b.dataset.wear2 });
       if (status === 401) { toast(L.auth_short); return; }
       if (!j.ok) { toast(j.error === 'adult' ? L.adult_confirm_needed : L.reply_err); return; }
-      toast(b.dataset.wear2 ? (ru ? 'Надето ✓ Сегодня она в этом — в чате и на фото' : 'Wearing ✓') : (ru ? 'Сняла — снова в своём' : 'Back in her own clothes'));
+      toast(b.dataset.wear2 ? (ru ? 'Надето ✓ Сегодня она в этом — в чате и на фото' : tx('Wearing ✓')) : (ru ? 'Сняла — снова в своём' : tx('Back in her own clothes')));
       await invLoad();
     } catch (e) { toast(L.reply_err); } finally { INV_BUSY = false; }
   });
@@ -17278,13 +17296,13 @@ function invRender() {
   body.querySelectorAll('[data-iuse]').forEach(b => b.onclick = async () => {
     if (INV_BUSY) return;
     const act = b.dataset.act, iid = b.dataset.iuse;
-    if (act === 'clinic' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = ru ? 'Точно? Это надолго' : 'Sure? It stays'; return; }
+    if (act === 'clinic' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = ru ? 'Точно? Это надолго' : tx('Sure? It stays'); return; }
     INV_BUSY = true;
     try {
       const { status, j } = await apiPost(act === 'revert' ? '/webapp/api/body/revert' : '/webapp/api/body/use', { item_id: iid });
       if (status === 401) { toast(L.auth_short); return; }
       if (!j.ok) { toast(INV_MSG[j.status] || L.reply_err); return; }
-      if (act === 'revert') toast(ru ? 'Вернули как было' : 'Undone');
+      if (act === 'revert') toast(ru ? 'Вернули как было' : tx('Undone'));
       else if (INV_MSG[j.status]) toast(INV_MSG[j.status]);
       else celebrate(['✨', '🍑', '💋']);
       invBadge();
@@ -17300,11 +17318,11 @@ async function worldRaid() {
   try {
     const { status, j } = await apiPost('/webapp/api/body/raid', {});
     if (status === 401) { toast(L.auth_short); return; }
-    if (j.status === 'done_today') { toast(ru ? 'Сегодня уже были на вылазке — завтра снова' : 'Already searched today'); return; }
+    if (j.status === 'done_today') { toast(ru ? 'Сегодня уже были на вылазке — завтра снова' : tx('Already searched today')); return; }
     if (!j.ok) { toast(L.reply_err); return; }
     if (j.status === 'found' && j.item) {
       celebrate(['🔦', j.item.emoji, '✨']);
-      toast((ru ? 'Нашли: ' : 'Found: ') + j.item.emoji + ' ' + j.item.name + (ru ? ' — в 🎒' : ' — in 🎒'));
+      toast((ru ? 'Нашли: ' : tx('Found: ')) + j.item.emoji + ' ' + j.item.name + (ru ? ' — в 🎒' : tx(' — in 🎒')));
       invBadge();
       closeInv(); document.getElementById('pultSheet').style.display = 'none';
       if (j.say) sendChat(j.say);
@@ -17435,7 +17453,7 @@ function openLightbox(src, herFrame) {
   // V3.72.9: «🎬 Оживить» only on her own frames from the chat feed.
   const an = document.getElementById('lbAnimate');
   an.style.display = (herFrame && CHAT) ? '' : 'none';
-  an.textContent = (LANG === 'ru' ? '🎬 Оживить · ' : '🎬 Animate · ') + '400 🍑';
+  an.textContent = (LANG === 'ru' ? '🎬 Оживить · ' : tx('🎬 Animate · ')) + '400 🍑';
   an.dataset.frame = herFrame || '';
   lbRoot.classList.add('open');
 }

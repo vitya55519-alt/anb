@@ -117,5 +117,5 @@ def test_the_undress_row_undresses_her_newest_photo():
     assert "openFeature('photo')" in wiring                    # фото ещё нет — сначала сцена
     assert 'function lastHerPhotoUrl()' in INDEX
     for key in ('cap_undress:', 'cap_undress_prem:'):
-        assert INDEX.count(key) == 2, key                      # en + ru
+        assert INDEX.count(key) == 8, key                      # ru + en + 6 overlays
     assert "L.cap_undress((ME && ME.undress_peaches) || PP('undress'))" in INDEX
