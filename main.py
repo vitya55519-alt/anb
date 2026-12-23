@@ -15733,6 +15733,8 @@ async def _webapp_api_anime_mode(request: web.Request) -> web.Response:
     if not cid:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     from services import anime_art
+    if on and not anime_art.visible(telegram_id):      # V3.116.71: the tab is hidden from him
+        return web.json_response({'ok': False, 'error': 'hidden'}, status=403)
     if on and cid not in await asyncio.to_thread(anime_art.ready_ids):
         return web.json_response({'ok': False, 'error': 'not_ready'}, status=409)
     state = await asyncio.to_thread(anime_art.set_mode, int(telegram_id), cid, on)

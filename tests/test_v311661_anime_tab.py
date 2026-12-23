@@ -20,6 +20,8 @@ def _db(tmp_path, monkeypatch):
     monkeypatch.setattr(anime_art, 'CACHE_DIR', tmp_path / 'anime')
     anime_art._MODE.clear()
     anime_art._IDS = None
+    import config
+    monkeypatch.setattr(config, 'ANIME_TAB', 'all')    # V3.116.71: the tab is hidden by default; these test it open
     yield
 
 
