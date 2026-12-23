@@ -350,12 +350,27 @@ async def build_all(ids: list[str] | None = None, *, redo: bool = False, paralle
 
 # ── his choice: this heroine drawn as anime ──────────────────────────────────
 
+def visible(telegram_id: int | None) -> bool:
+    """V3.116.71: is the «Аниме» tab open to him? config.ANIME_TAB — 'admin' (default), 'all' or 'off'.
+    Hidden means hidden everywhere: no tab, no anime cards in the list, his photos drawn as usual."""
+    import config
+    mode = str(getattr(config, 'ANIME_TAB', 'admin') or 'admin').strip().lower()
+    if mode in ('all', 'on', 'true', '1', 'yes'):
+        return True
+    if mode in ('off', 'none', 'false', '0', 'no'):
+        return False
+    try:
+        return int(telegram_id or 0) in config.ADMIN_TELEGRAM_IDS
+    except (TypeError, ValueError):
+        return False
+
+
 def is_on(telegram_id: int | None, character_id: str | None) -> bool:
     try:
         tid = int(telegram_id or 0)
     except (TypeError, ValueError):
         return False
-    if not tid or not character_id:
+    if not tid or not character_id or not visible(tid):
         return False
     k = (tid, str(character_id))
     if k in _MODE:
@@ -379,7 +394,7 @@ def on_ids(telegram_id: int | None) -> set[str]:
         tid = int(telegram_id or 0)
     except (TypeError, ValueError):
         return set()
-    if not tid:
+    if not tid or not visible(tid):
         return set()
     try:
         _, AnimeMode = _models()

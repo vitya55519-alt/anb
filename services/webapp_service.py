@@ -877,7 +877,8 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
     # V3.116.61: the «Аниме» tab — drawn cards + the heroines he keeps as anime.
     try:
         from services import anime_art
-        anime_ready = anime_art.ready_ids()
+        # V3.116.71: hidden from him (config.ANIME_TAB) — no anime cards, so the client hides the tab.
+        anime_ready = anime_art.ready_ids() if anime_art.visible(telegram_id) else set()
         anime_on = anime_art.on_ids(telegram_id)
     except Exception:
         anime_art, anime_ready, anime_on = None, set(), set()

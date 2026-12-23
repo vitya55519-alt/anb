@@ -2074,7 +2074,7 @@
          for non-premium users (tap → paywall toast + shop). -->
     <div class="seg" id="charSeg">
       <button class="on" data-seg="official" id="segOfficial"></button>
-      <button data-seg="anime" id="segAnime"></button>
+      <button data-seg="anime" id="segAnime" style="display:none"></button>
       <button data-seg="community" id="segCommunity"></button>
       <button data-seg="prem" id="segPrem"></button>
     </div>
@@ -7987,6 +7987,14 @@ let CHAR_PAGE = 0;
 const CHAR_PAGE_SIZE = 6;
 function renderCharacters(list) {
   CHARS = list;
+  // V3.116.71: the «Аниме» tab shows only when the server sends anime cards (hidden from users for now).
+  const segA = document.getElementById('segAnime');
+  const hasAnime = (list || []).some(c => c.anime_card);
+  if (segA) segA.style.display = hasAnime ? '' : 'none';
+  if (!hasAnime && CHAR_SEG === 'anime') {
+    CHAR_SEG = 'official';
+    document.querySelectorAll('#charSeg button').forEach(b => b.classList.toggle('on', b.dataset.seg === 'official'));
+  }
   // V3.39.0: the segment switch — the official roster lives in the «Peach
   // Garden», constructor personas made by people live in the «Community».
   const q = CHAR_QUERY.trim().toLowerCase();
