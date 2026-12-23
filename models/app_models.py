@@ -1421,3 +1421,16 @@ class AnimeMode(Base):
     character_id: Mapped[str] = mapped_column(String(64), nullable=False)
     on: Mapped[bool] = mapped_column(Boolean, default=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class ContentTranslation(Base):
+    """V3.116.70: one server text (a card bio, a world line, a mission…) translated into an app language —
+    the runtime cache behind services/content_i18n (the shipped data/i18n/<lang>.json covers the known texts)."""
+    __tablename__ = "content_translations"
+    __table_args__ = (UniqueConstraint("lang", "h", name="uq_content_translation"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    lang: Mapped[str] = mapped_column(String(8), index=True, default="")
+    h: Mapped[str] = mapped_column(String(40), default="")
+    src: Mapped[str] = mapped_column(Text, default="")
+    dst: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

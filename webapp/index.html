@@ -2745,6 +2745,22 @@ const _savedLang = String(localStorage.getItem('app_lang') || '').toLowerCase();
 const _tgLang = String(user0.language_code || 'ru').toLowerCase();
 const LANG = APP_LANGS.includes(_savedLang) ? _savedLang
   : (/^(ru|uk|be|kk)/.test(_tgLang) ? 'ru' : (APP_LANGS.find(x => _tgLang.startsWith(x)) || 'en'));
+// V3.116.70: every call to the app API says which language the app speaks — the server sends its own texts
+// (cards, worlds, wardrobe, missions…) in it instead of Russian.
+(function () {
+  const _fetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    try {
+      if (typeof input === 'string' && input.indexOf('/webapp/api/') !== -1) {
+        init = Object.assign({}, init || {});
+        const h = new Headers(init.headers || {});
+        if (!h.has('X-App-Lang')) h.set('X-App-Lang', LANG);
+        init.headers = h;
+      }
+    } catch (e) { /* the call goes out as it was */ }
+    return _fetch(input, init);
+  };
+})();
 
 const L_EN = {
   call_btn: 'Call', call_connecting: 'Calling…', call_listen: 'Listening…', call_think: 'Thinking…', call_talk: 'Speaking…', call_ready: 'Connected', call_end: 'Hang up', call_mute: 'Mic', call_skip: 'Interrupt', call_mode_prem: '👑 Premium call · 18+', call_mode_live: '⚡ Live call', call_fail: 'Could not get through — try again', call_limit_prem: 'Call minutes for today are used up, tomorrow 15 minutes again 💛', call_limit_trial: 'The trial call minutes are used up. Full Premium has much more 💛', trial_msgs_over: 'Trial messages are over — continue with full Premium 💛', call_limit_plan: 'The call minutes of your Premium are used up, they come back when you renew 💛', plan_voice_out: 'The voice notes of your Premium are used up, they come back when you renew 💛', call_up_h: 'Want to talk more? 📞', call_up_tx: 'Free: {m} min of live call a day, nothing explicit. With Premium: {p} minutes a day, and the call can go anywhere the chat can, 18+.', call_up_go: '👑 Open Premium', call_up_no: 'Later', call_bye: 'Call ended', call_nospeech: 'Didn\'t catch that — say it again', call_left: 'left',
@@ -7758,6 +7774,33 @@ function tx(en) {
   const trail = en.slice(en.trimEnd().length);
   return lead + v + trail;
 }
+// V3.116.70: Russian literals every language used to see — R() shows them in the app language
+// (text between tags only; {0} {1} take the extra arguments). Unknown text stays as it is.
+const RUK = ["Персонаж", "серия:", "дн. подряд", "🎉 новый уровень:", "🔥 Уровень", "Это максимальный уровень 🔥", "До уровня", "💬 сообщение —", "очко", "очка", "очков", "📸 кадр —", "Осталось примерно", "Уже хватает — уровень поднимется с следующим сообщением или кадром.", "💎 Premium — сразу 10-й уровень.", "Закрыть", "из 100", "💕 Уровень", "сообщ.", "Сейчас между вами:", "❤️ Отношения", "🤝 Доверие", "🔥 Страсть", "— хватает", "% от нужного · растёт:", "сообщений", "и", "Осталось", "день", "дня", "дней", "общения (заходи к ней каждый день)", "Совсем чуть-чуть — ещё пара тёплых сообщений 😉", "Это максимальный уровень 💞", "Сейчас у вас", "· вместе", "дн.", "🔒 Уровень", "открывается с Premium:", "На уровне", "будет:", "💎 Открыть с Premium", "· её", "Характер сменён — со следующего сообщения", "🎭 Ты:", "· Он:", "обычный режим", "Обычный режим", "🎭 Режим админа: От лица девушки", "· включён", "С кем общаешься", "Характер", "Применить", "Включить и открыть чат", "Вернуться в обычный режим", "Режим включён", "🛠 Админ: изменить характер", "· свой (", "для всех", "только я", "Быстрые пресеты", "Характер и манера общения", "Область", "👤 Только для меня (тест)", "🌍 Для всех", "Сохранить", "Сбросить к дефолту", "Сохранено", "Сброшено к дефолту", "🔓 Уговорил:", "🎁 Поднять настроение", "Ню открывается в режиме «Без цензуры»", "Этот вариант сейчас недоступен", "💐 Помириться ·", "🔥 Она завелась", "✨ Настроение улучшилось · ей приятно", "⚡ Она разозлилась", "💔 Она обиделась на твои слова", "✨ Новое: у девушек появились живые эмоции", "Теперь то, как ты общаешься, влияет на её настроение, ответы и даже выражение лица на фото. Комплименты и подарки её заводят, а грубость может обидеть — но всегда можно помириться.", "Понятно", "спокойна", "Настроение и подарки", "· подарки и тёплые слова поднимают настроение, грубость его роняет", "админ: задать настроение", "Заведена", "Ждёт смелых шагов и фото", "Рада тебе", "Открыта к тёплому флирту", "Нейтрально", "Спокойное ровное общение", "Обиделась", "Отвечает сухо и закрыто", "Недовольна", "Злится из-за грубости", "Настроение", "Не вышло, персики вернулись", "Ты подарил:", "Загружаю…", "Шаг 1 из", "· Где снимаем?", "Готовые сцены", "🛠 Конструктор одежды", "← К сценам", "Шаг 2 из", "· Что надеть? (у вас", "ур.)", "ур.", "← Назад", "Шаг 3 из 4 · 💇 Причёска", "цвет волос остаётся её · ✂️ стрижки меняют длину на этом фото", "✂️ Стрижки · каре и короче", "Шаг", "из", "· Поза", "🛠 Конструктор одежды · мир", "Всем героиням (иначе только этой)", "Верх", "Низ", "Уровень", "👁 Протестировать на фото", "✅ Добавить в категорию", "Созданные", "Название от 3 букв", "«Без верха» — только с 4 ур.", "«Без низа» — только 5 ур.", "Не сохранилось", "Добавлено в гардероб", "Удалено", "Цвет", "Обстановка", "Поза", "Ракурс", "💸 сожжено на картинки сегодня:", "🚫 Брак", "✓ Брак, вечером не уйдёт", "⚠️ не получилось", "Готовые шаблоны", "Делаю фото по твоей сцене...", "Скинь фото этой сцены", "💝 Подарки, которые остаются на ней →", "☢️ Артефакты", "💊 Припасы", "🔩 Импланты", "🧬 Медкейс", "🧪 Зелья", "🧪 Эликсиры", "❄️ Находки", "🌶 Находки", "🧰 Находки", "🌿 Находки", "🌸 Находки", "💎 Находки", "🌴 Находки", "🏺 Снадобья", "🧴 Косметичка", "🎭 Гримёрка", "💼 Бонусы", "🍸 Ночные штучки", "🦴 Снадобья", "🧪 Сыворотки", "✨ Фигура", "Уже действуют 2 эффекта — дождись конца или дай ей антидот", "Это уже действует", "Это работает только в своём мире", "В рюкзаке этого больше нет", "Откроется позже по сюжету", "Сняла — фигура снова как обычно", "Эффекты мира сняты", "Больше уже некуда — так и оставим 😉", "🎒 Инвентарь", "🌱 Первые шаги", "❤️ Романтика", "🎨 Творчество", "🎨 Создать", "🔥 Открыть", "📈 Кабинет", "💬 Начать", "🖼 Смотреть"];
+const RUV = {"en": ["Character", "series:", "days in a row", "🎉 new level:", "🔥 Level", "This is the max level 🔥", "To level", "💬 message —", "point", "points", "points", "📸 shot —", "About left", "Already enough — the level will go up with the next message or shot.", "💎 Premium — straight to level 10.", "Close", "of 100", "💕 Level", "msgs", "Right now between you:", "❤️ Relationship", "🤝 Trust", "🔥 Passion", "— enough", "% of what's needed · growing:", "messages", "and", "Left", "day", "days", "days", "of chatting (visit her every day)", "Just a tiny bit — a couple more warm messages 😉", "This is the max level 💞", "Right now you have", "· together", "days", "🔒 Level", "unlocks with Premium:", "At level", "will be:", "💎 Open with Premium", "· hers", "Character changed — from the next message", "🎭 You:", "· He:", "normal mode", "Normal mode", "🎭 Admin mode: As the girl", "· on", "Who you're chatting with", "Character", "Apply", "Enable and open chat", "Return to normal mode", "Mode enabled", "🛠 Admin: change character", "· own (", "for everyone", "only me", "Quick presets", "Character and manner of communication", "Scope", "👤 Only for me (test)", "🌍 For everyone", "Save", "Reset to default", "Saved", "Reset to default", "🔓 Persuaded:", "🎁 Cheer her up", "Nudes unlock in «Uncensored» mode", "This option is currently unavailable", "💐 Make up ·", "🔥 She's turned on", "✨ Mood improved · she's pleased", "⚡ She got angry", "💔 She was hurt by your words", "✨ New: the girls now have real emotions", "Now the way you communicate affects her mood, replies, and even her facial expression in photos. Compliments and gifts turn her on, while rudeness can hurt her — but you can always make up.", "Got it", "calm", "Mood and gifts", "· gifts and warm words lift her mood, rudeness lowers it", "admin: set mood", "Created", "Waiting for bold moves and photos", "Glad to see you", "Open to warm flirting", "Neutral", "Calm, even conversation", "Offended", "Replies dryly and closed off", "Displeased", "Angry because of rudeness", "Mood", "Didn't work out, the peaches came back", "You gave:", "Loading…", "Step 1 of", "· Where are we shooting?", "Ready-made scenes", "🛠 Outfit builder", "← To scenes", "Step 2 of", "· What to wear? (you have", "lvl)", "lvl", "← Back", "Step 3 of 4 · 💇 Hairstyle", "hair color stays hers · ✂️ haircuts change the length in this photo", "✂️ Haircuts · bob and shorter", "Step", "of", "· Pose", "🛠 Outfit builder · world", "All heroines (otherwise only this one)", "Top", "Bottom", "Level", "👁 Test on photo", "✅ Add to category", "Created", "Name from 3 letters", "«Topless» — only from lvl 4", "«Bottomless» — only lvl 5", "Not saved", "Added to wardrobe", "Deleted", "Color", "Setting", "Pose", "Angle", "💸 burned on pictures today:", "🚫 Defect", "✓ Defect, won't leave in the evening", "⚠️ failed", "Ready templates", "Making a photo of your scene...", "Send a photo of this scene", "💝 Gifts that stay on her →", "☢️ Artifacts", "💊 Supplies", "🔩 Implants", "🧬 Medkit", "🧪 Potions", "🧪 Elixirs", "❄️ Finds", "🌶 Finds", "🧰 Finds", "🌿 Finds", "🌸 Finds", "💎 Finds", "🌴 Finds", "🏺 Remedies", "🧴 Makeup bag", "🎭 Dressing room", "💼 Bonuses", "🍸 Night things", "🦴 Remedies", "🧪 Serums", "✨ Figure", "2 effects are already active — wait for them to end or give her an antidote", "This is already active", "This only works in its own world", "No more of this in the backpack", "Unlocks later in the story", "Removed — her figure is back to normal", "World effects removed", "No more room — let's leave it as is 😉", "🎒 Inventory", "🌱 First Steps", "❤️ Romance", "🎨 Creativity", "🎨 Create", "🔥 Open", "📈 Office", "💬 Start", "🖼 View"], "es": ["Personaje", "serie:", "días seguidos", "🎉 nuevo nivel:", "🔥 Nivel", "Este es el nivel máximo 🔥", "Hasta el nivel", "💬 mensaje —", "punto", "puntos", "puntos", "📸 foto —", "Faltan aproximadamente", "Ya basta — el nivel subirá con el siguiente mensaje o foto.", "💎 Premium — nivel 10 al instante.", "Cerrar", "de 100", "💕 Nivel", "mens.", "Ahora entre ustedes:", "❤️ Relación", "🤝 Confianza", "🔥 Pasión", "— basta", "% de lo necesario · crece:", "mensajes", "y", "Faltan", "día", "días", "días", "de charla (visítala cada día)", "Muy poquito — un par de mensajes cálidos más 😉", "Este es el nivel máximo 💞", "Ahora tienen", "· juntos", "días", "🔒 Nivel", "se desbloquea con Premium:", "En el nivel", "será:", "💎 Abrir con Premium", "· ella", "Carácter cambiado — desde el próximo mensaje", "🎭 Tú:", "· Él:", "modo normal", "Modo normal", "🎭 Modo admin: como la chica", "· activado", "Con quién hablas", "Carácter", "Aplicar", "Activar y abrir el chat", "Volver al modo normal", "Modo activado", "🛠 Admin: cambiar carácter", "· propio (", "para todos", "solo yo", "Ajustes rápidos", "Carácter y forma de comunicarse", "Ámbito", "👤 Solo para mí (prueba)", "🌍 Para todos", "Guardar", "Restablecer por defecto", "Guardado", "Restablecido por defecto", "🔓 Convencida:", "🎁 Subir el ánimo", "Lo explícito se abre en el modo «Sin censura»", "Esta opción no está disponible ahora", "💐 Hacer las paces ·", "🔥 Ella se ha excitado", "✨ El ánimo ha mejorado · le gusta", "⚡ Ella se ha enfadado", "💔 Se ha ofendido por tus palabras", "✨ Novedad: las chicas ahora tienen emociones vivas", "Ahora cómo te comunicas influye en su ánimo, sus respuestas e incluso en la expresión de su cara en las fotos. Los cumplidos y los regalos la excitan, y la brusquedad puede ofenderla — pero siempre se puede hacer las paces.", "Entendido", "tranquila", "Ánimo y regalos", "· los regalos y las palabras cálidas suben el ánimo, la brusquedad lo baja", "admin: fijar ánimo", "Creada", "Espera pasos atrevidos y fotos", "Me alegro de verte", "Abierta a un coqueteo cálido", "Neutral", "Comunicación tranquila y serena", "Ofendida", "Responde seca y cerrada", "Descontenta", "Se enfada por la brusquedad", "Ánimo", "No salió, los melocotones volvieron", "Le regalaste:", "Cargando…", "Paso 1 de", "· ¿Dónde grabamos?", "Escenas listas", "🛠 Constructor de ropa", "← A las escenas", "Paso 2 de", "· ¿Qué ponerse? (tienes", "niv.)", "niv.", "← Atrás", "Paso 3 de 4 · 💇 Peinado", "el color de pelo sigue siendo el suyo · ✂️ los cortes cambian el largo en esta foto", "✂️ Cortes · bob y más corto", "Paso", "de", "· Pose", "🛠 Constructor de ropa · mundo", "A todas las heroínas (si no, solo a esta)", "Arriba", "Abajo", "Nivel", "👁 Probar con foto", "✅ Añadir a la categoría", "Creadas", "Nombre de 3 letras mínimo", "«Sin parte de arriba» — solo desde nivel 4", "«Sin parte de abajo» — solo nivel 5", "No se guardó", "Añadido al armario", "Eliminado", "Color", "Ambiente", "Pose", "Ángulo", "💸 quemado en imágenes hoy:", "🚫 Defectuosa", "✓ Defectuosa, por la noche no se irá", "⚠️ no salió", "Plantillas listas", "Hago la foto según tu escena...", "Manda la foto de esta escena", "💝 Regalos que se quedan en ella →", "☢️ Artefactos", "💊 Suministros", "🔩 Implantes", "🧬 Botiquín", "🧪 Pociones", "🧪 Elixires", "❄️ Hallazgos", "🌶 Hallazgos", "🧰 Hallazgos", "🌿 Hallazgos", "🌸 Hallazgos", "💎 Hallazgos", "🌴 Hallazgos", "🏺 Ungüentos", "🧴 Neceser", "🎭 Camerino", "💼 Bonos", "🍸 Cositas nocturnas", "🦴 Ungüentos", "🧪 Sueros", "✨ Figura", "Ya hay 2 efectos activos — espera a que terminen o dale el antídoto", "Esto ya está activo", "Esto solo funciona en su mundo", "Ya no queda más en la mochila", "Se desbloqueará más adelante en la historia", "Lo quité — la figura vuelve a la normalidad", "Efectos del mundo eliminados", "Ya no cabe más — lo dejamos así 😉", "🎒 Inventario", "🌱 Primeros pasos", "❤️ Romance", "🎨 Creatividad", "🎨 Crear", "🔥 Abrir", "📈 Gabinete", "💬 Empezar", "🖼 Ver"], "it": ["Personaggio", "serie:", "gg di fila", "🎉 nuovo livello:", "🔥 Livello", "Questo è il livello massimo 🔥", "Al livello", "💬 messaggio —", "punto", "punti", "punti", "📸 scatto —", "Mancano circa", "Basta già così — il livello salirà con il prossimo messaggio o scatto.", "💎 Premium — subito il 10° livello.", "Chiudi", "su 100", "💕 Livello", "mess.", "Ora tra voi:", "❤️ Relazione", "🤝 Fiducia", "🔥 Passione", "— basta", "% del necessario · cresce:", "messaggi", "e", "Mancano", "giorno", "giorni", "giorni", "di conversazione (passa da lei ogni giorno)", "Davvero poco — ancora un paio di messaggi caldi 😉", "Questo è il livello massimo 💞", "Ora siete", "· insieme", "gg", "🔒 Livello", "si sblocca con Premium:", "Al livello", "sarà:", "💎 Apri con Premium", "· lei", "Carattere cambiato — dal prossimo messaggio", "🎭 Tu:", "· Lui:", "modalità normale", "Modalità normale", "🎭 Modalità admin: nei panni della ragazza", "· attivata", "Con chi stai parlando", "Carattere", "Applica", "Attiva e apri la chat", "Torna alla modalità normale", "Modalità attivata", "🛠 Admin: modifica carattere", "· tuo (", "per tutti", "solo io", "Preset rapidi", "Carattere e modo di comunicare", "Ambito", "👤 Solo per me (test)", "🌍 Per tutti", "Salva", "Ripristina default", "Salvato", "Ripristinato default", "🔓 Convinta:", "🎁 Alza l'umore", "Il nudo si sblocca in modalità «Senza censura»", "Questa opzione al momento non è disponibile", "💐 Fai pace ·", "🔥 Si è accesa", "✨ L'umore è migliorato · le fa piacere", "⚡ Si è arrabbiata", "💔 Si è offesa per le tue parole", "✨ Novità: le ragazze ora hanno emozioni vive", "Ora il modo in cui parli influisce sul suo umore, sulle risposte e persino sull'espressione del viso nelle foto. I complimenti e i regali la accendono, mentre la scortesia può offenderla — ma puoi sempre fare pace.", "Capito", "tranquilla", "Umore e regali", "· i regali e le parole dolci alzano l'umore, la sgarbatezza lo abbassa", "admin: impostare l'umore", "Avviata", "Aspetta passi audaci e foto", "Felice di vederti", "Aperta a un flirt caldo", "Neutro", "Conversazione calma e serena", "Offesa", "Risponde secca e chiusa", "Scontenta", "Arrabbiata per la sgarbatezza", "Umore", "Non è andata, le pesche sono tornate", "Hai regalato:", "Carico…", "Passo 1 di", "· Dove scattiamo?", "Scene pronte", "🛠 Costruttore di abiti", "← Alle scene", "Passo 2 di", "· Cosa indossare? (hai", "liv.)", "liv.", "← Indietro", "Passo 3 di 4 · 💇 Acconciatura", "il colore dei capelli resta il suo · ✂️ i tagli cambiano la lunghezza in questa foto", "✂️ Tagli · caschetto e più corto", "Passo", "di", "· Posa", "🛠 Costruttore di abiti · mondo", "A tutte le eroine (altrimenti solo a questa)", "Sopra", "Sotto", "Livello", "👁 Testa sulla foto", "✅ Aggiungi alla categoria", "Creati", "Nome di almeno 3 lettere", "«Senza sopra» — solo dal liv. 4", "«Senza sotto» — solo liv. 5", "Non salvato", "Aggiunto al guardaroba", "Eliminato", "Colore", "Ambiente", "Posizione", "Inquadratura", "💸 bruciati oggi in immagini:", "🚫 Scarto", "✓ Scarto, stasera non se ne va", "⚠️ non riuscito", "Modelli pronti", "Sto facendo la foto della tua scena...", "Mandami la foto di questa scena", "💝 Regali che restano su di lei →", "☢️ Artefatti", "💊 Provviste", "🔩 Impianti", "🧬 Medkit", "🧪 Pozioni", "🧪 Elisir", "❄️ Ritrovamenti", "🌶 Ritrovamenti", "🧰 Ritrovamenti", "🌿 Ritrovamenti", "🌸 Ritrovamenti", "💎 Ritrovamenti", "🌴 Ritrovamenti", "🏺 Intrugli", "🧴 Beauty case", "🎭 Camerino", "💼 Bonus", "🍸 Cose da notte", "🦴 Intrugli", "🧪 Sieri", "✨ Figura", "Già attivi 2 effetti — aspetta che finiscano o dalle l'antidoto", "È già attivo", "Funziona solo nel suo mondo", "Non ce n'è più nello zaino", "Si sbloccherà più avanti nella storia", "Rimosso — la figura torna come prima", "Effetti del mondo rimossi", "Più di così non si può — lasciamo così 😉", "🎒 Inventario", "🌱 Primi passi", "❤️ Romanticismo", "🎨 Creatività", "🎨 Crea", "🔥 Apri", "📈 Studio", "💬 Inizia", "🖼 Guarda"], "fr": ["Personnage", "série :", "j. d'affilée", "🎉 nouveau niveau :", "🔥 Niveau", "C'est le niveau maximum 🔥", "Jusqu'au niveau", "💬 message —", "point", "points", "points", "📸 photo —", "Encore environ", "Ça suffit déjà — le niveau montera avec le prochain message ou la prochaine photo.", "💎 Premium — niveau 10 d'emblée.", "Fermer", "sur 100", "💕 Niveau", "mess.", "En ce moment entre vous :", "❤️ Relation", "🤝 Confiance", "🔥 Passion", "— ça suffit", "% du nécessaire · augmente :", "messages", "et", "Encore", "jour", "jours", "jours", "de conversation (reviens la voir chaque jour)", "Presque rien — encore deux petits messages chaleureux 😉", "C'est le niveau maximum 💞", "En ce moment vous avez", "· ensemble", "j.", "🔒 Niveau", "s'ouvre avec Premium :", "Au niveau", "sera :", "💎 Ouvrir avec Premium", "· la sienne", "Caractère modifié — dès le prochain message", "🎭 Toi :", "· Lui :", "mode normal", "Mode normal", "🎭 Mode admin : Au nom de la fille", "· activé", "Avec qui tu discutes", "Caractère", "Appliquer", "Activer et ouvrir le chat", "Revenir au mode normal", "Mode activé", "🛠 Admin : modifier le caractère", "· le sien (", "pour tous", "moi seulement", "Préréglages rapides", "Caractère et façon de parler", "Portée", "👤 Rien que pour moi (test)", "🌍 Pour tous", "Enregistrer", "Réinitialiser par défaut", "Enregistré", "Réinitialisé par défaut", "🔓 Convaincue :", "🎁 Remonter le moral", "Le nu s'ouvre en mode « Sans censure »", "Cette option est indisponible pour le moment", "💐 Se réconcilier ·", "🔥 Elle s'est excitée", "✨ Moral remonté · ça lui fait plaisir", "⚡ Elle s'est mise en colère", "💔 Elle s'est vexée de tes mots", "✨ Nouveau : les filles ont maintenant de vraies émotions", "Désormais, ta façon de communiquer influence son humeur, ses réponses et même l'expression de son visage sur les photos. Les compliments et les cadeaux l'excitent, et la grossièreté peut la vexer — mais on peut toujours se réconcilier.", "Compris", "calme", "Humeur et cadeaux", "· les cadeaux et les mots doux remontent l'humeur, la grossièreté la fait chuter", "admin : définir l'humeur", "Créée", "Attend des gestes audacieux et des photos", "Contente de te voir", "Ouverte à un flirt chaleureux", "Neutre", "Communication calme et posée", "Froissée", "Répond sèchement et de façon fermée", "Mécontente", "En colère à cause de la grossièreté", "Humeur", "Raté, les pêches sont revenues", "Tu as offert :", "Chargement…", "Étape 1 sur", "· Où on tourne ?", "Scènes prêtes", "🛠 Créateur de tenues", "← Vers les scènes", "Étape 2 sur", "· Quoi porter ? (vous avez", "niv.)", "niv.", "← Retour", "Étape 3 sur 4 · 💇 Coiffure", "la couleur des cheveux reste la sienne · ✂️ les coupes changent la longueur sur cette photo", "✂️ Coupes · carré et plus court", "Étape", "sur", "· Pose", "🛠 Créateur de tenues · monde", "À toutes les héroïnes (sinon seulement à celle-ci)", "Haut", "Bas", "Niveau", "👁 Tester sur photo", "✅ Ajouter à la catégorie", "Créés", "Nom de 3 lettres min", "« Sans haut » — niv. 4 uniquement", "« Sans bas » — niv. 5 uniquement", "Non enregistré", "Ajouté à la garde-robe", "Supprimé", "Couleur", "Décor", "Pose", "Angle", "💸 brûlé en images aujourd'hui :", "🚫 Défaut", "✓ Défaut, ne partira pas ce soir", "⚠️ échec", "Modèles prêts", "Je fais la photo selon ta scène...", "Envoie la photo de cette scène", "💝 Cadeaux qui restent sur elle →", "☢️ Artefacts", "💊 Provisions", "🔩 Implants", "🧬 Trousse médicale", "🧪 Potions", "🧪 Élixirs", "❄️ Trouvailles", "🌶 Trouvailles", "🧰 Trouvailles", "🌿 Trouvailles", "🌸 Trouvailles", "💎 Trouvailles", "🌴 Trouvailles", "🏺 Remèdes", "🧴 Trousse beauté", "🎭 Loge", "💼 Bonus", "🍸 Trucs de nuit", "🦴 Remèdes", "🧪 Sérums", "✨ Silhouette", "2 effets sont déjà actifs — attends la fin ou donne-lui un antidote", "C'est déjà actif", "Ça ne marche que dans son monde", "Il n'y en a plus dans le sac à dos", "S'ouvrira plus tard dans l'histoire", "Retiré — la silhouette redevient comme avant", "Effets du monde retirés", "On ne peut pas aller plus loin — on laisse comme ça 😉", "🎒 Inventaire", "🌱 Premiers pas", "❤️ Romance", "🎨 Création", "🎨 Créer", "🔥 Ouvrir", "📈 Cabinet", "💬 Commencer", "🖼 Regarder"], "zh": ["角色", "系列：", "连续天数", "🎉 新等级：", "🔥 等级", "这是最高等级 🔥", "距离等级", "💬 消息 —", "分", "分", "分", "📸 照片 —", "大约还剩", "已经够了——下一条消息或照片就会升级。", "💎 Premium——直接升到第 10 级。", "关闭", "满分 100", "💕 等级", "条消息", "现在你们之间：", "❤️ 关系", "🤝 信任", "🔥 激情", "— 够了", "所需百分比 · 增长中：", "条消息", "和", "还剩", "天", "天", "天", "聊天（每天来找她）", "就差一点点——再来几条暖心消息 😉", "这是最高等级 💞", "现在你们", "· 在一起", "天", "🔒 等级", "通过 Premium 解锁：", "在等级", "将会：", "💎 用 Premium 解锁", "· 她的", "性格已更换——从下一条消息开始", "🎭 你：", "· 他：", "普通模式", "普通模式", "🎭 管理员模式：以女孩身份", "· 已开启", "和谁聊天", "性格", "应用", "开启并打开聊天", "返回普通模式", "模式已开启", "🛠 管理员：修改性格", "· 自己的（", "所有人", "仅自己", "快捷预设", "性格与说话方式", "范围", "👤 仅自己（测试）", "🌍 所有人", "保存", "恢复默认", "已保存", "已恢复默认", "🔓 已说服：", "🎁 提升心情", "露骨内容在「无审查」模式下解锁", "此选项当前不可用", "💐 和好 ·", "🔥 她兴奋起来了", "✨ 心情变好了 · 她很开心", "⚡ 她生气了", "💔 她因你的话而委屈了", "✨ 新功能：女孩们有了真实情绪", "现在你的说话方式会影响她的心情、回复，甚至照片里的表情。赞美和礼物会让她兴奋，粗鲁的话可能让她委屈——但随时都能和好。", "明白了", "平静", "心情和礼物", "· 礼物和暖心的话能提升心情，粗鲁会降低心情", "管理员：设置心情", "已创建", "等待大胆的举动和照片", "见到你很高兴", "愿意温暖调情", "中立", "平静平稳的交流", "生气了", "回答冷淡而封闭", "不满", "因粗鲁而发怒", "心情", "没成功，桃子回来了", "你赠送了：", "加载中…", "第 1 步，共", "· 在哪里拍摄？", "现成场景", "🛠 服装设计器", "← 返回场景", "第 2 步，共", "· 穿什么？（你有", "级）", "级", "← 返回", "第 3 步，共 4 步 · 💇 发型", "发色保持不变 · ✂️ 剪发会改变这张照片中的长度", "✂️ 剪发 · 波波头和更短", "第", "步，共", "· 姿势", "🛠 服装设计器 · 世界", "所有女主角（否则仅此一位）", "上装", "下装", "等级", "👁 用照片测试", "✅ 添加到分类", "已创建", "名称至少3个字母", "「不穿上衣」——仅限4级", "「不穿下装」——仅限5级", "未保存", "已添加到衣橱", "已删除", "颜色", "环境", "姿势", "角度", "💸 今天在图片上烧掉：", "🚫 废品", "✓ 废品，晚上不会走", "⚠️ 没成功", "现成模板", "正在按你的场景生成照片...", "发一下这个场景的照片", "💝 留在她身上的礼物 →", "☢️ 神器", "💊 补给", "🔩 植入体", "🧬 医疗箱", "🧪 药水", "🧪 灵药", "❄️ 发现物", "🌶 发现物", "🧰 发现物", "🌿 发现物", "🌸 发现物", "💎 发现物", "🌴 发现物", "🏺 药剂", "🧴 化妆包", "🎭 化妆间", "💼 奖励", "🍸 夜间小玩意", "🦴 药剂", "🧪 血清", "✨ 身材", "已有 2 个效果生效中——等它结束或给她解毒剂", "这已经在生效了", "这只能在自己的世界里生效", "背包里已经没有这个了", "稍后随剧情解锁", "已解除——身材恢复正常", "世界效果已解除", "已经到顶了——就这样吧 😉", "🎒 背包", "🌱 第一步", "❤️ 恋爱", "🎨 创作", "🎨 创建", "🔥 打开", "📈 个人中心", "💬 开始", "🖼 查看"], "ja": ["キャラクター", "シリーズ:", "日連続", "🎉 新しいレベル:", "🔥 レベル", "これが最大レベルだよ 🔥", "次のレベルまで", "💬 メッセージ —", "ポイント", "ポイント", "ポイント", "📸 写真 —", "あとだいたい", "もう十分だよ — 次のメッセージか写真でレベルアップするよ。", "💎 Premium — すぐにレベル10。", "閉じる", "/ 100", "💕 レベル", "通", "今あなたたちの間には:", "❤️ 関係", "🤝 信頼", "🔥 情熱", "— 十分", "必要量の% · 上昇中:", "メッセージ", "と", "残り", "日", "日", "日", "のやりとり（毎日彼女に会いに来てね）", "あとちょっと — 温かいメッセージをあと2通 😉", "これが最大レベルだよ 💞", "今あなたたちは", "· 一緒に", "日", "🔒 レベル", "Premiumで解放:", "レベル", "になります:", "💎 Premiumで開く", "· 彼女の", "性格を変更しました — 次のメッセージから", "🎭 あなた:", "· 彼:", "通常モード", "通常モード", "🎭 管理者モード: 女の子として", "· 有効", "誰と話しているか", "性格", "適用", "有効にしてチャットを開く", "通常モードに戻る", "モード有効", "🛠 管理者: 性格を変更", "· 自分用 (", "全員に", "自分のみ", "クイックプリセット", "性格と話し方", "範囲", "👤 自分のみ (テスト)", "🌍 全員に", "保存", "デフォルトに戻す", "保存しました", "デフォルトに戻しました", "🔓 口説き落とした:", "🎁 機嫌を良くする", "ヌードは「無検閲」モードで解放", "この選択肢は今は使えません", "💐 仲直り ·", "🔥 彼女が興奮した", "✨ 機嫌が良くなった · 彼女は嬉しい", "⚡ 彼女が怒った", "💔 彼女があなたの言葉に傷ついた", "✨ 新機能: 女の子に感情が生まれました", "これからは、あなたの話し方が彼女の機嫌や返信、写真の表情にまで影響します。褒め言葉やプレゼントで彼女は興奮し、乱暴な言葉は傷つけることも — でもいつでも仲直りできます。", "了解", "穏やか", "気分とプレゼント", "· プレゼントと優しい言葉で気分が上がり、乱暴な言葉で下がる", "管理者：気分を設定", "設定済み", "大胆な一歩と写真を待っている", "会えて嬉しい", "温かいフリートにオープン", "ニュートラル", "穏やかで落ち着いた会話", "拗ねた", "素っ気なく閉じた返事", "不機嫌", "乱暴な言葉に怒っている", "気分", "失敗、桃が戻ってきた", "あなたが贈った：", "読み込み中…", "ステップ1/", "· どこで撮る？", "既成シーン", "🛠 服のコンストラクター", "← シーンへ", "ステップ2/", "· 何を着る？（あなたは", "lvl）", "lvl", "← 戻る", "ステップ3/4 · 💇 ヘアスタイル", "髪色はそのまま · ✂️ カットはこの写真の長さを変える", "✂️ カット · ボブとそれより短く", "ステップ", "/", "· ポーズ", "🛠 服のコンストラクター · ワールド", "全ヒロイン（それ以外はこの子だけ）", "トップス", "ボトムス", "レベル", "👁 写真で試す", "✅ カテゴリーに追加", "作成済み", "名前は3文字以上", "「トップスなし」— レベル4以上のみ", "「ボトムスなし」— レベル5のみ", "保存されませんでした", "ワードローブに追加しました", "削除しました", "色", "シチュエーション", "ポーズ", "アングル", "💸 今日画像に使った量:", "🚫 不良品", "✓ 不良品、夜には消える", "⚠️ 失敗しました", "既成テンプレート", "あなたのシーンで写真を作成中...", "このシーンの写真を送って", "💝 彼女に残るギフト →", "☢️ アーティファクト", "💊 補給品", "🔩 インプラント", "🧬 メディカルケース", "🧪 ポーション", "🧪 エリクサー", "❄️ 発見物", "🌶 発見物", "🧰 発見物", "🌿 発見物", "🌸 発見物", "💎 発見物", "🌴 発見物", "🏺 薬剤", "🧴 コスメポーチ", "🎭 楽屋", "💼 ボーナス", "🍸 夜の小物", "🦴 薬剤", "🧪 血清", "✨ 体型", "すでに2つの効果が発動中 — 終わるのを待つか、彼女に解毒剤を", "これはすでに発動中", "これは自分の世界でしか効かない", "リュックにもう残っていない", "ストーリーが進むと解放される", "外した — 体型は元に戻った", "世界の効果を解除した", "もうこれ以上は無理 — このままにしておこう 😉", "🎒 インベントリ", "🌱 はじめの一歩", "❤️ ロマンス", "🎨 クリエイティブ", "🎨 作成", "🔥 開く", "📈 キャビネット", "💬 始める", "🖼 見る"], "bn": ["চরিত্র", "সিরিজ:", "দিন একটানা", "🎉 নতুন লেভেল:", "🔥 লেভেল", "এটাই সর্বোচ্চ লেভেল 🔥", "লেভেল পর্যন্ত", "💬 মেসেজ —", "পয়েন্ট", "পয়েন্ট", "পয়েন্ট", "📸 ফ্রেম —", "বাকি প্রায়", "যথেষ্ট হয়ে গেছে — পরের মেসেজ বা ফ্রেমেই লেভেল বাড়বে।", "💎 Premium — সরাসরি ১০ম লেভেল।", "বন্ধ করুন", "১০০-এর মধ্যে", "💕 লেভেল", "মেসেজ", "এখন তোমাদের মধ্যে:", "❤️ সম্পর্ক", "🤝 বিশ্বাস", "🔥 আবেগ", "— যথেষ্ট", "প্রয়োজনের % · বাড়ছে:", "মেসেজ", "এবং", "বাকি", "দিন", "দিন", "দিন", "কথাবার্তা (প্রতিদিন তার কাছে যাও)", "একদম অল্প — আর দুটো উষ্ণ মেসেজ 😉", "এটাই সর্বোচ্চ লেভেল 💞", "এখন তোমাদের", "· একসাথে", "দিন", "🔒 লেভেল", "Premium-এ খুলবে:", "লেভেলে", "হবে:", "💎 প্রিমিয়াম দিয়ে খুলুন", "· তার", "চরিত্র বদলানো হয়েছে — পরের বার্তা থেকে", "🎭 তুমি:", "· সে:", "সাধারণ মোড", "সাধারণ মোড", "🎭 অ্যাডমিন মোড: মেয়েটির পক্ষ থেকে", "· চালু", "কার সাথে কথা বলছ", "চরিত্র", "প্রয়োগ করুন", "চালু করে চ্যাট খুলুন", "সাধারণ মোডে ফিরুন", "মোড চালু হয়েছে", "🛠 অ্যাডমিন: চরিত্র পরিবর্তন", "· নিজের (", "সবার জন্য", "শুধু আমি", "দ্রুত প্রিসেট", "চরিত্র ও কথা বলার ধরন", "পরিধি", "👤 শুধু আমার জন্য (টেস্ট)", "🌍 সবার জন্য", "সংরক্ষণ করুন", "ডিফল্টে রিসেট করুন", "সংরক্ষিত হয়েছে", "ডিফল্টে রিসেট হয়েছে", "🔓 রাজি করানো হয়েছে:", "🎁 মুড ভালো করুন", "নগ্নতা «সেন্সরহীন» মোডে খোলে", "এই অপশনটি এখন উপলব্ধ নয়", "💐 মিটমাট ·", "🔥 সে উত্তেজিত হয়েছে", "✨ মুড ভালো হয়েছে · তার ভালো লাগছে", "⚡ সে রেগে গেছে", "💔 তোমার কথায় সে মন খারাপ করেছে", "✨ নতুন: মেয়েদের এখন জীবন্ত আবেগ আছে", "এখন তোমার কথা বলার ধরন তার মুড, উত্তর এবং এমনকি ছবিতে তার মুখের ভাবেও প্রভাব ফেলে। প্রশংসা ও উপহার তাকে উত্তেজিত করে, আর রুক্ষতা তাকে মন খারাপ করাতে পারে — তবে সবসময় মিটমাট করা যায়।", "বুঝেছি", "শান্ত", "মুড ও উপহার", "· উপহার আর মিষ্টি কথা মুড ভালো করে, রুক্ষতা খারাপ করে", "অ্যাডমিন: মুড সেট করুন", "সেট করা হয়েছে", "সাহসী পদক্ষেপ আর ছবির অপেক্ষায়", "তোমাকে পেয়ে খুশি", "উষ্ণ ফ্লার্টের জন্য প্রস্তুত", "নিরপেক্ষ", "শান্ত স্বাভাবিক কথাবার্তা", "মন খারাপ", "শুকনো আর বন্ধভাবে উত্তর দেয়", "অসন্তুষ্ট", "রুক্ষতার কারণে রাগী", "মুড", "হলো না, পিচগুলো ফিরে এল", "তুমি দিয়েছ:", "লোড হচ্ছে…", "ধাপ 1 /", "· কোথায় শুট করব?", "রেডি দৃশ্য", "🛠 পোশাক কনস্ট্রাক্টর", "← দৃশ্যে ফিরুন", "ধাপ 2 /", "· কী পরবে? (তোমার", "লেভেল)", "লেভেল", "← পেছনে", "ধাপ 3 / 4 · 💇 চুলের স্টাইল", "চুলের রং তারই থাকে · ✂️ কাটছাঁট এই ছবিতে দৈর্ঘ্য বদলায়", "✂️ কাটছাঁট · বব আর ছোট", "ধাপ", "/", "· পোজ", "🛠 পোশাক কনস্ট্রাক্টর · জগৎ", "সব নায়িকার জন্য (নাহলে শুধু এইজন)", "উপর", "নিচ", "লেভেল", "👁 ছবিতে পরীক্ষা করুন", "✅ ক্যাটাগরিতে যোগ করুন", "তৈরি করা", "নাম কমপক্ষে ৩ অক্ষরের", "«উপরের অংশ ছাড়া» — শুধু লেভেল ৪ থেকে", "«নিচের অংশ ছাড়া» — শুধু লেভেল ৫", "সেভ হয়নি", "ওয়ারড্রোবে যোগ হয়েছে", "মুছে ফেলা হয়েছে", "রং", "পরিবেশ", "ভঙ্গি", "কোণ", "💸 আজ ছবিতে পোড়ানো হয়েছে:", "🚫 রিজেক্ট", "✓ রিজেক্ট, সন্ধ্যায় যাবে না", "⚠️ হয়নি", "রেডি টেমপ্লেট", "তোমার দৃশ্য অনুযায়ী ছবি বানাচ্ছি...", "এই দৃশ্যের ছবি পাঠাও", "💝 উপহার, যা তার কাছেই থাকে →", "☢️ আর্টিফ্যাক্ট", "💊 সরঞ্জাম", "🔩 ইমপ্ল্যান্ট", "🧬 মেডকেস", "🧪 পোশন", "🧪 এলিক্সির", "❄️ সন্ধান", "🌶 সন্ধান", "🧰 সন্ধান", "🌿 সন্ধান", "🌸 সন্ধান", "💎 সন্ধান", "🌴 সন্ধান", "🏺 ওষুধ", "🧴 কসমেটিক ব্যাগ", "🎭 মেকআপ রুম", "💼 বোনাস", "🍸 রাতের জিনিস", "🦴 ওষুধ", "🧪 সিরাম", "✨ ফিগার", "ইতিমধ্যে ২টি প্রভাব সক্রিয় — শেষ হওয়ার অপেক্ষা করো বা তাকে অ্যান্টিডোট দাও", "এটি ইতিমধ্যে সক্রিয়", "এটি শুধু নিজের জগতেই কাজ করে", "ব্যাকপ্যাকে আর নেই", "গল্প অনুযায়ী পরে খুলবে", "সরিয়ে নিলে — ফিগার আবার আগের মতো", "জগতের প্রভাব সরানো হয়েছে", "আর জায়গা নেই — এভাবেই রাখি 😉", "🎒 ইনভেন্টরি", "🌱 প্রথম পদক্ষেপ", "❤️ রোমান্স", "🎨 সৃজনশীলতা", "🎨 তৈরি করো", "🔥 খোলো", "📈 কেবিনেট", "💬 শুরু করো", "🖼 দেখো"]};
+let _ruMap = null;
+function R(s, ...a) {
+  if (typeof s !== 'string') return s;
+  let out = s;
+  if (LANG !== 'ru' && /[А-Яа-яЁё]/.test(s)) {
+    if (!_ruMap) {
+      _ruMap = new Map();
+      const v = RUV[LANG] || [], en = RUV.en || [];
+      RUK.forEach((k, i) => { const t = v[i] || en[i]; if (t) _ruMap.set(k, t); });
+    }
+    const gt = s.indexOf('>'), lt = s.indexOf('<');
+    let inTag = gt !== -1 && (lt === -1 || gt < lt);
+    out = s.split(/([<>])/).map(part => {
+      if (part === '<') { inTag = true; return part; }
+      if (part === '>') { inTag = false; return part; }
+      if (inTag || !/[А-Яа-яЁё]/.test(part)) return part;
+      const t = _ruMap.get(part.trim());
+      if (!t) return part;
+      return part.slice(0, part.length - part.trimStart().length) + t + part.slice(part.trimEnd().length);
+    }).join('');
+  }
+  return a.length ? out.replace(/\{(\d+)\}/g, (m, n) => (a[+n] !== undefined ? a[+n] : m)) : out;
+}
 if (LANG !== 'ru') {
   try {
     document.title = BRAND;
@@ -9367,7 +9410,7 @@ const NPC_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="t
 function npcBubble(name, text, ts) {
   const t = fmtTime(ts) ? `<span class="t">${esc(fmtTime(ts))}</span>` : '';
   return '<div class="msg npc"><div class="npc-head"><span class="npc-ico">' + NPC_ICON + '</span><b>' +
-    esc(name || 'Персонаж') + '</b></div><div class="npc-text">' + esc(text || '') + '</div>' + t + '</div>';
+    esc(name || R('Персонаж')) + '</b></div><div class="npc-text">' + esc(text || '') + '</div>' + t + '</div>';
 }
 function npcLand(parts, pos) {
   const box = document.getElementById('chatMsgs');
@@ -9866,11 +9909,11 @@ async function loadChatLevel(characterId) {
     const days = Number(j.streak) || 0;
     if (strk) {
       strk.textContent = days > 1 ? '🔥' + days + (LANG === 'ru' ? 'д' : 'd') : '';
-      strk.title = days > 1 ? 'серия: ' + days + ' дн. подряд' : '';
+      strk.title = days > 1 ? R('серия: ') + days + R(' дн. подряд') : '';
       strk.style.display = days > 1 ? '' : 'none';
     }
     chatHeadRender();
-    if (prev && j.level > prev) toast('🎉 новый уровень: ' + j.level + ' · ' + j.title);
+    if (prev && j.level > prev) toast(R('🎉 новый уровень: ') + j.level + ' · ' + j.title);
   } catch (e) { /* the chip is optional */ }
 }
 
@@ -9907,32 +9950,32 @@ function spicySheetHtml(s) {
     if (d === 1) return one;
     return many;
   };
-  let html = '<h3>🔥 Уровень ' + s.level + '/' + s.max_level + ' · ' + esc(s.name) + '</h3>'
+  let html = R('<h3>🔥 Уровень ') + s.level + '/' + s.max_level + ' · ' + esc(s.name) + '</h3>'
     + '<div class="bond">' + esc(s.flavor || '') + '</div>';
   if (s.is_max) {
     html += '<div class="trk" style="margin:12px 0 8px"><i style="width:100%"></i></div>'
-      + '<div class="left">Это максимальный уровень 🔥</div>';
+      + R('<div class="left">Это максимальный уровень 🔥</div>');
     return html;
   }
-  html += '<div style="font-size:13px;opacity:.85;margin-top:14px">До уровня ' + (s.level + 1)
+  html += R('<div style="font-size:13px;opacity:.85;margin-top:14px">До уровня ') + (s.level + 1)
     + ' «' + esc(s.next_name) + '» — ' + s.percent + '%</div>'
     + '<div class="trk" style="margin:6px 0 8px"><i style="width:' + s.percent + '%"></i></div>'
-    + '<div style="font-size:13px;margin:4px 0">💬 сообщение — <b>+' + s.message_delta + ' '
-    + pl(s.message_delta, 'очко', 'очка', 'очков') + '</b></div>'
-    + '<div style="font-size:13px;margin:4px 0">📸 кадр — <b>+' + s.photo_delta + ' '
-    + pl(s.photo_delta, 'очко', 'очка', 'очков') + '</b></div>'
+    + R('<div style="font-size:13px;margin:4px 0">💬 сообщение — <b>+') + s.message_delta + ' '
+    + pl(s.message_delta, R('очко'), R('очка'), R('очков')) + '</b></div>'
+    + R('<div style="font-size:13px;margin:4px 0">📸 кадр — <b>+') + s.photo_delta + ' '
+    + pl(s.photo_delta, R('очко'), R('очка'), R('очков')) + '</b></div>'
     + '<div class="left">' + (s.points_left > 0
-        ? 'Осталось примерно <b>' + s.points_left + '</b> ' + pl(s.points_left, 'очко', 'очка', 'очков') + '.'
-        : 'Уже хватает — уровень поднимется с следующим сообщением или кадром.') + '</div>';
+        ? R('Осталось примерно <b>') + s.points_left + '</b> ' + pl(s.points_left, R('очко'), R('очка'), R('очков')) + '.'
+        : R('Уже хватает — уровень поднимется с следующим сообщением или кадром.')) + '</div>';
   if (!s.premium) {
-    html += '<div style="font-size:13px;margin-top:10px;opacity:.85">💎 Premium — сразу 10-й уровень.</div>';
+    html += R('<div style="font-size:13px;margin-top:10px;opacity:.85">💎 Premium — сразу 10-й уровень.</div>');
   }
   return html;
 }
 
 function showLevelSheet(html) {
   const sheet = document.getElementById('lvlSheet');
-  document.getElementById('lvlBox').innerHTML = html + '<button class="close" id="lvlClose">Закрыть</button>';
+  document.getElementById('lvlBox').innerHTML = html + R('<button class="close" id="lvlClose">Закрыть</button>');
   sheet.style.display = 'flex';
   const close = () => { sheet.style.display = 'none'; };
   document.getElementById('lvlClose').onclick = close;
@@ -9946,42 +9989,42 @@ function openLevelSheet() {
   if (j.spicy) { showLevelSheet(spicySheetHtml(j.spicy)); return; }
   // V3.61.3: two separate blocks — her real scores (0–100), then what the next
   // level still needs. 100% there used to read as «страсть 100%» next to «7%».
-  const scoreRow = (label, v) => '<div class="row"><div class="t"><span>' + label + '</span><span>' + v + ' из 100</span></div>'
+  const scoreRow = (label, v) => '<div class="row"><div class="t"><span>' + label + '</span><span>' + v + R(' из 100</span></div>')
     + '<div class="trk"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></div></div>';
-  let html = '<h3>💕 Уровень ' + j.level + '/' + j.max_level + ' · ' + esc(j.title) + '</h3>'
+  let html = R('<h3>💕 Уровень ') + j.level + '/' + j.max_level + ' · ' + esc(j.title) + '</h3>'
     + (j.branch_label ? '<div class="pbr">' + esc(j.branch_label) + '</div>' : '')
-    + '<div class="bond">' + esc(j.bond || '') + ' · 💬 ' + j.messages + ' сообщ.</div>'
+    + '<div class="bond">' + esc(j.bond || '') + ' · 💬 ' + j.messages + R(' сообщ.</div>')
     + (j.fork ? '<div class="forkq">' + esc(L.fork_q) + forkButtons() + '</div>' : '')
-    + '<div style="font-size:13px;opacity:.85">Сейчас между вами:</div>'
-    + scoreRow('❤️ Отношения', j.relationship || 0) + scoreRow('🤝 Доверие', j.trust || 0) + scoreRow('🔥 Страсть', j.passion || 0);
+    + R('<div style="font-size:13px;opacity:.85">Сейчас между вами:</div>')
+    + scoreRow(R('❤️ Отношения'), j.relationship || 0) + scoreRow(R('🤝 Доверие'), j.trust || 0) + scoreRow(R('🔥 Страсть'), j.passion || 0);
   if (j.next_title && !j.premium_needed) {
     const prog = j.progress || 0;
-    html += '<div style="font-size:13px;opacity:.85;margin-top:14px">До уровня ' + (j.level + 1) + ' «' + esc(j.next_title) + '» — ' + prog + '%</div>'
+    html += R('<div style="font-size:13px;opacity:.85;margin-top:14px">До уровня ') + (j.level + 1) + ' «' + esc(j.next_title) + '» — ' + prog + '%</div>'
       + '<div class="trk" style="margin:6px 0 8px"><i style="width:' + prog + '%"></i></div>';
     (j.bars || []).forEach(b => {
       html += '<div style="font-size:13px;margin:4px 0">' + (b.done ? '✅ ' : '⏳ ') + esc(b.label)
-        + (b.done ? ' — хватает' : ' — ' + b.pct + '% от нужного · растёт: ' + esc(b.tip || '')) + '</div>';
+        + (b.done ? R(' — хватает') : ' — ' + b.pct + R('% от нужного · растёт: ') + esc(b.tip || '')) + '</div>';
     });
     let left = '';
-    if (j.messages_left > 0) left += 'Осталось примерно <b>' + j.messages_left + '</b> сообщений';
-    if (j.days_left > 0) left += (left ? ' и ' : 'Осталось ') + '<b>' + j.days_left + '</b> ' + (j.days_left === 1 ? 'день' : (j.days_left < 5 ? 'дня' : 'дней')) + ' общения (заходи к ней каждый день)';
-    if (!left) left = 'Совсем чуть-чуть — ещё пара тёплых сообщений 😉';
+    if (j.messages_left > 0) left += R('Осталось примерно <b>') + j.messages_left + R('</b> сообщений');
+    if (j.days_left > 0) left += (left ? R(' и ') : R('Осталось ')) + '<b>' + j.days_left + '</b> ' + (j.days_left === 1 ? R('день') : (j.days_left < 5 ? R('дня') : R('дней'))) + R(' общения (заходи к ней каждый день)');
+    if (!left) left = R('Совсем чуть-чуть — ещё пара тёплых сообщений 😉');
     html += '<div class="left">' + left + '.</div>';
   } else if (j.level >= j.max_level) {
-    html += '<div class="left">Это максимальный уровень 💞</div>';
+    html += R('<div class="left">Это максимальный уровень 💞</div>');
   }
   // V3.61.9: what this level gives and what the next one opens.
   if ((j.perks || []).length) {
-    html += '<div style="font-size:13px;margin-top:14px;opacity:.85">Сейчас у вас' + (j.days_together > 1 ? ' · вместе ' + j.days_together + ' дн.' : '') + ':</div>'
+    html += R('<div style="font-size:13px;margin-top:14px;opacity:.85">Сейчас у вас') + (j.days_together > 1 ? R(' · вместе ') + j.days_together + R(' дн.') : '') + ':</div>'
       + j.perks.map(p => '<div style="font-size:13px;margin:4px 0">💞 ' + esc(p) + '</div>').join('');
   }
   if ((j.next_perks || []).length) {
-    html += '<div style="font-size:13px;margin-top:14px;opacity:.85">' + (j.premium_needed ? '🔒 Уровень ' + (j.level + 1) + ' открывается с Premium:' : 'На уровне ' + (j.level + 1) + ' будет:') + '</div>'
+    html += '<div style="font-size:13px;margin-top:14px;opacity:.85">' + (j.premium_needed ? R('🔒 Уровень ') + (j.level + 1) + R(' открывается с Premium:') : R('На уровне ') + (j.level + 1) + R(' будет:')) + '</div>'
       + j.next_perks.map(p => '<div style="font-size:13px;margin:4px 0">✨ ' + esc(p) + '</div>').join('');
-    if (j.premium_needed) html += '<button class="close" id="lvlPremium" style="margin-top:10px">💎 Открыть с Premium</button>';
+    if (j.premium_needed) html += R('<button class="close" id="lvlPremium" style="margin-top:10px">💎 Открыть с Premium</button>');
   }
   html += pathMapHtml(j);
-  html += '<button class="close" id="lvlClose">Закрыть</button>';
+  html += R('<button class="close" id="lvlClose">Закрыть</button>');
   const sheet = document.getElementById('lvlSheet');
   document.getElementById('lvlBox').innerHTML = html;
   sheet.style.display = 'flex';
@@ -10414,7 +10457,7 @@ async function loadVoice(c, pick) {
   } catch (e) { j = null; }
   if (!j || !j.ok || CHARPAGE !== c) return;
   box.innerHTML = (j.options || []).map(o => '<button class="mchip' + (o.id === j.current ? ' on' : '') + '" data-v="' + esc(o.id) + '">' +
-    esc(o.emoji + ' ' + o.title) + (o.id === j.own ? ' <small>· её</small>' : '') + ' <span class="vsmp" data-s="' + esc(o.id) + '">🔊</span></button>').join('');
+    esc(o.emoji + ' ' + o.title) + (o.id === j.own ? R(' <small>· её</small>') : '') + ' <span class="vsmp" data-s="' + esc(o.id) + '">🔊</span></button>').join('');
   // V3.116.18: «🔊» — hear the soft voice she will have in this role (SpicyAPI sample, cached on the server)
   box.querySelectorAll('.vsmp').forEach(sp => sp.addEventListener('click', ev => {
     ev.stopPropagation();
@@ -10429,7 +10472,7 @@ async function loadVoice(c, pick) {
     const back = b.dataset.v === j.own;
     loadVoice(c, back ? '' : b.dataset.v).then(ok => {
       if (ok === false) return;
-      toast('Характер сменён — со следующего сообщения' + (!back && j.price ? ' · −' + peachNum(j.price) + ' 🍑' : ''));
+      toast(R('Характер сменён — со следующего сообщения') + (!back && j.price ? ' · −' + peachNum(j.price) + ' 🍑' : ''));
       if (!back && j.price) loadMe();
     });
   }));
@@ -10521,10 +10564,10 @@ function povBadge(cid, j) {
   if (!el) return;
   if (!j || j.pov_mode !== 'as_girl' || !CHAT || CHAT.id !== cid) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.style.display = '';
-  el.innerHTML = '🎭 Ты: ' + esc(CHAT.name) + ' · Он: ' + esc(povRoleTitle(j, j.ai_male_role)) +
-    ' <button type="button" id="povExit" style="margin-left:6px;font:inherit;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit">обычный режим</button>';
+  el.innerHTML = R('🎭 Ты: ') + esc(CHAT.name) + R(' · Он: ') + esc(povRoleTitle(j, j.ai_male_role)) +
+    R(' <button type="button" id="povExit" style="margin-left:6px;font:inherit;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit">обычный режим</button>');
   const b = document.getElementById('povExit');
-  if (b) b.onclick = async () => { const r = await povFetch(cid, { pov_mode: 'default' }); povBadge(cid, r); if (r) { POV = null; toast('Обычный режим'); } };
+  if (b) b.onclick = async () => { const r = await povFetch(cid, { pov_mode: 'default' }); povBadge(cid, r); if (r) { POV = null; toast(R('Обычный режим')); } };
 }
 async function povRefreshBadge(cid) {
   const j = await povFetch(cid, null);
@@ -10541,14 +10584,14 @@ async function loadPov(c) {
 function renderPov(c, j) {
   const box = document.getElementById('charPov');
   const on = j.pov_mode === 'as_girl';
-  let h = '<button class="msub' + (on ? ' on' : '') + '" id="povToggle" type="button">🎭 Режим админа: От лица девушки' + (on ? ' · включён' : '') + '</button>';
+  let h = '<button class="msub' + (on ? ' on' : '') + R('" id="povToggle" type="button">🎭 Режим админа: От лица девушки') + (on ? R(' · включён') : '') + '</button>';
   if (POV_SEL.open || on) {
-    h += '<div class="msubs_in" style="margin-top:8px"><div class="mh">С кем общаешься</div>' +
+    h += R('<div class="msubs_in" style="margin-top:8px"><div class="mh">С кем общаешься</div>') +
       (j.roles || []).map(o => '<button class="msub povrole' + ((on ? j.ai_male_role : POV_SEL.role) === o.id ? ' on' : '') + '" data-v="' + esc(o.id) + '" type="button">' + esc(o.title) + '</button>').join('') +
-      '<div class="mh">Характер</div>' +
+      R('<div class="mh">Характер</div>') +
       (j.traits || []).map(o => '<button class="msub povtrait' + ((on ? j.ai_male_trait : POV_SEL.trait) === o.id ? ' on' : '') + '" data-v="' + esc(o.id) + '" type="button">' + esc(o.title) + '<small>' + esc(o.desc) + '</small></button>').join('') +
-      '<button class="go" id="povGo" type="button">' + (on ? 'Применить' : 'Включить и открыть чат') + '</button>' +
-      (on ? '<button class="msub" id="povOff" type="button">Вернуться в обычный режим</button>' : '') + '</div>';
+      '<button class="go" id="povGo" type="button">' + (on ? R('Применить') : R('Включить и открыть чат')) + '</button>' +
+      (on ? R('<button class="msub" id="povOff" type="button">Вернуться в обычный режим</button>') : '') + '</div>';
   }
   box.innerHTML = h;
   document.getElementById('povToggle').onclick = () => { POV_SEL.open = !POV_SEL.open; renderPov(c, j); };
@@ -10558,11 +10601,11 @@ function renderPov(c, j) {
   if (go) go.onclick = async () => {
     const r = await povFetch(c.id, { pov_mode: 'as_girl', ai_male_role: on ? j.ai_male_role : POV_SEL.role, ai_male_trait: on ? j.ai_male_trait : POV_SEL.trait });
     if (!r) { toast(L.reply_err); return; }
-    POV = { cid: c.id }; POV_SEL.open = false; renderPov(c, r); toast('Режим включён');
+    POV = { cid: c.id }; POV_SEL.open = false; renderPov(c, r); toast(R('Режим включён'));
     if (typeof openChat === 'function') openChat(c);
   };
   const off = document.getElementById('povOff');
-  if (off) off.onclick = async () => { const r = await povFetch(c.id, { pov_mode: 'default' }); if (r) { POV = null; renderPov(c, r); povBadge(c.id, r); toast('Обычный режим'); } };
+  if (off) off.onclick = async () => { const r = await povFetch(c.id, { pov_mode: 'default' }); if (r) { POV = null; renderPov(c, r); povBadge(c.id, r); toast(R('Обычный режим')); } };
 }
 
 // V3.75.6: admin-only «🛠 Админ: изменить характер». The server answers 403 to anyone else, and then nothing is drawn.
@@ -10589,17 +10632,17 @@ async function loadPersona(c) {
 function renderPersona(c, j) {
   const box = document.getElementById('charPersona');
   const cur = PERSONA.scope === 'global' ? (j.global || j.active || j.default) : (j.admin_only || j.active || j.default);
-  let h = '<button class="msub" id="perToggle" type="button">🛠 Админ: изменить характер' + (j.active ? ' · свой (' + (j.active_scope === 'global' ? 'для всех' : 'только я') + ')' : '') + '</button>';
+  let h = R('<button class="msub" id="perToggle" type="button">🛠 Админ: изменить характер') + (j.active ? R(' · свой (') + (j.active_scope === 'global' ? R('для всех') : R('только я')) + ')' : '') + '</button>';
   if (PERSONA.open) {
-    h += '<div class="msubs_in" style="margin-top:8px"><div class="mh">Быстрые пресеты</div><div>' +
+    h += R('<div class="msubs_in" style="margin-top:8px"><div class="mh">Быстрые пресеты</div><div>') +
       (j.presets || []).map(o => '<button class="msub perpreset" data-v="' + esc(o.id) + '" type="button">' + esc(o.title) + '</button>').join('') + '</div>' +
-      '<div class="mh">Характер и манера общения</div>' +
+      R('<div class="mh">Характер и манера общения</div>') +
       '<textarea id="perText" rows="6" maxlength="2000" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font:inherit;background:#181512;color:#fff;border:1px solid rgba(168,130,62,.45);outline:none;resize:vertical">' + esc(cur || '') + '</textarea>' +
-      '<div class="mh">Область</div>' +
-      '<button class="msub perscope' + (PERSONA.scope === 'admin_only' ? ' on' : '') + '" data-v="admin_only" type="button">👤 Только для меня (тест)</button>' +
-      '<button class="msub perscope' + (PERSONA.scope === 'global' ? ' on' : '') + '" data-v="global" type="button">🌍 Для всех</button>' +
-      '<button class="go" id="perSave" type="button" style="display:block;width:100%;margin:10px 0 6px;padding:13px;border:0;border-radius:14px;color:#1a1407;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#a8823e,#c9a45c)">Сохранить</button>' +
-      '<button class="msub" id="perReset" type="button">Сбросить к дефолту</button></div>';
+      R('<div class="mh">Область</div>') +
+      '<button class="msub perscope' + (PERSONA.scope === 'admin_only' ? ' on' : '') + R('" data-v="admin_only" type="button">👤 Только для меня (тест)</button>') +
+      '<button class="msub perscope' + (PERSONA.scope === 'global' ? ' on' : '') + R('" data-v="global" type="button">🌍 Для всех</button>') +
+      R('<button class="go" id="perSave" type="button" style="display:block;width:100%;margin:10px 0 6px;padding:13px;border:0;border-radius:14px;color:#1a1407;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#a8823e,#c9a45c)">Сохранить</button>') +
+      R('<button class="msub" id="perReset" type="button">Сбросить к дефолту</button></div>');
   }
   box.innerHTML = h;
   document.getElementById('perToggle').onclick = () => { PERSONA.open = !PERSONA.open; renderPersona(c, j); };
@@ -10616,13 +10659,13 @@ function renderPersona(c, j) {
   if (sv) sv.onclick = async () => {
     const r = await personaFetch(c.id, { action: 'save', scope: PERSONA.scope, text: document.getElementById('perText').value });
     if (!r) { toast(L.reply_err); return; }
-    toast('Сохранено'); renderPersona(c, r);
+    toast(R('Сохранено')); renderPersona(c, r);
   };
   const rs = document.getElementById('perReset');
   if (rs) rs.onclick = async () => {
     const r = await personaFetch(c.id, { action: 'reset', scope: PERSONA.scope });
     if (!r) { toast(L.reply_err); return; }
-    toast('Сброшено к дефолту'); renderPersona(c, r);
+    toast(R('Сброшено к дефолту')); renderPersona(c, r);
   };
 }
 
@@ -10904,7 +10947,7 @@ function renderChatReply(j, chatId) {
   if (j.guest && CHAT) { CHAT.duo = j.guest.name; CHAT.guest = j.guest; renderGuest(CHAT.id, j.guest, true); }
   if (CHAT && !CHAT.custom && !CHAT.duo) refreshPlotBar(CHAT.id, true);
   // V3.116.36: «уломай меня» — he talked her into a new step: a small victory badge
-  if (j.persuaded) toast('🔓 Уговорил: ' + j.persuaded);
+  if (j.persuaded) toast(R('🔓 Уговорил: ') + j.persuaded);
   // V3.116.44: «Mode: Life» — after her reply the meters move; the shower / sleep moment brings «📱 Взять её телефон»
   return afterDraft(j.draft, () => insertChatReply(j, chatId), chatId);
 }
@@ -11400,7 +11443,7 @@ function moodLiftOffer(box, label) {
   const old = document.getElementById('moodLift');
   if (old) old.remove();
   box.insertAdjacentHTML('beforeend', '<div class="chathints" id="moodLift"><button type="button">' +
-    esc(label || '🎁 Поднять настроение') + '</button></div>');
+    esc(label || R('🎁 Поднять настроение')) + '</button></div>');
   const row = document.getElementById('moodLift');
   row.firstElementChild.onclick = () => { row.remove(); openGifts(); };
 }
@@ -11700,7 +11743,7 @@ async function requestMedia(kind, scene, opts) {
     // ADMIN_TELEGRAM_IDS, so an admin sees the real provider cause (missing
     // key / transport error) while a normal user still gets the generic text.
     // V3.64.0: a failed photo said «Не получилось ответить» — it is a photo.
-    if (!j.ok && String(j.error || '').startsWith('builder_')) { toast(j.note || (j.error === 'builder_nude_needs_uncensored' ? 'Ню открывается в режиме «Без цензуры»' : 'Этот вариант сейчас недоступен')); return; }
+    if (!j.ok && String(j.error || '').startsWith('builder_')) { toast(j.note || (j.error === 'builder_nude_needs_uncensored' ? R('Ню открывается в режиме «Без цензуры»') : R('Этот вариант сейчас недоступен'))); return; }
     if (!j.ok && String(j.error || '').startsWith('scene_')) { toast(j.error === 'scene_world_unsupported' ? (LANG === 'ru' ? 'В этом мире — свои сцены: «Готовые сцены»' : tx('This world has its own scenes')) : (LANG === 'ru' ? 'Эта сцена сейчас недоступна' : tx('This scene is not available now'))); return; }
     if (!j.ok) { toast(j.error === 'theme_refused' ? L.fet_refused : (j.reason || L.pic_gen_fail || L.reply_err)); return; }
     if (j.photo_block === 'duo') {
@@ -11798,7 +11841,7 @@ function moodReconcileBtn(show, chatId) {
   if (!show || !sameChat(chatId)) return;
   const price = 50;
   box.insertAdjacentHTML('beforeend', '<div class="chat-offer" data-mood-reconcile="1"><button type="button" class="mchip on">' +
-    esc('💐 Помириться · ' + price + ' 🍑') + '</button></div>');
+    esc(R('💐 Помириться · ') + price + ' 🍑') + '</button></div>');
   const b = box.lastElementChild.querySelector('button');
   b.addEventListener('click', () => { moodSendGift(worldReconcileGift(), chatId); });
   box.scrollTop = box.scrollHeight;
@@ -11814,8 +11857,8 @@ function moodFromTurn(m, chatId) {
   let chg = m.change;
   if (!(chg && chg.text) && prev && prev !== m.state && MOOD_RANK[m.state] != null && MOOD_RANK[prev] != null) {
     const up = MOOD_RANK[m.state] > MOOD_RANK[prev];
-    const t = m.state === 'aroused' ? '🔥 Она завелась' : (up ? '✨ Настроение улучшилось · ей приятно'
-      : (m.state === 'angry' ? '⚡ Она разозлилась' : (m.state === 'offended' ? '💔 Она обиделась на твои слова' : '')));
+    const t = m.state === 'aroused' ? R('🔥 Она завелась') : (up ? R('✨ Настроение улучшилось · ей приятно')
+      : (m.state === 'angry' ? R('⚡ Она разозлилась') : (m.state === 'offended' ? R('💔 Она обиделась на твои слова') : '')));
     if (t) chg = { text: t };
   }
   moodNotice(chg);
@@ -11842,9 +11885,9 @@ function moodAnnounce(chatId) {
   const box = document.getElementById('chatMsgs');
   if (!box || !sameChat(chatId) || box.querySelector('[data-mood-announce]')) return;
   box.insertAdjacentHTML('beforeend', '<div class="modenote" data-mood-announce="1"><b>' +
-    esc('✨ Новое: у девушек появились живые эмоции') + '</b><br>' +
-    esc('Теперь то, как ты общаешься, влияет на её настроение, ответы и даже выражение лица на фото. Комплименты и подарки её заводят, а грубость может обидеть — но всегда можно помириться.') +
-    '<button type="button" class="mn-b">' + esc('Понятно') + '</button></div>');
+    esc(R('✨ Новое: у девушек появились живые эмоции')) + '</b><br>' +
+    esc(R('Теперь то, как ты общаешься, влияет на её настроение, ответы и даже выражение лица на фото. Комплименты и подарки её заводят, а грубость может обидеть — но всегда можно помириться.')) +
+    '<button type="button" class="mn-b">' + esc(R('Понятно')) + '</button></div>');
   const b = box.lastElementChild.querySelector('.mn-b');
   b.addEventListener('click', () => {
     try { localStorage.setItem('emo_seen_v1', '1'); } catch (e) {}
@@ -11857,10 +11900,10 @@ function moodSheetOpen() {
   const sh = document.getElementById('moodSheet');
   const bx = document.getElementById('moodBox');
   if (!sh || !bx || !CHAT) return;
-  const m = (MOOD && MOOD.mood) || { emoji: '😌', label: 'спокойна' };
+  const m = (MOOD && MOOD.mood) || { emoji: '😌', label: R('спокойна') };
   const gifts = (MOOD && MOOD.gifts) || [];
-  let h = '<div class="cap-h">' + esc('Настроение и подарки') + '</div>' +
-    '<div class="cap-sub">' + esc(m.emoji + ' ' + m.label + ' · подарки и тёплые слова поднимают настроение, грубость его роняет') + '</div>' +
+  let h = '<div class="cap-h">' + esc(R('Настроение и подарки')) + '</div>' +
+    '<div class="cap-sub">' + esc(m.emoji + ' ' + m.label + R(' · подарки и тёплые слова поднимают настроение, грубость его роняет')) + '</div>' +
     '<div class="chat-media">';
   gifts.forEach(g => {
     h += '<button type="button" class="hot" data-gift="' + esc(g.id) + '"><span class="ic">' + esc(g.emoji) + '</span><span class="tx"><span class="lb">' +
@@ -11868,13 +11911,13 @@ function moodSheetOpen() {
   });
   h += '</div>';
   if (MOOD && MOOD.is_admin) {
-    h += '<div class="cap-sub">' + esc('админ: задать настроение') + '</div><div class="chat-offer">';
+    h += '<div class="cap-sub">' + esc(R('админ: задать настроение')) + '</div><div class="chat-offer">';
     ['angry', 'offended', 'calm', 'happy', 'aroused'].forEach(st => {
       h += '<button type="button" class="mchip" data-set="' + st + '">' + esc(st) + '</button>';
     });
     h += '</div>';
   }
-  h += '<button type="button" class="cap-close" id="moodClose">' + esc('Закрыть') + '</button>';
+  h += '<button type="button" class="cap-close" id="moodClose">' + esc(R('Закрыть')) + '</button>';
   bx.innerHTML = h;
   sh.style.display = 'flex';
   const id = CHAT.id;
@@ -11890,32 +11933,32 @@ function moodSheetOpen() {
 // V3.73.0: the mood card. moodModalHtml is pure (no DOM): a vertical scale from -10 (bottom) to +10 (top)
 // with a marker at her score, five steps with a line of behaviour each, one action at the bottom.
 const MOOD_STEPS = [
-  { state: 'aroused', emoji: '🔥', title: 'Заведена', hint: 'Ждёт смелых шагов и фото', set: 'aroused' },
-  { state: 'happy', emoji: '😊', title: 'Рада тебе', hint: 'Открыта к тёплому флирту', set: 'happy' },
-  { state: 'calm', emoji: '😌', title: 'Нейтрально', hint: 'Спокойное ровное общение', set: 'calm' },
-  { state: 'offended', emoji: '😒', title: 'Обиделась', hint: 'Отвечает сухо и закрыто', set: 'offended' },
-  { state: 'angry', emoji: '😡', title: 'Недовольна', hint: 'Злится из-за грубости', set: 'angry' },
+  { state: 'aroused', emoji: '🔥', title: R('Заведена'), hint: R('Ждёт смелых шагов и фото'), set: 'aroused' },
+  { state: 'happy', emoji: '😊', title: R('Рада тебе'), hint: R('Открыта к тёплому флирту'), set: 'happy' },
+  { state: 'calm', emoji: '😌', title: R('Нейтрально'), hint: R('Спокойное ровное общение'), set: 'calm' },
+  { state: 'offended', emoji: '😒', title: R('Обиделась'), hint: R('Отвечает сухо и закрыто'), set: 'offended' },
+  { state: 'angry', emoji: '😡', title: R('Недовольна'), hint: R('Злится из-за грубости'), set: 'angry' },
 ];
 function moodModalHtml(m, name, isAdmin, price) {
   const sc = Math.max(-10, Math.min(10, Number(m && m.score) || 0));
   const st = (m && m.state) || 'calm';
   const pos = Math.max(4, Math.min(96, Math.round((sc + 10) * 5)));
   const val = (sc > 0 ? '+' : (sc < 0 ? '\u2212' : '')) + String(Math.abs(sc));
-  let h = '<div class="mm-h"><div class="mm-t">' + esc('Настроение ' + (name || '')) + '</div><button type="button" class="mm-x" id="mmClose" aria-label="close">✕</button></div>';
+  let h = '<div class="mm-h"><div class="mm-t">' + esc(R('Настроение ') + (name || '')) + '</div><button type="button" class="mm-x" id="mmClose" aria-label="close">✕</button></div>';
   h += '<div class="mm-body"><div class="mm-scale"><div class="mm-bar"></div><div class="mm-marker" id="mmMarker" style="bottom:' + pos + '%"><i></i><b>' + esc(val) + '</b></div></div><div class="mm-steps">';
   MOOD_STEPS.forEach(x => {
     h += '<div class="mm-step' + (x.state === st ? ' on' : '') + '" data-mm-step="' + esc(x.state) + '"><span class="st">' + esc(x.emoji + ' ' + x.title) + '</span><span class="sh">' + esc(x.hint) + '</span></div>';
   });
   h += '</div></div>';
   if (isAdmin) {
-    h += '<div class="mm-adm"><small>' + esc('админ: задать настроение') + '</small><div class="mm-chips">';
+    h += '<div class="mm-adm"><small>' + esc(R('админ: задать настроение')) + '</small><div class="mm-chips">';
     MOOD_STEPS.forEach(x => {
       h += '<button type="button" data-mm-set="' + esc(x.set) + '" class="' + (x.state === st ? 'on' : '') + '" title="' + esc(x.title) + '">' + esc(x.emoji) + '</button>';
     });
     h += '</div></div>';
   }
-  if (sc >= 0) h += '<button type="button" class="mm-act" id="mmAct" data-mm-act="gift">' + esc('🎁 Поднять настроение') + '</button>';
-  else h += '<button type="button" class="mm-act" id="mmAct" data-mm-act="reconcile">' + esc('💐 Помириться · ' + String(price || 50) + ' 🍑') + '</button>';
+  if (sc >= 0) h += '<button type="button" class="mm-act" id="mmAct" data-mm-act="gift">' + esc(R('🎁 Поднять настроение')) + '</button>';
+  else h += '<button type="button" class="mm-act" id="mmAct" data-mm-act="reconcile">' + esc(R('💐 Помириться · ') + String(price || 50) + ' 🍑') + '</button>';
   return h;
 }
 function moodModalClose() { const w = document.getElementById('moodModal'); if (w) w.style.display = 'none'; }
@@ -11961,10 +12004,10 @@ async function moodSendGift(giftId, chatId) {
     const tg0 = document.getElementById('chatTypingGift'); if (tg0) tg0.remove();
     if (!sameChat(chatId)) return;
     if (status === 402) { quickBuy('photo', () => moodSendGift(giftId, chatId)); return; }
-    if (!j.ok) { toast(j.refunded ? 'Не вышло, персики вернулись' : L.reply_err); return; }
+    if (!j.ok) { toast(j.refunded ? R('Не вышло, персики вернулись') : L.reply_err); return; }
     if (ME && j.credits_left != null) ME.photo_credits = j.credits_left;
     const box = document.getElementById('chatMsgs');
-    box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(j.gift.emoji + ' Ты подарил: ' + j.gift.title + ' · ' + j.gift.peaches + ' 🍑') + '</div>');
+    box.insertAdjacentHTML('beforeend', '<div class="modenote">' + esc(j.gift.emoji + R(' Ты подарил: ') + (((MOOD && MOOD.gifts) || []).find(g => g.id === j.gift.id) || j.gift).title + ' · ' + j.gift.peaches + ' 🍑') + '</div>');
     moodNotice(j.change);
     box.insertAdjacentHTML('beforeend', chatBubble({ role: 'bot', content: j.text, ts: null }));
     if (MOOD) MOOD.mood = j.mood;
@@ -12253,7 +12296,7 @@ let PS = null, PS_OLDMENU = null;
 async function renderPhotoBuilder(oldMenu) {
   PS_OLDMENU = oldMenu;
   const box = pbBox();
-  box.innerHTML = '<div class="featlist"><div class="featgroup">Загружаю…</div></div>';
+  box.innerHTML = R('<div class="featlist"><div class="featgroup">Загружаю…</div></div>');
   let S = null;
   try {
     const r = await fetch('/webapp/api/photo/scenes?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(CHAT.id), { cache: 'no-store' });
@@ -12358,7 +12401,7 @@ function renderSceneSheet() {
 async function pbOpenBuilder(oldMenu) {
   const box = pbBox();
   PB_SEL = { location: '', outfit: '', pose: '', cat: '', hair: '' };
-  box.innerHTML = '<div class="featlist"><div class="featgroup">Загружаю…</div></div>';
+  box.innerHTML = R('<div class="featlist"><div class="featgroup">Загружаю…</div></div>');
   try {
     const r = await fetch('/webapp/api/photo-builder?init_data=' + encodeURIComponent(tg.initData) + '&character_id=' + encodeURIComponent(CHAT.id));
     PB = await r.json();
@@ -12369,11 +12412,11 @@ async function pbOpenBuilder(oldMenu) {
 // V3.116.25: «💇 Причёска» between the outfit and the pose (4 steps; 3 if the server has no hairstyles)
 function pbSteps() { return (PB && (PB.hairstyles || []).length) ? 4 : 3; }
 function pbStep1(oldMenu) {
-  let h = '<div class="featlist"><div class="featgroup">Шаг 1 из ' + pbSteps() + ' · Где снимаем?</div>';
+  let h = R('<div class="featlist"><div class="featgroup">Шаг 1 из ') + pbSteps() + R(' · Где снимаем?</div>');
   PB.locations.forEach(l => { h += '<button class="featitem" data-pbloc="' + esc(l.id) + '">' + esc(l.title) + '</button>'; });
-  h += '<button class="featitem" data-pbold="1" style="opacity:.75">Готовые сцены</button>';
-  if (PB.admin) h += '<button class="featitem" data-pbadmin="1">🛠 Конструктор одежды</button>';
-  if (PS) h += '<button class="featitem" data-psback="1" style="opacity:.75">← К сценам</button>';
+  h += R('<button class="featitem" data-pbold="1" style="opacity:.75">Готовые сцены</button>');
+  if (PB.admin) h += R('<button class="featitem" data-pbadmin="1">🛠 Конструктор одежды</button>');
+  if (PS) h += R('<button class="featitem" data-psback="1" style="opacity:.75">← К сценам</button>');
   h += '</div>';
   const box = pbBox(); box.innerHTML = h;
   const _psb = box.querySelector('[data-psback]'); if (_psb) _psb.onclick = () => renderSceneSheet();
@@ -12386,14 +12429,14 @@ function pbStep1(oldMenu) {
 function pbStep2() {
   const cats = PB.categories.filter(c => c.items.length);
   if (!PB_SEL.cat || !cats.find(c => c.id === PB_SEL.cat)) PB_SEL.cat = (cats[0] || {}).id || '';
-  let h = '<div class="featlist"><div class="featgroup">Шаг 2 из ' + pbSteps() + ' · Что надеть? (у вас ' + PB.level + ' ур.)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
+  let h = R('<div class="featlist"><div class="featgroup">Шаг 2 из ') + pbSteps() + R(' · Что надеть? (у вас ') + PB.level + R(' ур.)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">');
   cats.forEach(c => { h += '<button class="featitem" style="width:auto;margin:0;padding:8px 12px;' + (c.id === PB_SEL.cat ? 'border-color:var(--accent,#c9a45c)' : '') + '" data-pbcat="' + esc(c.id) + '">' + esc(c.title) + '</button>'; });
   h += '</div>';
   const cat = cats.find(c => c.id === PB_SEL.cat);
   (cat ? cat.items : []).forEach(it => {
-    h += '<button class="featitem' + (it.locked ? ' locked' : '') + '" data-pbout="' + esc(it.id) + '">' + (it.locked ? '🔒 ' : '') + esc(it.title) + ' · ' + it.level + ' ур.</button>';
+    h += '<button class="featitem' + (it.locked ? ' locked' : '') + '" data-pbout="' + esc(it.id) + '">' + (it.locked ? '🔒 ' : '') + esc(it.title) + ' · ' + it.level + R(' ур.</button>');
   });
-  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  h += R('<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>');
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-pbcat]').forEach(b => b.onclick = () => { PB_SEL.cat = b.dataset.pbcat; pbStep2(); });
   box.querySelectorAll('[data-pbout]').forEach(b => b.onclick = () => {
@@ -12404,25 +12447,25 @@ function pbStep2() {
   box.querySelector('[data-pbback]').onclick = () => pbStep1();
 }
 function pbStepHair() {
-  let h = '<div class="featlist"><div class="featgroup">Шаг 3 из 4 · 💇 Причёска</div>'
-    + '<div class="cap-sub" style="margin:0 2px 8px">цвет волос остаётся её · ✂️ стрижки меняют длину на этом фото</div>';
+  let h = R('<div class="featlist"><div class="featgroup">Шаг 3 из 4 · 💇 Причёска</div>')
+    + R('<div class="cap-sub" style="margin:0 2px 8px">цвет волос остаётся её · ✂️ стрижки меняют длину на этом фото</div>');
   // V3.116.31: «Укладка» (her length) and «✂️ Стрижки» (каре, боб, пикси… — the length changes)
   let _grp = '';
   (PB.hairstyles || []).forEach(x => {
     const g = x.group || 'style';
-    if (g !== _grp) { _grp = g; if (g === 'cut') h += '<div class="featgroup" style="margin-top:6px">✂️ Стрижки · каре и короче</div>'; }
+    if (g !== _grp) { _grp = g; if (g === 'cut') h += R('<div class="featgroup" style="margin-top:6px">✂️ Стрижки · каре и короче</div>'); }
     h += '<button class="featitem" data-pbhair="' + esc(x.id) + '"' + (x.id === (PB_SEL.hair || 'own') ? ' style="border-color:var(--accent,#c9a45c)"' : '') + '>' + esc(x.title) + '</button>';
   });
-  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  h += R('<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>');
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-pbhair]').forEach(b => b.onclick = () => { PB_SEL.hair = b.dataset.pbhair === 'own' ? '' : b.dataset.pbhair; pbStep3(); });
   box.querySelector('[data-pbback]').onclick = () => pbStep2();
 }
 function pbStep3() {
   const _n = pbSteps();
-  let h = '<div class="featlist"><div class="featgroup">Шаг ' + _n + ' из ' + _n + ' · Поза</div>';
+  let h = R('<div class="featlist"><div class="featgroup">Шаг ') + _n + R(' из ') + _n + R(' · Поза</div>');
   PB.poses.forEach(p => { h += '<button class="featitem" data-pbpose="' + esc(p.id) + '">' + esc(p.title) + '</button>'; });
-  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+  h += R('<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>');
   const box = pbBox(); box.innerHTML = h;
   box.querySelectorAll('[data-pbpose]').forEach(b => b.onclick = () => {
     PB_SEL.pose = b.dataset.pbpose;
@@ -12435,18 +12478,18 @@ function pbAdmin() {
   const A = PB.admin, cats = PB.categories;
   const opt = (arr) => arr.map(x => '<option>' + esc(x) + '</option>').join('');
   const inp = 'style="width:100%;margin:4px 0 8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:var(--card);color:var(--text)"';
-  let h = '<div class="featlist"><div class="featgroup">🛠 Конструктор одежды · мир ' + esc(PB.world) + '</div>'
-    + '<label><input type="checkbox" id="pbAll"> Всем героиням (иначе только этой)</label>'
+  let h = R('<div class="featlist"><div class="featgroup">🛠 Конструктор одежды · мир ') + esc(PB.world) + '</div>'
+    + R('<label><input type="checkbox" id="pbAll"> Всем героиням (иначе только этой)</label>')
     + '<select id="pbCat" ' + inp + '>' + cats.map(c => '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>').join('') + '</select>'
-    + 'Верх<select id="pbTop" ' + inp + '>' + opt(A.tops) + '</select><input id="pbTopD" placeholder="Деталь верха (цвет, ткань)" ' + inp + '>'
-    + 'Низ<select id="pbBot" ' + inp + '>' + opt(A.bottoms) + '</select><input id="pbBotD" placeholder="Деталь низа" ' + inp + '>'
-    + 'Уровень<select id="pbLv" ' + inp + '>' + [1, 2, 3, 4, 5].map(n => '<option>' + n + '</option>').join('') + '</select>'
-    + '<input id="pbTitle" placeholder="Название (видно в гардеробе)" ' + inp + '>'
-    + '<button class="featitem" id="pbTest">👁 Протестировать на фото</button>'
-    + '<button class="featitem" id="pbSave">✅ Добавить в категорию</button>'
-    + '<div class="featgroup">Созданные</div>';
-  (A.mine || []).forEach(m => { h += '<div class="featitem" style="justify-content:space-between">' + esc(m.title) + ' · ' + esc(m.cat) + ' · ' + m.level + ' ур.<button data-pbdel="' + esc(m.id) + '" style="background:none;border:0;font-size:18px">🗑</button></div>'; });
-  h += '<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>';
+    + R('Верх<select id="pbTop" ') + inp + '>' + opt(A.tops) + R('</select><input id="pbTopD" placeholder="Деталь верха (цвет, ткань)" ') + inp + '>'
+    + R('Низ<select id="pbBot" ') + inp + '>' + opt(A.bottoms) + R('</select><input id="pbBotD" placeholder="Деталь низа" ') + inp + '>'
+    + R('Уровень<select id="pbLv" ') + inp + '>' + [1, 2, 3, 4, 5].map(n => '<option>' + n + '</option>').join('') + '</select>'
+    + R('<input id="pbTitle" placeholder="Название (видно в гардеробе)" ') + inp + '>'
+    + R('<button class="featitem" id="pbTest">👁 Протестировать на фото</button>')
+    + R('<button class="featitem" id="pbSave">✅ Добавить в категорию</button>')
+    + R('<div class="featgroup">Созданные</div>');
+  (A.mine || []).forEach(m => { h += '<div class="featitem" style="justify-content:space-between">' + esc(m.title) + ' · ' + esc(m.cat) + ' · ' + m.level + R(' ур.<button data-pbdel="') + esc(m.id) + '" style="background:none;border:0;font-size:18px">🗑</button></div>'; });
+  h += R('<button class="featitem" data-pbback="1" style="opacity:.75">← Назад</button></div>');
   const box = pbBox(); box.innerHTML = h;
   const val = (id) => document.getElementById(id).value;
   const form = () => ({ category: val('pbCat'), top: val('pbTop'), top_detail: val('pbTopD'), bottom: val('pbBot'),
@@ -12460,13 +12503,13 @@ function pbAdmin() {
     const r = await fetch('/webapp/api/photo-builder/outfit?init_data=' + encodeURIComponent(tg.initData),
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) { toast({ title: 'Название от 3 букв', top_needs_level4: '«Без верха» — только с 4 ур.', bottom_needs_level5: '«Без низа» — только 5 ур.' }[j.error] || 'Не сохранилось'); return; }
-    toast('Добавлено в гардероб'); pbOpenBuilder();
+    if (!j.ok) { toast({ title: R('Название от 3 букв'), top_needs_level4: R('«Без верха» — только с 4 ур.'), bottom_needs_level5: R('«Без низа» — только 5 ур.') }[j.error] || R('Не сохранилось')); return; }
+    toast(R('Добавлено в гардероб')); pbOpenBuilder();
   };
   box.querySelectorAll('[data-pbdel]').forEach(b => b.onclick = async () => {
     await fetch('/webapp/api/photo-builder/outfit?init_data=' + encodeURIComponent(tg.initData),
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: b.dataset.pbdel }) });
-    toast('Удалено'); pbOpenBuilder();
+    toast(R('Удалено')); pbOpenBuilder();
   });
   box.querySelector('[data-pbback]').onclick = () => pbStep1();
 }
@@ -12649,7 +12692,7 @@ function hotSelectCategory(catId) {
   const types = cat.types || [];
   box.innerHTML = '<div class="featlist">' + types.map(t =>
     '<div class="featitem" data-id="' + esc(t.id) + '" data-locked="0"><div class="fet"><div class="fen">' + esc(t.name) + '</div></div></div>'
-  ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+  ).join('') + R('</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>');
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotSelectType(el.dataset.id));
   document.getElementById('hotBack').onclick = () => renderFeature(_hotData);
 }
@@ -12671,11 +12714,11 @@ function hotAfterColor() {
 
 function hotSelectColor() {
   const box = document.getElementById('featBody');
-  document.getElementById('featTitle').textContent = 'Цвет';
+  document.getElementById('featTitle').textContent = R('Цвет');
   const colors = _hotData?.colors || [];
   box.innerHTML = '<div class="featlist">' + colors.map(c =>
     '<div class="featitem" data-id="' + esc(c.id) + '" data-locked="0"><div class="fet"><div class="fen">' + esc(c.name) + '</div></div></div>'
-  ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+  ).join('') + R('</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>');
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => { _hotSel.color = el.dataset.id; hotAfterColor(); });
   document.getElementById('hotBack').onclick = () => hotSelectCategory(_hotSel.cat);
 }
@@ -12683,11 +12726,11 @@ function hotSelectColor() {
 function hotSelectLocation(locId) {
   if (locId) _hotSel.loc = locId;
   const box = document.getElementById('featBody');
-  document.getElementById('featTitle').textContent = 'Обстановка';
+  document.getElementById('featTitle').textContent = R('Обстановка');
   const locs = _hotData?.locations || [];
   box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + locs.map(l =>
     '<div class="featitem" data-id="' + esc(l.id) + '" data-locked="0"' + (l.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(l.name) + '</div></div></div>'
-  ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+  ).join('') + R('</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>');
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotSelectPose(el.dataset.id));
   document.getElementById('hotBack').onclick = () => {
     const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
@@ -12701,7 +12744,7 @@ function hotGridStep(title, list, onPick, onBack) {
   document.getElementById('featTitle').textContent = title;
   box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + list.map(x =>
     '<div class="featitem" data-id="' + esc(x.id) + '" data-locked="0"' + (x.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(x.name) + '</div></div></div>'
-  ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+  ).join('') + R('</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>');
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => onPick(el.dataset.id));
   document.getElementById('hotBack').onclick = onBack;
 }
@@ -12710,7 +12753,7 @@ function hotSelectPose(locId) {
   if (locId != null) _hotSel.loc = locId;
   const poses = _hotData?.poses || [];
   if (!poses.length) return hotSelectMood(null);
-  hotGridStep('Поза', poses, id => { _hotSel.pose = id; hotSelectAngle(); }, () => {
+  hotGridStep(R('Поза'), poses, id => { _hotSel.pose = id; hotSelectAngle(); }, () => {
     const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
     if (cat.has_location !== false) return hotSelectLocation(_hotSel.loc);
     if (cat.has_color) return hotSelectColor();
@@ -12721,17 +12764,17 @@ function hotSelectPose(locId) {
 function hotSelectAngle() {
   const angles = _hotData?.angles || [];
   if (!angles.length) return hotSelectMood(null);
-  hotGridStep('Ракурс', angles, id => { _hotSel.angle = id; hotSelectMood(null); }, () => hotSelectPose(null));
+  hotGridStep(R('Ракурс'), angles, id => { _hotSel.angle = id; hotSelectMood(null); }, () => hotSelectPose(null));
 }
 
 function hotSelectMood(moodId) {
   if (moodId != null) _hotSel.loc = moodId;
   const box = document.getElementById('featBody');
-  document.getElementById('featTitle').textContent = 'Настроение';
+  document.getElementById('featTitle').textContent = R('Настроение');
   const moods = _hotData?.moods || [];
   box.innerHTML = '<div class="featlist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + moods.map(m =>
     '<div class="featitem" data-id="' + esc(m.id) + '" data-locked="0"' + (m.id === 'random' ? ' style="grid-column:1/-1"' : '') + '><div class="fet"><div class="fen">' + esc(m.name) + '</div></div></div>'
-  ).join('') + '</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+  ).join('') + R('</div><div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>');
   box.querySelectorAll('.featitem').forEach(el => el.onclick = () => hotGenerate(el.dataset.id));
   document.getElementById('hotBack').onclick = () => {
     const cat = (_hotData?.items || []).find(i => i.id === _hotSel.cat) || {};
@@ -12786,7 +12829,7 @@ function hotShowPriceStep() {
           + '<span class="passn">' + esc(L.pass_day + ' · ' + dayPass.frames + ' 🖼') + '</span>'
           + '<span class="passp">' + dayPass.peaches + ' 🍑</span></button></div>' : ''))
     + '</div></div>'
-    + '<div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>';
+    + R('<div style="padding:12px;text-align:center"><button class="btn-back" id="hotBack">← Назад</button></div>');
   document.getElementById('serOne').onclick = () => { closeFeature(); requestMedia('hot', hotScene()); };
   document.getElementById('serSet').onclick = () => { closeFeature(); requestSeries(hotScene()); };
   const passBtn = document.getElementById('serPass');
@@ -13010,7 +13053,7 @@ function renderArrived(list) {
     const badge = n > 1 ? `<span class="ab-n">${esc(n > 9 ? '9+' : n)}</span>` : '';
     return `<div class="ab-row" data-id="${esc(c.id)}">
       <img src="${esc(c.photo)}" alt="" onerror="this.style.visibility='hidden'">
-      <div class="ab-mid"><div class="ab-nm">${esc(c.name)} ${esc(L.arrived_wrote)}</div><div class="ab-pv">${esc(c.message || '…')}</div></div>${badge}</div>`;
+      <div class="ab-mid"><div class="ab-nm">${esc(((typeof CHARS !== 'undefined' && CHARS.find(x => x.id === c.id)) || c).name)} ${esc(L.arrived_wrote)}</div><div class="ab-pv">${esc(c.message || '…')}</div></div>${badge}</div>`;
   }).join('');
   bar.style.display = 'block';
   bar.querySelectorAll('.ab-row').forEach(el => el.addEventListener('click', () => {
@@ -13383,7 +13426,7 @@ function renderGenFeed(rows, reset, spentToday) {
   const box = document.getElementById('genBody');
   if (reset) box.innerHTML = '';
   if (reset && typeof spentToday === 'number') {
-    box.insertAdjacentHTML('beforeend', '<div style="font-size:12px;opacity:.85;margin:2px 0 8px">💸 сожжено на картинки сегодня: <b>$' + spentToday.toFixed(3) + '</b></div>');
+    box.insertAdjacentHTML('beforeend', R('<div style="font-size:12px;opacity:.85;margin:2px 0 8px">💸 сожжено на картинки сегодня: <b>$') + spentToday.toFixed(3) + '</b></div>');
   }
   if (!rows.length) { box.innerHTML = '<div class="chat-empty">' + esc(L.gen_empty) + '</div>'; return; }
   let html = '';
@@ -13401,7 +13444,7 @@ function renderGenFeed(rows, reset, spentToday) {
       + thumb
       + '<div style="font-size:12px;opacity:.8;margin-bottom:4px">' + esc(String(g.kind || '')) + ' · ' + esc(g.character || '—') + ' · id ' + esc(String(g.user || '')) + (when ? (' · ' + esc(when)) : '') + money + '</div>'
       + '<div style="font-size:13px;white-space:pre-wrap;word-break:break-word">' + esc(g.prompt || '') + '</div>'
-      + ((g.kind === 'photo' && g.thumb) ? ('<button class="btn-back gen-reject" data-gid="' + esc(String(g.id)) + '" style="margin-top:6px">🚫 Брак</button>') : '')
+      + ((g.kind === 'photo' && g.thumb) ? ('<button class="btn-back gen-reject" data-gid="' + esc(String(g.id)) + R('" style="margin-top:6px">🚫 Брак</button>')) : '')
       + '</div>';
   });
   if (rows.length >= 60) html += '<div style="text-align:center;margin:10px 0"><button class="btn-back" id="genMore">' + esc(L.gen_more) + '</button></div>';
@@ -13418,8 +13461,8 @@ function renderGenFeed(rows, reset, spentToday) {
         const r = await fetch('/webapp/api/admin/gen_reject?init_data=' + encodeURIComponent(tg.initData || ''), {
           method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: Number(b.dataset.gid)})});
         const j = await r.json();
-        b.textContent = j.ok ? '✓ Брак, вечером не уйдёт' : '⚠️ не получилось';
-      } catch (e) { b.textContent = '⚠️ не получилось'; b.disabled = false; }
+        b.textContent = j.ok ? R('✓ Брак, вечером не уйдёт') : R('⚠️ не получилось');
+      } catch (e) { b.textContent = R('⚠️ не получилось'); b.disabled = false; }
     };
   });
 }
@@ -13796,7 +13839,7 @@ function renderWizScreen() {
   // V3.61.1: one-tap templates on top — a tap fills the whole form.
   const tpls = (WIZ.templates || []).map(t =>
     '<button type="button" class="opt' + (WIZ.tpl === t.id ? ' sel' : '') + `" data-tpl="${esc(t.id)}">${esc(t.emoji)} ${esc(t.title)}</button>`).join('');
-  const tplStrip = tpls ? `<div class="grp"><h3>${esc(L.wiz_templates || 'Готовые шаблоны')}</h3><div class="opts sm">` + tpls + '</div></div>' : '';
+  const tplStrip = tpls ? `<div class="grp"><h3>${esc(L.wiz_templates || R('Готовые шаблоны'))}</h3><div class="opts sm">` + tpls + '</div></div>' : '';
   body.innerHTML = tplStrip + sections + `
     <div class="grp">
       <div class="field"><div class="flab">${esc(L.wiz_name_ph)}</div>
@@ -15889,8 +15932,8 @@ document.getElementById('sceneShot').addEventListener('click', () => {
   if (!CHAT || chatBusyNow()) return;
   try { localStorage.setItem('shotUsed', '1'); } catch (e) {}
   document.getElementById('sceneShot').classList.remove('nudge');
-  toast(LANG === 'en' ? 'Making a photo of your scene...' : 'Делаю фото по твоей сцене...');
-  sendChat(LANG === 'en' ? 'Send a photo of this scene' : 'Скинь фото этой сцены');
+  toast(LANG === 'en' ? 'Making a photo of your scene...' : R('Делаю фото по твоей сцене...'));
+  sendChat(LANG === 'en' ? 'Send a photo of this scene' : R('Скинь фото этой сцены'));
 });
 document.getElementById('chatFileIn').addEventListener('change', (e) => {
   const f = e.target.files && e.target.files[0];
@@ -16993,23 +17036,23 @@ function capTabSet(tab) {
 function capGiftsRender(boxId) {
   const bx = document.getElementById(boxId || 'capPaneGifts');
   if (!bx || !CHAT) return;
-  const m = (MOOD && MOOD.mood) || { emoji: '😌', label: 'спокойна' };
+  const m = (MOOD && MOOD.mood) || { emoji: '😌', label: R('спокойна') };
   const gifts = (MOOD && MOOD.gifts) || [];
-  let h = '<div class="cap-sub">' + esc(m.emoji + ' ' + m.label + ' · подарки и тёплые слова поднимают настроение, грубость его роняет') + '</div><div class="chat-media">';
+  let h = '<div class="cap-sub">' + esc(m.emoji + ' ' + m.label + R(' · подарки и тёплые слова поднимают настроение, грубость его роняет')) + '</div><div class="chat-media">';
   gifts.forEach(g => {
     h += '<button type="button" class="hot" data-gift="' + esc(g.id) + '"><span class="ic">' + esc(g.emoji) + '</span><span class="tx"><span class="lb">' +
       esc(g.title) + '</span><span class="ds">' + esc(String(g.peaches) + ' 🍑') + '</span></span></button>';
   });
   h += '</div>';
   if (MOOD && MOOD.is_admin) {
-    h += '<div class="cap-sub">' + esc('админ: задать настроение') + '</div><div class="chat-offer">';
+    h += '<div class="cap-sub">' + esc(R('админ: задать настроение')) + '</div><div class="chat-offer">';
     ['angry', 'offended', 'calm', 'happy', 'aroused'].forEach(st => {
       h += '<button type="button" class="mchip" data-set="' + st + '">' + esc(st) + '</button>';
     });
     h += '</div>';
   }
   // V3.116.25: the gifts that stay on her (dress, ring…) open from here too
-  h += '<button type="button" class="invlink" data-giftshop="1">' + esc('💝 Подарки, которые остаются на ней →') + '</button>';
+  h += '<button type="button" class="invlink" data-giftshop="1">' + esc(R('💝 Подарки, которые остаются на ней →')) + '</button>';
   bx.innerHTML = h;
   const id = CHAT.id;
   const _gsb = bx.querySelector('[data-giftshop]');
@@ -17083,13 +17126,13 @@ async function apiPost(path, payload) {
   return { status: r.status, j: j };
 }
 function figTabLabel(wid) {
-  const m = { stalker: '☢️ Артефакты', zombie: '💊 Припасы', cyberpunk: '🔩 Импланты', space: '🧬 Медкейс',
-              medieval: '🧪 Зелья', dark_fantasy: '🧪 Зелья', custom: '🧪 Эликсиры', arctic: '❄️ Находки',
-              heatwave: '🌶 Находки', pirates: '🧰 Находки', new_world_colonies: '🌿 Находки', japan: '🌸 Находки', ottoman: '💎 Находки',
-              island: '🌴 Находки', pompeii: '🏺 Снадобья', invisible: '🧴 Косметичка', wrong_number: '🧴 Косметичка',
-              closet: '🎭 Гримёрка', lottery: '💼 Бонусы', no_rules: '🍸 Ночные штучки',
-              goblins: '🦴 Снадобья', virus: '🧪 Сыворотки', life: '🧴 Косметичка' };   // V3.116.42, V3.116.44
-  return (wid && m[wid]) || '✨ Фигура';
+  const m = { stalker: R('☢️ Артефакты'), zombie: R('💊 Припасы'), cyberpunk: R('🔩 Импланты'), space: R('🧬 Медкейс'),
+              medieval: R('🧪 Зелья'), dark_fantasy: R('🧪 Зелья'), custom: R('🧪 Эликсиры'), arctic: R('❄️ Находки'),
+              heatwave: R('🌶 Находки'), pirates: R('🧰 Находки'), new_world_colonies: R('🌿 Находки'), japan: R('🌸 Находки'), ottoman: R('💎 Находки'),
+              island: R('🌴 Находки'), pompeii: R('🏺 Снадобья'), invisible: R('🧴 Косметичка'), wrong_number: R('🧴 Косметичка'),
+              closet: R('🎭 Гримёрка'), lottery: R('💼 Бонусы'), no_rules: R('🍸 Ночные штучки'),
+              goblins: R('🦴 Снадобья'), virus: R('🧪 Сыворотки'), life: R('🧴 Косметичка') };   // V3.116.42, V3.116.44
+  return (wid && m[wid]) || R('✨ Фигура');
 }
 async function shopRender(reload) {
   const bx = document.getElementById('capPaneGifts');
@@ -17274,17 +17317,17 @@ async function invLoad() {
   invRender();
 }
 const INV_MSG = {
-  too_many: 'Уже действуют 2 эффекта — дождись конца или дай ей антидот',
-  active: 'Это уже действует', not_here: 'Это работает только в своём мире', none: 'В рюкзаке этого больше нет',
-  locked: 'Откроется позже по сюжету', off: 'Сняла — фигура снова как обычно', cleared: 'Эффекты мира сняты',
-  capped: 'Больше уже некуда — так и оставим 😉',
+  too_many: R('Уже действуют 2 эффекта — дождись конца или дай ей антидот'),
+  active: R('Это уже действует'), not_here: R('Это работает только в своём мире'), none: R('В рюкзаке этого больше нет'),
+  locked: R('Откроется позже по сюжету'), off: R('Сняла — фигура снова как обычно'), cleared: R('Эффекты мира сняты'),
+  capped: R('Больше уже некуда — так и оставим 😉'),
 };
 function invRender() {
   const ru = LANG === 'ru';
   const body = document.getElementById('invBody');
   if (!INV || !INV.ok) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
   const inWorld = !!INV.world_id;
-  document.getElementById('invTitle').textContent = INV.bag || '🎒 Инвентарь';
+  document.getElementById('invTitle').textContent = INV.bag || R('🎒 Инвентарь');
   document.getElementById('invSub').textContent = ru ? 'всё, что ты ей купил или нашёл' : tx('everything you bought or found for her');
   const tabs = [['clothes', '👗 ' + (ru ? 'Одежда' : tx('Clothes'))], ['fig', figTabLabel(INV.world_id)], ['gifts', '🎁 ' + (ru ? 'Подарки' : tx('Gifts'))]];
   const tb = document.getElementById('invTabs');
@@ -17741,8 +17784,8 @@ setTimeout(()=>{if(!_channelLoaded){_channelLoaded=true;loadChannel();}},2000);
 // V3.66.0: owner — «миссии, для чего они? ничего не вызывают». Now: the daily
 // gift on top, «забрано X из Y 🍑», a «Забирай!» block with one button per
 // finished mission, and every open mission shows its peaches up front.
-const _MISSION_GROUP_TITLES = { start: '🌱 Первые шаги', romance: '❤️ Романтика', creator: '🎨 Творчество' };
-const _MISSION_CTA_LABEL = { construct: '🎨 Создать', shop: '🔥 Открыть', creator: '📈 Кабинет', chats: '💬 Начать', pictures: '🖼 Смотреть' };
+const _MISSION_GROUP_TITLES = { start: R('🌱 Первые шаги'), romance: R('❤️ Романтика'), creator: R('🎨 Творчество') };
+const _MISSION_CTA_LABEL = { construct: R('🎨 Создать'), shop: R('🔥 Открыть'), creator: R('📈 Кабинет'), chats: R('💬 Начать'), pictures: R('🖼 Смотреть') };
 const _MISSION_ICON = {
   first_message: '💬', voice_user: '🎙', three_day_streak: '🔥', seven_day_streak: '🔥', hundred_messages: '💯',
   first_gift: '🎁', first_date: '❤️', ten_dates: '💞', date_collector: '💘', photo_collector: '📸',

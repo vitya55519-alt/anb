@@ -89,6 +89,21 @@ def state_for(score: int) -> str:
 
 EMOJI = {'angry': '😡', 'offended': '😒', 'calm': '😌', 'happy': '😊', 'aroused': '🔥'}
 LABEL = {'angry': 'злится', 'offended': 'обиделась', 'calm': 'спокойна', 'happy': 'рада тебе', 'aroused': 'заведена'}
+LABEL_EN = {'angry': 'angry', 'offended': 'offended', 'calm': 'calm', 'happy': 'happy to see you', 'aroused': 'turned on'}
+NOTICE_EN = {'happy': '✨ Her mood got better · she likes it', 'aroused': '🔥 She is turned on',
+             'offended': '💔 Your words hurt her', 'angry': '⚡ She got angry', 'calm': ''}
+_BETTER = ('✨ Настроение улучшилось · ей приятно', '✨ Her mood got better · she likes it')
+
+
+def _tr(ru: str, en: str) -> str:
+    # V3.116.70: the app's language (es/it/fr/zh/ja/bn read the English line through the dictionary)
+    try:
+        from services import content_i18n
+        return content_i18n.tr(ru, en)
+    except Exception:
+        return ru
+
+
 NOTICE = {
     'happy': '✨ Настроение улучшилось · ей приятно',
     'aroused': '🔥 Она завелась',
@@ -201,7 +216,8 @@ def get(uid: int, cid: str) -> dict:
             UserCharacterMood.user_id == uid, UserCharacterMood.character_id == cid))
         score = r.mood_score if r else 0
         return {'score': score, 'state': state_for(score), 'archetype': archetype_for(cid),
-                'emoji': EMOJI[state_for(score)], 'label': LABEL[state_for(score)]}
+                'emoji': EMOJI[state_for(score)],
+                'label': _tr(LABEL[state_for(score)], LABEL_EN[state_for(score)])}
 
 
 def _scaled(delta: int, archetype: str, state_hint: str | None, passion: bool) -> int:
@@ -348,9 +364,9 @@ def pop_change(uid: int, cid: str) -> dict | None:
             old, _, new = r.pending_change.partition('>')
             r.pending_change = ''
             s.commit()
-        text = NOTICE.get(new, '')
+        text = _tr(NOTICE.get(new, ''), NOTICE_EN.get(new, '')) if NOTICE.get(new) else ''
         if new == 'calm':
-            text = '✨ Настроение улучшилось · ей приятно' if old in ('angry', 'offended') else ''
+            text = _tr(*_BETTER) if old in ('angry', 'offended') else ''
         return {'from': old, 'to': new, 'text': text} if text else None
     except Exception:
         return None

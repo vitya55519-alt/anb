@@ -186,7 +186,7 @@ def test_body_fx_packs_for_the_seven_worlds():
     assert not re.search(r'\b(bra|lingerie|panties|thong|legging)', blob)
     for wid, lab in (('island', '🌴 Находки'), ('pompeii', '🏺 Снадобья'), ('closet', '🎭 Гримёрка'),
                      ('no_rules', '🍸 Ночные штучки'), ('lottery', '💼 Бонусы')):
-        assert f"{wid}: '{lab}'" in HTML
+        assert f"{wid}: R('{lab}')" in HTML   # V3.116.70: shown through R()
 
 
 # ── «🌍 Наряды мира» in Магазин → Одежда ────────────────────────────────────

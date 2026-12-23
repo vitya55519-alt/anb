@@ -110,7 +110,7 @@ def test_sheet_has_role_chips_admin_badge_and_shop_tabs():
     assert "world_role_pick: 'Кем играешь ты — выбери или впиши своё'" in HTML
     assert "world_role_pick: 'Who you play — pick one or write your own'" in HTML
     assert '<span class="wnew">ADMIN</span>' in HTML
-    assert "goblins: '🦴 Снадобья', virus: '🧪 Сыворотки'" in HTML
+    assert "goblins: R('🦴 Снадобья'), virus: R('🧪 Сыворотки')" in HTML
 
 
 # ── content in the extra_worlds format ──────────────────────────────────

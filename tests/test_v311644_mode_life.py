@@ -76,7 +76,7 @@ def test_content_is_as_rich_as_the_other_worlds():
                                                'Секреты', 'Выбор']
     assert len(wp.PLACES[WID]) == 8 and wp.DEFAULT[WID] == 'lf_home' and xw.MASSAGE[WID][0].count('массаж') == 1
     assert not w['historical'] and not w['dark'] and xw.HOT_START[WID]
-    assert B.PACKS[WID]['trader'] == 'Аптека в ТЦ' and "life: '🧴 Косметичка'" in HTML
+    assert B.PACKS[WID]['trader'] == 'Аптека в ТЦ' and "life: R('🧴 Косметичка')" in HTML
 
 
 def test_adults_consent_and_only_her_in_photos():

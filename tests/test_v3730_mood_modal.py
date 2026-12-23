@@ -12,7 +12,8 @@ MAIN = (ROOT / 'main.py').read_text(encoding='utf-8')
 def _render(score, state, admin=False, price=50):
     a = HTML.index('const MOOD_STEPS = [')
     b = HTML.index('function moodModalClose()')
-    code = ("const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');\n"
+    code = ("const R = (s, ...a) => a.length ? s.replace(/\\{(\\d+)\\}/g, (m, n) => (a[+n] !== undefined ? a[+n] : m)) : s;\n"
+            "const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');\n"
             + HTML[a:b] + "\nprocess.stdout.write(moodModalHtml(%s, 'Вика', %s, %d));"
             % (json.dumps({'score': score, 'state': state}), 'true' if admin else 'false', price))
     r = subprocess.run(['node', '-e', code], capture_output=True, text=True)

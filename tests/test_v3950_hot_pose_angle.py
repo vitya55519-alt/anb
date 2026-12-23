@@ -33,7 +33,7 @@ def test_hairstyle_does_not_repeat_back_to_back():
 
 
 def test_wizard_and_api_wiring():
-    assert "hotGridStep('Поза'" in INDEX and "hotGridStep('Ракурс'" in INDEX
+    assert "hotGridStep(R('Поза')" in INDEX and "hotGridStep(R('Ракурс')" in INDEX
     assert "_hotSel.pose || '', _hotSel.angle || ''" in INDEX
     assert "pose_id = parts[5]" in MAIN and "'poses': poses, 'angles': angles," in MAIN
     assert 'series or wish or pose_id or angle_id' in MAIN
