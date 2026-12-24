@@ -50,35 +50,35 @@ def _user(tid, credits=0):
 
 def test_looks_buy_activate_and_persist():
     from services import user_looks as ul
-    _user(777001, 500)
-    st = ul.state(777001)
+    _user(37760001, 500)
+    st = ul.state(37760001)
     assert len(st['items']) == 6 and st['active'] == ''
-    assert ul.buy(777001, 'home') == 'ok'
-    assert ul.buy(777001, 'home') == 'owned'
-    assert ul.state(777001)['active'] == 'home'
-    assert ul.activate(777001, 'leather') == 'not_owned'
-    assert ul.buy(777001, 'luxury') == 'insufficient'   # 500 - 100 left 400 < 500
+    assert ul.buy(37760001, 'home') == 'ok'
+    assert ul.buy(37760001, 'home') == 'owned'
+    assert ul.state(37760001)['active'] == 'home'
+    assert ul.activate(37760001, 'leather') == 'not_owned'
+    assert ul.buy(37760001, 'luxury') == 'insufficient'   # 500 - 100 left 400 < 500
     
 
 def test_looks_insufficient_unknown_and_take_off():
     from services import user_looks as ul
-    _user(777002, 120)
-    assert ul.buy(777002, 'home') == 'ok'             # 100
-    assert ul.buy(777002, 'luxury') == 'insufficient'
-    assert ul.buy(777002, 'nope') == 'unknown'
-    assert ul.activate(777002, '') == 'ok'
-    assert ul.state(777002)['active'] == ''
-    assert ul.activate(777002, 'home') == 'ok'
-    assert 'Домашний' in ul.background_line(777002)
+    _user(37760002, 120)
+    assert ul.buy(37760002, 'home') == 'ok'             # 100
+    assert ul.buy(37760002, 'luxury') == 'insufficient'
+    assert ul.buy(37760002, 'nope') == 'unknown'
+    assert ul.activate(37760002, '') == 'ok'
+    assert ul.state(37760002)['active'] == ''
+    assert ul.activate(37760002, 'home') == 'ok'
+    assert 'Домашний' in ul.background_line(37760002)
     assert ul.background_line(999999) == ''
 
 
 def test_active_look_rides_only_in_the_passive_background():
     from services import user_looks as ul, chat_service as cs
     from services.character_service import build_system_prompt, get_character
-    _user(777003, 300)
-    assert ul.buy(777003, 'leather') == 'ok'
-    extra = cs._look_background(777003)
+    _user(37760003, 300)
+    assert ul.buy(37760003, 'leather') == 'ok'
+    extra = cs._look_background(37760003)
     assert len(extra) == 1 and 'Чёрная кожанка' in extra[0] and 'не в каждом диалоге' in extra[0]
     prompt = build_system_prompt(get_character('anna_01'), 'rel', ['факт'] + extra, character_id='anna_01')
     before, mem = prompt.split('\nПАМЯТЬ\n', 1)
@@ -89,8 +89,8 @@ def test_active_look_rides_only_in_the_passive_background():
 
 def test_premium_lapsed_flag_and_endpoints_registered():
     from services import user_looks as ul
-    _user(777004)
-    assert ul.lapsed_premium(777004) is False
+    _user(37760004)
+    assert ul.lapsed_premium(37760004) is False
     main_src = (ROOT / 'main.py').read_text()
     for route in ("'/webapp/api/looks', _webapp_api_looks)", "'/webapp/api/looks/buy', _webapp_api_looks_buy)",
                   "'/webapp/api/looks/activate', _webapp_api_looks_activate)"):
