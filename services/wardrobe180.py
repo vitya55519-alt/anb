@@ -182,7 +182,8 @@ def story_unlocks(world: dict | None) -> list[tuple[str, str]]:
     out += [(o, 'location') for o in WC.NEW_WORLD_PLACE_UNLOCKS.get(key, ())]
     try:
         from services import new_world as _nw
-        if _nw.chapter_no(world) >= WC.NEW_WORLD_FINAL_CHAPTER:
+        from services.my_world import total_msgs   # V3.116.74: free-play messages count too
+        if _nw.chapter_no({**world, 'msg_count': total_msgs(world)}) >= WC.NEW_WORLD_FINAL_CHAPTER:
             out += [(o, 'chapter') for o in WC.NEW_WORLD_FINAL_UNLOCK]
     except Exception:
         pass

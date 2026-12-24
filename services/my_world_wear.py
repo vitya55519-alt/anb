@@ -510,7 +510,7 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
         for i, (ch, em, ru, en, price, pr) in enumerate(extra):
             row = {'id': f'c{i}', 'emoji': em, 'name': en if lang == 'en' else _plain(wid, ru), 'price': price,
                    'prompt': pr,
-                   'chapter': ch, 'locked': ch > cur}
+                   'chapter': ch, 'locked': ch > cur and f'c{i}' not in (world.get('free_open') or ())}
             if row['locked'] and ch <= len(titles):
                 t = titles[ch - 1][2 if lang == 'en' else 1]
                 row['unlock'] = f'Opens in chapter {ch} «{t}»' if lang == 'en' else f'Откроется в главе {ch} «{t}»'
@@ -523,6 +523,11 @@ def wardrobe_items(world: dict | None, lang: str = 'ru') -> list[dict]:
             r['paid_only'] = True
             r['owned'] = r['id'] in have
             r['worn'] = r['owned'] and r['id'] == world.get('worn_outfit')
+            if r['owned'] and r.get('locked'):   # V3.116.74: a bought look is his for good — a new run never locks it
+                r['locked'] = False
+                r.pop('unlock', None)
+    if extra:
+        _mw.mark_free_left(rows, world)
     return rows
 
 

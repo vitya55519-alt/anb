@@ -199,6 +199,7 @@ def unlocked(world: dict | None) -> set[str]:
     """Outfits she owns for good: the start look, every chapter reached, bought ones, places visited."""
     got = {o[0] for o in OUTFITS if o[6] and o[6] <= chapter_no(world)}
     got |= {str(x) for x in ((world or {}).get('unlocked_outfits') or []) if str(x) in BY_ID}
+    got |= {str(x) for x in ((world or {}).get('free_open') or []) if str(x) in BY_ID}   # V3.116.74: free play
     return got
 
 
@@ -229,6 +230,8 @@ def wardrobe_rows(world: dict | None, lang: str = 'ru') -> list[dict]:
             if o[6]:
                 row['chapter'] = o[6]
         rows.append(row)
+    from services.my_world import mark_free_left   # V3.116.74
+    mark_free_left(rows, world)
     return rows
 
 

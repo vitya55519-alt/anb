@@ -313,8 +313,10 @@ def item(iid: str | None) -> dict | None:
 def _chapter(world: dict | None) -> int:
     try:
         from services import my_world as _mw
-        ch = _mw.chapter_info(world, 'ru') if isinstance(world, dict) else None
-        return int(ch['n']) if ch else 0
+        if not isinstance(world, dict):
+            return 0
+        # V3.116.74: free-play messages count too, so free play opens these items at the same pace
+        return _mw.chapter_of({**world, 'msg_count': _mw.total_msgs(world)}) + 1
     except Exception:
         return 0
 

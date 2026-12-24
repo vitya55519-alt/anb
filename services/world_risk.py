@@ -277,7 +277,7 @@ def _update(telegram_id, character_id: str, fn, lock: bool = False):
 
 def turn(telegram_id, character_id: str, world: dict | None, text: str) -> dict | None:
     """Every chat message of his in «Новый Свет»: move the thread. Returns the state for the prompt (with ``note``)."""
-    if not applies(world):
+    if not applies(world) or world.get('mode') == 'free':   # V3.116.74: nothing moves in free play
         return None
     pend0: dict = {}
 
@@ -315,6 +315,8 @@ def view(telegram_id, character_id: str, lang: str = 'ru') -> dict | None:
                 return None
             cfg = _cfg(row)
             sp = _sp(row.world_id)
+            if cfg.get('mode') == 'free':   # V3.116.74: no risk in free play
+                return None
     except Exception:
         _log.warning('world_risk view failed', exc_info=True)
         return None
@@ -364,7 +366,7 @@ def choose(telegram_id, character_id: str, card_id: str, opt: str, *, free: bool
     def claim(st, row, cfg):
         sp = _sp(row.world_id)
         pend = st.get('pending')
-        if not pend or pend.get('id') != card_id:
+        if not pend or pend.get('id') != card_id or cfg.get('mode') == 'free':
             return {'ok': False, 'error': 'gone'}
         ids = [o['id'] for o in options(pend, sp)]
         if opt not in ids:
