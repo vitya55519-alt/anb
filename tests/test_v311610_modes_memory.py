@@ -127,13 +127,14 @@ def test_mode_cards_text():
 def test_trial_wall_and_card_tiles_in_app():
     assert "pj.error === 'trial_over'" in HTML and 'function showTrialOver' in HTML
     assert "openUnlockSheet(p, 'trial')" in HTML and "quickBuy('spicy')" in HTML and 'postMode(false, false)' in HTML
-    for i in ('charModeSw', 'charTiles', 'tileRole', 'tileStory', 'tileGallery', 'tileIntim',
-              'roleSheet', 'storySheet', 'intimSheet', 'memList', 'memInput', 'memAdd'):
+    # V3.116.72: «💋 Её нрав» took the place of «🖼️ Галерея»
+    for i in ('charModeSw', 'charTiles', 'tileRole', 'tileStory', 'tileManner', 'tileIntim',
+              'roleSheet', 'mannerSheet', 'storySheet', 'intimSheet', 'memList', 'memInput', 'memAdd'):
         assert f'id="{i}"' in HTML, i
-    for t in ('🎭 Роль · 100 🍑', '📖 Миры и сюжеты', '🖼️ Галерея', '❤️ Близость', '🧠 Что она помнит', '✍️ Добавить факт о себе'):
+    for t in ('🎭 Роль · 100 🍑', '📖 Миры и сюжеты', '💋 Её нрав', '❤️ Близость', '🧠 Что она помнит', '✍️ Добавить факт о себе'):
         assert t in HTML, t
     # the long settings left the first screen: they sit in the sheets
-    assert "roleSlot: ['charMarital']" in HTML
+    assert "roleSlot: ['charMarital'], mannerSlot: ['charManner']" in HTML
     assert "intimSlot: ['charRelBar', 'charPathBar', 'charCollectBar']" in HTML
     assert HTML.index('id="charTiles"') < HTML.index('id="charBio"')
 

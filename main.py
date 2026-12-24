@@ -14754,6 +14754,7 @@ _I18N_EXACT = frozenset((
     '/webapp/api/shop', '/webapp/api/feature', '/webapp/api/photo/scenes', '/webapp/api/photo/hair',
     '/webapp/api/storyline/start', '/webapp/api/scenario/start', '/webapp/api/hotpass', '/webapp/api/mood',
     '/webapp/api/chat/level', '/webapp/api/backpack/count',
+    '/webapp/api/chat/manner',      # V3.116.72: the 78 manner names on «💋 Её нрав»
 ))
 _I18N_PREFIX = ('/webapp/api/world', '/webapp/api/wardrobe', '/webapp/api/photo-builder', '/webapp/api/body/',
                 '/webapp/api/marital/', '/webapp/api/home/')
@@ -18691,6 +18692,8 @@ async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
     body = body or {}
     character_id = str(body.get('character_id', ''))
     audio_b64 = str(body.get('audio', ''))
+    if not audio_b64 and 'voice' in body:   # V3.116.72: a manner pick from an app opened before the update
+        return await _webapp_api_chat_manner(request)
     if not character_id or not audio_b64:
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
     # V3.57.2: the gate is four PostgreSQL reads — off the event loop.
@@ -19885,9 +19888,12 @@ async def _webapp_api_chat_level_pick(request: web.Request) -> web.Response:
     return web.json_response({'ok': True})
 
 
-async def _webapp_api_chat_voice(request: web.Request) -> web.Response:
+async def _webapp_api_chat_manner(request: web.Request) -> web.Response:
     """V3.103.0: «🎭 Характер» on her page — GET the list + current voice, POST {character_id, voice} to pick one
-    ('' = back to her own). Stored in persona_style as 'v_<id>'; free, applies from the next reply."""
+    ('' = back to her own). Stored in persona_style as 'v_<id>'; free, applies from the next reply.
+    V3.116.72: it was also named _webapp_api_chat_voice — the same name as the Mini App voice message above, so it
+    replaced it: a mic message came here, got no answer and reset the manner he paid for. Own name and path now
+    (/webapp/api/chat/manner, the sheet «💋 Её нрав»); POST /webapp/api/chat/voice is the voice message again."""
     pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
     telegram_id = webapp_service.init_data_user(pairs).get('id') if pairs else None
     if not telegram_id:
@@ -25577,9 +25583,11 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/chat/reset', _webapp_api_chat_reset)
     app.router.add_post('/webapp/api/chat/persona', _webapp_api_chat_persona)
     app.router.add_post('/webapp/api/chat/marital', _webapp_api_chat_marital)
-    app.router.add_get('/webapp/api/chat/voice', _webapp_api_chat_voice)
+    # V3.116.72: «💋 Её нрав» — its own path; GET /chat/voice stays for an app opened before the update
+    app.router.add_get('/webapp/api/chat/manner', _webapp_api_chat_manner)
+    app.router.add_post('/webapp/api/chat/manner', _webapp_api_chat_manner)
+    app.router.add_get('/webapp/api/chat/voice', _webapp_api_chat_manner)
     app.router.add_get('/webapp/api/chat/voice_sample', _webapp_api_chat_voice_sample)
-    app.router.add_post('/webapp/api/chat/voice', _webapp_api_chat_voice)
     app.router.add_get('/webapp/api/subscenarios', _webapp_api_subscenarios)
     app.router.add_post('/webapp/api/chat/subscenario', _webapp_api_chat_subscenario)
     app.router.add_post('/webapp/api/chat/npc_partner', _webapp_api_chat_npc_partner)
