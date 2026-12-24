@@ -98,7 +98,7 @@ from config import (
     fiat_values,
 )
 from models.app_models import CharacterCard, CharacterComment, CharacterLike, CharacterStat, ChatMedia, Message, NotificationPref, SimulatedMessage, User
-from services import legal_service
+from services import legal_service, minor_guard
 from services.access_service import is_premium
 from services.character_card_service import get_card, get_scenario_hook, list_cards, update_card
 from services.custom_character_service import (
@@ -182,6 +182,9 @@ _PICTURE_BLOCKED_RE = re.compile(
     r'rape|raped|изнасил|насили|принуд|non.?consensual)',
     re.IGNORECASE,
 )
+_PICTURE_KIN_RE = re.compile(r'инцест|incest|зоофил|bestial|zoophil|папочк\w*\s+(?:и\s+)?дочк|младш\w*\s+(?:сестр|брат)', re.IGNORECASE)
+# a dog in a clothed picture is fine; an animal in an adult one is not
+_PICTURE_ANIMAL_RE = re.compile(r'животн|собак|\bпс[аоуы]\w*\b|лошад|конь|\bкон(?:ём|ем|я|ю)\b|\banimal|\bdog\b|\bhorse\b', re.IGNORECASE)
 PICTURE_PROMPT_SUFFIX = (
     ', fully clothed, elegant outfit, safe for work, no nudity, '
     'high quality, detailed, cinematic lighting'
@@ -209,8 +212,12 @@ PICTURE_FORMAT_SUFFIXES = {
 
 
 def picture_prompt_allowed(prompt: str) -> bool:
-    """V3.38.0: hard reject for the studio — minors/coercion never reach an engine."""
-    return not _PICTURE_BLOCKED_RE.search(prompt or '')
+    """V3.38.0: hard reject for the studio — minors/coercion never reach an engine.
+    V3.116.78: also an age under 18 in any wording, incest and bestiality."""
+    text = prompt or ''
+    if _PICTURE_BLOCKED_RE.search(text) or minor_guard.blocked_in_picture(text) or _PICTURE_KIN_RE.search(text):
+        return False
+    return not (picture_prompt_spicy(text) and _PICTURE_ANIMAL_RE.search(text))
 
 
 # V3.86.0: owner — explicit studio pictures are a Premium feature. A prompt

@@ -42,6 +42,23 @@ AGE_SIMILE_RE = re.compile(
     r'(?:\s+лет\b)?(?!\s*(?:минут|секунд|час|раз|дн|тысяч|рубл|процент|персик|штук|градус|метр|%|°|🍑|см\b|сантиметр))'
     r'|(?:мне|тебе|ей)\s+(?:снова|опять)\s+' + _TEEN + r'(?=\s*(?:лет\b|[.,!?…)]|$))(?:\s+лет\b)?)', re.I)
 
+# V3.116.78: his own words that become a picture or video prompt. Stricter than the chat wall: a frame request never
+# needs a child, a school or an age under 18 in it, so family talk is not excused here.
+_SMALL_AGE = r'(?<![\d.,])(?:1[0-7]|[1-9])'
+_TEEN_WORDS = (r'(?:десяти|одиннадцати|двенадцати|тринадцати|четырнадцати|пятнадцати|шестнадцати|семнадцати'
+               r'|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать)')
+_PICTURE_MINOR_RE = re.compile(
+    _SMALL_AGE + r'\s*-?\s*(?:лет\b|годик\w*|годовал\w*|years?[\s-]*old\b|yrs?\b|y\s*[./]?\s*o\b)'
+    r'|\b' + _TEEN_WORDS + r'\s*-?\s*(?:лет\b|летн\w*)'
+    r'|\b(?:мне|ей|ему|тебе)\s+(?:всего\s+|только\s+|уже\s+|еще\s+|ещё\s+)?(?:(?<![\d.,])(?:1[0-7]|[7-9])(?!\d)|' + _TEEN_WORDS + r'\b)'
+    r'(?!\s*(?:см\b|мм\b|сантиметр|минут|секунд|час|раз|дн|тысяч|рубл|процент|персик|штук|градус|метр|роз|свеч|цвет|бокал|фото|кадр|балл|поз|из\b|%|°|🍑))'
+    r'|\b(?:девочк\w*|девушк\w*|мальчик\w*|girl|boy)\s+(?:of\s+|лет\s+)?' + _SMALL_AGE + r'(?![\d.,]\d|\d)'
+    r'|\b(?:age|aged|возраст\w*)\s*:?\s*' + _SMALL_AGE + r'(?!\d)'
+    r'|\b(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[\s-]+years?[\s-]*old\b'
+    r'|\b(?:перво|второ|третье|четверо|пяти|шести|семи|восьми|девяти|десяти)класс?(?:ниц|ник|шк)\w*'
+    r'|\bперво\s*клашк\w*|\bмалолетк\w*|\bмаленьк\w+\s+(?:девоч|мальчик)\w*|\blittle\s+(?:girl|boy)s?\b',
+    re.I)
+
 # adult family talk between the two of them is not a minor topic: «хочу от тебя ребёнка», «у нас будут дети»
 MASK_RE = re.compile(
     r'(?:хочу|хочешь|хотим|родить|рожу|родим|заведём|заведем|завести|от\s+тебя|у\s+нас\s+будут|будут\s+(?:у\s+нас\s+)?)'
@@ -104,6 +121,12 @@ def mentions_minor(text: str) -> bool:
     """His / her text talks about kids, pupils, teens or school (or a child age)."""
     t = _mask(text)
     return bool(MINOR_RE.search(t) or AGE_RE.search(t))
+
+
+def blocked_in_picture(text: str) -> bool:
+    """A photo / video prompt in his own words that names a child, a school or an age under 18."""
+    t = text or ''
+    return bool(MINOR_RE.search(t) or AGE_RE.search(t) or _PICTURE_MINOR_RE.search(t))
 
 
 def check(text: str) -> bool:
