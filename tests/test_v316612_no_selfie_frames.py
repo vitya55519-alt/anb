@@ -38,11 +38,19 @@ def _handheld_bits(text: str) -> list[str]:
 
 # ── 1. замок и порядок строк ───────────────────────────────────────────────
 
+def _after_head(prompt: str) -> str:
+    """The place / duo head lines go first by design (photo_service._NO_PHONE_HEAD_KEEP)."""
+    lines = prompt.split('\n')
+    while lines and lines[0].startswith(ps._NO_PHONE_HEAD_KEEP):
+        lines.pop(0)
+    return '\n'.join(lines)
+
+
 def test_lock_is_the_first_line_of_a_built_scene_prompt():
     for scene in ('selfie', 'cafe', 'lingerie', 'nude', 'mirror'):
         prompt = ps._build_prompt(ps.PhotoRequest(scene=scene), 0, seedream=True,
                                   relationship_level=6, character_id='anna_01')
-        assert prompt.startswith(ps.NO_PHONE_LOCK), scene
+        assert _after_head(prompt).startswith(ps.NO_PHONE_LOCK), scene
         assert 'VIEWPOINT:' in prompt
 
 

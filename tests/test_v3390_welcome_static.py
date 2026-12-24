@@ -44,7 +44,7 @@ def test_start_sends_the_banner_photo():
     assert 'await message.answer_animation(banner, caption=caption, reply_markup=markup)' in MAIN
     assert 'await message.answer_photo(banner, caption=caption, reply_markup=markup)' in MAIN
     assert 'await message.answer(caption, reply_markup=markup)' in MAIN
-    assert MAIN.count('await _send_welcome_banner(message, lang,') == 2
+    assert MAIN.count('await _send_welcome_banner(message, lang,') == 3   # V3.112.0: the start card path too
 
 
 def test_welcome_caption_is_short_and_punchy():

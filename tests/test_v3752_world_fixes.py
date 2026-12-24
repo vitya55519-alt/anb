@@ -84,12 +84,14 @@ def test_wardrobe_is_a_text_list_per_world():
     assert "app.router.add_post('/webapp/api/world/outfit'" in MAIN
 
 
-def test_photo_scenes_are_four_per_world_two_private():
+def test_photo_scenes_cover_every_world_with_private_ones():
+    # V3.116.3 (#299): the owner asked for ten more scenes in every world
     for wid in my_world_wear.SCENES:
         sc = my_world_wear.scene_items(_world(wid), 'ru')
-        assert len(sc) == 4 and sum(1 for s in sc if s['private']) == 2
-    names = [s['name'] for s in my_world_wear.scene_items(_world(), 'ru')]
-    assert names == ['В тронном зале', 'В таверне', 'У камина в покоях (18+)', 'В одной сорочке при свечах (18+)']
+        private = sum(1 for s in sc if s['private'])
+        assert len(sc) >= 10 and len(sc) * 0.3 <= private <= len(sc) * 0.6, (wid, len(sc), private)
+    names = {s['name'] for s in my_world_wear.scene_items(_world(), 'ru')}
+    assert {'В тронном зале', 'В таверне', 'У камина в покоях (18+)', 'В одной сорочке при свечах (18+)'} <= names
     assert 'data-wscene' in HTML and 'world_scene' in MAIN
 
 

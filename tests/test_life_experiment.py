@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 
 from models.app_models import (
     CommunicationProfile, LifeEvent, LifeEventReply, LifeExperiment,
-    LifeExperimentIssue, LifeParticipant, Memory, Message, User,
+    LifeExperimentIssue, LifeParticipant, Memory, Message, SceneMemory, User,
 )
 from services import life_experiment as life
 
@@ -19,7 +19,7 @@ T0 = datetime(2026, 11, 1, 12)
 DAY = timedelta(days=1)
 LIFE_TABLES = (LifeExperiment, LifeParticipant, LifeEvent,
                LifeEventReply, LifeExperimentIssue)
-TABLES = (User, Message, Memory, CommunicationProfile) + LIFE_TABLES
+TABLES = (User, Message, Memory, CommunicationProfile, SceneMemory) + LIFE_TABLES
 
 
 @pytest.fixture

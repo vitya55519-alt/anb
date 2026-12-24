@@ -97,7 +97,7 @@ def test_next_llm_context_is_empty_after_reset(db):
 
 def test_unknown_user_is_a_clean_error(db):
     from services import chat_reset
-    assert chat_reset.reset_chat(999999, 'milana_01')['ok'] is False
+    assert chat_reset.reset_chat(990000000999, 'milana_01')['ok'] is False   # an id no other test creates
 
 
 def test_endpoint_button_and_modal_are_wired():

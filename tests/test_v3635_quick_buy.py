@@ -31,7 +31,7 @@ def test_quick_buy_wired_into_paywalls():
 
 def test_strings_in_both_languages():
     for k in ('qb_limit', 'qb_peaches', 'qb_more'):
-        assert WEB.count(f'{k}:') == 2, k
+        assert WEB.count(f'{k}:') == 8, k  # ru, en, es, it, fr, zh, ja, bn
     # V3.166.2: her paywall card is copy, so it lives in both dictionaries too
     for k in ('wall_h', 'wall_t', 'wall_cta'):
-        assert WEB.count(f'{k}:') == 2, k
+        assert WEB.count(f'{k}:') == 8, k  # ru, en, es, it, fr, zh, ja, bn

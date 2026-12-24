@@ -247,11 +247,11 @@ def test_chat_frontend_flow():
     assert 'function openCharacter(el)' in INDEX
     assert 'function openChat(c)' in INDEX
     assert 'function loadChatHistory(characterId)' in INDEX
-    assert 'function sendChat(retryText, eventAction)' in INDEX
+    assert 'function sendChat(retryText, eventAction, opts)' in INDEX
     assert "fetch('/webapp/api/chat?init_data=' + encodeURIComponent(tg.initData || '') + '&character_id=' + encodeURIComponent(characterId))" in INDEX
     # V3.166.10 (владелец): id диалога берётся до первого await — ответ не должен
     # уехать в тот чат, который открыт к моменту, когда она успела ответить.
-    assert "{ character_id: chatId, text: text })," in INDEX
+    assert "Object.assign({ character_id: chatId, text: text }, opts.flags || {})" in INDEX
     # consent / limit toasts instead of silent failures
     assert "j.error === 'consent'" in INDEX
     assert "j.error === 'premium_required'" in INDEX

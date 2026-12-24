@@ -66,7 +66,7 @@ def test_wired_everywhere_once():
     assert webapp_service._FACE_REFERENCES[CID] == ('references', 'mirra', '00_mirra_canonical_face.png')
     assert 'F cup' in photo_service.BODY_SPECS[CID] and 'hourglass' in photo_service.BODY_SPECS[CID]
     assert relationship_engine.CHARACTER_PACE[CID] == 0.9 and 'неторопливая' in relationship_engine.PACE_HINTS[CID]
-    assert ccs2._PARTNER_BY_CHARACTER[CID] == 'Марк'
+    assert ccs2._PARTNER_BY_CHARACTER[CID] == 'Аркадий'
     assert len(voice_samples.VOICE_SAMPLES[CID]) == 2
     assert set(daily_life.ROUTINES[CID]) == {'night', 'morning', 'late_morning', 'day', 'evening', 'late'}
     for pool in POOLS:

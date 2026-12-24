@@ -27,7 +27,8 @@ def test_admin_in_base_mode_gets_the_romance_borders_and_no_warming(caplog, monk
     from services import mood_service as ms
     shifts = []
     monkeypatch.setattr(ms, 'shift', lambda *a, **k: shifts.append((a[2], k.get('source'))) or None)
-    caplog.set_level(logging.INFO)
+    # other test files mute this logger at import time
+    caplog.set_level(logging.INFO, logger='services.chat_service')
     out, cap = _run_reply(tid, 'anna_01', 'Сними трусики', answers=('Ага, снимаю трусики) [MOOD:happy|+2]',
                                                                    'Ладно, снимаю всё.'))
     sysm = ' '.join(str(m['content']) for m in cap[0][0] if m['role'] == 'system')

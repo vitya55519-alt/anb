@@ -124,7 +124,7 @@ def test_living_tiles_job_and_route():
     assert "content_type='video/mp4'" in MAIN or "'Content-Type': 'video/mp4'" in MAIN
     # the grid plays the loop when rendered, else the Ken-Burns webp
     assert "'live': (f'/webapp/card/{card.character_id}?v={ver}'" in WEBAPP_SVC
-    assert 'const cardMedia = c => c.live' in INDEX
+    assert 'const cardMedia = c => ' in INDEX and ': c.live\n      ? `<video src="${esc(c.live)}"' in INDEX
     assert '.card .photo video {' in INDEX
 
 

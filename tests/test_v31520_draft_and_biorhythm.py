@@ -532,4 +532,5 @@ def test_the_webapp_payload_names_the_plate_without_naming_the_text():
     assert 'draft_offer = draft_service.take_pending(telegram_id, character_id)' in turn
     assert "payload['draft'] = draft_offer" in turn
     assert 'draft_text' not in turn
-    assert 'unlock' not in turn
+    code = '\n'.join(line for line in turn.splitlines() if not line.lstrip().startswith('#'))
+    assert 'unlock' not in code

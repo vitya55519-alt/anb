@@ -67,7 +67,7 @@ def test_not_done_is_reported_not_credited():
 
 
 def test_apartment_intro_splash_and_save():
-    assert 'aptintro' in INDEX and INDEX.count('apt_intro:') == 2
+    assert 'aptintro' in INDEX and INDEX.count('apt_intro:') == 8  # ru, en, es, it, fr, zh, ja, bn
     head = INDEX[:INDEX.index('<body>')]
     assert '<script src="https://telegram.org/js/telegram-web-app.js"' not in head
     assert INDEX.index('id="bootSplash"') < INDEX.index('<script src="https://telegram.org/js/telegram-web-app.js"')

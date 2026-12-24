@@ -42,4 +42,4 @@ def test_endpoint_plays_the_scene_and_keeps_the_fallback():
 
 def test_app_shows_his_action_bubble_and_a_wait_line():
     assert "chatBubble({ role: 'user', content: j.user_text, ts: null })" in INDEX
-    assert INDEX.count('apt_wait: ') == 2
+    assert INDEX.count('apt_wait: ') == 8  # ru, en, es, it, fr, zh, ja, bn

@@ -14,11 +14,15 @@ def _girls():
             yield cid
 
 
+# V3.116.0 / .67: three heroines from the owner's pictures were given the deeper voices on purpose
+DEEPER = {'esenia_01': 'Vindemiatrix', 'dilara_01': 'Gacrux', 'adel_01': 'Gacrux'}
+
+
 def test_every_stock_girl_has_her_own_voice_and_manner():
     for cid in _girls():
         assert cid in vs.GEMINI_TTS_VOICES, cid
         assert cid in vs.GEMINI_TTS_MANNER, cid
-        assert vs.GEMINI_TTS_VOICES[cid] in vs.GEMINI_FEMALE_VOICES, cid
+        assert vs.GEMINI_TTS_VOICES[cid] in vs.GEMINI_FEMALE_VOICES or vs.GEMINI_TTS_VOICES[cid] == DEEPER.get(cid), cid
 
 
 def test_custom_girls_get_a_stable_real_voice():

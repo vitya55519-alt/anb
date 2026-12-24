@@ -255,6 +255,8 @@ def test_explicit_and_gift_outfits_beat_auto_variations_and_keep_scene_card(env,
         request = ps.replace(request, clothing='my custom coat', customized=True)
         expected = 'my custom coat'
     elif source == 'pack':
+        # V3.84.3 (#246): a worn wardrobe item replaces a prepared set; without one the set stays
+        monkeypatch.setattr(wardrobe_service, 'photo_overrides', lambda *a: {})
         request = ps.replace(request, pack_outfits=('my first coat', 'my second coat'))
         expected = 'my second coat'
     result = resolve(request)

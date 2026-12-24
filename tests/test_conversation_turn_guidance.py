@@ -269,6 +269,11 @@ def prompt_env(tmp_path, monkeypatch):
     yield SimpleNamespace(run=run, chat=chat, history=history, memories=memories, calls=calls,
                           hook=hook, story=story, gift=gift, care=care, draft=draft,
                           guests=chat_guest_service, scenarios=scenario_cards, lang=lang_guard)
+    # modules first imported during the test took the temporary database: give them the real one back
+    for module in list(sys.modules.values()):
+        if (getattr(module, '__name__', '').startswith('services.')
+                and getattr(module, 'SessionLocal', None) is sessions):
+            module.SessionLocal = old
     engine.dispose()
 
 
