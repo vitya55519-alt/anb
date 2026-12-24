@@ -176,6 +176,20 @@ def nation_fits(item: dict, character_id: str) -> bool:
     return item.get('category') != 'nat' or item.get('nation') == NAT.nation_code(character_id)
 
 
+def nat_visible(telegram_id: int | None) -> bool:
+    """Are national costumes open to him? config.NAT_WARDROBE — 'admin' (default), 'all' or 'off'."""
+    import config
+    mode = str(getattr(config, 'NAT_WARDROBE', 'admin') or 'admin').strip().lower()
+    if mode in ('all', 'on', 'true', '1', 'yes'):
+        return True
+    if mode in ('off', 'none', 'false', '0', 'no'):
+        return False
+    try:
+        return int(telegram_id or 0) in config.ADMIN_TELEGRAM_IDS
+    except (TypeError, ValueError):
+        return False
+
+
 def state(telegram_id: int, character_id: str) -> dict:
     """{'current': id|'', 'current_today': bool, 'mode': 'scene_auto'|'keep_current'}"""
     try:
@@ -261,7 +275,8 @@ def buy(telegram_id: int, character_id: str, outfit_id: str, *, scope: str = 'on
     scope = scope if scope in SCOPES else 'one'
     if not it or (scope == 'one' and not cid):
         return {'ok': False, 'status': 'unknown', 'http': 400}
-    if not it['paid_only'] or int(it['price_peaches']) <= 0 or not nation_fits(it, cid):
+    if not it['paid_only'] or int(it['price_peaches']) <= 0 or not nation_fits(it, cid) \
+            or (it['category'] == 'nat' and not nat_visible(telegram_id)):
         return {'ok': False, 'status': 'not_for_sale', 'http': 400}
     if it['category'] == 'lingerie' and not adult_ok:
         return {'ok': False, 'status': 'adult', 'http': 403}
@@ -400,11 +415,12 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
             'note': '' if ok else _lock_note(it), 'adult': cat == 'lingerie',
         }
     tabs = []
+    nat_open = nat_visible(telegram_id)
     for cat in WC.CATEGORIES:
         rows = []
         for it in (WC.items(cat, cw) if cat == 'world' else WC.items(cat)):
             # national costumes: her nation's, plus whatever he has bought for everyone
-            if cat == 'nat' and not nation_fits(it, character_id) and it['id'] not in have:
+            if cat == 'nat' and it['id'] not in have and not (nat_open and nation_fits(it, character_id)):
                 continue
             rows.append(_row(it, cat))
         tab = {'key': cat, 'title': TAB_TITLES[cat], 'items': rows}

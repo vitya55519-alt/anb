@@ -6,6 +6,7 @@ import os
 import re
 from zoneinfo import ZoneInfo
 from config import CHARACTER_ID, HISTORY_TURNS_IN_PROMPT
+from data import nationalities
 from services.llm_provider_service import generate_text, LLMResult
 from services.character_service import get_character, build_system_prompt, stop_sequences
 from services import scene_memory
@@ -2105,6 +2106,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _mms.set_turn(_mms_mode, taboo=(novel_marital or '') in _taboo_st and _pr_asked, world=bool(_world_on))
         from services import deepseek_style as _dss
         _dss.set_voice(_voice_pick or _turn_vid)
+        # V3.116.75: her national manner for exactly this moment of the talk
+        _dss.set_nation(nationalities.turn_note(character_id, user_text))
         # V3.116.29: the shock step, the 18+ confirmation (emotional мат in the flirt) and the user (move rotation)
         _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt) if _shock_stage else (),
                              adult=bool(_unc_on or _adult_ok(user_id)), user=user_id, warm=bool(_romance),

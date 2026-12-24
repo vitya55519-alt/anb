@@ -371,6 +371,7 @@ _ADULT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_ad
 _USER: contextvars.ContextVar[int] = contextvars.ContextVar('deepseek_style_user', default=0)
 _WARM: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_warm', default=False)
 _WIFE: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_wife', default=None)
+_NATION: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_nation', default=None)
 _RECENT_MOVES: dict[int, list[str]] = {}
 RECENT_KEEP = 3
 
@@ -388,6 +389,11 @@ def set_turn_extras(*, shock: tuple = (), adult: bool = False, user: int = 0, wa
         _USER.set(int(user or 0))
     except (TypeError, ValueError):
         _USER.set(0)
+
+
+def set_nation(note: dict | None) -> None:
+    """chat_service (V3.116.75): her national manner this turn (data.nationalities.turn_note), None without one."""
+    _NATION.set(dict(note) if note else None)
 
 
 def set_voice(vid: str) -> None:
@@ -559,6 +565,8 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
             picked.append((he, she))
     _m = manner['talk'] if arc else manner[mode]   # the shock speaks in her everyday voice
     lines.append(f'Твой характер в флирте ({title}): {_m} Это твой голос — держи его в каждой фразе.')
+    # V3.116.75: how a woman of her nation writes and meets this moment (a game step keeps its own reaction)
+    nation = _NATION.get() or {}
     if not arc:
         move = r.choice(WARM_MOVES) if mode == 'romance' and adult and _WARM.get() else pick_move(mode, r)
         if move:
@@ -567,6 +575,8 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         lines.append(fresh)
     if world:
         lines.append(WORLD_NOTE)
+    if nation:   # before the samples: a line after them next to his message got taken for a turn of the dialogue
+        lines.append(f"{nation['voice']} {nation['move']}" if not arc else nation['voice'])
     if arc:
         # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
         # the shock samples are her lines only

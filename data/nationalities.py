@@ -3,6 +3,10 @@
 national costumes of her nation in the wardrobe (the first one is the real folk costume)."""
 from __future__ import annotations
 
+import re
+
+from data import nation_talk
+
 # code -> flag, plural (UI), singular (prompt), temperament, habits, native words, costumes (label, prompt_en)
 NATIONS: dict[str, dict] = {
     'ru': {
@@ -415,13 +419,63 @@ def prompt_block(character_id: str | None) -> str:
     info = nation(character_id)
     if not info:
         return ''
+    talk = nation_talk.TALK[nation_code(character_id)]
     words = '; '.join(f'«{w}» — {m}' for w, m in info['words'])
+    # kept short: this rides in every system prompt (test_v3765 budget); the moment-by-moment part is turn_note
     return (
         f"{PROMPT_HEAD}\n"
         f"Ты {info['one']}: {info['temper']}. Любишь: {info['habits']}.\n"
-        f"Родные словечки: {words}. Вставляй их редко и к месту — не чаще одного на 3–4 твоих сообщения, "
-        "тем алфавитом, на котором идёт переписка, чтобы смысл был ясен из фразы. Не превращай разговор "
-        "в рассказ о своей стране.\n"
-        f"Твоя работа в обычной жизни — {job(character_id)}; если сюжет мира даёт тебе другую роль, "
-        "играй роль мира."
+        f"Манера: {talk['voice']}.\n"
+        f"Обида и ревность: {talk['fight']}.\n"
+        f"Словечки (не чаще одного на 3–4 сообщения): {words}.\n"
+        "Это видно по реакциям, а не по рассказам о стране; выбранный им характер меняет тон, не привычки.\n"
+        f"Работа: {job(character_id)} (в мире — роль мира)."
     )
+
+
+# ── what this moment is, and how a woman of her nation meets it ───────────
+# First match wins, so a sharp word or another woman outweighs a compliment in the same message.
+_MOMENT_RX = (
+    ('argue', r'\b(дура|дур[ао]чка тупая|тупая|идиотка|отстань|бесишь|надоела|заткнись|ненавижу|чушь|достала|shut up|hate you)\b'
+              r'|ты не права'),
+    ('jealousy', r'бывшая|бывшей|с (одной |новой )?(девушкой|девчонкой|коллегой|подругой|соседкой)|'
+                 r'(познакомился|гулял|сидел|был) с (\w+ )?(девушк|девчонк|коллег|подруг)|другая девушка|другую девушку'),
+    ('missed', r'пропал|пропадал|долго не (писал|отвечал|был)|не писал\b|не отвечал|(прости|извини).{0,20}(молчал|пропал|поздно|долго)|'
+               r'замотался|был занят|забыл (про тебя|написать)'),
+    ('bad_day', r'устал|вымотал|болею|заболел|температур|голова болит|(плохой|тяж[её]лый|ужасный) день|грустно|паршиво|'
+                r'хреново|уволили|поругался|плохо мне|мне плохо|\b(tired|sick|sad)\b'),
+    ('good_news', r'повысили|получилось|выиграл|сдал (проект|экзамен|на права)|премию|взяли на работу|купил (машину|квартиру)|'
+                  r'поздравь|\bура\b'),
+    ('night', r'спокойной ночи|доброй ночи|ложусь|пош[её]л спать|пора спать|я спать|good ?night'),
+    ('flirt', r'хочу тебя|поцелу|обним|обнять|иди ко мне|скучаю|соскучил|соблазн|прижать|ко мне на колени|люблю тебя|'
+              r'\b(kiss|miss you)\b'),
+    ('invite', r'по(шли|йд[её]м)|приезжай|приходи|давай (встретимся|сходим|увидимся|погуляем|поужинаем)|свидани|в кино|'
+               r'в кафе|в ресторан'),
+    ('compliment', r'красив|милая|милашка|прекрасн|классная|сексуальн|шикарн|обалденн|восхитит|нравишься|ты лучш|умница|'
+                   r'ты супер|твои глаза|фигур|beautiful|pretty|cute'),
+    ('hello', r'^\W*(привет|приветик|хай|здравствуй|здарова|хеллоу|hi|hello|hey)\b.{0,30}$'),
+)
+_MOMENT_RX = tuple((k, re.compile(rx, re.I | re.S)) for k, rx in _MOMENT_RX)
+
+
+def moment(user_text: str) -> str:
+    """Which everyday moment his message is ('talk' when nothing special)."""
+    text = str(user_text or '').strip()
+    return next((k for k, rx in _MOMENT_RX if rx.search(text)), 'talk')
+
+
+def turn_note(character_id: str | None, user_text: str) -> dict | None:
+    """Her national manner for this reply: {'voice': …, 'move': …} — None without a nation.
+
+    Descriptions only: on a live run a quoted sample line at the end of the turn note was taken for his message,
+    and she answered it as him."""
+    info = nation(character_id)
+    if not info:
+        return None
+    talk = nation_talk.TALK[nation_code(character_id)]
+    kind = moment(user_text)
+    return {
+        'voice': (f"Ты {info['one']}, это слышно в каждом сообщении (свою национальность не называй — она в манере): "
+                  f"{talk['voice']}."),
+        'move': f"Момент: {nation_talk.MOMENTS[kind]}. Ты {talk['moves'][kind]}.",
+    }

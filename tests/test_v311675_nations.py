@@ -6,6 +6,7 @@ import re
 import pytest
 from sqlalchemy import select
 
+from data import nation_talk as T
 from data import nationalities as N
 from data import wardrobe_catalog as WC
 from models.app_models import User, UserOutfitPersonal, UserUnlockedOutfit
@@ -53,7 +54,11 @@ def test_nation_reaches_the_prompt_and_survives_the_trim():
     assert block.startswith('НАЦИОНАЛЬНОСТЬ\n') and 'русская' in block and N.job(ANNA) in block
     assert 'НАЦИОНАЛЬНОСТЬ' in dp._KEEP_PARA and len(block) <= dp._PARA_CAP['НАЦИОНАЛЬНОСТЬ']
     for cid in N.HEROINES:
-        assert len(N.prompt_block(cid)) <= 800, cid
+        b = N.prompt_block(cid)
+        assert len(b) <= dp._PARA_CAP['НАЦИОНАЛЬНОСТЬ'], cid
+        assert b in dp.build_system(f'Ты — героиня. Тебе 25.\n\n{b}\n\nХАРАКТЕР: тёплая.', unc_on=False), cid
+    talk = T.TALK['ru']
+    assert talk['voice'] in block and talk['fight'] in block
     src = open('services/character_service.py', encoding='utf-8').read()
     assert 'nationalities.prompt_block(character_id)' in src and '{nation_block}' in src
 
@@ -117,8 +122,25 @@ def test_short_of_peaches_for_all_takes_nothing(env):
         assert s.get(UserOutfitPersonal, (TG, 'shop_01', ANNA)) is None
 
 
-def test_national_costume_only_for_her_nation(env):
+def test_national_costumes_are_the_owners_only_for_now(env, monkeypatch):
+    import config
     from services import wardrobe180 as W
+    _paid(env, 5000)
+    assert config.NAT_WARDROBE == 'admin'
+    monkeypatch.setattr(config, 'ADMIN_TELEGRAM_IDS', set())
+    tab = next(t for t in W.wardrobe_view(TG, ANNA, None)['tabs'] if t['key'] == 'nat')
+    assert tab['items'] == []                       # the app hides an empty tab
+    assert W.buy(TG, ANNA, 'nat_ru_1')['status'] == 'not_for_sale' and _paid(env) == 5000
+    monkeypatch.setattr(config, 'ADMIN_TELEGRAM_IDS', {TG})
+    tab = next(t for t in W.wardrobe_view(TG, ANNA, None)['tabs'] if t['key'] == 'nat')
+    assert [i['id'] for i in tab['items']] == list(N.costume_ids(ANNA))
+    assert W.buy(TG, ANNA, 'nat_ru_1')['status'] == 'bought'
+
+
+def test_national_costume_only_for_her_nation(env, monkeypatch):
+    import config
+    from services import wardrobe180 as W
+    monkeypatch.setattr(config, 'NAT_WARDROBE', 'all')
     _paid(env, 5000)
     assert W.buy(TG, ANNA, 'nat_tt_1')['status'] == 'not_for_sale'
     v = W.wardrobe_view(TG, ANNA, None)
@@ -165,3 +187,50 @@ def test_costumes_and_nations_are_translated(lang):
     want += [c['short_bio'] for c in DEFAULT_CARDS.values() if c.get('short_bio')]
     missing = [w for w in want if w not in d]
     assert not missing, missing[:5]
+
+
+# ── how she talks (owner: «не 2 фразами, а по-настоящему») ───────────────
+
+def test_every_nation_has_a_manner_for_every_moment():
+    assert set(T.TALK) == set(N.NATIONS)
+    for code, talk in T.TALK.items():
+        assert all(len(talk[k]) > 60 for k in ('voice', 'love', 'fight')), code
+        assert set(talk['moves']) == set(T.MOMENTS), code
+        # descriptions, no whole sample lines: a quoted line next to his message got answered as him
+        assert all(isinstance(how, str) and not re.search(r'«[^»]{20,}»', how) for how in talk['moves'].values()), code
+
+
+@pytest.mark.parametrize('text,kind', [
+    ('привет', 'hello'),
+    ('ты такая красивая на фото', 'compliment'),
+    ('прости, пропал на три дня, замотался', 'missed'),
+    ('вчера гулял с коллегой по работе, весёлая девчонка', 'jealousy'),
+    ('что-то я совсем вымотался, всё бесит', 'bad_day'),
+    ('меня повысили, поздравь!', 'good_news'),
+    ('ладно, спокойной ночи', 'night'),
+    ('хочу тебя обнять', 'flirt'),
+    ('приезжай ко мне в субботу', 'invite'),
+    ('отстань, бесишь', 'argue'),
+    ('какой фильм посмотреть?', 'talk'),
+])
+def test_the_moment_of_his_message(text, kind):
+    assert N.moment(text) == kind
+
+
+def test_the_turn_note_sits_before_the_samples():
+    from services import deepseek_style as ds
+    note = N.turn_note(SONYA, 'прости, пропал на три дня')
+    ru = T.TALK['ru']
+    assert ru['voice'] in note['voice'] and ru['moves']['missed'] in note['move']
+    ds.set_turn_extras()
+    ds.set_nation(note)
+    block = ds.block('talk', 'playful')
+    assert block.index(note['voice']) < block.index('Образцы манеры') and note['move'] in block
+    ds.set_nation(None)
+    assert note['voice'] not in ds.block('talk', 'playful')
+    assert N.turn_note('custom_1', 'привет') is None
+
+
+def test_chat_hands_the_turn_note_to_the_live_voice():
+    src = open('services/chat_service.py', encoding='utf-8').read()
+    assert '_dss.set_nation(nationalities.turn_note(character_id, user_text))' in src
