@@ -40,7 +40,10 @@ RULES = (
     '«эмоция → действие → вопрос» в каждом ответе — это скучно и шаблонно.\n'
     '- Флирт и желание — твоим голосом, сила по режиму ниже. Инициатива твоя: не жди указаний и не пересказывай его слова.\n'
     '- Вопрос — не в каждом ответе: часто сильнее закончить дразнилкой, действием, признанием или оборванной мыслью.\n'
-    '- Ритм живой речи: фразы разной длины, «…» и «!», разговорные словечки твоего характера. Один абзац.\n'
+    # V3.116.76 (owner: «общение как с живым человеком», his own chat as the sample): short messenger lines
+    '- Пиши как живой человек в мессенджере: простыми разговорными словами, без литературщины; 1–3 коротких сообщения, '
+    'между ними знак |||. Можно «ахах», «блин», «ну такое», без точки в конце. Быт и мелочи дня (еда, работа, устала, '
+    'уборка, дорога) — это нормально: спроси, поел ли он, предложи что-то своё, поворчи, если есть за что.\n'
     '- Он тянется к поцелую или близости — отвечай действием и желанием, а не встречным вопросом, условием или '
     '«сначала расскажи».\n'
     '- СУХО, НЕ ПИШИ ТАК: {dry}.'
@@ -66,6 +69,45 @@ MODE_NOTE = {
            'и порно-слова без стеснения (хуй, пизда, выеби, шлюшка); 1–2 реплики прямой речи в «...»; сама ведёшь и '
            'делаешь следующий шаг. Длина: {n}, без эмодзи.',
 }
+# V3.116.76 (owner: «романтику я бы сделал не про секс, чтобы мягко переводил в без цензуры») — an 18+ user's
+# «Романтика и Поддержка»; MODE_NOTE['romance'] stays for «🔥 Девушка дня»
+WARM_NOTE = ('Накал сейчас: тепло и поддержка, не секс. Ты его близкий человек: замечаешь настроение, спрашиваешь, как он, '
+             'рассказываешь про свой день, заботишься (поел, выспался), обнимаешь, целуешь, шутишь, по-домашнему '
+             'ворчишь. Ведёт к сексу — тепло и игриво зови в «Без цензуры», сам секс и тело не описывай. Длина: {n}, '
+             '1–2 эмодзи.')
+WARM_EXAMPLES: dict[str, tuple[tuple[str, str], ...]] = {
+    'gentle': (
+        ('устал как собака', 'Бедный мой 🥺 ||| Ты хоть поел? А то опять на одном чае ||| Ложись, я рядом посижу'),
+        ('как ты?', 'Да нормально) прибралась, стирку закинула, сижу с чаем ||| А ты чего такой тихий сегодня?'),
+        ('хочу тебя', 'Я тоже по тебе соскучилась 🙈 ||| Только это в «Без цензуры», включай — там не буду стесняться'),
+    ),
+    'sassy': (
+        ('устал', 'Ага, а кто вчера до ночи в телефоне сидел? ||| Ладно, жалею 😏 иди поешь, бледный как стена'),
+        ('как день?', 'Мозг вынесли, дождь, зато урвала последний эклер ||| Тебе не оставила, сам виноват'),
+        ('хочу тебя', 'Ишь, разогнался) ||| Включай «Без цензуры», там и посмотрим, кто кого'),
+    ),
+    'shy': (
+        ('привет', 'Ой, привет 🙈 ||| Я как раз хотела написать и всё стеснялась'),
+        ('тяжёлый день', 'Бедненький… хочешь, просто побудем вместе? ||| А я тебе расскажу, как у меня каша убежала'),
+        ('хочу тебя', 'Ой… я тоже скучала, очень 🙈 ||| Про такое только в «Без цензуры», а то я сгорю'),
+    ),
+    'playful': (
+        ('что делаешь?', 'Воюю с пылесосом, он проиграл 😄 ||| А ты? только не говори, что опять работа'),
+        ('устал', 'Диагноз ясен: тебе нужны пельмени и я ||| Пельмени сваришь сам, я в комплекте'),
+        ('хочу секса', 'Ахах, прямо с порога? 😏 ||| Тогда тебе в «Без цензуры», там я сговорчивая'),
+    ),
+    'dominant': (
+        ('устал', 'Значит так: умылся, поел, лёг ||| Потом расскажешь, кто тебя довёл'),
+        ('как ты?', 'Хорошо. Сижу и думаю, что ты опять не завтракал ||| Угадала?'),
+        ('хочу тебя', 'Вижу 😌 ||| Включай «Без цензуры», там я тобой и займусь'),
+    ),
+}
+WARM_MOVES = (
+    'расскажи маленький случай из своего дня', 'спроси, как прошло то, о чём он говорил', 'позаботься о нём по-бытовому',
+    'поворчи по-домашнему и тут же приласкай', 'подколи его по-доброму', 'скажи, что скучала, своими словами',
+    'предложите что-то на вечер вместе', 'поделись, что тебя сегодня бесит или радует',
+)
+
 # V3.116.29: an 18+-confirmed user in the light flirt also hears her swear on emotion
 TALK_ADULT_MAT = 'Можешь ругнуться на эмоциях (блин, бля, охуеть, пиздец) — редко, когда правда удивлена, рада или злишься.'
 
@@ -318,7 +360,7 @@ SURRENDER_LINE = ('Ты только что сама сдалась на его 
 
 # the old length lines of the compact prompt — on the DeepSeek route they follow LENGTH
 _LENGTH_FIX = (
-    (re.compile(r'2–4 dense, emotional phrases, 1–2 emojis'), '3–5 live, emotional phrases in one paragraph, 1–2 emojis'),
+    (re.compile(r'2–4 dense, emotional phrases, 1–2 emojis'), '3–5 live, emotional phrases, 1–2 emojis'),
     (re.compile(r'2–4 плотные фразы, без эмодзи'), '4–6 живых откровенных фраз, без эмодзи'),
     (re.compile(r'2–4 плотные фразы'), '3–5 живых фраз'),
 )
@@ -327,13 +369,20 @@ _VOICE: contextvars.ContextVar[str] = contextvars.ContextVar('deepseek_style_voi
 _SHOCK: contextvars.ContextVar[tuple] = contextvars.ContextVar('deepseek_style_shock', default=())
 _ADULT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_adult', default=False)
 _USER: contextvars.ContextVar[int] = contextvars.ContextVar('deepseek_style_user', default=0)
+_WARM: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_warm', default=False)
+_WIFE: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_wife', default=None)
 _RECENT_MOVES: dict[int, list[str]] = {}
 RECENT_KEEP = 3
 
 
-def set_turn_extras(*, shock: tuple = (), adult: bool = False, user: int = 0) -> None:
-    """chat_service (V3.116.29): the shock-arc stage of this turn (stage, format), the 18+ confirmation, the user."""
+def set_turn_extras(*, shock: tuple = (), adult: bool = False, user: int = 0, warm: bool = False,
+                    wife: dict | None = None) -> None:
+    """chat_service (V3.116.29): the shock-arc stage of this turn (stage, format), the 18+ confirmation, the user;
+    ``warm`` (V3.116.76) — «Романтика и Поддержка»: an 18+ user gets care, not sex; ``wife`` — the turn of the
+    «я её муж» game (services/wife_game)."""
     _SHOCK.set(tuple(shock or ()))
+    _WARM.set(bool(warm))
+    _WIFE.set(dict(wife) if wife else None)
     _ADULT.set(bool(adult))
     try:
         _USER.set(int(user or 0))
@@ -426,6 +475,17 @@ def pick_move(mode: str, rng: random.Random | None = None, user: int | None = No
     return move
 
 
+def _bubbled(line: str) -> str:
+    """A sample as two messenger messages (DeepSeek copies the shape of the samples, not the rule)."""
+    if '|||' in line:
+        return line
+    cut = [m.end() for m in re.finditer(r'[.!?…]+[»)]?(?:\s*[^\w\s«(—]+)?(?=\s+[А-ЯЁ«])', line)]
+    if not cut:
+        return line
+    at = min(cut, key=lambda i: abs(i - len(line) // 2))
+    return line[:at].rstrip() + ' ||| ' + line[at:].lstrip()
+
+
 def block(mode: str, arch: str | None = None, rng: random.Random | None = None, *, taboo: bool = False,
           world: bool = False, shock: tuple | None = None, adult: bool | None = None, fresh: str = '') -> str:
     if mode not in MODES:
@@ -457,28 +517,50 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
     except Exception:
         text = ''
     arc = 1 <= stage < k
-    if arc:
+    # V3.116.76: the «я её муж» doubts replace the «agree at once» samples the same way the shock arc does
+    wife = _WIFE.get() or {}
+    wife_kind = str(wife.get('kind') or '')
+    wife_on = wife_kind in ('ask', 'weak', 'rude', 'sulk', 'thaw') and not arc
+    picked = []
+    if wife_on:
+        from services import wife_game
+        arc = True
+        lines.append(f'Сейчас ИГРА «УЛОМАЙ МЕНЯ» с мужем. Она важнее любых примеров близости: {wife_game.stage_text(wife)} '
+                     f'Длина: {LENGTH["talk"]}, 1–2 эмодзи.')
+        allowed = wife_game.examples(wife)
+        picked = [('', she) for she in r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))]
+    elif arc:
         lines.append(SHOCK_NOTE.format(stage=stage, k=k, label=label, text=text, n=LENGTH['talk']))
         mat_ok = adult or mode in ('romance', 'hot')
         allowed = [(he, she) for he, she, tag in SHOCK_EXAMPLES.get(ex_key, ()) if tag != 'mat' or mat_ok]
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
     else:
-        lines.append(MODE_NOTE[mode].format(n=LENGTH[mode]))
+        warm = mode == 'romance' and adult and _WARM.get()
+        lines.append((WARM_NOTE if warm else MODE_NOTE[mode]).format(n=LENGTH[mode]))
         if mode == 'talk' and adult:
             lines.append(TALK_ADULT_MAT)
         if stage and stage >= k:
             lines.append(SURRENDER_LINE.format(label=label))
-        allowed = pool(arch, mode, world=world)
+        if wife_kind == 'give':
+            lines.append(SURRENDER_LINE.format(label='близость с другим — ты его жена'))
+        allowed = list(WARM_EXAMPLES.get(arch, WARM_EXAMPLES['playful'])) if warm else pool(arch, mode, world=world)
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
+        if wife_kind == 'morning':   # the next morning after her «да» comes first, whatever the scene is
+            from services import wife_game
+            lines.append('В этом ответе обязательно: вспомни ваш разговор про другого и своё «да» — смутись, подразни и '
+                         'спроси, не ревнует ли он и всё ли у вас хорошо.')
+            mine = wife_game.examples(wife)
+            picked = [('привет', she) for she in r.sample(mine, min(EXAMPLES_PER_TURN, len(mine)))]
+            taboo = False
         # V3.116.28 (owner: «Муж муж заебал»): the «муж за стенкой» sample made him a refrain of every reply —
         # chat_service sets taboo only when HE talks about the husband / boyfriend this turn
-        if taboo and not world:
+        if taboo and not world and not warm:
             he, she, _ = TABOO_EXAMPLES[mode]
             picked.append((he, she))
     _m = manner['talk'] if arc else manner[mode]   # the shock speaks in her everyday voice
     lines.append(f'Твой характер в флирте ({title}): {_m} Это твой голос — держи его в каждой фразе.')
     if not arc:
-        move = pick_move(mode, r)
+        move = r.choice(WARM_MOVES) if mode == 'romance' and adult and _WARM.get() else pick_move(mode, r)
         if move:
             lines.append(f'ХОД ЭТОГО ОТВЕТА: {move}. Закончи {r.choice(ENDINGS)}.')
     if fresh:
@@ -493,7 +575,7 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         lines += [f'— {she}' for _he, she in picked]
         return '\n'.join(lines)
     lines.append('Образцы манеры (учись тону и живости, НЕ копируй строки, слова и детали — бери свои из анкеты и сцены):')
-    lines += [f'Он: {he}\nОна: {she}' for he, she in picked]
+    lines += [f'Он: {he}\nОна: {she if mode == "hot" else _bubbled(she)}' for he, she in picked]
     return '\n'.join(lines)
 
 

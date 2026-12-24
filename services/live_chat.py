@@ -263,6 +263,13 @@ def mark_victory(label: str) -> None:
         box['won'] = label
 
 
+def mark_doubt(n: int, total: int) -> None:
+    """V3.116.76: «Сомневается… 2 из 5» of this turn, carried to the Mini App the same way."""
+    box = VICTORY.get()
+    if isinstance(box, dict) and n and total:
+        box['doubt'] = {'n': int(n), 'total': int(total)}
+
+
 def register_turn(db_user_id: int, character_id: str, text: str, now: datetime | None = None) -> tuple[int, str]:
     """Count his message in the arc, store it and return (stage, format)."""
     from sqlalchemy import select

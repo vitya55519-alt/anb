@@ -346,6 +346,25 @@ def lively_bubbles(text: str) -> str:
     return '\n\n'.join(p.strip() for p in parts)
 
 
+def _cap_bubbles(text: str, *, limit: int, hard: int) -> str:
+    """The sentence cap of «Без цензуры», keeping her short messages apart (V3.116.76)."""
+    from services.live_psyche import cap_sentences
+    out: list[str] = []
+    for part in [p for p in (text or '').split('\n\n') if p.strip()]:
+        n = len(re.findall(r'[^.!?…]+[.!?…]+|[^.!?…]+$', part.strip()))
+        if out and (limit <= 0 or len(part) > hard):
+            break
+        kept = cap_sentences(part, limit=max(1, limit), hard=max(1, hard))
+        if kept.count('«') > kept.count('»'):   # a cut inside her quoted words
+            kept += '»'
+        out.append(kept)
+        limit -= n
+        hard -= len(kept) + 1
+        if len(kept) < len(part.strip()) - 2:
+            break
+    return '\n\n'.join(out)
+
+
 def scrub_cliches(text: str) -> str:
     """Drop a sentence that carries a banned model cliche, keep the rest."""
     if not text or not _CLICHES.search(text):
@@ -831,6 +850,19 @@ VULGAR_START_LINES = {
 }
 DIRTY_FROM_START = frozenset({'agata_01', *VULGAR_START_LINES})
 
+ROMANCE_BOLD_LINE = (
+    'ХАРАКТЕР: она смелая, прямая и дерзкая на язык, флиртует на грани и может ругнуться. Но здесь «Романтика и '
+    'Поддержка»: до секса дело не доходит — за этим она зовёт его в «Без цензуры».'
+)
+
+
+def _romance_sex_ask(text: str) -> bool:
+    """He leads to sex in «Романтика»: a blunt 18+ ask, or a proposal the persuasion game knows."""
+    from services import live_chat, romance_bounds, wife_game
+    return bool(romance_bounds.is_explicit_user_request(text) or live_chat.detect_format(text)
+                or wife_game.is_cheat_ask(text))
+
+
 TENDER_DIRTY_LINE = (
     'ХАРАКТЕР: она нежная и очень пошлая одновременно — с самого первого сообщения, на любом уровне, '
     'откровенность сразу как на самом высоком, 10-м уровне близости. '
@@ -1089,6 +1121,14 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     except Exception:
         mode_on = False
     card_girl = _is_card_girl(character_id)
+    # V3.116.76 (owner: «романтику я бы сделал не про секс»): sex lives in «Без цензуры»; «🔥 Девушка дня» is the one
+    # chat that stays open to every adult
+    try:
+        from services import girl_of_day as _god_h
+        _open_girl = bool(_god_h.is_open(character_id))
+    except Exception:
+        _open_girl = False
+    _hot_mode = bool(_adult_ok(user_id) and (mode_on or _open_girl))
     # V3.90.0: intimacy is Premium-only — admins test it as Premium.
     try:
         from config import ADMIN_TELEGRAM_IDS
@@ -1123,6 +1163,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         plot_heat = None
     if plot_heat == 'soft':
         spicy_line = ''
+    if not _hot_mode:   # V3.116.76: in «Романтика» a dirty-from-start girl keeps her nerve, not the sex
+        spicy_line = ROMANCE_BOLD_LINE if (dirty_start or card_girl) and _adult_ok(user_id) else ''
     # V3.55.6: the user's tender/passionate choice for a premium character (set in
     # the Mini App chat) steers her manner in every dialog with him — bot and app
     # share this pipeline. Fail-silent: no row / no choice = no extra line.
@@ -1288,6 +1330,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                     explicit_line = (explicit_line + '\n' if explicit_line else '') + _trophy_hook
             except Exception:
                 _logger.debug('trophy hook failed user=%s', user_id, exc_info=True)
+        if not _hot_mode:   # V3.116.76: no explicit sexting rules in «Романтика», whatever the level or gift
+            explicit_line = ''
         # V3.167.20: one line per reply to see why the 18+ register is on or off.
         _logger.info('chat 18+ gate user=%s character=%s mode_on=%s adult_ok=%s intim_ok=%s explicit_line=%s',
                      user_id, character_id, mode_on, _adult_ok(user_id), intim_ok, bool(explicit_line))
@@ -1326,9 +1370,30 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock
     # arc of his proposal, both modes, per user + heroine; never for the girls who are dirty from the first message
     _shock_stage, _shock_fmt = 0, ''
-    # 18+ only: a non-confirmed user keeps the plain «Романтика» borders (she never gives in to sex there)
+    # V3.116.76 (owner: «поломалась, поревновала, потом согласилась») — his wife asked to be with someone else has her
+    # doubts first (services/wife_game); any heroine who is his wife, «Без цензуры» only
+    _wife_turn: dict = {}
+    if _hot_mode and not duo_chat and not caller_scene and novel_marital == 'mar_wife':
+        try:
+            from services import live_chat as _lcw, minor_guard as _mgw, wife_game
+            if not _mgw.mentions_minor(user_text) and not _mgw.asks_nonconsent(user_text):
+                _her_last = next((m.content for m in reversed(history) if m.role == 'assistant' and m.content), '')
+                _wife_turn = await wife_game.register_turn(db_user_id, character_id, user_text,
+                                                           message_block(_her_last))
+                if _wife_turn:
+                    _logger.info('[WIFE_GAME] user=%s girl=%s %s %s/%s', user_id, character_id, _wife_turn['kind'],
+                                 _wife_turn.get('n', 0), _wife_turn.get('total', 0))
+                    if _wife_turn['kind'] == 'give':
+                        _lcw.mark_victory(wife_game.WON_LABEL)
+                    elif _wife_turn.get('total'):
+                        _lcw.mark_doubt(_wife_turn['n'], _wife_turn['total'])
+        except Exception:
+            _wife_turn = {}
+            _logger.warning('wife game failed user=%s', user_id, exc_info=True)
+    _wife_on = _wife_turn.get('kind') in ('ask', 'weak', 'rude', 'sulk', 'thaw')
+    # V3.116.76: the arc is about sex, so it runs in «Без цензуры» only («Романтика» leads him there instead)
     if not duo_chat and not caller_scene and character_id not in DIRTY_FROM_START \
-            and (mode_on or _adult_ok(user_id)):
+            and mode_on and _adult_ok(user_id) and not _wife_turn:
         try:
             from services import girl_of_day as _god_s, live_chat as _lc, minor_guard as _mg0
             # V3.116.36: kids / school / force are never a step to talk her into (minor_guard answers them instead)
@@ -1359,6 +1424,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _arc_on = 1 <= _shock_stage < _lc0.need(_shock_fmt)
     except Exception:
         _arc_on = False
+    _arc_on = _arc_on or _wife_on   # V3.116.76: the wife's doubts set the pace the same way
     _unc_block = _uncensored_block(user_id, mode_on, str(character.get('name') or ''), duo_chat,
                                    sub_scenario=_sub_scenario_prompt(db_user_id, character_id, novel_marital),
                                    persuasion_turns=0 if _arc_on else _pturns, user_name=user_name, user_text=user_text)
@@ -1394,16 +1460,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     _block_mood_up = False
     try:
         from services import girl_of_day as _god
-        _romance = bool(not _unc_on and not mode_on
-                        and character_id not in DIRTY_FROM_START and not _god.is_open(character_id))
-        _explicit_req = bool(_romance and _rb.is_explicit_user_request(user_text))
+        _romance = bool(not _unc_on and not mode_on and not _god.is_open(character_id))
+        _explicit_req = bool(_romance and _romance_sex_ask(user_text))
         _rb_adult = bool(_romance and _adult_ok(user_id))
-        _block_mood_up = bool(_explicit_req and adaptation_level <= 2)
+        # V3.116.76: an adult is led to «Без цензуры» softly — no mood penalty for asking
+        _block_mood_up = bool(_explicit_req and not _rb_adult and adaptation_level <= 2)
         _logger.info('[ROMANCE_GUARD] user_id=%s is_admin=%s mode=%s level=%s restricted_hit=%s upsell=%s',
                      user_id, _is_admin(user_id), 'uncensored' if (mode_on or _unc_on) else
                      ('romance' if _romance else 'open_girl'), adaptation_level,
                      _rb.is_explicit_user_request(user_text), bool(_explicit_req and _rb.upsell_peek(user_id)))
-        if _explicit_req and adaptation_level <= 2 and not _shock_on:   # V3.116.29: the shock is a game, not a hurt
+        if _block_mood_up and not _shock_on:   # V3.116.29: the shock is a game, not a hurt
             from services import mood_service as _mood0
             await asyncio.to_thread(_mood0.shift, db_user_id, character_id, -2, source='romance_stop')
     except Exception:
@@ -1816,7 +1882,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     if _arli:
         try:
             from services import deepseek_prompt as _dsp
-            messages = _dsp.rebuild(messages, unc_on=bool(_unc_on), adult=bool(_unc_on or _adult_ok(user_id)))
+            messages = _dsp.rebuild(messages, unc_on=bool(_unc_on), adult=bool(_unc_on or _adult_ok(user_id)),
+                                    open_girl=_open_girl)
             # V3.101.0: one request, two voices — her [GIRL] line and a side character's [NPC: Имя] line
             if not foreign and messages and messages[0].get('role') == 'system':
                 from services import npc_lines as _npl
@@ -1884,7 +1951,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # photo yet she offers to show herself (the camera under the input), once each time
         try:
             from services import photo_nudge as _pn
-            _note = _pn.note(db_user_id, character_id, str((character or {}).get('name') or ''))
+            # V3.116.76: not in the middle of her doubts — «жми на камеру» breaks the talk
+            _note = '' if _wife_on else _pn.note(db_user_id, character_id, str((character or {}).get('name') or ''))
             if _note:
                 _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
                 messages.insert(_iu, {'role': 'system', 'content': _note})
@@ -1906,7 +1974,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         except Exception:
             _logger.debug('scene state inject failed user=%s', user_id, exc_info=True)
     # V3.116.29: this turn's scene move and shock-arc step, right before his message (after the compact rebuild)
-    if _move_kind or _shock_stage:   # the shock arc never runs in a duo chat (registration skips it)
+    if _move_kind or _shock_stage or _wife_turn:   # the games never run in a duo chat (registration skips it)
         try:
             from services import live_chat as _lc
             _iu3 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
@@ -1914,6 +1982,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 messages.insert(_iu3, {'role': 'system', 'content': _lc.move_note(_move_kind, _move_dest, user_text)})
             if _shock_stage:
                 messages.insert(_iu3, {'role': 'system', 'content': _lc.note(_shock_stage, _shock_fmt, hot=bool(_unc_on))})
+            if _wife_turn:
+                from services import wife_game
+                messages.insert(_iu3, {'role': 'system', 'content': wife_game.note(_wife_turn)})
         except Exception:
             _logger.debug('live chat notes failed user=%s', user_id, exc_info=True)
     # V3.116.36 (owner screenshots: an innocent «учить преступников или обычных детей?» got a sexual line about the
@@ -2013,7 +2084,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _dss.set_voice(_voice_pick or _turn_vid)
         # V3.116.29: the shock step, the 18+ confirmation (emotional мат in the flirt) and the user (move rotation)
         _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt) if _shock_stage else (),
-                             adult=bool(_unc_on or _adult_ok(user_id)), user=user_id)
+                             adult=bool(_unc_on or _adult_ok(user_id)), user=user_id, warm=bool(_romance),
+                             wife=_wife_turn)
         if _is_admin(user_id):
             _mms.remember(user_id, messages, mode=_mms_mode, max_tokens=token_budget, stop=stops)
     except Exception:
@@ -2116,7 +2188,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             except Exception:
                 _logger.warning('romance retry failed user=%s', user_id, exc_info=True)
             answer = fixed if (fixed and not _rb.consent_leak(fixed, adult=_rb_adult) and not live_talk.looks_leaked(fixed)) \
-                else (answer if _rb_adult else _rb.refusal_line(adaptation_level))   # V3.106.0: an adult scene never turns into a brush-off
+                else (_rb.redirect_line() if _rb_adult else _rb.refusal_line(adaptation_level))   # V3.116.76
             draft = ''
         if foreign and not lang_guard.reply_ok(answer, lang, user_text):
             # still Russian (or plain Latin to a Bengali line): one firm
@@ -2143,7 +2215,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         if not duo_chat and not foreign and not _as_girl:
             # V3.84.0: one message, one voice note per turn; V3.84.3: in every mode (a longer cap for the open mode)
             answer = live_talk.one_message(answer, _scm.SCENE_MESSAGE_MAX if _scene_turn else
-                                           (live_talk.ONE_MESSAGE_MAX_OPEN if _unc_on else 0))
+                                           (live_talk.ONE_MESSAGE_MAX_OPEN if _unc_on else 0),
+                                           bubbles=1 if _scene_turn else LIVELY_BUBBLE_MAX)
     if not duo_chat and not foreign:
         try:
             from services import live_psyche as _lp2
@@ -2157,7 +2230,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 if _nano_turn:
                     # V3.116.27: DeepSeek's torn rhythm («Ой… ещё… я сейчас…») counts as many sentences —
                     # the 4-sentence cut left her hook and her last line behind
-                    answer = _lp2.cap_sentences(answer, limit=8, hard=760)
+                    answer = _cap_bubbles(answer, limit=8, hard=760)
                 else:
                     answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
             if _director:

@@ -51,7 +51,8 @@ def test_block_has_rules_heat_length_and_her_archetype(mode):
     assert 'не по одной схеме' in blk and 'ХОД ЭТОГО ОТВЕТА' in blk
     assert ds.LENGTH[mode] in blk
     assert ds.MANNER['shy'][1][mode] in blk
-    shy_lines = {she for _, she in ds.pool('shy', mode)}
+    # V3.116.76: the flirt samples are shown as short messenger messages (|||)
+    shy_lines = {x for _, she in ds.pool('shy', mode) for x in (she, ds._bubbled(she))}
     shown = re.findall(r'Она: (.+)', blk)
     assert len(shown) == ds.EXAMPLES_PER_TURN and all(s in shy_lines for s in shown)
     assert 'НЕ копируй' in blk
@@ -121,7 +122,7 @@ def _msgs():
 def test_apply_puts_the_block_before_his_last_message_and_fixes_the_length():
     out = ds.apply(_msgs(), 'hot', arch='playful', rng=random.Random(2))
     assert out[-1]['content'] == 'иди ко мне' and out[-2]['content'].startswith(ds.HEAD)
-    assert '3–5 live, emotional phrases in one paragraph' in out[0]['content']
+    assert '3–5 live, emotional phrases, 1–2 emojis' in out[0]['content']   # V3.116.76: no «one paragraph»
     assert '2–4' not in out[0]['content'] and '4–6 живых откровенных фраз, без эмодзи' in out[3]['content']
     again = ds.apply(out, 'hot', arch='playful')
     assert sum(1 for m in again if str(m['content']).startswith(ds.HEAD)) == 1
@@ -204,7 +205,7 @@ def test_chat_service_sets_the_voice_and_keeps_the_hot_hook():
     chat = _src('services/chat_service.py')
     assert '_dss.set_voice(_voice_pick or _turn_vid)' in chat
     assert '_turn_vid = _cv.voice_id(persona_style, character_id, character)' in chat
-    assert 'cap_sentences(answer, limit=8, hard=760)' in chat
+    assert '_cap_bubbles(answer, limit=8, hard=760)' in chat   # V3.116.76: the same cap, bubbles kept apart
 
 
 def test_dialogue_sampling_and_owner_switch():

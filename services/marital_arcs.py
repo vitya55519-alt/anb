@@ -35,6 +35,8 @@ STEP_MESSAGES = 8
 WAIT_MESSAGES = 4
 RING_PEACHES = 3000
 ARC_ONLY_STATUSES = ('mar_with_you', 'mar_wife')
+# V3.116.76 (owner: «статус брать бесплатный пункт, я её муж») — also a free pick on her page, without a story
+FREE_WIFE = 'mar_wife'
 TAKEN = ('mar_married', 'mar_boyfriend')
 _state = dialog_store.DialogStore('marital_arcs')
 
