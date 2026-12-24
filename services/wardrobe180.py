@@ -424,10 +424,9 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
                 continue
             rows.append(_row(it, cat))
         tab = {'key': cat, 'title': TAB_TITLES[cat], 'items': rows}
-        if cat == 'nat':   # her nation's flag; the app puts it before the (translated) title
-            code = NAT.nation_code(character_id)   # her own costumes first
+        if cat == 'nat':   # her own costumes first
+            code = NAT.nation_code(character_id)
             rows.sort(key=lambda r: WC.WARDROBE_CATALOG[r['id']].get('nation') != code)
-            tab['flag'] = (NAT.nation(character_id) or {}).get('flag', '')
         if cat == 'world':
             tab['world_id'] = cw or ''
             tab['world_title'] = WC.WORLD_TITLES_RU.get(cw or '', '')
