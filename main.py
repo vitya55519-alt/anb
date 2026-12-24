@@ -16652,6 +16652,9 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
             live_offer = await _live_situation_on_open(telegram_id, character_id, uid)
         except Exception:
             logger.exception('live situation on chat open failed user=%s', telegram_id)
+        # V3.116.77: her day is written while he types, so her first answer already has it
+        from services import her_life
+        _spawn_background(her_life.prepare(uid, telegram_id, character_id))
     # V3.165.0: смена режима не обнуляет начатые диалоги — в каждом, где её
     # последнее сообщение старше последнего тапа, идёт одна тонкая строка.
     # Она выводится, а не хранится: как только он напишет, строка уйдёт сама.
@@ -24113,15 +24116,18 @@ async def _webapp_api_wardrobe2_buy(request: web.Request) -> web.Response:
     oid = str(body.get('outfit_id', '') or '')[:32]
     from services import wardrobe180, my_world
     # V3.116.28: the world he is in decides — a themed world sells only its own looks (old clients too)
+    cid = cid or get_user_character(telegram_id)
+    scope = 'all' if str(body.get('scope', '')) == 'all' else 'one'   # V3.116.75: «Ей» / «Всем»
     res = await asyncio.to_thread(lambda: wardrobe180.buy(
-        telegram_id, cid, oid, adult_ok=bool(is_adult_confirmed(telegram_id)),
-        world=my_world.get_world(telegram_id, cid or get_user_character(telegram_id))))
-    logger.info('wardrobe2 buy user=%s character=%s outfit=%s status=%s', telegram_id, cid, oid, res.get('status'))
+        telegram_id, cid, oid, scope=scope, adult_ok=bool(is_adult_confirmed(telegram_id)),
+        world=my_world.get_world(telegram_id, cid)))
+    logger.info('wardrobe2 buy user=%s character=%s outfit=%s scope=%s status=%s', telegram_id, cid, oid, scope,
+                res.get('status'))
     if res.get('status') == 'bought':
         try:
             await asyncio.to_thread(lambda: track_event(ensure_user(telegram_id), 'wardrobe2_buy',
                                                         metadata={'outfit_id': oid, 'cost': res.get('cost'),
-                                                                  'character_id': cid}))
+                                                                  'character_id': cid, 'scope': scope}))
         except Exception:
             pass
     http = int(res.pop('http', 200) or 200)
@@ -24166,7 +24172,7 @@ def _inv_clothes(telegram_id: int, cid: str) -> list[dict]:
     """His outfits for the «🎒 → Одежда» tab (bought or opened for good), the one she wears first."""
     from services import wardrobe180
     from data import wardrobe_catalog as WC
-    have = wardrobe180.unlocked_ids(telegram_id)
+    have = wardrobe180.unlocked_ids(telegram_id, cid)   # V3.116.75: her looks and the shared ones
     cur = wardrobe180.state(telegram_id, cid)['current']
     rows = [{'id': o, 'label': WC.WARDROBE_CATALOG[o]['button_label'], 'equipped': o == cur,
              'adult': WC.WARDROBE_CATALOG[o]['category'] == 'lingerie'}
@@ -24185,9 +24191,9 @@ def _inv_gifts(telegram_id: int, cid: str) -> list[dict]:
     return out
 
 
-def _inv_count(telegram_id: int) -> int:
+def _inv_count(telegram_id: int, cid: str) -> int:
     from services import body_fx, wardrobe180
-    return int(body_fx.count(telegram_id)) + len(wardrobe180.unlocked_ids(telegram_id))
+    return int(body_fx.count(telegram_id)) + len(wardrobe180.unlocked_ids(telegram_id, cid))
 
 
 async def _webapp_api_backpack(request: web.Request) -> web.Response:
@@ -24225,7 +24231,7 @@ async def _webapp_api_backpack_count(request: web.Request) -> web.Response:
         from services import body_fx, my_world
         cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
         world = my_world.get_world(telegram_id, cid)
-        return {'ok': True, 'count': _inv_count(telegram_id), 'bag': body_fx.pack(world)['bag'],
+        return {'ok': True, 'count': _inv_count(telegram_id, cid), 'bag': body_fx.pack(world)['bag'],
                 'raid_ready': body_fx.raid_ready(telegram_id, cid, world)}
     try:
         return web.json_response(await asyncio.to_thread(_load))

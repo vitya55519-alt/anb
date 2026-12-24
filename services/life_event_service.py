@@ -281,7 +281,7 @@ def _recent_her_lines(telegram_id: int, character_id: str, limit: int = 6) -> li
 
 def _system_prompt(name: str, when: str, tastes: list[str], temperament: str,
                    mem: str, hook: str, recent: list[str] | None = None,
-                   level: int = 1, mode_on: bool = False, participation: bool = False) -> str:
+                   level: int = 1, mode_on: bool = False, participation: bool = False, life: str = '') -> str:
     """V3.167.4 (владелец ТЗ §4): «её день» звучит как смс, а не как рассылка —
     одно-три предложения с бытовой деталью, без вопросов-анкет, тон по уровню
     близости и по режиму, в конце недосказанность под одну кнопку."""
@@ -315,7 +315,10 @@ def _system_prompt(name: str, when: str, tastes: list[str], temperament: str,
         from services.life_scene import PARTICIPATION_RULE
         # Replace the control cliffhanger, rather than asking for both formats.
         bits[-1] = PARTICIPATION_RULE
-    if mode_on:
+    if life:
+        # V3.116.77: from her own day (services/her_life.py), not a random hook from a list
+        bits.append(f'Вот что у тебя сейчас на самом деле: «{life}». Напиши из этого момента своими словами.')
+    elif mode_on:
         # V3.74.3: a spicy moment instead of «попила кофе»; consensual, she chooses
         try:
             from services.spicy_hooks import SPICY_DAILY_HOOKS
@@ -323,7 +326,7 @@ def _system_prompt(name: str, when: str, tastes: list[str], temperament: str,
                         + random.choice(SPICY_DAILY_HOOKS) + '.')
         except Exception:
             pass
-    if tastes:
+    if tastes and not life:
         bits.append('Зацепка для момента (одна из твоих тем/вкусов): ' + random.choice(tastes) + '.')
     if mem:
         bits.append(f'Вспомни его же деталь, скажи её естественно и свяжи со своим моментом: «{mem}».')
@@ -409,9 +412,16 @@ async def build_life_moment(telegram_id: int, character_id: str, when: str = 'da
         participation = experiment['variant'] == 'treatment'
         # The legacy pending hook is account-wide. Never copy it into a new
         # character-specific scene; the confirmed memory above is scoped.
+        life = ''
+        try:
+            from services import her_life
+            sit = await her_life.situation(uid, int(telegram_id), character_id, when)
+            life = sit['seed'] if sit else ''
+        except Exception:
+            logger.debug('life moment her day failed user=%s', telegram_id, exc_info=True)
         system = _system_prompt(name, when, tastes, temperament, mem,
                                 '' if participation else hook, recent,
-                                level=level, mode_on=mode_on, participation=participation)
+                                level=level, mode_on=mode_on, participation=participation, life=life)
         from services.llm_provider_service import generate_text
         # V3.63.1: a system-only request is rejected by MiniMax («chat content
         # is empty») and Gemini («contents is not specified») — every life

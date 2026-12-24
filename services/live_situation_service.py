@@ -49,7 +49,8 @@ _state = dialog_store.DialogStore('live_situations')
 
 # Сколько часов её «где я сейчас» остаётся правдой для диалога. Дальше она
 # вполне могла уехать домой, и вцепляться в локацию навсегда было бы вранём.
-HOLD_HOURS = 3.0
+# V3.116.77 (owner: «в какое время ни напиши — в примерочной»): 1.5 h instead of 3 — the dialog moves on.
+HOLD_HOURS = 1.5
 
 # Обещанный кадр подписывает её же словами из ТЗ.
 PHOTO_CAPTION = 'Только удали потом, ладно? 🤫'
@@ -264,8 +265,8 @@ def _system_prompt(when: str, sit: Situation, name: str, friend: str,
     bits = [
         f'Ты — {name}.' if name else 'Ты — она.',
         '[SYSTEM EVENT: SITUATIONAL PHOTO TEASER]',
-        f'Прямо сейчас ты {sit["seed"]} — ты находишься {sit["place"]} и пишешь '
-        'ему об этом сама, одним сообщением из места, где стоишь.',
+        sit.get('intro') or (f'Прямо сейчас ты {sit["seed"]} — ты находишься {sit["place"]} и пишешь '
+                             'ему об этом сама, одним сообщением из места, где стоишь.'),
     ]
     if friend:
         bits.append(f'Рядом с тобой подруга {friend} — это ваша общая вылазка, '
@@ -443,7 +444,8 @@ async def push(telegram_id: int, character_id: str, when: str | None = None,
     when = when or daypart(local_hour(int(telegram_id)))
     if not can_fire(int(telegram_id), character_id, when):
         return None
-    teaser = await build_teaser(int(telegram_id), character_id, when)
+    teaser = await build_teaser(int(telegram_id), character_id, when,
+                                situation=await _from_her_day(int(telegram_id), character_id, when, uid))
     if not teaser:
         return None
     mid = await asyncio.to_thread(store_teaser, int(telegram_id), character_id, teaser, uid)
@@ -461,6 +463,24 @@ async def push(telegram_id: int, character_id: str, when: str | None = None,
         logger.debug('live situation analytics failed user=%s', telegram_id)
     return {'id': mid, 'price': price(), 'text': teaser['message'],
             'when': when, 'key': teaser['key']}
+
+
+async def _from_her_day(telegram_id: int, character_id: str, when: str, uid: int | None) -> Situation:
+    """V3.116.77: the teaser comes from her own day (services/her_life.py), not from the fixed matrix, so it is
+    never «the fitting room» again. No day written yet → she makes up where she is herself."""
+    life = None
+    try:
+        from services import her_life
+        from services.user_service import ensure_user
+        life = await her_life.situation(int(uid or ensure_user(telegram_id, '')), telegram_id, character_id, when)
+    except Exception:
+        logger.warning('live situation her day failed user=%s', telegram_id, exc_info=True)
+    return Situation(life) if life else Situation(
+        key='now_' + when, place='там, где ты сейчас', seed='занята своим',
+        intro='Напиши ему из того, чем ты сейчас на самом деле занята: место и занятие придумай сама — из своей '
+              'работы, увлечений и друзей, не то, что уже было в твоих сообщениях.',
+        image='candid photo of her, caught in the middle of her own day, natural light of the hour, soft smile, '
+              'looking toward the camera')
 
 
 def directive_for(telegram_id: int, character_id: str) -> str:
@@ -492,6 +512,7 @@ def directive_for(telegram_id: int, character_id: str) -> str:
     if not place:
         return ''
     return (LOCATION_CONSISTENCY + '\nОна сказала, что сейчас: «' + said + '».\n'
+            'Это про место и фото: сама к той фотке и к той сцене не возвращайся, если он не заговорил о них.\n'
             + IMAGE_LOCATION_LOCK + '\nАнглийский кадр этого обещания: ' + place + '.')
 
 

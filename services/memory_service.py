@@ -87,6 +87,8 @@ def get_memories(user_id, character_id, limit=20):
         return s.scalars(select(Memory).where(Memory.user_id==user_id,Memory.character_id==character_id).order_by(Memory.importance.desc(),Memory.updated_at.desc()).limit(limit)).all()
 
 def reset_conversation(user_id:int, character_id:str):
+    from services import her_life
+    her_life.forget(user_id, character_id)   # V3.116.77: the days she lived in this dialog go with it
     with SessionLocal() as s:
         s.execute(delete(Message).where(Message.user_id==user_id,Message.character_id==character_id))
         s.execute(delete(Memory).where(Memory.user_id==user_id,Memory.character_id==character_id))

@@ -192,7 +192,7 @@ def prompt_env(tmp_path, monkeypatch):
     from sqlalchemy.orm import sessionmaker
     from services import db, chat_service as chat, character_service, llm_provider_service as llm
     from services import (care_followup, chat_guest_service, custom_character_service, draft_service,
-                          her_story, invite_funnel, lang_guard, live_situation_service, live_talk,
+                          her_life, invite_funnel, lang_guard, live_situation_service, live_talk,
                           marital_arcs, memory_gift, onboarding_demo, scenario_cards, storylines)
     from services.behavior_service import Behavior
 
@@ -241,7 +241,7 @@ def prompt_env(tmp_path, monkeypatch):
     draft = Mock(return_value=False)
     gift = Mock(return_value=(1, memories[0].content))
     monkeypatch.setattr(chat, 'next_hook', hook)
-    monkeypatch.setattr(her_story, 'directive', story)
+    monkeypatch.setattr(her_life, 'directive', story)
     monkeypatch.setattr(care_followup, 'directive_for', care)
     monkeypatch.setattr(draft_service, 'will_trigger', draft)
     monkeypatch.setattr(memory_gift, 'is_due', lambda *a: True)

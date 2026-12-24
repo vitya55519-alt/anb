@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 
 from data import scene_outfits as SO
 from data import wardrobe_catalog as WC
-from models.app_models import User, UserUnlockedOutfit, WardrobeState
+from models.app_models import User, UserOutfitPersonal, UserUnlockedOutfit, WardrobeState
 from models.waifu_models import Base
 from services import db
 import main  # noqa: E402  (imported before the fixture patches SessionLocal)
@@ -62,8 +62,9 @@ def _set_paid(sessions, n):
 
 def test_catalog_has_180_unique_items_20_per_group():
     # V3.116.33: +25 per base / lingerie / shop group (data.wardrobe_more)
-    assert len(WC.WARDROBE_CATALOG) == 255
-    groups = Counter(i['id'].rsplit('_', 1)[0] for i in WC.WARDROBE_CATALOG.values())
+    # V3.116.75: +4 national costumes for each of the 18 nations (category 'nat', tests in test_v311675_nations)
+    assert len(WC.WARDROBE_CATALOG) == 327
+    groups = Counter(i['id'].rsplit('_', 1)[0] for i in WC.WARDROBE_CATALOG.values() if i['category'] != 'nat')
     assert groups == {**{g: 45 for g in ('base', 'lingerie', 'shop')},
                       **{g: 20 for g in ('med', 'nw', 'cyber', 'sci', 'vamp', 'asia')}}
     for it in WC.WARDROBE_CATALOG.values():
@@ -107,8 +108,9 @@ def test_buy_takes_paid_only_once_and_double_tap_is_already_owned(env):
     assert again['status'] == 'already_owned' and again['http'] == 200
     assert _wallet(env) == (1000 - price, 5000)          # no double charge
     with env() as s:
-        row = s.get(UserUnlockedOutfit, (TG, 'shop_05'))
-        assert row.source == 'purchase' and row.paid_amount == price
+        # V3.116.75: the default purchase is «Ей» — hers only
+        row = s.get(UserOutfitPersonal, (TG, 'shop_05', CID))
+        assert row.paid_amount == price and s.get(UserUnlockedOutfit, (TG, 'shop_05')) is None
 
 
 def test_buy_short_by_one_paid_peach_fails(env):
@@ -313,8 +315,8 @@ def test_chat_line_and_ordinary_photo_follow_todays_outfit(env):
 def test_wardrobe_view_tabs(env):
     from services import wardrobe180 as W
     v = W.wardrobe_view(TG, CID, None, paid=300, bonus=900)
-    assert [t['key'] for t in v['tabs']] == ['base', 'lingerie', 'shop', 'world']
-    assert [t['title'] for t in v['tabs']] == ['Одежда', 'Бельё', 'Магазин 💎', 'Наряды мира']
+    assert [t['key'] for t in v['tabs']] == ['base', 'lingerie', 'shop', 'world', 'nat']
+    assert [t['title'] for t in v['tabs']] == ['Одежда', 'Бельё', 'Магазин 💎', 'Наряды мира', 'Национальное']
     shop = v['tabs'][2]['items']
     assert len(shop) == 45 and all(i['note'].startswith('💎 ') and not i['unlocked'] for i in shop)
     assert v['tabs'][3]['items'] == [] and v['tabs'][3]['hint']

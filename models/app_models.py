@@ -946,6 +946,18 @@ class UserUnlockedOutfit(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class UserOutfitPersonal(Base):
+    """V3.116.75: «Ей» — an outfit bought for ONE heroine (inventory option 2). A row in
+    ``user_unlocked_outfits`` still means «Всем» (and every purchase made before .75, story
+    grants and legacy looks). The primary key is the double-charge guard. Auto-created."""
+    __tablename__ = "user_outfit_personal"
+    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    outfit_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    character_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    paid_amount: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class UserBodyItem(Base):
     """V3.116.25: «🎒 Рюкзак / ✨ Фигура» — body items he owns (global per user, like the wardrobe).
     Consumables keep a count; underwear/clinic/course items are bought once. The PK is the

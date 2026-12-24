@@ -20,7 +20,7 @@ def test_every_stock_girl_has_a_full_day():
 
 def test_moment_follows_his_clock_and_changes_by_day():
     noon = dt.datetime(2026, 10, 19, 11, 30)
-    assert 'урок' in her_moment('alisa_01', noon) or 'класс' in her_moment('alisa_01', noon)
+    assert 'курс' in her_moment('alisa_01', noon) or 'групп' in her_moment('alisa_01', noon)   # adult French groups
     assert 'понедельник' in her_moment('alisa_01', noon) and '11:30' in her_moment('alisa_01', noon)
     night = dt.datetime(2026, 10, 19, 1, 0)
     assert her_moment('erika_01', night) != her_moment('erika_01', noon)
@@ -38,7 +38,7 @@ def test_casual_punctuation():
 
 def test_wiring():
     chat = (ROOT / 'services' / 'chat_service.py').read_text(encoding='utf-8')
-    assert 'moment = her_moment(character_id, now_local)' in chat
+    assert 'ТВОЙ ДЕНЬ СЕЙЧАС (у тебя тоже' in chat and 'her_moment(' not in chat
     assert 'state_context(user_id, character_id)' in chat
     assert "answer = casual_punctuation(answer)" in chat
     state = (ROOT / 'services' / 'state_service.py').read_text(encoding='utf-8')

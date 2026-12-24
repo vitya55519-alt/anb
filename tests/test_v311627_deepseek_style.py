@@ -48,14 +48,19 @@ def test_block_has_rules_heat_length_and_her_archetype(mode):
     blk = ds.block(mode, 'shy', random.Random(1))
     assert blk.startswith(ds.HEAD)
     # V3.116.29: no fixed «эмоция → действие → крючок» scheme — a rotated move of this turn instead
-    assert 'не по одной схеме' in blk and 'ХОД ЭТОГО ОТВЕТА' in blk
+    # V3.116.77: an ordinary talk has no random move — she answers what he wrote
+    assert 'не по одной схеме' in blk and ('ХОД ЭТОГО ОТВЕТА' in blk) == (mode != 'talk')
+    assert ('НА ЕГО СООБЩЕНИЕ' in blk) == (mode == 'talk')
     assert ds.LENGTH[mode] in blk
     assert ds.MANNER['shy'][1][mode] in blk
     # V3.116.76: the flirt samples are shown as short messenger messages (|||)
     shy_lines = {x for _, she in ds.pool('shy', mode) for x in (she, ds._bubbled(she))}
     shown = re.findall(r'Она: (.+)', blk)
-    assert len(shown) == ds.EXAMPLES_PER_TURN and all(s in shy_lines for s in shown)
-    assert 'НЕ копируй' in blk
+    if mode == 'talk':   # V3.116.77: an ordinary talk came back as the samples word for word — none there
+        assert not shown and 'Образцы манеры' not in blk
+    else:
+        assert len(shown) == ds.EXAMPLES_PER_TURN and all(s in shy_lines for s in shown)
+        assert 'НЕ копируй' in blk
 
 
 def test_hot_is_explicit_without_emoji_and_talk_is_a_flirt():

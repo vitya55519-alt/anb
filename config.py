@@ -61,6 +61,9 @@ ANIME_BACKFILL_PER_RUN = max(1, int(os.getenv("ANIME_BACKFILL_PER_RUN", "2") or 
 # V3.116.71 (owner: «пока скрой от всех аниме»): who sees the «🌸 Аниме» tab and gets her photos drawn as anime —
 # "admin" (default: only the admins, to keep checking it), "all" everyone, "off" nobody. The cards keep being drawn.
 ANIME_TAB = (os.getenv("ANIME_TAB", "admin").strip().lower() or "admin")
+# V3.116.75 (owner: «национальные костюмы пока для меня как для админа»): who sees and buys the national
+# costumes — "admin" (default), "all" everyone, "off" nobody. What is already bought stays wearable.
+NAT_WARDROBE = (os.getenv("NAT_WARDROBE", "admin").strip().lower() or "admin")
 NANOGPT_CONCURRENCY = max(1, int(os.getenv("NANOGPT_CONCURRENCY", "16") or 16))
 NANOGPT_RPM = max(1, int(os.getenv("NANOGPT_RPM", "60") or 60))
 NANOGPT_TIMEOUT = max(5.0, min(60.0, float(os.getenv("NANOGPT_TIMEOUT", "25") or 25)))

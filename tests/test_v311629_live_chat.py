@@ -129,7 +129,7 @@ def test_block_rotates_moves_and_never_repeats_the_last_three():
     m = re.search(r'ХОД ЭТОГО ОТВЕТА: (.+?)\. Закончи (.+?)\.', blk)
     assert m and m.group(1) in ds.MOVES['romance'] and m.group(2) in ds.ENDINGS
     ds._RECENT_MOVES.clear()
-    picks = [ds.pick_move('talk', random.Random(i), user=42) for i in range(8)]
+    picks = [ds.pick_move('hot', random.Random(i), user=42) for i in range(8)]
     for i in range(1, 8):
         assert picks[i] not in picks[max(0, i - ds.RECENT_KEEP):i]
 

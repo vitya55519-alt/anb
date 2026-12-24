@@ -128,8 +128,8 @@ def test_wardrobe_view_in_zombie_world_has_no_modern_items(env):
     from services import wardrobe180 as W
     v = W.wardrobe_view(TG, CID, _world('zombie'), paid=1000)
     assert v['world_only'] is True
-    assert [t['key'] for t in v['tabs']] == ['base', 'lingerie', 'shop', 'world']   # old pages index tabs[3]
-    for t in v['tabs'][:3]:
+    assert [t['key'] for t in v['tabs']] == ['base', 'lingerie', 'shop', 'world', 'nat']   # old pages index tabs[3]
+    for t in v['tabs'][:3] + v['tabs'][4:]:   # V3.116.75: national costumes are modern-day clothes too
         assert t['items'] == [] and 'Наряды мира' in t['hint']
     city = W.wardrobe_view(TG, CID, _world('invisible'), paid=1000)
     assert not city['world_only'] and len(city['tabs'][0]['items']) == 45

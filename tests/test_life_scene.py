@@ -296,6 +296,8 @@ def test_generator_two_paths_one_call_and_existing_mode(env, monkeypatch, mode):
     monkeypatch.setattr(G, '_relationship_frame', lambda *a: (3, mode))
     monkeypatch.setattr(G, 'LIFE_EVENTS_PHOTO_CHANCE', 0)
     result = asyncio.run(G.build_life_moment(TG, CID))
+    # V3.116.77: her day is written first (purpose 'her_life'), the message itself is still one call
+    seen = [c for c in seen if c[1]['purpose'] != 'her_life']
     assert len(seen) == 1 and seen[0][1]['purpose'] == 'life_event'
     assert len(result['actions']) == 2 and result['experiment']['mode_on'] == mode
     assert 'OTHER_CHARACTER_HOOK' not in seen[0][0][0]['content']
