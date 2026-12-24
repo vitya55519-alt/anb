@@ -377,7 +377,7 @@ class _Req:
 
 
 def test_routes_are_wired():
-    for r in ("'/webapp/api/backpack'", "'/webapp/api/backpack/count'", "'/webapp/api/shop'",
+    for r in ("'/webapp/api/backpack'", "'/webapp/api/backpack/count'", "'/webapp/api/body/shop'",
               "'/webapp/api/body/buy'", "'/webapp/api/body/use'", "'/webapp/api/body/revert'", "'/webapp/api/body/raid'"):
         assert r in MAIN_SRC, r
 
@@ -400,7 +400,7 @@ def test_endpoints_buy_use_backpack(env, monkeypatch):
     assert j['paid_peaches_balance'] == 200 and j['bonus_peaches_balance'] == 5000
     r = asyncio.run(main._webapp_api_backpack_count(_Req(query={'character_id': CID})))
     assert json.loads(r.body)['count'] >= 1
-    r = asyncio.run(main._webapp_api_shop(_Req(query={'character_id': CID})))
+    r = asyncio.run(main._webapp_api_body_shop(_Req(query={'character_id': CID})))
     j = json.loads(r.body)
     assert j['ok'] and next(i for i in j['items'] if i['id'] == 'corset')['owned'] is True
     r = asyncio.run(main._webapp_api_body_raid(_Req({'character_id': CID})))

@@ -15487,6 +15487,11 @@ def _ru_or_en(lang: str | None) -> str:
 
 async def _webapp_api_shop(request: web.Request) -> web.Response:
     # V3.57.2: the catalogue reads prices/settings from PostgreSQL.
+    # V3.116.73: V3.116.25 gave «✨ Фигура» the same function name, so from 18.12 this path answered 401 and the
+    # «Магазин» tab and the buy walls had no catalogue. The figure has its own name and path now; an app opened
+    # before the update asks for it here with init_data and no lang — it still gets it.
+    if request.query.get('init_data') and 'lang' not in request.query:
+        return await _webapp_api_body_shop(request)
     return web.json_response({'ok': True, 'shop': await asyncio.to_thread(
         webapp_service.api_shop, _ru_or_en(request.query.get('lang', 'ru')))})
 
@@ -24196,8 +24201,9 @@ async def _webapp_api_backpack_count(request: web.Request) -> web.Response:
         return web.json_response({'ok': False, 'count': 0})
 
 
-async def _webapp_api_shop(request: web.Request) -> web.Response:
-    """«🛍 Магазин → ✨ Фигура»: the ordinary list or this world's trader (clothes come from /wardrobe2)."""
+async def _webapp_api_body_shop(request: web.Request) -> web.Response:
+    """«🛍 Магазин → ✨ Фигура»: the ordinary list or this world's trader (clothes come from /wardrobe2).
+    V3.116.73: own name and path (/webapp/api/body/shop) — it was _webapp_api_shop and replaced the catalogue."""
     user_info = _wardrobe_auth(request)
     if not user_info:
         return web.json_response({'ok': False, 'error': 'auth'}, status=401)
@@ -25525,7 +25531,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/wardrobe2/mode', _webapp_api_wardrobe2_mode)
     app.router.add_get('/webapp/api/backpack', _webapp_api_backpack)  # V3.116.25: 🎒 + ✨ Фигура
     app.router.add_get('/webapp/api/backpack/count', _webapp_api_backpack_count)
-    app.router.add_get('/webapp/api/shop', _webapp_api_shop)
+    app.router.add_get('/webapp/api/body/shop', _webapp_api_body_shop)   # V3.116.73: /webapp/api/shop is the catalogue
     app.router.add_post('/webapp/api/body/buy', _webapp_api_body_buy)
     app.router.add_post('/webapp/api/body/use', _webapp_api_body_use)
     app.router.add_post('/webapp/api/body/revert', _webapp_api_body_revert)
