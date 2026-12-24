@@ -348,7 +348,7 @@ def run_started(telegram_id, character_id: str, world: dict | None) -> None:
     from services import my_world
     add_event(telegram_id, character_id, world, 'start',
               f'Забег #{run_of(world)} · {my_world.world_name(world.get("world_id") or "", "ru")}', chapter=1)
-    if my_world.CHAPTERS.get(world.get('world_id') or ''):
+    if my_world.CHAPTERS.get(world.get('world_id') or '') and not my_world.is_free(world):   # V3.116.74
         chapter_started(telegram_id, character_id, world, 1)
 
 

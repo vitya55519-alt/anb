@@ -114,6 +114,52 @@ MEDIEVAL_DEFAULT_LOCATION = 'tavern'
 from services import new_world as _nw   # V3.116.11: «Новый Свет» — nine places, regional costumes
 from services import story_worlds as _sw
 _STORY_IDS = _sw.IDS   # V3.116.52/53: worlds with the plot + risk engine («Новый Свет», «Сталкер» and 18 more)
+
+# V3.116.74: «📖 Сюжет / 🕊 Свободная игра» — his pick when he taps a story world. In free play the story stands still
+# (msg_count does not move: no chapters, crossroads, risk or finale) and the closed looks open one by one.
+MODES = ('story', 'free')
+FREE_OUTFIT_STEP = 12   # owner: «каждый наряд открывается 10-15 сообщений»
+_FREE_PLOT_CUT = re.compile(r'\s*The story goes in chapters \(the CURRENT CHAPTER line says which one is now\):\s*'
+                            r'(?:\n\d\) [^\n]*)+')
+FREE_PLAY_RULE = ('FREE PLAY (he chose it): there is no storyline now — no chapters, no plot turns, no crossroads, no '
+                  'danger of being caught building up, no finale. Do not push events anywhere on your own: follow his '
+                  'lead, answer what he starts, and keep this world, its era and its people around you.')
+
+
+def has_modes(world_id: str | None) -> bool:
+    return world_id in _STORY_IDS
+
+
+def has_closed_looks(world_id: str) -> bool:
+    """Free play has looks to open there (seven worlds have their whole wardrobe open from the start)."""
+    from services import my_world_wear
+    return any(r.get('locked') for r in my_world_wear.wardrobe_items({'world_id': world_id, 'msg_count': 0}))
+
+
+def is_free(world: dict | None) -> bool:
+    return bool(world) and world.get('mode') == 'free'
+
+
+def total_msgs(world: dict | None) -> int:
+    """Every message he wrote in this world: the story ones and the free-play ones."""
+    return int((world or {}).get('msg_count') or 0) + int((world or {}).get('free_msgs') or 0)
+
+
+def _kept(cfg: dict, world_id: str) -> dict:
+    """What he keeps in a world across runs, exits and other worlds: free messages, opened and bought looks."""
+    kept = cfg.get('kept') if isinstance(cfg.get('kept'), dict) else {}
+    cfg['kept'] = kept
+    return kept.setdefault(world_id, {})
+
+
+def mark_free_left(rows: list[dict], world: dict | None) -> None:
+    """Free play: each still closed look says how many messages are left until it opens (no chapter note)."""
+    if not is_free(world):
+        return
+    done = int(world.get('free_msgs') or 0) % FREE_OUTFIT_STEP
+    for j, row in enumerate(r for r in rows if r.get('locked')):
+        row['left'] = (j + 1) * FREE_OUTFIT_STEP - done
+        row.pop('unlock', None)
 OUTDOOR_LOCATIONS = frozenset({'forest_stream'}) | _nw.OUTDOOR
 NEW_WORLD_LOCATION_BACKGROUNDS = _nw.NEW_WORLD_LOCATION_BACKGROUNDS
 # where the chat story is (Russian, for the chat prompt)
@@ -422,7 +468,7 @@ def chapter_of(world: dict | None) -> int:
 
 def chapter_info(world: dict | None, lang: str = 'ru') -> dict | None:
     i = chapter_of(world)
-    if i < 0:
+    if i < 0 or is_free(world):
         return None
     ch = CHAPTERS[world['world_id']]
     nxt = ch[i + 1][0] if i + 1 < len(ch) else None
@@ -433,7 +479,7 @@ def chapter_info(world: dict | None, lang: str = 'ru') -> dict | None:
 
 def chapter_line(world: dict) -> str:
     i = chapter_of(world)
-    if i < 0:
+    if i < 0 or is_free(world):
         return ''
     ch = CHAPTERS[world['world_id']]
     line = f"CURRENT CHAPTER {i + 1}/{len(ch)} «{ch[i][1]}»: {ch[i][3]}. Play this chapter now; do not jump ahead."
@@ -507,7 +553,10 @@ def catalog(lang: str = 'ru', admin: bool = False) -> list[dict]:
         else:
             w = WORLDS[wid]
             row = {'id': wid, 'emoji': w['emoji'], 'name': w['en' if lang == 'en' else 'ru'],
-                   'new': wid in NEW_WORLD_IDS, 'prem': wid in PREMIUM_WORLDS}   # V3.116.51: 💎 in the list
+                   'new': wid in NEW_WORLD_IDS, 'prem': wid in PREMIUM_WORLDS,   # V3.116.51: 💎 in the list
+                   'story': has_modes(wid)}   # V3.116.74: a tap asks «Сюжет / Свободная игра»
+            if row['story']:
+                row['looks'] = has_closed_looks(wid)
             if w.get('his_roles'):   # V3.116.51: ☣️ 💍 keep their role chips for everyone
                 row['roles'] = his_roles(wid, lang)
             out.append(row)
@@ -532,6 +581,7 @@ def _view(row) -> dict | None:
         return None
     cfg = _cfg(row)
     custom = row.world_id == 'custom'
+    kept = ((cfg.get('kept') or {}).get(row.world_id) or {}) if isinstance(cfg.get('kept'), dict) else {}
     return {
         'world_id': row.world_id,
         'lang': row.lang or 'ru',
@@ -553,6 +603,10 @@ def _view(row) -> dict | None:
         'uid': str(row.telegram_id or ''),
         'character_id': row.character_id,
         'msg_count': int(row.msg_count or 0),
+        # V3.116.74: «Сюжет» (default) or «Свободная игра», its messages and the looks they opened
+        'mode': ('free' if cfg.get('mode') == 'free' else 'story') if has_modes(row.world_id) else '',
+        'free_msgs': int(kept.get('msgs') or 0),
+        'free_open': [str(x) for x in (kept.get('open') or [])],
         'started_at': row.started_at,
         'run': max(1, int(cfg.get('run') or 1)),   # V3.116.46: the run (забег) number — «📖 Память» per run
         # V3.116.44: «Mode: Life» — NTR | NTS, the meters and what he read in her phone (the chat prompt line)
@@ -590,7 +644,7 @@ def in_world(telegram_id) -> bool:
 
 
 def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', custom_prompt: str = '',
-              config: dict | None = None, lang: str = 'ru') -> bool:
+              config: dict | None = None, lang: str = 'ru', mode: str = 'story') -> bool:
     """Persist the world for every given heroine (Duo = both share it). ``default`` clears the story."""
     if world_id != DEFAULT and world_id not in WORLDS:
         return False
@@ -612,12 +666,26 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
                 if row is None:
                     row = UserWorld(telegram_id=tg, character_id=cid)
                     s.add(row)
+                # V3.116.74: what he keeps per world survives the exit and a new run. Bought «Новый Свет» looks
+                # lived only in the run's config and were lost on leaving the world.
+                old = _cfg(row)
+                kept = old.get('kept') if isinstance(old.get('kept'), dict) else {}
+                if row.world_id == _nw.WORLD_ID and old.get('unlocked_outfits'):
+                    nwk = kept.setdefault(_nw.WORLD_ID, {})
+                    nwk['bought'] = sorted(set(nwk.get('bought') or []) | {str(x) for x in old['unlocked_outfits']})
                 row.world_id = world_id
                 row.roles = (roles or '')[:400]
                 row.world_custom_prompt = (custom_prompt or '')[:300]
                 _cfg_new = dict(config or {})
                 if cid in runs:
                     _cfg_new['run'] = runs[cid]
+                if kept:
+                    _cfg_new['kept'] = kept
+                bought = (kept.get(world_id) or {}).get('bought') if world_id == _nw.WORLD_ID else None
+                if bought:
+                    _cfg_new['unlocked_outfits'] = sorted(set(_cfg_new.get('unlocked_outfits') or []) | set(bought))
+                if has_modes(world_id):
+                    _cfg_new['mode'] = 'free' if mode == 'free' else 'story'
                 row.custom_config_json = json.dumps(_cfg_new, ensure_ascii=False)
                 row.world_memory = ''
                 row.msg_count = 0
@@ -645,6 +713,86 @@ def set_world(telegram_id, character_ids, world_id: str, *, roles: str = '', cus
     except Exception:
         _log.warning('my_world set failed', exc_info=True)
         return False
+
+
+def set_mode(telegram_id, character_ids, mode: str) -> bool:
+    """V3.116.74: switch «Сюжет» ↔ «Свободная игра» in the running world; no progress is lost."""
+    if mode not in MODES:
+        return False
+    tg = str(int(telegram_id))
+    ids = [c for c in (character_ids if isinstance(character_ids, (list, tuple)) else [character_ids]) if c]
+    done = []
+    try:
+        with SessionLocal() as s:
+            for cid in ids:
+                row = s.execute(select(UserWorld).where(
+                    UserWorld.telegram_id == tg, UserWorld.character_id == cid)).scalar_one_or_none()
+                if row is None or not has_modes(row.world_id):
+                    continue
+                cfg = _cfg(row)
+                cfg['mode'] = mode
+                row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+                row.updated_at = datetime.utcnow()
+                done.append(cid)
+            s.commit()
+    except Exception:
+        _log.warning('my_world set_mode failed', exc_info=True)
+        return False
+    if done and mode == 'story':   # a run started in free play has no chapter line in «📖 Память» yet
+        try:
+            from services import world_story as _ws
+            for cid in done:
+                w = get_world(tg, cid)
+                _ws.chapter_started(tg, cid, w, chapter_of(w) + 1)
+        except Exception:
+            _log.warning('world_story chapter failed', exc_info=True)
+    return bool(done)
+
+
+def _open_next_outfit(telegram_id, character_id: str) -> str:
+    """Free play: one more of the closed looks opens, in wardrobe order; '' when none are closed."""
+    try:
+        from services import my_world_wear
+        world = get_world(telegram_id, character_id)
+        nxt = next((r['id'] for r in my_world_wear.wardrobe_items(world) if r.get('locked')), '')
+        if not nxt:
+            return ''
+        with SessionLocal() as s:
+            row = s.execute(select(UserWorld).where(
+                UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one()
+            cfg = _cfg(row)
+            kept = _kept(cfg, row.world_id)
+            kept['open'] = [*(kept.get('open') or []), nxt]
+            kept['new'] = [*(kept.get('new') or []), nxt]   # not told about yet
+            row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+            s.commit()
+        return nxt
+    except Exception:
+        _log.warning('my_world free outfit failed', exc_info=True)
+        return ''
+
+
+def take_new_outfits(telegram_id, character_id: str, lang: str = 'ru') -> list[str]:
+    """Names of the looks free play opened that he has not been told about yet."""
+    try:
+        with SessionLocal() as s:
+            row = s.execute(select(UserWorld).where(
+                UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one_or_none()
+            if row is None:
+                return []
+            cfg = _cfg(row)
+            new = list(((cfg.get('kept') or {}).get(row.world_id) or {}).get('new') or [])
+            if not new:
+                return []
+            _kept(cfg, row.world_id)['new'] = []
+            row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+            s.commit()
+        from services import my_world_wear
+        rows = my_world_wear.wardrobe_items(get_world(telegram_id, character_id), lang)
+        return [r['name'] for r in rows if r['id'] in new]
+    except Exception:
+        _log.warning('my_world new outfits failed', exc_info=True)
+        return []
 
 
 def intro_text(world_id: str, lang: str = 'ru', roles: str = '') -> str:
@@ -813,8 +961,10 @@ def prompt_block(world: dict) -> str:
     if world.get('world_id') in NO_CIVILIZATION_WORLDS:
         parts.append(NO_MODERN_LIFE_RULE)
     preset = WORLDS.get(world.get('world_id') or '') or {}
-    if preset.get('plot'):
-        parts.append(preset['plot'])
+    if preset.get('plot'):   # V3.116.74: free play keeps the premise and drops the chapter list
+        parts.append(_FREE_PLOT_CUT.sub('', preset['plot']) if is_free(world) else preset['plot'])
+    if is_free(world):
+        parts.append(FREE_PLAY_RULE)
     if preset.get('safety'):
         parts.append(preset['safety'])
     if chapter_line(world):
@@ -829,7 +979,7 @@ def prompt_block(world: dict) -> str:
         _story = MEDIEVAL_LOCATION_STORY.get(location_key(world)) or _wp.STORY.get(location_key(world), '')
         parts.append(f'CURRENT PLACE (he picked it in the world bar): {_story}. '
                      'The scene happens here until he moves it; describe only this place and its era-true objects.')
-    if world.get('world_id') in _STORY_IDS:   # V3.116.52: every story world («Новый Свет», «Сталкер: Зона»)
+    if world.get('world_id') in _STORY_IDS and not is_free(world):   # V3.116.52: every story world («Новый Свет», «Сталкер: Зона»)
         from services import world_risk as _wr   # V3.116.47: «👁 Риск разоблачения» — steps at the door, fork, crisis
         _rl = _wr.prompt_line(world, world.get('risk_state') or world.get('risk'))
         if _rl:
@@ -906,10 +1056,21 @@ def bump_and_due(telegram_id, character_id: str) -> bool:
                 UserWorld.telegram_id == str(int(telegram_id)), UserWorld.character_id == character_id)).scalar_one_or_none()
             if row is None or row.world_id in (None, '', DEFAULT):
                 return False
-            row.msg_count = int(row.msg_count or 0) + 1
+            cfg = _cfg(row)
+            free = has_modes(row.world_id) and cfg.get('mode') == 'free'
+            kept = _kept(cfg, row.world_id)
+            if free:   # V3.116.74: the story stands still; these messages open the looks instead
+                kept['msgs'] = int(kept.get('msgs') or 0) + 1
+                row.custom_config_json = json.dumps(cfg, ensure_ascii=False)
+            else:
+                row.msg_count = int(row.msg_count or 0) + 1
+            free_msgs = int(kept.get('msgs') or 0)
+            wid = row.world_id
             s.commit()
-            due = row.msg_count % MEMORY_EVERY == 0
-        track(telegram_id, 'my_world_messages', world_id=row.world_id)
+            due = (int(row.msg_count or 0) + free_msgs) % MEMORY_EVERY == 0
+        if free and free_msgs % FREE_OUTFIT_STEP == 0:
+            _open_next_outfit(telegram_id, character_id)
+        track(telegram_id, 'my_world_messages', world_id=wid)
         return due
     except Exception:
         return False
@@ -968,6 +1129,8 @@ def top_block(world: dict) -> str:
         parts.append(preset['roles_ru'])
     if preset.get('safety'):
         parts.append(preset['safety'])
+    if is_free(world):
+        parts.append('СВОБОДНАЯ ИГРА: сюжета и глав сейчас нет — не веди историю сама, иди за ним.')
     if chapter_line(world):
         parts.append(chapter_line(world))
     if _wp.hot_start_line(world):   # V3.116.17: a hot moment already in the first chapter

@@ -19612,7 +19612,11 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
                        'buttons': my_world.location_buttons(w, lang), 'chapter': my_world.chapter_info(w, lang),
                        'actions': world_places.world_actions(w, lang),
                        'everyday': w['world_id'] in my_world.EVERYDAY_WORLDS,   # V3.116.26: modern shop tabs fit here
-                       'new_chapter': await asyncio.to_thread(my_world.take_new_chapter, telegram_id, character_id)} if w else
+                       'new_chapter': await asyncio.to_thread(my_world.take_new_chapter, telegram_id, character_id),
+                       # V3.116.74: «Сюжет / Свободная игра» and the looks free play has just opened
+                       'mode': w.get('mode') or '',
+                       'new_outfits': await asyncio.to_thread(my_world.take_new_outfits, telegram_id, character_id,
+                                                              lang)} if w else
                       {'id': 'default', 'name': my_world.world_name('default', lang), 'buttons': []}),
             'wardrobe': my_world_wear.wardrobe_items(w, lang), 'scenes': my_world_wear.scene_items(w, lang),
             'gifts': my_world_wear.gift_items(w, lang),
@@ -19624,6 +19628,13 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     body = body or {}
     character_id = str(body.get('character_id', ''))[:64]
     guest_id = str(body.get('guest_id', ''))[:64]
+    mode = 'free' if body.get('mode') == 'free' else 'story'   # V3.116.74
+    if body.get('action') == 'mode':   # switch «Сюжет» ↔ «Свободная игра» in the running world, progress kept
+        ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
+        if not character_id or not await asyncio.to_thread(my_world.set_mode, telegram_id, ids, mode):
+            return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+        my_world.track(telegram_id, 'my_world_mode', mode=mode)
+        return web.json_response({'ok': True, 'mode': mode})
     if body.get('action') == 'location':   # V3.116.6: a place in the medieval world bar is saved for the pair
         key = str(body.get('location', ''))[:32]
         ids = [character_id] + ([guest_id] if guest_id and guest_id != character_id else [])
@@ -19659,10 +19670,10 @@ async def _webapp_api_world(request: web.Request) -> web.Response:
     if world_id == 'custom':
         cfg = await my_world.generate_custom_config(custom_text, lang)
     ok = await asyncio.to_thread(my_world.set_world, telegram_id, ids, world_id, roles=roles,
-                                 custom_prompt=custom_text, config=cfg, lang=lang)
+                                 custom_prompt=custom_text, config=cfg, lang=lang, mode=mode)
     if not ok:
         return web.json_response({'ok': False, 'error': 'failed'}, status=500)
-    my_world.track(telegram_id, 'my_world_start', world_id=world_id)
+    my_world.track(telegram_id, 'my_world_start', world_id=world_id, mode=mode)
     intro = my_world.intro_text(world_id, lang, roles=roles)
     uid = await asyncio.to_thread(ensure_user, telegram_id)
     await asyncio.to_thread(save_message, uid, character_id, 'assistant', intro)

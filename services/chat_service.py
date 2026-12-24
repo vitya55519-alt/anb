@@ -1767,7 +1767,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             _due_w = my_world.bump_and_due(user_id, character_id)
             # V3.116.46: «📖 Память» — a new chapter gets its line and the closed one a retelling; every
             # MEMORY_EVERY messages the chat digest adds promises / secrets / the people and what they know
-            _ch1 = my_world.chapter_of({**_world, 'msg_count': int(_world.get('msg_count') or 0) + 1})
+            _ch1 = (_ch0 if my_world.is_free(_world) else   # V3.116.74: the story does not move in free play
+                    my_world.chapter_of({**_world, 'msg_count': int(_world.get('msg_count') or 0) + 1}))
             if _due_w or _ch1 > _ch0:
                 _hist_w = [{'role': m.role, 'content': m.content}
                            for m in get_recent_messages(db_user_id, character_id, 30) if (m.content or '').strip()]

@@ -272,8 +272,11 @@ def world_actions(world: dict | None, lang: str = 'ru') -> list[dict]:
 def hot_start_line(world: dict | None) -> str:
     """FIRST CHAPTER HEAT for the first HOT_START_MSGS messages of a world ('' later or outside worlds)."""
     wid = (world or {}).get('world_id') or ''
-    if not wid or wid == 'default' or int((world or {}).get('msg_count') or 0) >= HOT_START_MSGS:
+    seen = int((world or {}).get('msg_count') or 0) + int((world or {}).get('free_msgs') or 0)   # V3.116.74
+    if not wid or wid == 'default' or seen >= HOT_START_MSGS:
         return ''
     hint = HOT_START.get(wid, HOT_START['custom'])
-    return ('FIRST CHAPTER HEAT: do not keep the start slow and chaste — already in this first chapter bring one hot, '
+    head, when = (('EARLY HEAT', 'in these first messages') if (world or {}).get('mode') == 'free'
+                  else ('FIRST CHAPTER HEAT', 'in this first chapter'))
+    return (f'{head}: do not keep the start slow and chaste — already {when} bring one hot, '
             f'close moment with him: {hint}. She leads into it naturally; how explicit it gets follows the content rules.')

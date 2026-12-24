@@ -349,7 +349,7 @@ def _her(character_id: str) -> str:
 def turn(telegram_id, character_id: str, world: dict | None) -> dict | None:
     """Every chat message of his: a card left open long enough takes the first way; a crossroads may open.
     Returns the state for the prompt (``note`` — the pick of a moment ago, ``fork`` — the open question)."""
-    if not applies(world):
+    if not applies(world) or world.get('mode') == 'free':   # V3.116.74: nothing moves in free play
         return None
     out: dict = {}
 
@@ -405,6 +405,8 @@ def view(telegram_id, character_id: str, lang: str = 'ru', *, adult: bool | None
             cfg = _cfg(row)
             run = max(1, int(cfg.get('run') or 1))
             sp = _sp(row.world_id)
+            if cfg.get('mode') == 'free':   # V3.116.74: no crossroads or finale cards in free play
+                return None
     except Exception:
         _log.warning('world_plot view failed', exc_info=True)
         return None
@@ -536,7 +538,7 @@ def choose(telegram_id, character_id: str, card_id: str, oid: str, *, adult: boo
         sp = _sp(row.world_id)
         info['sp'] = sp
         pend = st.get('pending')
-        if not pend or pend.get('id') != card_id:
+        if not pend or pend.get('id') != card_id or cfg.get('mode') == 'free':
             return {'ok': False, 'error': 'gone'}
         ch = int(pend.get('ch') or 0)
         o = _opt(ch, oid, sp)
