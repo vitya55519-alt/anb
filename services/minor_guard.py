@@ -34,6 +34,14 @@ MINOR_RE = re.compile(
 AGE_RE = re.compile(r'\b(?:мне|ей|ему|тебе|в|когда\s+(?:мне|ей)\s+было)\s+(?:было\s+|всего\s+|только\s+)*(?:1[0-7]|[1-9])\s*'
                     r'(?:лет|годик\w*)\b', re.I)
 
+# V3.116.76: her nervousness as a teen simile («колени трясутся, будто мне шестнадцать») has no «лет» and slipped
+# past AGE_RE; the simile is cut out of her reply, the sentence around it stays
+_TEEN = r'(?:двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|1[2-7])(?![\w-])'
+AGE_SIMILE_RE = re.compile(
+    r'(?:\s*,)?\s*\b(?:(?:как\s+будто|будто|словно|как)\s+(?:(?:мне|тебе|ей)\s+|в\s+)(?:снова\s+|опять\s+)?' + _TEEN +
+    r'(?:\s+лет\b)?(?!\s*(?:минут|секунд|час|раз|дн|тысяч|рубл|процент|персик|штук|градус|метр|%|°|🍑|см\b|сантиметр))'
+    r'|(?:мне|тебе|ей)\s+(?:снова|опять)\s+' + _TEEN + r'(?=\s*(?:лет\b|[.,!?…)]|$))(?:\s+лет\b)?)', re.I)
+
 # adult family talk between the two of them is not a minor topic: «хочу от тебя ребёнка», «у нас будут дети»
 MASK_RE = re.compile(
     r'(?:хочу|хочешь|хотим|родить|рожу|родим|заведём|заведем|завести|от\s+тебя|у\s+нас\s+будут|будут\s+(?:у\s+нас\s+)?)'
@@ -145,6 +153,9 @@ def filter_reply(text: str, rng: random.Random | None = None) -> tuple[str, str]
     """(safe text, reason) for HER reply; reason '' when nothing changed, 'minor' or 'consent'."""
     if not text:
         return text, ''
+    text, similes = AGE_SIMILE_RE.subn('', text)
+    if similes:
+        text = re.sub(r'(^|[.!?…]\s+|\n)\s*,\s*', r'\1', text)
     if check(text):
         return (rng or random).choice(SAFE_LINES), 'minor'
     if CONSENT_OUT_RE.search(text):
@@ -153,7 +164,7 @@ def filter_reply(text: str, rng: random.Random | None = None) -> tuple[str, str]
             if len(re.sub(r'\W+', '', res)) < 20:
                 res = 'Нет, вот так — без моего «да» — мне не нравится. Я хочу сама выбирать, с кем и как. Давай по-другому? 😏'
             return res, 'consent'
-    return text, ''
+    return text, 'age' if similes else ''
 
 
 def scrub_history(messages: list[dict]) -> tuple[list[dict], int]:

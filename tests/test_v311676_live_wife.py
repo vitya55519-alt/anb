@@ -16,7 +16,8 @@ from models.waifu_models import Base
 from services import chat_service as cs
 from services import consent_service
 from services import deepseek_style as ds
-from services import live_chat, live_talk, romance_bounds as rb, trophy_service, wife_game as wg
+from services import live_chat, live_talk, marital_arcs as mar, minor_guard, romance_bounds as rb, trophy_service
+from services import wife_game as wg
 from services.db import SessionLocal, engine
 from services.llm_provider_service import LLMResult
 from services.user_service import ensure_user
@@ -183,7 +184,7 @@ def test_the_dirty_from_start_girl_is_bold_but_not_sexual_in_romance(monkeypatch
     assert cs.ROMANCE_BOLD_LINE in system and cs.TENDER_DIRTY_LINE not in system
 
 
-def test_story_earned_wife_still_gets_the_finale_and_the_free_pick_does_not():
+def test_story_earned_wife_still_gets_the_finale_and_the_free_wedding_does_not():
     tg = _tg()
     uid = _wife(tg)
 
@@ -194,9 +195,71 @@ def test_story_earned_wife_still_gets_the_finale_and_the_free_pick_does_not():
     assert trophy_service._free_wife(Ctx, 'mar_wife') and not trophy_service._free_wife(Ctx, 'mar_with_you')
 
 
-# ── the free status in the Mini App ──────────────────────────────────────────
+# ── the free wedding: «когда свободна, а потом свадьба» ──────────────────────
 
-def test_the_wife_pick_is_free_and_keeps_his_first_change(monkeypatch):
+def test_the_proposal_and_the_calling_off_are_heard():
+    for yes in (mar.PROPOSAL_TEXT, mar.PROPOSAL_TEXT_EN, 'выйдешь за меня?', 'пойдешь за меня замуж',
+                'замуж за меня пойдёшь?', 'стань моей женой', 'давай поженимся!'):
+        assert mar.is_proposal(yes), yes
+    for no in ('выйди за меня на смену', 'выходи за мной во двор', 'пойдешь за меня за хлебом?',
+               'если бы ты вышла за меня', 'за меня не переживай', 'расскажи про свадьбу'):
+        assert not mar.is_proposal(no), no
+    for off in ('свадьбы не будет', 'я передумал жениться', 'передумал', 'шучу)', 'отменяем свадьбу',
+                'это я пошутил про свадьбу'):
+        assert mar._CALL_OFF.search(off), off
+    for keep in ('я передумал идти в кино', 'шучу что ли, конечно да', 'свадьба будет у моря', 'не будет гостей'):
+        assert not mar._CALL_OFF.search(keep), keep
+
+
+def test_free_wedding_goes_step_by_step_and_can_be_called_off():
+    tg = _tg()
+
+    def say(text, status='mar_single'):
+        step, note = mar.wedding_turn(tg, 'anna_01', status, text)
+        assert not step or note.startswith('ИСТОРИЯ «Свадьба»')
+        return step
+
+    assert say('привет') == '' and not mar.engaged(tg, 'anna_01')
+    assert say(mar.PROPOSAL_TEXT) == 'propose' and mar.engaged(tg, 'anna_01')
+    assert [say(t) for t in ('я серьёзно', 'какое платье?', 'позовём маму', 'поехали')] \
+        == ['yes', 'prepare', 'prepare', 'day']
+    assert not mar.engaged(tg, 'anna_01') and mar.WEDDING_DAY == 4
+    assert say('выходи за меня') == 'propose' and say('передумал') == 'cancel' and not mar.engaged(tg, 'anna_01')
+    assert say('выходи за меня', 'mar_married') == ''                  # she is taken
+    assert say('выходи за меня', 'mar_with_you') == 'propose'
+    assert say('привет', 'mar_boyfriend') == '' and not mar.engaged(tg, 'anna_01')   # the status moved on
+
+
+def test_the_big_wedding_and_the_free_one_never_run_together():
+    tg = _tg()
+    wedding = mar.ARCS['wedding']
+    assert wedding.title_ru == 'Пышная свадьба'
+    mar.wedding_turn(tg, 'anna_01', 'mar_single', mar.PROPOSAL_TEXT)
+    mar.start(tg, 'anna_01', wedding, 0)                                # he bought the ring instead
+    assert not mar.engaged(tg, 'anna_01')
+    assert mar.wedding_turn(tg, 'anna_01', 'mar_single', mar.PROPOSAL_TEXT) == ('', '')
+
+
+def test_the_wedding_happens_in_the_chat_and_she_becomes_his_wife(monkeypatch):
+    tg = _tg()
+    uid = ensure_user(tg, 'Витя')
+    _out, box, system = _turn(tg, mar.PROPOSAL_TEXT, monkeypatch, mode_on=False, answer='Ты серьёзно?..')
+    assert 'ИСТОРИЯ «Свадьба», шаг «Предложение»' in system and box == {}
+    # his 5th message is the newcomer's scripted-selfie slot: it must not swallow the wedding
+    for text in ('да, серьёзно', 'какое платье хочешь?', 'всё готово'):
+        _out, box, system = _turn(tg, text, monkeypatch, mode_on=False, answer='хорошо)')
+        assert 'ИСТОРИЯ «Свадьба»' in system and box == {}
+    _out, box, system = _turn(tg, 'идём расписываться', monkeypatch, mode_on=False, answer='Муж мой...')
+    assert 'СЕГОДНЯ ваш день' in system and box == {'married': True}
+    with SessionLocal() as s:
+        row = s.query(Rel).filter_by(user_id=uid, character_id='anna_01').one()
+        assert (row.marital_status, row.sub_scenario) == ('mar_wife', None)
+    assert wg.free_wife(uid, 'anna_01')                                 # the game is open, no finale trophy
+    _out, box, system = _turn(tg, 'выходи за меня', monkeypatch, mode_on=False, answer='уже вышла)')
+    assert 'ИСТОРИЯ «Свадьба»' not in system and box == {}
+
+
+def test_the_wife_status_is_not_bought_and_the_page_offers_the_proposal(monkeypatch):
     from aiohttp.test_utils import make_mocked_request
     tg = _tg()
     consent_service.accept(tg)
@@ -212,17 +275,30 @@ def test_the_wife_pick_is_free_and_keeps_his_first_change(monkeypatch):
         r = asyncio.run(main._webapp_api_chat_marital(req))
         return r.status, json.loads(r.body)
 
-    with SessionLocal() as s:
-        before = s.get(User, ensure_user(tg, 'Витя'))
-        balance, used = before.photo_credits, before.marital_change_free_used
-    code, data = post('mar_wife')
-    assert code == 200 and data['ok'], data
-    uid = ensure_user(tg, 'Витя')
-    with SessionLocal() as s:
-        user = s.get(User, uid)
-        assert (user.photo_credits, user.marital_change_free_used) == (balance, used)
-    assert wg.free_wife(uid, 'anna_01')
-    assert post('mar_with_you')[0] == 400                        # still earned only in her story
+    def page(lang='ru'):
+        req = make_mocked_request('GET', f'/webapp/api/marital/arc?init_data=x&character_id=anna_01&lang={lang}')
+        return json.loads(asyncio.run(main._webapp_api_marital_arc(req)).body)
+
+    assert post('mar_wife')[0] == 400 and post('mar_with_you')[0] == 400
+    data = page()
+    assert data['can_propose'] and not data['engaged'] and data['proposal_text'] == mar.PROPOSAL_TEXT
+    assert page('en')['proposal_text'] == mar.PROPOSAL_TEXT_EN
+    mar.wedding_turn(tg, 'anna_01', 'mar_single', mar.PROPOSAL_TEXT)
+    data = page()
+    assert data['engaged'] and not data['can_propose']
+    assert post('mar_boyfriend')[0] == 200 and not mar.engaged(tg, 'anna_01')   # a new status ends the engagement
+    data = page()
+    assert not data['can_propose'] and not data['engaged']
+
+
+def test_a_teen_simile_is_cut_out_of_her_reply():
+    for said, kept in (('колени трясутся, будто мне шестнадцать. «Иди сюда, муж»', 'колени трясутся. «Иди сюда, муж»'),
+                       ('краснею, как в пятнадцать лет, и целую тебя', 'краснею, и целую тебя'),
+                       ('сердце колотится, словно мне снова 16!', 'сердце колотится!'),
+                       ('мне опять семнадцать, что ли…', 'что ли…')):
+        assert minor_guard.filter_reply(said) == (kept, 'age'), said
+    for said in ('жду тебя как в 15 минут назад', 'отдала мне опять 15 персиков', 'вернусь как будто в 17 часов'):
+        assert minor_guard.filter_reply(said) == (said, ''), said
 
 
 # ── Romance words, live messages ─────────────────────────────────────────────
@@ -276,9 +352,13 @@ def test_only_the_last_of_her_short_messages_has_the_play_button():
     assert 'mute: p.mute, cont: p.cont' in HTML
 
 
-def test_app_has_the_free_pick_the_counter_and_the_switch():
-    assert "'mar_open', 'mar_wife'];" in HTML and "marital_wife_pick: 'Я — её муж'" in HTML
-    assert HTML.count('marital_wife_pick: ') == 8
+def test_app_has_the_proposal_the_counter_and_the_switch():
+    assert "'mar_divorced', 'mar_open'];" in HTML and 'marital_wife_pick' not in HTML
+    arc = HTML.split('\nasync function loadMaritalArc(')[1].split('\nasync function openMaritalStep(')[0]
+    assert "L.arc_ring + ' · ' + L.marital_free" in arc and 'proposeInChat(c, j.proposal_text)' in arc
+    assert 'j.engaged' in arc and 'queueChatText(text)' in arc and 'id="charMaritalChips"></div><div class="marc" id="charWed">' in HTML
+    assert "j.married && CHAT) { CHAT.marital = 'mar_wife'" in HTML
+    assert "extra = {**(extra or {}), 'married': True}" in (ROOT / 'main.py').read_text(encoding='utf-8')
     assert "R('Сомневается… {0} из {1}', j.doubt.n, j.doubt.total)" in HTML
     # drawn where her answer lands: ``box`` and ``duoPlayed`` live only in insertChatReply
     insert = HTML.split('\nfunction insertChatReply(')[1].split('\nfunction ')[0]

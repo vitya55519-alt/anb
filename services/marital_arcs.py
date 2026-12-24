@@ -5,8 +5,10 @@ picked on her page (services/custom_character_service.RELATIONSHIP_STORY):
 
 1. «💔 Уведи её» (есть парень / замужем): doubts → a fight with him → a secret
    meeting → she leaves him for you. Her status becomes «с тобой».
-2. «💍 Предложение и свадьба» (свободна / с тобой / в разводе, level 8+): a ring
-   for peaches, the dress, the wedding, the honeymoon. Status «твоя жена».
+2. «💍 Пышная свадьба» (свободна / с тобой, level 8+): a ring for peaches, the
+   dress, the wedding, the honeymoon. Status «твоя жена».
+2b. V3.116.76, a simple wedding, free for everyone, inside the chat: he proposes
+   («выходи за меня»), she says yes, a few messages later it is the day.
 3. «🤫 Чуть не попались» (парень / муж): now and then, inside the chat, he
    walks in or calls; plus a quiet push «он уснул, пишу тихо».
 4. «🌱 После развода» (в разводе): she is sad, you are there, she trusts again.
@@ -23,6 +25,7 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import zlib
 from dataclasses import dataclass
 
@@ -35,8 +38,6 @@ STEP_MESSAGES = 8
 WAIT_MESSAGES = 4
 RING_PEACHES = 3000
 ARC_ONLY_STATUSES = ('mar_with_you', 'mar_wife')
-# V3.116.76 (owner: «статус брать бесплатный пункт, я её муж») — also a free pick on her page, without a story
-FREE_WIFE = 'mar_wife'
 TAKEN = ('mar_married', 'mar_boyfriend')
 _state = dialog_store.DialogStore('marital_arcs')
 
@@ -105,7 +106,7 @@ ARCS: dict[str, Arc] = {
                  finish=True),
         )),
     'wedding': Arc(
-        'wedding', '💍', 'Предложение и свадьба', 'Proposal and wedding', ('mar_single', 'mar_with_you'),
+        'wedding', '💍', 'Пышная свадьба', 'The big wedding', ('mar_single', 'mar_with_you'),
         finish_status='mar_wife', steps=(
             Step('Предложение', 'The proposal', 8, False,
                  '…ты серьёзно?.. я сейчас расплачусь. да. да, да, ДА! 💍',
@@ -304,6 +305,7 @@ def start(telegram_id: int, character_id: str, arc: Arc, idx: int) -> None:
         done.append(idx)
     item['arcs'][arc.key] = sorted(done)
     item['active'] = {'arc': arc.key, 'step': idx, 'n': 0}
+    item.pop('free_wedding', None)
     _put(telegram_id, character_id, item)
 
 
@@ -330,6 +332,111 @@ def direction_for(telegram_id: int, character_id: str, name: str = '', *, tick: 
     except Exception:
         logger.exception('marital arc direction failed user=%s', telegram_id)
         return ''
+
+
+# ── 2b: the free wedding in the chat ────────────────────────────────────────
+# V3.116.76 (owner: «когда свободна, а потом свадьба — так логичнее»): no level, no ring, no Premium. The paid arc
+# above stays as the big wedding with its photos.
+WEDDING_FROM = ('mar_single', 'mar_with_you')
+WEDDING_DAY = 4   # his messages after the proposal until the wedding day
+PROPOSAL_TEXT = 'Выходи за меня замуж 💍'
+PROPOSAL_TEXT_EN = 'Will you marry me? 💍'
+_PROPOSAL = re.compile(
+    r'(?:(?<![а-яё])(?:выходи|выйдешь|выйди)(?:\s+замуж)?\s+за\s+меня(?!\s+на\s+(?:смену|работу))'
+    r'|замуж\s+за\s+меня(?![а-яё])|за\s+меня\s+замуж'
+    r'|(?<![а-яё])(?:стань|станешь|будь|будешь)\s+моей\s+женой|давай\s+поженимся|\bmarry\s+me\b)', re.I)
+_CALL_OFF = re.compile(
+    r'(?:свадьб\w*\s+(?:не\s+будет|отменя\w*|отменяется)|не\s+будет\s+свадьбы|отмен\w+\s+свадьбу'
+    r'|передумал\w*\s+(?:жениться|насч[её]т\s+свадьбы|про\s+свадьбу)|не\s+хочу\s+жениться'
+    r'|пошутил\w*\s+(?:про|насч[её]т)\s+свадьб|^\s*(?:(?:я|да)\s+)?(?:передумал|пошутил|шучу)[\s.!…)]*$)', re.I)
+_WEDDING_NOTES = {
+    'propose': 'шаг «Предложение»: этим сообщением ОН позвал тебя замуж, ты этого не ждала. Отреагируй на это: '
+               'удивление и волнение, одна живая деталь (дрожат руки, защипало глаза, нервный смех), и спроси ЕГО, '
+               'всерьёз ли это. «Да» пока не говори — дождись, что он подтвердит.',
+    'yes': 'шаг «Да»: ты говоришь ему «да» — счастливо, сквозь смех и слёзы. Теперь ты его невеста: спроси одну вещь о '
+           'свадьбе (где, когда, кого позвать).',
+    'prepare': 'шаг «Готовимся»: вы помолвлены, свадьба совсем скоро. Платье, место, гости, волнение — по одной живой '
+               'мелочи за раз, между обычной жизнью, и отвечай на то, что он сказал.',
+    'day': 'шаг «Свадьба»: СЕГОДНЯ ваш день. Ты в белом платье, руки дрожат; клятва своими словами, поцелуй — и теперь '
+           'ты его жена, назови его мужем.',
+    'cancel': 'он отменил свадьбу. Тебе по-настоящему обидно и больно: скажи это честно и коротко, без истерики, не '
+              'уговаривай его.',
+}
+
+
+# repeated right before his message, after the style blocks of the mode
+WEDDING_VOICE = ('ИСТОРИЯ «Свадьба»: замуж зовут ТЕБЯ, жених — он. Отвечаешь только ты, женщина: о своих чувствах, в '
+                 'женском роде. Его реплики и его действия не пиши, на свой вопрос за него не отвечай.')
+
+
+def engaged(telegram_id: int, character_id: str) -> bool:
+    return 'free_wedding' in progress(telegram_id, character_id)
+
+
+def call_off(telegram_id: int, character_id: str) -> None:
+    item = progress(telegram_id, character_id)
+    if item.pop('free_wedding', None) is not None:
+        _put(telegram_id, character_id, item)
+
+
+def is_proposal(text: str) -> bool:
+    return bool(_PROPOSAL.search(text or ''))
+
+
+def wedding_turn(telegram_id: int, character_id: str, status: str, text: str) -> tuple[str, str]:
+    """Count his message in the free wedding: (step, her scene note) or ('', '') — nothing this turn."""
+    item = progress(telegram_id, character_id)
+    w = item.get('free_wedding')
+    if status not in WEDDING_FROM:
+        if w is not None:
+            call_off(telegram_id, character_id)
+        return '', ''
+    if w is None:
+        # the paid wedding in play tells its own proposal
+        if not is_proposal(text) or (item.get('active') or {}).get('arc') == 'wedding':
+            return '', ''
+        step = 'propose'
+        item.pop('active', None)
+        item['free_wedding'] = {'n': 0}
+    elif _CALL_OFF.search(text or ''):
+        step = 'cancel'
+        item.pop('free_wedding')
+    else:
+        n = int(w.get('n') or 0) + 1
+        step = 'day' if n >= WEDDING_DAY else 'yes' if n == 1 else 'prepare'
+        if step == 'day':
+            item.pop('free_wedding')
+        else:
+            item['free_wedding'] = {'n': n}
+    _put(telegram_id, character_id, item)
+    return step, (f'ИСТОРИЯ «Свадьба», {_WEDDING_NOTES[step]} Живо, коротко, от первого лица, как в переписке. '
+                  'Не пересказывай инструкцию.')
+
+
+def marry(telegram_id: int, db_user_id: int, character_id: str) -> None:
+    """The wedding day: she is his wife now (no «finale» trophy for the free one)."""
+    from sqlalchemy import select
+    from models.app_models import Memory
+    from models.relationship_models import UserCharacterRelationship
+    from services import wife_game
+    from services.db import SessionLocal
+    with SessionLocal() as session:
+        row = session.scalar(select(UserCharacterRelationship).where(
+            UserCharacterRelationship.user_id == db_user_id,
+            UserCharacterRelationship.character_id == character_id))
+        if row is None:
+            row = UserCharacterRelationship(user_id=db_user_id, character_id=character_id, path_axis=0.0)
+            session.add(row)
+        row.marital_status = 'mar_wife'
+        row.sub_scenario = None
+        # an older «теперь ты свободна» memory would fight the new status
+        mem = session.scalar(select(Memory).where(
+            Memory.user_id == db_user_id, Memory.character_id == character_id, Memory.memory_key == 'marital:change'))
+        if mem is not None:
+            mem.content = 'У вас только что была свадьба: теперь ты его жена, а он твой муж.'
+        session.commit()
+    wife_game.set_free_wife(db_user_id, character_id, True)
+    logger.info('[FREE_WEDDING] user=%s girl=%s married', telegram_id, character_id)
 
 
 # ── 3: «чуть не попались» inside the chat ───────────────────────────────────

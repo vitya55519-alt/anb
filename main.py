@@ -17843,6 +17843,8 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         extra = {**(extra or {}), 'persuaded': _victory['won']}
     if _victory.get('doubt'):   # V3.116.76: «Сомневается… 2 из 5» under her answer
         extra = {**(extra or {}), 'doubt': _victory['doubt']}
+    if _victory.get('married'):   # V3.116.76: the free wedding day — the app shows her as his wife
+        extra = {**(extra or {}), 'married': True}
     said = message_block(answer or '')
     thought_said = thought_block(answer or '')
     # V3.166.7 (владелец, «одна голова»): кадр на его печатную просьбу больше не
@@ -20005,10 +20007,9 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
     character_id = str(body.get('character_id', ''))
     status = str(body.get('status', '')).strip()
     from services.custom_character_service import RELATIONSHIP_STORY
-    from services.marital_arcs import ARC_ONLY_STATUSES, FREE_WIFE
-    # V3.134.0: «с тобой» is earned in her story, never bought here; V3.116.76: «я её муж» is a free pick.
-    if not character_id or (status in ARC_ONLY_STATUSES and status != FREE_WIFE) \
-            or (status != 'default' and status not in RELATIONSHIP_STORY):
+    from services.marital_arcs import ARC_ONLY_STATUSES
+    # V3.134.0: «с тобой» / «твоя жена» are earned in her story, never bought here.
+    if not character_id or status in ARC_ONLY_STATUSES or (status != 'default' and status not in RELATIONSHIP_STORY):
         return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
 
     left_him: dict = {}
@@ -20041,11 +20042,8 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
             # commit, never when the spend below refuses, and never while the
             # change costs nothing at all (MARITAL_CHANGE_PEACHES=0).
             owner = session.get(User, uid)
-            gift = status == FREE_WIFE   # V3.116.76: never charged and never burns his first free change
             free_change = MARITAL_CHANGE_PEACHES > 0 and webapp_service.marital_price(owner) == 0
-            if gift:
-                free_change = False
-            elif MARITAL_CHANGE_PEACHES and not free_change and telegram_id not in ADMIN_TELEGRAM_IDS:
+            if MARITAL_CHANGE_PEACHES and not free_change and telegram_id not in ADMIN_TELEGRAM_IDS:
                 if not spend_peaches(telegram_id, MARITAL_CHANGE_PEACHES):
                     return 'peaches'
             if row is None:
@@ -20081,14 +20079,15 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
             else:
                 mem.content = text_mem
             session.commit()
-            from services import wife_game
-            wife_game.set_free_wife(uid, character_id, gift)   # any other pick closes the wife game
+            from services import wife_game, marital_arcs as _mar_s
+            wife_game.set_free_wife(uid, character_id, False)   # a new status closes the wife game
+            _mar_s.call_off(telegram_id, character_id)          # and the engagement
             # V3.146.0: the price of his NEXT change, so the app repaints the
             # label from «free» to 500 🍑 right after the free one is burned.
             next_price['value'] = webapp_service.marital_price(owner)
         track_event(uid, 'webapp_marital', metadata={'character_id': character_id, 'status': status})
         # V3.72.8: a PAID status change is its own event (admin tests are flagged).
-        if MARITAL_CHANGE_PEACHES and not free_change and status != FREE_WIFE:
+        if MARITAL_CHANGE_PEACHES and not free_change:
             track_event(uid, 'relationship_status_bought', value=float(MARITAL_CHANGE_PEACHES), metadata={
                 'status': status, 'peaches': MARITAL_CHANGE_PEACHES, 'is_admin': telegram_id in ADMIN_TELEGRAM_IDS})
         return None
@@ -20530,7 +20529,12 @@ async def _webapp_api_marital_arc(request: web.Request) -> web.Response:
 
     def _get():
         status, level, premium, adult = _sync_marital_ctx(telegram_id, character_id)
-        return {'status': status, 'level': level,
+        # V3.116.76: the free wedding — «💍 Сделать предложение» on her page, or she is already his fiancee
+        from services import my_world
+        free = status in marital_arcs.WEDDING_FROM and not my_world.get_world(telegram_id, character_id)
+        engaged = free and marital_arcs.engaged(telegram_id, character_id)
+        return {'status': status, 'level': level, 'engaged': engaged, 'can_propose': free and not engaged,
+                'proposal_text': marital_arcs.PROPOSAL_TEXT if lang == 'ru' else marital_arcs.PROPOSAL_TEXT_EN,
                 'is_admin': telegram_id in ADMIN_TELEGRAM_IDS,
                 **marital_arcs.public(telegram_id, character_id, status, level, premium, adult, lang,
                                       admin=telegram_id in ADMIN_TELEGRAM_IDS)}

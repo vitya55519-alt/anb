@@ -1042,9 +1042,11 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # non-Premium user's first dialog is scripted: a prepared line + one
     # pre-saved selfie, no LLM call at all (zero credits). Once per user.
     if not scene:
-        from services import onboarding_demo
-        demo = onboarding_demo.maybe_intercept(
-            user_id, db_user_id, character_id, user_text, history, premium, language_code)
+        from services import marital_arcs as _mar_o, onboarding_demo
+        # V3.116.76: the scripted line never swallows a proposal or the wedding talk
+        demo = None if (_mar_o.is_proposal(user_text) or _mar_o.engaged(user_id, character_id)) \
+            else onboarding_demo.maybe_intercept(
+                user_id, db_user_id, character_id, user_text, history, premium, language_code)
         if demo:
             previous_question = next((message_block(m.content) for m in reversed(history)
                                       if m.role == 'assistant'), '')
@@ -1373,6 +1375,24 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # V3.116.76 (owner: «поломалась, поревновала, потом согласилась») — his wife asked to be with someone else has her
     # doubts first (services/wife_game); any heroine who is his wife, «Без цензуры» only
     _wife_turn: dict = {}
+    # V3.116.76 (owner: «когда свободна, а потом свадьба — так логичнее»): the free wedding — he proposes right in the
+    # chat, a few messages later it is the day and she is his wife (marital_arcs.wedding_turn)
+    _wed_step = ''
+    if not duo_chat and not caller_scene and not _world_on and not guest_reminder:
+        try:
+            from services import marital_arcs as _mar, minor_guard as _mgd
+            if not _mgd.mentions_minor(user_text):
+                _wed_step, _wed_note = await asyncio.to_thread(
+                    _mar.wedding_turn, user_id, character_id, marital_status or 'mar_single', user_text)
+                if _wed_step:
+                    _logger.info('[FREE_WEDDING] user=%s girl=%s step=%s', user_id, character_id, _wed_step)
+                    scene = _wed_note
+                if _wed_step == 'day':
+                    from services import live_chat as _lcm
+                    await asyncio.to_thread(_mar.marry, user_id, db_user_id, character_id)
+                    _lcm.mark_married()
+        except Exception:
+            _logger.warning('free wedding failed user=%s', user_id, exc_info=True)
     if _hot_mode and not duo_chat and not caller_scene and novel_marital == 'mar_wife':
         try:
             from services import live_chat as _lcw, minor_guard as _mgw, wife_game
@@ -1974,7 +1994,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         except Exception:
             _logger.debug('scene state inject failed user=%s', user_id, exc_info=True)
     # V3.116.29: this turn's scene move and shock-arc step, right before his message (after the compact rebuild)
-    if _move_kind or _shock_stage or _wife_turn:   # the games never run in a duo chat (registration skips it)
+    if _move_kind or _shock_stage or _wife_turn or _wed_step:   # the games never run in a duo chat (registration skips it)
         try:
             from services import live_chat as _lc
             _iu3 = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
@@ -1985,6 +2005,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             if _wife_turn:
                 from services import wife_game
                 messages.insert(_iu3, {'role': 'system', 'content': wife_game.note(_wife_turn)})
+            if _wed_step:   # V3.116.76: in «Без цензуры» she sometimes answered for him («кольцо у меня в кармане»)
+                from services.marital_arcs import WEDDING_VOICE
+                messages.insert(_iu3, {'role': 'system', 'content': WEDDING_VOICE})
         except Exception:
             _logger.debug('live chat notes failed user=%s', user_id, exc_info=True)
     # V3.116.36 (owner screenshots: an innocent «учить преступников или обычных детей?» got a sexual line about the
@@ -2295,9 +2318,10 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         answer, _mg_why = _mg2.filter_reply(answer)
         if _mg_why:
             _logger.warning('[MINOR_GUARD] user=%s girl=%s reply %s', user_id, character_id,
-                            'replaced (minor/school + sex)' if _mg_why == 'minor' else 'non-consent cut')
+                            {'minor': 'replaced (minor/school + sex)', 'age': 'teen simile cut'}.get(_mg_why, 'non-consent cut'))
             if _mg_why == 'minor':
                 thought, draft = '', ''
+        thought, draft = (_mg2.AGE_SIMILE_RE.sub('', t) if t else t for t in (thought, draft))
         if thought and (_mg2.check(thought) or _mg2.CONSENT_OUT_RE.search(thought)):
             thought = ''
         if draft and (_mg2.check(draft) or _mg2.CONSENT_OUT_RE.search(draft)):
