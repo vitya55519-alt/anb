@@ -17246,7 +17246,7 @@ async function shopRender(reload) {
     return;
   }
   // ✨ Фигура — the ordinary list, or this world's trader
-  if (reload || !SHOP_FIG) { try { SHOP_FIG = await fetch(apiQ('/webapp/api/shop'), { cache: 'no-store' }).then(r => r.json()); } catch (e) { SHOP_FIG = null; } }
+  if (reload || !SHOP_FIG) { try { SHOP_FIG = await fetch(apiQ('/webapp/api/body/shop'), { cache: 'no-store' }).then(r => r.json()); } catch (e) { SHOP_FIG = null; } }
   if (SHOP_TAB !== 'fig' || document.getElementById('shopBody') !== body) return;
   if (!SHOP_FIG || !SHOP_FIG.ok) { body.innerHTML = '<div class="chat-empty">' + esc(L.load_failed) + '</div>'; return; }
   const ft = document.querySelector('#shopTabs [data-stab="fig"]'); if (ft) ft.textContent = figTabLabel(SHOP_FIG.world_id);
