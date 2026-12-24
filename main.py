@@ -16652,6 +16652,9 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
             live_offer = await _live_situation_on_open(telegram_id, character_id, uid)
         except Exception:
             logger.exception('live situation on chat open failed user=%s', telegram_id)
+        # V3.116.77: her day is written while he types, so her first answer already has it
+        from services import her_life
+        _spawn_background(her_life.prepare(uid, telegram_id, character_id))
     # V3.165.0: смена режима не обнуляет начатые диалоги — в каждом, где её
     # последнее сообщение старше последнего тапа, идёт одна тонкая строка.
     # Она выводится, а не хранится: как только он напишет, строка уйдёт сама.

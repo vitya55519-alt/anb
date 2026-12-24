@@ -20,7 +20,6 @@ from services.dialogue_guard_service import (
     casual_punctuation, diversify_emoji, finish_or_drop, polish_first_message,
 )
 from services.hook_service import next_hook
-from services.daily_life import her_moment
 from services import biorhythm
 from services import anchor_service
 from services import explicit_mode
@@ -174,8 +173,10 @@ def _time_context(telegram_id: int, character_id: str = '', level: int = 0,
         return ""
     try:
         now_local = dt.datetime.now(ZoneInfo(user.timezone))
-        # V3.63.13: her own day at his hour, so she isn't «только из душа» at noon and midnight alike.
-        moment = her_moment(character_id, now_local)
+        # V3.63.13: her clock is his clock. V3.116.77: what she is doing comes from her own day
+        # (services/her_life.py), not from a fixed list of pictures.
+        weekday = ('понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье')[now_local.weekday()]
+        moment = f"ТВОЙ ДЕНЬ СЕЙЧАС (у тебя тоже {now_local.strftime('%H:%M')}, {weekday})."
         hour = now_local.hour
         # V3.152.0: the label and the tone block come from one place, so she
         # never says «день» at 23:30 while writing in a whisper.
@@ -184,7 +185,7 @@ def _time_context(telegram_id: int, character_id: str = '', level: int = 0,
         return (
             f"Сейчас у пользователя {now_local.strftime('%H:%M')} ({user.timezone}), "
             f"время суток: {tod}. Используй это для уместных приветствий и реплик."
-        ) + ('\n' + moment if moment else '') + (
+        ) + '\n' + moment + (
             # V3.152.0: owner ТЗ (Фогель, Модуль 5) — the hour also sets her
             # tone and how far she dares to whisper. Only the live dialog asks
             # for it (level > 0); pushes keep their own day-part wording.
@@ -883,9 +884,8 @@ def _is_card_girl(character_id: str) -> bool:
 
 
 def _needs_rewrite(user_text: str, answer: str) -> bool:
+    # V3.116.77: several questions in a row is ordinary chat («ты где? что с ней?») — no editor for that
     if ASSISTANTY.search(answer):
-        return True
-    if answer.count("?") > 2:  # tolerate more questions in natural conversation
         return True
     if not META.search(user_text) and BREAKS_CHARACTER.search(answer):
         return True
@@ -899,7 +899,9 @@ def _needs_rewrite(user_text: str, answer: str) -> bool:
 
 def _editor_instructions() -> str:
     return (
-        "[Редактор] Перепиши как живой человек в личке. Сохрани смысл, но убирай структуру AI-ответа. "
+        "[Редактор] Тебе дают черновик ЕЁ реплики ему: это говорит она, а не он. Не отвечай на черновик и не "
+        "продолжай его — верни эту же реплику от того же лица, с тем же смыслом и теми же вопросами к нему. "
+        "Перепиши как живой человек в личке. Сохрани смысл, но убирай структуру AI-ответа. "
         "Пиши как в переписке: коротко, небрежно, с эмоциями. Можно сленг, можно с середины мысли. "
         "Убери «Конечно», «Разумеется», списки, нумерацию и лишние вопросы. "
         "Живой русский, без калек с английского («звучит как», «я здесь для тебя», «это так мило с твоей стороны»). "
@@ -920,16 +922,19 @@ async def _rewrite_if_needed(messages: list[dict], user_text: str, answer: str, 
     who = ''
     if character:
         who = f"Ты переписываешь ответ от лица {character.get('name', 'Анна')}. "
+    unasked = '' if META.search(user_text) else ' Он не спрашивал, настоящая ли она: такие оговорки убери совсем.'
     rewrite_messages = [
         {"role": "system", "content": who + _editor_instructions()},
-        {"role": "user", "content": answer},
+        # V3.116.77 live run: handed over bare, her line was taken for HIS message and answered («ты где стоишь?»
+        # came back as «да на мосту я»)
+        {"role": "user", "content": f"Черновик её реплики (перепиши, не отвечай на него).{unasked}\n<<<\n{answer}\n>>>"},
     ]
     r = await _gen(rewrite_messages, max_tokens=280, temperature=0.8, purpose='rewrite')
     if not r.text.strip():
         # The daily budget brake (or a dead provider) must never blank out the
         # message she actually sends — keep the original wording instead.
         return answer
-    return _clean(r.text, duo=duo)
+    return _clean(r.text.replace('<<<', '').replace('>>>', '').strip() or answer, duo=duo)
 
 
 async def _recover_from_refusal(answer: str, character: dict | None, *, duo: bool = False) -> str:
@@ -1619,16 +1624,18 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     draft_due = bool(novel_layers and not scene and not care_kind and not pause_turn and not life_context and
                      draft_service.will_trigger(db_user_id, character_id,
                                                 adaptation_level, user_text))
-    # V3.113.0: her own small story for these days (services/her_story.py) —
-    # something happens in her life, she tells it and asks what he thinks.
-    if not scene and not guest_reminder and not care_kind and not pause_turn and not life_context and not _is_card_girl(character_id) and not _unc_on:
+    # V3.116.77: her own day, written fresh for him (services/her_life.py): the reply reads it, the writing
+    # runs in the background so he never waits for it. A scene, his bad day or a heated chat are about him only.
+    if not (_world_on or _is_card_girl(character_id) or scene or guest_reminder or care_kind or pause_turn or
+            life_context or _unc_on):
         try:
-            from services import her_story
-            story_note = await asyncio.to_thread(her_story.directive, db_user_id, user_id, character_id)
-            if story_note:
-                messages.append({"role": "system", "content": story_note})
+            from services import her_life
+            life_note = await asyncio.to_thread(her_life.directive, db_user_id, user_id, character_id)
+            if life_note:
+                messages.append({"role": "system", "content": life_note})
+            _spawn_background(her_life.ensure(db_user_id, user_id, character_id), 'her life')
         except Exception:
-            _logger.warning('her story failed user=%s', user_id, exc_info=True)
+            _logger.warning('her life failed user=%s', user_id, exc_info=True)
     # V3.113.0: in his rhythm, and no second condition in a row.
     from services import live_talk
     _her_recent = [m.content for m in history if m.role == 'assistant']
@@ -1973,7 +1980,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         try:
             from services import photo_nudge as _pn
             # V3.116.76: not in the middle of her doubts — «жми на камеру» breaks the talk
-            _note = '' if _wife_on else _pn.note(db_user_id, character_id, str((character or {}).get('name') or ''))
+            _note = '' if _wife_on else _pn.note(db_user_id, character_id, str((character or {}).get('name') or ''),
+                                                user_text)
             if _note:
                 _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
                 messages.insert(_iu, {'role': 'system', 'content': _note})
@@ -2620,18 +2628,19 @@ async def morning_callback(user_id: int, user_name: str, language_code: str | No
                  'намекала (придумай конкретно и интересно), и сразу зацепи его вопросом. ') if owed else ''
     if cared:
         keep_line = care_followup.MORNING_LINE
-    # V3.113.0: the day her story happens, the morning or evening may bring it up.
-    story_line = ''
+    # V3.116.77: she may open the morning or the evening with something from her own day.
+    life_line = ''
     if not cared and not owed and not _is_card_girl(character_id):
         try:
-            from services import her_story
-            got = await asyncio.to_thread(her_story.current, db_user_id, user_id, character_id, start=False)
-            if got and got[1] >= 1:
-                story_line = await asyncio.to_thread(her_story.directive, db_user_id, user_id, character_id)
-                story_line = (story_line + ' Можно начать с этого вместо вопроса о нём, одной-двумя фразами. ') if story_line else ''
+            from services import her_life, my_world
+            if not my_world.get_world(user_id, character_id) and await her_life.ensure(db_user_id, user_id, character_id):
+                life_line = await asyncio.to_thread(her_life.directive, db_user_id, user_id, character_id,
+                                                    opening=True)
+                life_line = (life_line + '\nМожно начать с живой детали из своего дня вместо вопроса о нём, '
+                             'одной-двумя фразами. ') if life_line else ''
         except Exception:
-            story_line = ''
-    keep_line = keep_line + story_line
+            life_line = ''
+    keep_line = keep_line + life_line
     system = _build_prompt_for(user_id, character_id)(
         character, rel_context, [m.content for m in memories],
         keep_line + (EVENING_CALLBACK_LINE if evening else

@@ -1,10 +1,9 @@
-"""V3.113.0: she answers in his rhythm, never bargains, has her own small
-stories that go on for days, and pushes lose their template tails."""
+"""V3.113.0: she answers in his rhythm, never bargains, has her own life
+(V3.116.77: services/her_life.py) and pushes lose their template tails."""
 from pathlib import Path
 import random
 
 from services import live_talk
-from services.her_story import STORIES, directive
 from services.hook_service import hook_note
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,28 +69,15 @@ def test_hook_short_and_no_game():
         assert move != 'game'
 
 
-def test_stories_are_well_formed():
-    keys = [s.key for s in STORIES]
-    assert len(keys) == len(set(keys)) >= 8
-    for s in STORIES:
-        assert s.setup and s.ask and len(s.outcomes) == 2 and s.after and s.words
-
-
-def test_her_story_disabled_returns_empty(monkeypatch):
-    from services import her_story
-    monkeypatch.setattr(her_story, 'ENABLED', False)
-    assert directive(1, 1, 'anna_01') == ''
-
-
 def test_wired_into_reply_and_morning():
-    assert 'her_story.directive, db_user_id, user_id, character_id' in CHAT
+    assert 'her_life.directive, db_user_id, user_id, character_id' in CHAT
     assert 'live_talk.rhythm_note(user_text)' in CHAT
     assert 'live_talk.fit_rhythm(answer, user_text)' in CHAT
     assert 'live_talk.looks_leaked(answer)' in CHAT
     assert "finish_or_drop(answer, False, lang)" in CHAT
     rhythm_at = CHAT.index('live_talk.rhythm_note(user_text)')
     assert rhythm_at < CHAT.index('messages.append({"role": "user", "content": user_text})', rhythm_at)
-    assert 'her_story.current, db_user_id, user_id, character_id, start=False' in CHAT
+    assert 'her_life.ensure(db_user_id, user_id, character_id)' in CHAT
 
 
 def test_prompt_and_pushes_lose_the_bot_tells():

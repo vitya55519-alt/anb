@@ -38,7 +38,7 @@ def test_casual_punctuation():
 
 def test_wiring():
     chat = (ROOT / 'services' / 'chat_service.py').read_text(encoding='utf-8')
-    assert 'moment = her_moment(character_id, now_local)' in chat
+    assert 'ТВОЙ ДЕНЬ СЕЙЧАС (у тебя тоже' in chat and 'her_moment(' not in chat
     assert 'state_context(user_id, character_id)' in chat
     assert "answer = casual_punctuation(answer)" in chat
     state = (ROOT / 'services' / 'state_service.py').read_text(encoding='utf-8')

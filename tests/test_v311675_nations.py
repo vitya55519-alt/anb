@@ -224,8 +224,9 @@ def test_the_turn_note_sits_before_the_samples():
     assert ru['voice'] in note['voice'] and ru['moves']['missed'] in note['move']
     ds.set_turn_extras()
     ds.set_nation(note)
-    block = ds.block('talk', 'playful')
+    block = ds.block('hot', 'playful')
     assert block.index(note['voice']) < block.index('Образцы манеры') and note['move'] in block
+    assert note['move'] in ds.block('talk', 'playful')
     ds.set_nation(None)
     assert note['voice'] not in ds.block('talk', 'playful')
     assert N.turn_note('custom_1', 'привет') is None

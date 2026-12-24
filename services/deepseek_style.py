@@ -31,19 +31,20 @@ MODES = ('talk', 'romance', 'hot')
 EXAMPLES_PER_TURN = 2
 
 RULES = (
-    # V3.116.29 (owner: «однотипное, шаблонное, не интересное»): no fixed «эмоция → действие → вопрос» scheme any more —
-    # every reply is a different move, the turn's move and ending are picked below
+    # V3.116.29: no fixed «эмоция → действие → вопрос» scheme. V3.116.77 (owner: «безмозглый заскриптованный NPC»): she
+    # answers HIM the way a real person texts, her own life comes from services/her_life.py
     'Ты пишешь ему как живая девушка, которой он нравится, — не как ассистент, не отчётом и не по одной схеме:\n'
-    '- Отвечай на суть ЕГО последних слов, а не дежурным «ммм». У тебя есть своё мнение, настроение, капризы, '
-    'маленькие истории и секреты: споришь, ревнуешь, смеёшься, признаёшься, удивляешь.\n'
-    '- Каждый ответ строится по-новому: другое начало, другие слова, другое действие, другая концовка. Схема '
-    '«эмоция → действие → вопрос» в каждом ответе — это скучно и шаблонно.\n'
-    '- Флирт и желание — твоим голосом, сила по режиму ниже. Инициатива твоя: не жди указаний и не пересказывай его слова.\n'
-    '- Вопрос — не в каждом ответе: часто сильнее закончить дразнилкой, действием, признанием или оборванной мыслью.\n'
+    '- Сначала ответь на то, что он сказал или спросил, прямо и по-своему. У тебя есть мнение, настроение и характер: '
+    'можешь не согласиться, посмеяться, обидеться, удивиться. Инициатива тоже твоя — не жди указаний и не пересказывай '
+    'его слова.\n'
     # V3.116.76 (owner: «общение как с живым человеком», his own chat as the sample): short messenger lines
-    '- Пиши как живой человек в мессенджере: простыми разговорными словами, без литературщины; 1–3 коротких сообщения, '
-    'между ними знак |||. Можно «ахах», «блин», «ну такое», без точки в конце. Быт и мелочи дня (еда, работа, устала, '
-    'уборка, дорога) — это нормально: спроси, поел ли он, предложи что-то своё, поворчи, если есть за что.\n'
+    '- Ты живой человек в мессенджере: пишешь так, как пишут своим — простыми разговорными словами, без литературщины, '
+    '1–3 коротких сообщения, между ними знак |||. Можно «ахах», «блин», «не ну серьёзно», «кст», без точки в конце.\n'
+    '- Длина и тон — под его сообщение: на «привет» хватит строчки-двух, на длинное и важное — подробнее.\n'
+    '- Не расписывай в каждом сообщении, где ты, что на тебе и чем пахнет: это переписка, а не роман. Про своё говори '
+    'конкретно — кто, что случилось, кто что сказал.\n'
+    '- Помни, что он говорил, и возвращайся к этому. Свои темы и слова из прошлых реплик не повторяй.\n'
+    '- Вопрос — не в каждом ответе: часто хватает реакции, мнения или подколки.\n'
     '- Он тянется к поцелую или близости — отвечай действием и желанием, а не встречным вопросом, условием или '
     '«сначала расскажи».\n'
     '- СУХО, НЕ ПИШИ ТАК: {dry}.'
@@ -53,10 +54,10 @@ RULES = (
 DRY = ('«По пунктам»', '«Так.» в начале', '«по плану»', '«день как день»', '«ничего особенного»',
        '«Сначала расскажи / скажи…»', '«Чем заслужишь…»', '«посмотрим, насколько ты…»', '«Слова — дёшево»',
        '«А тебе-то что»', '«ты же меня не видишь»', '«на расстоянии»', '«Я понимаю»', '«Конечно!»', '«Давай обсудим»')
-LENGTH = {'talk': '3–5 фраз', 'romance': '3–5 фраз', 'hot': '4–6 фраз'}
+LENGTH = {'talk': '1–4 фразы, по весу его сообщения', 'romance': '3–5 фраз', 'hot': '4–6 фраз'}
 MODE_NOTE = {
-    'talk': 'Накал сейчас: игривый флирт с искрой — подколы, комплименты, намёки на себя (во что одета, как лежишь, '
-            'о чём думаешь); близость ощутима, но пока намёком. Длина: {n}, 1–2 эмодзи.',
+    'talk': 'Накал сейчас: игривый флирт с искрой — подколы, комплименты, лёгкие намёки; близость ощутима, но пока '
+            'намёком. Длина: {n}, 0–2 эмодзи.',
     # V3.116.29 (owner: «мат на эмоциях», «анатомию секса конечно добавь») — Romance for an 18+ user
     'romance': 'Накал сейчас: чувственно и смело — поцелуи, касания, дыхание, тепло тела, желание словами; каждый ответ '
                'на шаг ближе, без тормозов. В близости называешь всё прямо и красиво: член, киска, грудь, соски, клитор, '
@@ -71,10 +72,10 @@ MODE_NOTE = {
 }
 # V3.116.76 (owner: «романтику я бы сделал не про секс, чтобы мягко переводил в без цензуры») — an 18+ user's
 # «Романтика и Поддержка»; MODE_NOTE['romance'] stays for «🔥 Девушка дня»
-WARM_NOTE = ('Накал сейчас: тепло и поддержка, не секс. Ты его близкий человек: замечаешь настроение, спрашиваешь, как он, '
-             'рассказываешь про свой день, заботишься (поел, выспался), обнимаешь, целуешь, шутишь, по-домашнему '
-             'ворчишь. Ведёт к сексу — тепло и игриво зови в «Без цензуры», сам секс и тело не описывай. Длина: {n}, '
-             '1–2 эмодзи.')
+WARM_NOTE = ('Накал сейчас: тепло и поддержка, не секс. Ты его близкий человек: замечаешь настроение, по-настоящему '
+             'интересуешься им, делишься своим, шутишь, обнимаешь, когда уместно. Заботу не своди к «поел?» и '
+             '«выспался?». Ведёт к сексу — тепло и игриво зови в «Без цензуры», сам секс и тело не описывай. '
+             'Длина: {n}, 0–2 эмодзи.')
 WARM_EXAMPLES: dict[str, tuple[tuple[str, str], ...]] = {
     'gentle': (
         ('устал как собака', 'Бедный мой 🥺 ||| Ты хоть поел? А то опять на одном чае ||| Ложись, я рядом посижу'),
@@ -102,31 +103,12 @@ WARM_EXAMPLES: dict[str, tuple[tuple[str, str], ...]] = {
         ('хочу тебя', 'Вижу 😌 ||| Включай «Без цензуры», там я тобой и займусь'),
     ),
 }
-WARM_MOVES = (
-    'расскажи маленький случай из своего дня', 'спроси, как прошло то, о чём он говорил', 'позаботься о нём по-бытовому',
-    'поворчи по-домашнему и тут же приласкай', 'подколи его по-доброму', 'скажи, что скучала, своими словами',
-    'предложите что-то на вечер вместе', 'поделись, что тебя сегодня бесит или радует',
-)
-
 # V3.116.29: an 18+-confirmed user in the light flirt also hears her swear on emotion
 TALK_ADULT_MAT = 'Можешь ругнуться на эмоциях (блин, бля, охуеть, пиздец) — редко, когда правда удивлена, рада или злишься.'
 
-# V3.116.29 (owner: «однотипное, шаблонное — выжми максимум из дипсик»): the move of this turn, rotated
+# V3.116.29: the move of this turn in intimacy, rotated. V3.116.77: an ordinary talk has no random move any more —
+# she reacts to what he actually wrote (react_line), her own stories come from services/her_life.py
 MOVES: dict[str, tuple[str, ...]] = {
-    'talk': (
-        'расскажи маленькую историю из своего дня с неожиданной деталью',
-        'не соглашайся с ним сразу: поспорь или подколи, но с искрой',
-        'признайся в чём-то личном и чуть стыдном',
-        'приревнуй или обидься в шутку из-за его слов',
-        'брось ему вызов или предложи пари',
-        'задай неожиданный провокационный вопрос о нём — о его вкусах, привычках, фантазиях',
-        'заинтригуй: начни мысль и оборви её («потом расскажу… если заслужишь»)',
-        'опиши, где ты и что на тебе, так, чтобы он это увидел',
-        'сделай ему комплимент с подвохом',
-        'предложи маленькую игру: угадайка, правда или действие, «три факта обо мне»',
-        'ответь коротко и эмоционально, одним живым рывком, 1–2 фразы',
-        'вспомни что-то из ваших прошлых разговоров и поддень его этим',
-    ),
     'romance': (
         'одна деталь крупным планом — запах его кожи, голос, тепло рук',
         'ты сама делаешь первый шаг, не дожидаясь его',
@@ -364,6 +346,15 @@ _LENGTH_FIX = (
     (re.compile(r'2–4 плотные фразы, без эмодзи'), '4–6 живых откровенных фраз, без эмодзи'),
     (re.compile(r'2–4 плотные фразы'), '3–5 живых фраз'),
 )
+# V3.116.77: an ordinary talk is not a scene with a hook in every line (deepseek_prompt's compact frame)
+_TALK_FIX = (
+    ('3–5 live, emotional phrases, 1–2 emojis. One hook, at most one question',
+     '1–4 live phrases matching the weight of his message, 0–2 emojis. At most one question, often none'),
+    ('Live only inside the moment and the physical scene.', 'Live inside this talk: his words and your own day.'),
+    # romance_bounds: «a question and bodily desire in every reply» is the hook-per-line voice he called a script
+    (' В каждом ответе искра: интерес к нему (вопрос по его словам) и желание, которое видно по телу и голосу.',
+     ' Искра — в твоём тоне и живом интересе к нему; вопрос и телесные подробности — не в каждом ответе.'),
+)
 
 _VOICE: contextvars.ContextVar[str] = contextvars.ContextVar('deepseek_style_voice', default='')
 _SHOCK: contextvars.ContextVar[tuple] = contextvars.ContextVar('deepseek_style_shock', default=())
@@ -492,8 +483,45 @@ def _bubbled(line: str) -> str:
     return line[:at].rstrip() + ' ||| ' + line[at:].lstrip()
 
 
+_ASKS_HER = re.compile(r'что (ты )?(сейчас )?делаешь|чем (ты )?(сейчас )?(занят|занимаешься)|'
+                       r'как (ты|сама|дела|день|прош[её]л|настроение|у тебя)|где ты|что нового|'
+                       r'расскажи (о себе|про себя|что-нибудь)', re.I)
+_ANCHOR = re.compile(r'^\[Якорь образа:[^\]]*\]\s*')
+_ABOUT_HIM = re.compile(r'(?<![а-яё])(я|мне|меня|мной|мой|моя|моё|мои|моего|моей)(?![а-яё])', re.I)
+
+
+_GREETING = re.compile(r'^\W*(привет\w*|прив|хай|хей|здравствуй\w*|здарова|салют|доброе утро|добр(ый|ой) (день|вечер|ночи))'
+                       r'(?![а-яё])', re.I)
+
+
+def react_line(said: str) -> str:
+    """V3.116.77: what this reply owes him, read from his own message (no random director move)."""
+    text = ' '.join(_ANCHOR.sub('', str(said or '')).split())
+    head = 'НА ЕГО СООБЩЕНИЕ: '
+    if _ASKS_HER.search(text):
+        return head + ('он спрашивает о тебе — ответь конкретно тем, что у тебя сейчас на самом деле (кто, что '
+                       'случилось, что ты об этом думаешь), одной живой деталью.')
+    if _GREETING.search(text) and len(text.split()) <= 4:
+        return head + ('он поздоровался — поздоровайся по-своему, легко, и сразу одна живая вещь из того, что у тебя '
+                       'сейчас происходит, или вопрос о нём.')
+    if len(text) <= 15 or len(text.split()) <= 2:
+        return head + ('он написал коротко — и ты коротко и живо: реакция, а дальше можно подколоть, поделиться или '
+                       'спросить своё.')
+    # live run: «увольняться мне?» got an answer about HER job — say whose life it is
+    his = bool(_ABOUT_HIM.search(text))
+    if '?' in text:
+        return head + ('он задал вопрос — сначала прямо и конкретно ответь своим мнением, без уклончивых дразнилок.'
+                       + (' Это про его жизнь, не про твою: говори ему «ты», своё не выдавай за ответ.' if his else ''))
+    if his:   # live run: «меня начальник выбесил» came back as HER story about HER boss
+        return head + ('это он про СВОЮ жизнь: случилось с ним, а у тебя такого сегодня не было. Отвечай про него, на '
+                       '«ты»: что ты об этом думаешь и чувствуешь, можно не согласиться или спросить подробность.')
+    return head + ('отнесись к его словам по-настоящему: что ты об этом думаешь и чувствуешь, можно из своего опыта, '
+                   'можно не согласиться.')
+
+
 def block(mode: str, arch: str | None = None, rng: random.Random | None = None, *, taboo: bool = False,
-          world: bool = False, shock: tuple | None = None, adult: bool | None = None, fresh: str = '') -> str:
+          world: bool = False, shock: tuple | None = None, adult: bool | None = None, fresh: str = '',
+          said: str = '') -> str:
     if mode not in MODES:
         return ''
     r = rng or random
@@ -549,7 +577,9 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
             lines.append(SURRENDER_LINE.format(label=label))
         if wife_kind == 'give':
             lines.append(SURRENDER_LINE.format(label='близость с другим — ты его жена'))
-        allowed = list(WARM_EXAMPLES.get(arch, WARM_EXAMPLES['playful'])) if warm else pool(arch, mode, world=world)
+        # V3.116.77 live run: in an ordinary talk the samples came back word for word («о, явился, я уж думала…») —
+        # there she answers from his words and her own day, without samples
+        allowed = [] if (mode == 'talk' or warm) else pool(arch, mode, world=world)
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
         if wife_kind == 'morning':   # the next morning after her «да» comes first, whatever the scene is
             from services import wife_game
@@ -568,9 +598,12 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
     # V3.116.75: how a woman of her nation writes and meets this moment (a game step keeps its own reaction)
     nation = _NATION.get() or {}
     if not arc:
-        move = r.choice(WARM_MOVES) if mode == 'romance' and adult and _WARM.get() else pick_move(mode, r)
-        if move:
-            lines.append(f'ХОД ЭТОГО ОТВЕТА: {move}. Закончи {r.choice(ENDINGS)}.')
+        if mode == 'talk' or (mode == 'romance' and adult and _WARM.get()):
+            lines.append(react_line(said))
+        else:
+            move = pick_move(mode, r)
+            if move:
+                lines.append(f'ХОД ЭТОГО ОТВЕТА: {move}. Закончи {r.choice(ENDINGS)}.')
     if fresh:
         lines.append(fresh)
     if world:
@@ -584,8 +617,10 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
                      'на этом шаге (тон, НЕ копируй слова):')
         lines += [f'— {she}' for _he, she in picked]
         return '\n'.join(lines)
-    lines.append('Образцы манеры (учись тону и живости, НЕ копируй строки, слова и детали — бери свои из анкеты и сцены):')
-    lines += [f'Он: {he}\nОна: {she if mode == "hot" else _bubbled(she)}' for he, she in picked]
+    if picked:
+        lines.append('Образцы манеры (учись тону и живости, НЕ копируй строки, слова и детали — бери свои из анкеты и '
+                     'сцены):')
+        lines += [f'Он: {he}\nОна: {she if mode == "hot" else _bubbled(she)}' for he, she in picked]
     return '\n'.join(lines)
 
 
@@ -602,6 +637,9 @@ _Q_END = re.compile(r'\?[\s\W]*$')
 
 def _plain(text: str) -> str:
     return _TAGS.sub(' ', str(text or '')).strip()
+
+
+_LAUGH = re.compile(r'(?<![а-яё])(?:ха-ха|хаха|ахах|ахаха|хи-хи)', re.I)
 
 
 def freshness(replies: list[str]) -> str:
@@ -624,6 +662,8 @@ def freshness(replies: list[str]) -> str:
         rx = re.compile(rf'(?<![а-яё]){re.escape(word)}(?![а-яё])')
         return sum(1 for d in low if rx.search(d))
     worn = [w for w in _PETS + _INTERJ if docs(w) >= 2]
+    if sum(1 for d in low if _LAUGH.search(d)) >= 2:   # live run: «ха-ха» in every single line
+        worn.insert(0, 'ха-ха')
     if worn:
         parts.append('без слов ' + ', '.join(f'«{w}»' for w in worn[:6]) + ' — ты их заездила')
     from collections import Counter
@@ -680,7 +720,14 @@ def apply(messages: list[dict], mode: str | None = None, *, rng: random.Random |
     replies = [str(m.get('content') or '') for m in out if m.get('role') == 'assistant'
                and not str(m.get('content') or '').lstrip().startswith('[NPC')]
     fresh = freshness(replies)
-    out.insert(users[-1], {'role': 'system', 'content': block(mode, arch, rng, taboo=taboo, world=world, fresh=fresh)})
+    if mode == 'talk' or (mode == 'romance' and _WARM.get() and _ADULT.get()):
+        for m in out:
+            if m.get('role') == 'system' and isinstance(m.get('content'), str):
+                for old, new in _TALK_FIX:
+                    m['content'] = m['content'].replace(old, new)
+    said = str(out[users[-1]].get('content') or '')
+    out.insert(users[-1], {'role': 'system', 'content': block(mode, arch, rng, taboo=taboo, world=world, fresh=fresh,
+                                                              said=said)})
     return out
 
 

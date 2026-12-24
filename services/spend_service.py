@@ -44,6 +44,7 @@ logger = logging.getLogger(__name__)
 AUX_PURPOSES = frozenset({
     'memory_extraction', 'adaptation_analysis', 'relationship_pulse',
     'photo_idea', 'photo_reaction', 'rewrite', 'anchor_extraction', 'scene_summary', 'wife_judge',
+    'her_life',
 })
 
 # V3.141.0: per-user cost attribution for the traffic-source ROI block. Every
