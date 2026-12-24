@@ -77,7 +77,7 @@ def test_hair_button_and_api_in_the_mini_app():
 def test_wardrobe_has_45_per_group_with_plain_unique_names():
     from data import wardrobe_catalog as WC
     groups = Counter(i['category'] for i in WC.WARDROBE_CATALOG.values())
-    assert groups == {'base': 45, 'lingerie': 45, 'shop': 45, 'world': 120}
+    assert groups == {'base': 45, 'lingerie': 45, 'shop': 45, 'world': 120, 'nat': 72}   # V3.116.75
     keys = Counter((i['category'], i['world_id'], i['button_label']) for i in WC.WARDROBE_CATALOG.values())
     assert max(keys.values()) == 1
     labels = {i['id']: i['button_label'] for i in WC.WARDROBE_CATALOG.values()}

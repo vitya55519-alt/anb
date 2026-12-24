@@ -811,6 +811,12 @@ def _batch_official(character_ids: list[str]) -> set[str]:
     return out
 
 
+def _card_nation(character_id: str) -> dict | None:
+    from data import nationalities
+    info = nationalities.nation(character_id)
+    return {'flag': info['flag'], 'label': info['one']} if info else None
+
+
 def api_characters(telegram_id: int | None = None) -> list[dict]:
     """Storefront grid: every visible card plus its storefront photo URL.
 
@@ -948,6 +954,8 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
             'marital_price': price_marital,
             # V3.45.28: sanitized tags for custom personas ([] for built-ins).
             'tags': parse_tags(tags_by_id.get(card.character_id)),
+            # V3.116.75: her nationality on the card («🌷 татарка»); None for custom personas.
+            'nation': None if custom else _card_nation(card.character_id),
             # V3.116.61: her anime card («Аниме» tab) and whether he keeps her drawn as anime.
             'anime_card': (f'/webapp/anime/{card.character_id}?v={anime_art.version(card.character_id)}'
                            if anime_art and not custom and card.character_id in anime_ready else None),

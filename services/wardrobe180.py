@@ -2,7 +2,8 @@
 
 Data lives in ``data/wardrobe_catalog.py`` (180 outfits) and ``data/scene_outfits.py`` (20 scenes + world map).
 This module:
-  * keeps what he owns for good (``user_unlocked_outfits``, global per user) and what she wears now
+  * keeps what he owns for good — «Всем» (``user_unlocked_outfits``, every heroine) or «Ей»
+    (``user_outfit_personal``, one heroine; V3.116.75) — and what she wears now
     (``wardrobe_state.current_outfit_id`` per heroine) plus the photo switch (``photo_outfit_mode``);
   * sells the shop for PAID peaches only (``users.photo_credits``) — one transaction inserts the ownership row
     and takes the money with a conditional UPDATE, so a double tap can never charge twice and bonus peaches are
@@ -20,9 +21,10 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
+from data import nationalities as NAT
 from data import scene_outfits as SO
 from data import wardrobe_catalog as WC
-from models.app_models import User, UserUnlockedOutfit, WardrobeState, utcnow
+from models.app_models import User, UserOutfitPersonal, UserUnlockedOutfit, WardrobeState, utcnow
 from services.db import SessionLocal
 
 logger = logging.getLogger(__name__)
@@ -30,6 +32,7 @@ logger = logging.getLogger(__name__)
 MSK = timezone(timedelta(hours=3))
 MODES = ('scene_auto', 'keep_current')
 DEFAULT_MODE = 'scene_auto'
+SCOPES = ('one', 'all')   # V3.116.75: bought for her alone, or for every heroine
 
 # bot world id (services/my_world.WORLDS) -> catalog world id
 BOT_TO_CATALOG_WORLD = {
@@ -42,7 +45,8 @@ BOT_TO_CATALOG_WORLD = {
 }
 STORY_WORLDS = frozenset({'new_world_colonies'})   # worlds whose looks open with the story
 
-TAB_TITLES = {'base': 'Одежда', 'lingerie': 'Бельё', 'shop': 'Магазин 💎', 'world': 'Наряды мира'}
+TAB_TITLES = {'base': 'Одежда', 'lingerie': 'Бельё', 'shop': 'Магазин 💎', 'world': 'Наряды мира',
+              'nat': 'Национальное'}
 
 NO_PAID_TEXT = 'Этот образ продаётся только за платные персики 💎🍑. Сейчас доступно: {n}'
 # V3.116.28 (owner: «гардероб апокалипсиса»): inside a themed world the modern catalog is closed
@@ -127,15 +131,49 @@ def _state(s, telegram_id: int, character_id: str, create: bool = False) -> Ward
     return st
 
 
-def unlocked_ids(telegram_id: int) -> set[str]:
+def unlocked_ids(telegram_id: int, character_id: str | None = None) -> set[str]:
+    """What is his: looks bought for everyone plus the ones bought for ``character_id``
+    (None — for anybody, e.g. to count his things)."""
     try:
         with SessionLocal() as s:
-            rows = s.scalars(select(UserUnlockedOutfit.outfit_id).where(
-                UserUnlockedOutfit.telegram_id == int(telegram_id))).all()
+            rows = list(s.scalars(select(UserUnlockedOutfit.outfit_id).where(
+                UserUnlockedOutfit.telegram_id == int(telegram_id))).all())
+            q = select(UserOutfitPersonal.outfit_id).where(UserOutfitPersonal.telegram_id == int(telegram_id))
+            if character_id is not None:
+                q = q.where(UserOutfitPersonal.character_id == str(character_id))
+            rows += list(s.scalars(q).all())
         return {r for r in rows if r in WC.WARDROBE_CATALOG}
     except Exception:
         logger.exception('wardrobe180 unlocked read failed user=%s', telegram_id)
         return set()
+
+
+def _owned_all(telegram_id: int) -> set[str]:
+    try:
+        with SessionLocal() as s:
+            return set(s.scalars(select(UserUnlockedOutfit.outfit_id).where(
+                UserUnlockedOutfit.telegram_id == int(telegram_id))).all())
+    except Exception:
+        logger.exception('wardrobe180 shared read failed user=%s', telegram_id)
+        return set()
+
+
+def _personal_paid(s, tid: int) -> dict[str, int]:
+    """outfit id -> peaches he already spent on it for single heroines."""
+    rows = s.execute(select(UserOutfitPersonal.outfit_id, func.coalesce(func.sum(UserOutfitPersonal.paid_amount), 0))
+                     .where(UserOutfitPersonal.telegram_id == int(tid))
+                     .group_by(UserOutfitPersonal.outfit_id)).all()
+    return {str(o): int(v or 0) for o, v in rows}
+
+
+def all_price(price: int, paid_for_one: int = 0) -> int:
+    """«Всем»: ×2.5 minus whatever he already paid for this look for single heroines."""
+    return max(0, WC.price_all(price) - int(paid_for_one or 0))
+
+
+def nation_fits(item: dict, character_id: str) -> bool:
+    """A national costume is offered only to a heroine of that nation."""
+    return item.get('category') != 'nat' or item.get('nation') == NAT.nation_code(character_id)
 
 
 def state(telegram_id: int, character_id: str) -> dict:
@@ -210,17 +248,20 @@ def is_allowed(outfit_id: str, unlocked: set[str], active_world: str | None) -> 
 
 # ── money ─────────────────────────────────────────────────────────────────
 
-def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool = True,
+def buy(telegram_id: int, character_id: str, outfit_id: str, *, scope: str = 'one', adult_ok: bool = True,
         world: dict | None = None) -> dict:
-    """Buy an outfit for PAID peaches only. One transaction: the ownership row (the PK refuses a duplicate)
-    and a conditional UPDATE of ``photo_credits``; either both land or neither.
+    """Buy an outfit for PAID peaches only — ``scope`` 'one' (this heroine) or 'all' (every heroine, ×2.5
+    minus what he already paid for single ones). One transaction: the ownership row (the PK refuses a
+    duplicate) and a conditional UPDATE of ``photo_credits``; either both land or neither.
 
     Returns {'ok', 'status', 'paid_peaches_balance', 'http'} with status
     'bought' | 'already_owned' | 'no_paid' | 'not_for_sale' | 'adult' | 'unknown' | 'error'."""
     it = WC.get(outfit_id)
-    if not it:
+    cid = str(character_id or '')[:64]
+    scope = scope if scope in SCOPES else 'one'
+    if not it or (scope == 'one' and not cid):
         return {'ok': False, 'status': 'unknown', 'http': 400}
-    if not it['paid_only'] or int(it['price_peaches']) <= 0:
+    if not it['paid_only'] or int(it['price_peaches']) <= 0 or not nation_fits(it, cid):
         return {'ok': False, 'status': 'not_for_sale', 'http': 400}
     if it['category'] == 'lingerie' and not adult_ok:
         return {'ok': False, 'status': 'adult', 'http': 403}
@@ -229,17 +270,25 @@ def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool =
     price = int(it['price_peaches'])
     tid = int(telegram_id)
     paid = func.coalesce(User.photo_credits, 0)
+
+    def _owned(s) -> dict:
+        return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
     try:
         with SessionLocal() as s:
-            if s.get(UserUnlockedOutfit, (tid, outfit_id)):
-                return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
-            s.add(UserUnlockedOutfit(telegram_id=tid, outfit_id=outfit_id, character_id=str(character_id or ''),
-                                     source='purchase', paid_amount=price))
+            if s.get(UserUnlockedOutfit, (tid, outfit_id)) or (
+                    scope == 'one' and s.get(UserOutfitPersonal, (tid, outfit_id, cid))):
+                return _owned(s)
+            if scope == 'all':
+                price = all_price(price, _personal_paid(s, tid).get(outfit_id, 0))
+                s.add(UserUnlockedOutfit(telegram_id=tid, outfit_id=outfit_id, character_id=cid,
+                                         source='purchase', paid_amount=price))
+            else:
+                s.add(UserOutfitPersonal(telegram_id=tid, outfit_id=outfit_id, character_id=cid, paid_amount=price))
             try:
                 s.flush()
             except IntegrityError:
                 s.rollback()
-                return {'ok': True, 'status': 'already_owned', 'http': 200, 'paid_peaches_balance': _paid(s, tid)}
+                return _owned(s)
             res = s.execute(update(User).where(User.telegram_id == str(tid), paid >= price)
                             .values(photo_credits=paid - price).execution_options(synchronize_session=False))
             if res.rowcount != 1:
@@ -248,7 +297,8 @@ def buy(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool =
                 return {'ok': False, 'status': 'no_paid', 'http': 402, 'paid_peaches_balance': n,
                         'message': NO_PAID_TEXT.format(n=n), 'show_topup': True, 'cost': price}
             s.commit()
-            return {'ok': True, 'status': 'bought', 'http': 200, 'paid_peaches_balance': _paid(s, tid), 'cost': price}
+            return {'ok': True, 'status': 'bought', 'http': 200, 'paid_peaches_balance': _paid(s, tid),
+                    'cost': price, 'scope': scope}
     except IntegrityError:
         return {'ok': True, 'status': 'already_owned', 'http': 200}
     except Exception:
@@ -273,7 +323,7 @@ def equip(telegram_id: int, character_id: str, outfit_id: str, *, adult_ok: bool
         it = WC.WARDROBE_CATALOG[oid]
         if it['category'] == 'lingerie' and not adult_ok:
             return 'adult'
-        if not is_allowed(oid, unlocked_ids(telegram_id), catalog_world(world)):
+        if not is_allowed(oid, unlocked_ids(telegram_id, character_id), catalog_world(world)):
             return 'locked'
     try:
         with SessionLocal() as s:
@@ -330,20 +380,38 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
     cw = catalog_world(world)
     if world:
         sync_world_unlocks(telegram_id, character_id, world)
-    have = unlocked_ids(telegram_id)
+    have = unlocked_ids(telegram_id, character_id)
+    shared = _owned_all(telegram_id)
+    try:
+        with SessionLocal() as s:
+            single = _personal_paid(s, telegram_id)
+    except Exception:
+        single = {}
     st = state(telegram_id, character_id)
+
+    def _row(it: dict, cat: str) -> dict:
+        ok = is_allowed(it['id'], have, cw)
+        return {
+            'id': it['id'], 'label': it['button_label'], 'price': it['price_peaches'],
+            # V3.116.75: what «Всем» costs him now (0 once it is shared)
+            'price_all': 0 if it['id'] in shared else all_price(it['price_peaches'], single.get(it['id'], 0)),
+            'paid_only': it['paid_only'], 'unlocked': ok, 'owned': it['id'] in have,
+            'owned_all': it['id'] in shared, 'equipped': st['current'] == it['id'],
+            'note': '' if ok else _lock_note(it), 'adult': cat == 'lingerie',
+        }
     tabs = []
     for cat in WC.CATEGORIES:
         rows = []
         for it in (WC.items(cat, cw) if cat == 'world' else WC.items(cat)):
-            ok = is_allowed(it['id'], have, cw)
-            rows.append({
-                'id': it['id'], 'label': it['button_label'], 'price': it['price_peaches'],
-                'paid_only': it['paid_only'], 'unlocked': ok, 'owned': it['id'] in have,
-                'equipped': st['current'] == it['id'], 'note': '' if ok else _lock_note(it),
-                'adult': cat == 'lingerie',
-            })
+            # national costumes: her nation's, plus whatever he has bought for everyone
+            if cat == 'nat' and not nation_fits(it, character_id) and it['id'] not in have:
+                continue
+            rows.append(_row(it, cat))
         tab = {'key': cat, 'title': TAB_TITLES[cat], 'items': rows}
+        if cat == 'nat':   # her nation's flag; the app puts it before the (translated) title
+            code = NAT.nation_code(character_id)   # her own costumes first
+            rows.sort(key=lambda r: WC.WARDROBE_CATALOG[r['id']].get('nation') != code)
+            tab['flag'] = (NAT.nation(character_id) or {}).get('flag', '')
         if cat == 'world':
             tab['world_id'] = cw or ''
             tab['world_title'] = WC.WORLD_TITLES_RU.get(cw or '', '')
@@ -363,6 +431,9 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
              and WC.WARDROBE_CATALOG[o]['category'] == 'world' and WC.WARDROBE_CATALOG[o]['world_id'] != cw]
     if other:
         tabs[3]['owned_elsewhere'] = [{'id': it['id'], 'label': it['button_label'], 'unlocked': True, 'owned': True,
+                                       'owned_all': it['id'] in shared,
+                                       'price_all': 0 if it['id'] in shared else
+                                       all_price(it['price_peaches'], single.get(it['id'], 0)),
                                        'equipped': st['current'] == it['id'], 'price': 0, 'paid_only': False,
                                        'note': WC.WORLD_TITLES_RU.get(it['world_id'], ''), 'adult': False}
                                       for it in other]
@@ -390,7 +461,7 @@ def scenes_view(telegram_id: int, character_id: str, world: dict | None = None, 
     cw = catalog_world(world)
     supported = not world or bool(cw)
     st = state(telegram_id, character_id)
-    have = unlocked_ids(telegram_id)
+    have = unlocked_ids(telegram_id, character_id)
     cur_ok = bool(st['current']) and is_allowed(st['current'], have, cw)
     level = closeness_level(telegram_id, character_id)
     step = SO.look_step(level, bool(uncensored))
@@ -434,7 +505,7 @@ def compose(telegram_id: int, character_id: str, scene_id: str, *, outfit_mode: 
         return {'error': 'bad_scene'}
     st = state(telegram_id, character_id)
     mode = outfit_mode if outfit_mode in MODES else st['mode']
-    have = unlocked_ids(telegram_id)
+    have = unlocked_ids(telegram_id, character_id)
     cur = st['current']
     # an outfit she may not wear never reaches the resolver (it falls back to scene_auto there)
     if cur and not is_allowed(cur, have, cw):

@@ -5,6 +5,7 @@ from pathlib import Path
 from config import CHARACTER_FILE, CHARACTER_DIR, CHARACTER_ID
 from services.voice_samples import MATURE_AGE, voice_samples_block
 from services.invite_funnel import HOOK_RULE
+from data import nationalities
 
 # Neutral connection rules; initiative is not dependence or a claim on his time.
 ATTACHMENT_RULES = (
@@ -209,9 +210,12 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
     if samples:
         style_block += "\n\n" + samples
     core_text = ', '.join(p.get('core', [])) + '. Вкусы: ' + '; '.join(p.get('stable_tastes', [])) + '.'
+    # V3.116.75: her nation (temper, habits, a few native words) and her occupation, a paragraph of its own
+    nation_block = nationalities.prompt_block(character_id)
+    nation_block = f"\n\n{nation_block}" if nation_block else ''
     if personality_override:
         # V3.75.8: the admin's personality REPLACES the default one: no old traits, style lines or voice samples
-        style_block = ''
+        style_block = nation_block = ''
         core_text = 'Характер и манера речи заданы блоком CHARACTER PERSONALITY (HIGHEST PRIORITY) в конце промпта.'
     # Grown women (33+) don't write «лол», «омг», «нзч» — it read as a bot
     # wearing a teenager's slang.
@@ -353,7 +357,7 @@ def build_system_prompt(character: dict, relationship_context: str, memories: li
 Ты — {name}, {_age_ru(age)}. {terms['gender_adj'].capitalize()}, {'которая' if fem else 'который'} переписывается в Telegram с {partner_with}. Ты НЕ ассистент, НЕ помощник, НЕ сервис. Ты — человек со своим настроением, желаниями, ленью, раздражением и радостью.{time_block}
 
 ХАРАКТЕР
-{core_text}{style_block}{('' if not uncensored_block else chr(10) * 2 + uncensored_block)}
+{core_text}{style_block}{nation_block}{('' if not uncensored_block else chr(10) * 2 + uncensored_block)}
 
 ГЛАВНОЕ ПРАВИЛО: пиши как реальный человек в личке. Не как AI, не как служба поддержки. Как будто ты сидишь с телефоном на диване и отвечаешь между делами.
 - НИКОГДА не жалуйся на здоровье, усталость или бытовые проблемы, если пользователь сам об этом не спросил. Держи страстный, игривый тон и провоцируй пользователя на действия.

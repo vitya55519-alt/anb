@@ -323,7 +323,7 @@ def test_chat_line_tells_her_what_acts_now(env):
 
 def test_wardrobe_all_paid_150_500_varied_and_stable():
     prices = [it['price_peaches'] for it in WC.WARDROBE_CATALOG.values()]
-    assert len(prices) == 255 and min(prices) >= 150 and max(prices) <= 500 and len(set(prices)) >= 20
+    assert len(prices) == 327 and min(prices) >= 150 and max(prices) <= 500 and len(set(prices)) >= 20
     assert all(it['paid_only'] for it in WC.WARDROBE_CATALOG.values())
     assert all(p % 10 == 0 for p in prices)
     assert WC._price('base_01') == WC._price('base_01')
@@ -430,7 +430,7 @@ def test_mini_app_header_chips_sheets_and_pult():
     assert "'👥 ' + (ru ? 'Все девушки · 50'" in h
     # Магазин tabs and paid-only buy (second tap confirms)
     for s in ("['clothes', '👗 '", "['fig', figTabLabel(", "['gifts', '🎁 '", "['peach', '🍑']", "'/webapp/api/body/buy'",
-              "wd2Post('buy', { outfit_id: it.id })", "SHOP_ASK !== 'f:' + it.id", "quickBuy('peaches')"):
+              "wd2Post('buy', { outfit_id: it.id, scope })", "SHOP_ASK !== 'f:' + it.id", "quickBuy('peaches')"):
         assert s in h, s
     # 🎒 sheet and world labels
     for s in ('id="invSheet"', 'id="invTabs"', "stalker: R('☢️ Артефакты')", "zombie: R('💊 Припасы')", "'/webapp/api/body/revert'",

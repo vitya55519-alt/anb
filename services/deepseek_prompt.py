@@ -149,7 +149,9 @@ _KEEP_PARA = ('[АКТИВНЫЙ МИР И СЦЕНАРИЙ]', 'Ты — ', 'Х�
               # V3.93.0: the admin «Изменить характер» text replaces the default character — it must survive
               'CHARACTER PERSONALITY', 'SECOND GIRL PERSONALITY',
               # V3.103.0: her flirt manner, stage and the custom girl's whole persona were lost on this route
-              'ФЛИРТ И ЧУВСТВЕННОСТЬ', 'ОТНОШЕНИЯ', 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ')
+              'ФЛИРТ И ЧУВСТВЕННОСТЬ', 'ОТНОШЕНИЯ', 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ',
+              # V3.116.75: her nation and occupation (data.nationalities.prompt_block)
+              'НАЦИОНАЛЬНОСТЬ')
 # V3.103.0: lines of the style block — his status, sub-scenario, picked manner and her voice
 _LINE_CAP = {'ТВОЙ ДЕНЬ СЕЙЧАС': 220, 'Имя пользователя:': 300, 'СЕМЕЙНОЕ ПОЛОЖЕНИЕ': 1500,
              'НЕЖНЫЙ СТИЛЬ': 400, 'СТРАСТНЫЙ СТИЛЬ': 400, 'ГОЛОС ХАРАКТЕРА': 900}
@@ -158,7 +160,8 @@ _KEEP_LINE = tuple(_LINE_CAP)
 _PARA_CAP = {'[АКТИВНЫЙ МИР И СЦЕНАРИЙ]': 3600, 'Ты — ': 420, 'ХАРАКТЕР': 360, 'СТИЛЬ ОБЩЕНИЯ': 600, 'КАК ТЫ ЗВУЧИШЬ': 600, 'ПАМЯТЬ': 520,
              '[ДОЛГАЯ ПАМЯТЬ СЮЖЕТА]': 1800, '[АКТИВНАЯ СЦЕНА]': 1500, 'ТЕМП РОМАНТИКИ': 300,
              'CHARACTER PERSONALITY': 1600, 'SECOND GIRL PERSONALITY': 900,
-             'ФЛИРТ И ЧУВСТВЕННОСТЬ': 500, 'ОТНОШЕНИЯ': 330, 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ': 1500}
+             'ФЛИРТ И ЧУВСТВЕННОСТЬ': 500, 'ОТНОШЕНИЯ': 330, 'ВАЖНОЕ ПЕРЕОПРЕДЕЛЕНИЕ РОЛИ': 1500,
+             'НАЦИОНАЛЬНОСТЬ': 800}
 # extra system messages that still matter on this route
 _KEEP_SYSTEM = ('[SYSTEM TRIGGER: DRAFT_MESSAGE]', 'ЕГО СЮЖЕТ — ЗАКОН', '[ОН ОБРАЩАЕТСЯ НЕ К ТЕБЕ', '[МИР ФАНТАЗИИ', '[ВАЖНО: ПОЛЬЗОВАТЕЛЬ ТОЛЬКО ЧТО ИЗМЕНИЛ', 'ЕГО СООБЩЕНИЕ — РЕЖИССЁРСКИЙ ВВОД', 'MY WORLD',
                 '[НЕ используй имя', '[Не повторяйся', '[РОМАНТИКА — ', '[STYLE DIRECTIVE',
@@ -261,7 +264,7 @@ def build_system(old_system: str, *, unc_on: bool, adult: bool = False, open_gir
         paras = text.split('\n\n')
         idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT, RULES_WARM, RULES_TEASE, VOICE_EXAMPLES)
                    and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY', '[АКТИВНЫЙ МИР И СЦЕНАРИЙ]',
-                                         'СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ГОЛОС ХАРАКТЕРА', '[ACTIVE PERSONALITY'))), key=lambda i: len(paras[i]), default=None)
+                                         'СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ГОЛОС ХАРАКТЕРА', '[ACTIVE PERSONALITY', 'НАЦИОНАЛЬНОСТЬ'))), key=lambda i: len(paras[i]), default=None)
         if idx is None or len(paras[idx]) < 200:
             break
         paras[idx] = _clip(paras[idx], int(len(paras[idx]) * 0.7))

@@ -275,6 +275,7 @@ def _item(oid, category, label, prompt, *, price=0, world_id=None):
 def _build() -> dict[str, dict]:
     # V3.116.33: +25 per group with plain names (data.wardrobe_more), and plain names for the vague old titles
     from data import wardrobe_more as _more
+    from data import nationalities as _nat
     out: dict[str, dict] = {}
     for oid, label, prompt in _BASE + _more.BASE_MORE:
         out[oid] = _item(oid, 'base', _more.plain_label(oid, label), prompt)
@@ -285,13 +286,24 @@ def _build() -> dict[str, dict]:
     for wid, rows in _WORLD_ROWS.items():
         for oid, label, prompt in rows:
             out[oid] = _item(oid, "world", _more.plain_label(oid, label), prompt, world_id=wid)
+    # V3.116.75: «национальные костюмы» — four looks of her nation (item 'nation' = whose they are)
+    for oid, label, prompt, code in _nat.costume_rows():
+        out[oid] = dict(_item(oid, 'nat', label, prompt), nation=code)
     return out
 
 
 # id -> item. Insertion order = display order.
 WARDROBE_CATALOG: dict[str, dict] = _build()
 
-CATEGORIES = ('base', 'lingerie', 'shop', 'world')
+CATEGORIES = ('base', 'lingerie', 'shop', 'world', 'nat')
+
+# V3.116.75 (owner: «инвентарь 2 вариант»): a bought look is hers alone at its price, or everyone's at ×2.5
+ALL_PRICE_FACTOR = 2.5
+
+
+def price_all(price: int) -> int:
+    """«Всем» for a «Ей» price, rounded to 10 (200 → 500)."""
+    return int(int(price) * ALL_PRICE_FACTOR / 10 + 0.5) * 10
 
 # Story unlocks for the New World (place slug -> outfits opened there).
 NEW_WORLD_PLACE_UNLOCKS = {
