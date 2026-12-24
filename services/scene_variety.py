@@ -13,6 +13,8 @@ import random
 import re
 from collections import defaultdict, deque
 
+from services import place_fit
+
 TAG_SPORT = 'sport'
 TAG_CASUAL = 'casual_street'
 TAG_OFFICE = 'office'
@@ -51,6 +53,8 @@ SCENE_TAG_MAP = {
 
 # Only these scenes may keep a handheld selfie.
 SELFIE_SCENES = frozenset({'selfie', 'mirror', 'car'})
+_BARE_SCENES = frozenset({'nude', 'tease', 'shower', 'bath', 'bedroom_intimate', 'morning_nude', 'changing_room',
+                          'topless', 'explicit'})
 
 
 def tag_for(scene_id: str) -> str:
@@ -263,9 +267,11 @@ SPORT_POSES = {
 }
 
 
-def pick_pose(scene_id: str, user_id=0, character_id='', rng=None) -> str:
+def pick_pose(scene_id: str, user_id=0, character_id='', rng=None, place: str = '', nude: bool = False) -> str:
     rng = rng or random
     pool = SPORT_POSES.get(scene_id) or SAFE_POSES
+    if place and scene_id not in SPORT_POSES:   # V3.116.78: no sofa or bed edge in a forest
+        pool = list(place_fit.fit_poses(pool, place, nude=nude))
     return _fresh((user_id, character_id, 'pose', scene_id if scene_id in SPORT_POSES else ''), pool, rng) + '; ' + _HANDS
 
 
@@ -284,11 +290,13 @@ def time_slot(hour) -> str:
     return 'night'
 
 
+# V3.116.78 (owner: «В лесу кровать»): the hour changes only the light — the old lines added a kitchen, a bath or a
+# «cozy bedroom or hotel mood» to every scene, a forest included
 SLOT_SETTING = {
-    'morning': 'soft morning sunlight; a real morning moment such as coffee in the kitchen, just waking up or getting ready for work',
-    'day': 'bright daylight; a real daytime life moment (work, errands, studio, cafe), no bed and no candles',
-    'evening': 'sunset and warm lamps; coming home, wine in the living room, dinner or a bath',
-    'night': 'dim night light, candles or city lights through the window, cozy bedroom or hotel mood',
+    'morning': 'soft morning light',
+    'day': 'bright natural daytime light',
+    'evening': 'warm low evening light',
+    'night': 'dim night light from lamps or the lights of the place itself',
 }
 SLOT_ROOMS = {
     'morning': [ROOMS[0], ROOMS[3], ROOMS[4]],
@@ -349,17 +357,22 @@ def enrich_scene_prompt(scene_id, user_id, character_id, base_prompt, passion_mo
     elif tag == TAG_FIXED18 and 'POSE NOTE:' in base_prompt:
         lines.append('Keep exactly one body position as stated in the pose note; never merge two poses.')
         base_prompt = base_prompt
+    # a private scene that names no place gets a room of its own (not when a pose note already decided what she does)
+    place, room = place_fit.place_of(base_prompt), ''
+    if slot and tag in (TAG_HOME, TAG_FIXED18) and 'POSE NOTE:' not in base_prompt and not place_fit.names_a_place(place):
+        room = _fresh((user_id, character_id, 'room', slot), SLOT_ROOMS[slot], random)
     if tag != TAG_FIXED18 or 'POSE NOTE:' not in base_prompt:
-      lines.append(f'SINGLE BODY POSITION: exactly one position for her whole body: {pick_pose(scene_id, user_id, character_id)}. '
-                 'Do not combine two different poses.')
+        pose = pick_pose(scene_id, user_id, character_id, place=room or place, nude=scene_id in _BARE_SCENES)
+        lines.append(f'SINGLE BODY POSITION: exactly one position for her whole body: {pose}. '
+                     'Do not combine two different poses.')
     foot = footwear_for(scene_id)
     if foot:
         lines.append(f'FOOTWEAR LOCK: {foot}.')
-    if slot and tag in (TAG_HOME, TAG_FIXED18):
-        room = _fresh((user_id, character_id, 'room', slot), SLOT_ROOMS[slot], random)
-        lines.append(f'TIME SETTING: {SLOT_SETTING[slot]}; room: {room}.')
-    elif slot:
-        lines.append(f'TIME SETTING: {SLOT_SETTING[slot]}.')
+    if slot:
+        light = SLOT_SETTING[slot]
+        if slot == 'day' and not place_fit.has_bed(room or place):
+            light += ', no bed'      # a daytime frame is never staged on one
+        lines.append(f'TIME SETTING: {light}; room: {room}.' if room else f'TIME SETTING: {light}.')
     if scene_id == 'yoga':
         lines.append('PLACE: a bright yoga or pilates studio with a wooden floor and a mat in daylight; no bed and no pillows.')
     if not allow_selfie(scene_id, base_prompt):

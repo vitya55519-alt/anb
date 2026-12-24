@@ -145,7 +145,7 @@ ARCS: dict[str, Arc] = {
                  photo=dict(scene='beach', location='a beach at golden-hour sunset, calm sea behind her',
                             clothing='a light flowing summer sundress', accessory='a wedding ring on her finger',
                             mood='blissful, relaxed, in love',
-                            angle='medium shot, sitting naturally on the edge of a bed or balcony chair, relaxed upright posture, both hands visible, two arms only')),
+                            angle='medium shot, sitting on the sand by the water, relaxed upright posture, both hands visible, two arms only')),
         )),
     'divorce': Arc(
         'divorce', '🌱', 'После развода', 'After the divorce', ('mar_divorced',), finish_status='mar_with_you', steps=(

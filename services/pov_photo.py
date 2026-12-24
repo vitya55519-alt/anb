@@ -60,6 +60,42 @@ HER_ARMS = ('HER ARMS: exactly two arms and two hands, both attached to her shou
 _ACT_DROP = _DROP + ('ANATOMY:', 'HANDS:')
 
 
+# V3.116.78 (owner: «в лесу кровать»): the acts and the lying pose are written for a bed; where the place of the frame
+# has none (a forest camp, a hayloft) the bed words leave the pose
+_UNBED = (
+    ('she bends over the edge of the bed, resting on her forearms on the sheets', 'she bends forward, resting on her forearms'),
+    (', both hands gripping the pillow, cheek on the pillow', ', resting on both forearms, cheek turned'),
+    (' gripping the sheets at her sides', ' resting at her sides'),
+    (' gripping the sheet', ' resting at her side'),
+    (' on the sheets beside her waist', ' beside her waist'),
+    (' on the pillow', ''),
+    (' on pillow', ''),
+    (' at the edge of the bed', ''),
+    (' on the edge of the bed', ''),
+    (' on the bed', ''),
+    (' on bed', ''),
+)
+# the photo's own place lines — the POV head names its own place, a second one only argues with it
+_OWN_PLACE = ('SCENE:', 'PLACE LOCK:', 'PRIVATE PLACE OVERRIDE:')
+
+
+def _fit_to_place(pose: str, base: str, scene: dict, world_place: bool, default: str) -> tuple[str, list[str]]:
+    """(pose that fits the place of the frame, base prompt lines without the clashing ones)."""
+    from services import place_fit
+    place = place_fit.place_of(base) if world_place else (scene.get('place') or default)
+    lines = (base or '').split('\n')
+    if not world_place:
+        lines = [l.replace('the place the SCENE or Location line names', 'the place the PLACE line names')
+                 for l in lines if not l.startswith(_OWN_PLACE)]
+    if place_fit.has_bed(place):
+        return pose, [l for l in lines if not l.startswith('NO BEDDING:')]
+    for old, new in _UNBED:
+        pose = pose.replace(old, new)
+    if place_fit.kind(place) in ('wild', 'green'):
+        pose = pose.replace(' on the floor', ' on the ground')
+    return pose, lines
+
+
 def is_act(ctx: dict | None) -> bool:
     """This POV frame shows the act with him: an 18+ nude frame whose scene found an act."""
     return bool(ctx and ctx.get('nude') and (ctx.get('scene') or {}).get('act'))
@@ -76,14 +112,15 @@ def build_act_prompt(base: str = '', *, scene: dict, world_place: str = '') -> s
     """V3.116.42 (owner: «вот так я хотел фантазию от первого лица»): the act through his eyes — his body at
     the edges of the frame, his face never."""
     from services import scene_photo
-    head = (f"POV CAMERA (his eyes; overrides every pose, selfie and framing line): {scene['act']}.\n"
+    act, base_lines = _fit_to_place(scene['act'], base, scene, bool(world_place), ACT_PLACE)
+    head = (f"POV CAMERA (his eyes; overrides every pose, selfie and framing line): {act}.\n"
             f'EXPRESSION: {ACT_FACE}.\n'
             f"BODY: {scene.get('body') or NUDE}.\n"
             f'{scene_photo.HIS_BODY}\n' + HER_ARMS)
     if not world_place:
         head += f"\nPLACE: {scene.get('place') or ACT_PLACE}."
     lines = []
-    for l in (base or '').split('\n'):
+    for l in base_lines:
         if l.startswith(_ACT_DROP) or _WITH_HIM.search(l):
             continue
         l = ' '.join(_ALONE.sub('', _HAND_BUSY.sub('', l)).split())
@@ -113,6 +150,7 @@ def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = ''
             pass
     scene = scene or {}
     camera = (f"{scene['pose']}, solo female subject only" if scene.get('pose') else CAMERA)
+    camera, base_lines = _fit_to_place(camera, base, scene, bool(world_place), NEUTRAL_PLACE)
     if scene:
         body = scene.get('body') if nude else (scene.get('dressed') or DRESSED)
     else:
@@ -124,7 +162,7 @@ def build_pov_image_prompt(base: str = '', *, nude: bool = False, mood: str = ''
             + ARMS)
     if not world_place:
         head += f"\nPLACE: {scene.get('place') or NEUTRAL_PLACE}."
-    lines = [_HAND_BUSY.sub('', l) for l in (base or '').split('\n') if not l.startswith(_DROP) and not _WITH_HIM.search(l)]
+    lines = [_HAND_BUSY.sub('', l) for l in base_lines if not l.startswith(_DROP) and not _WITH_HIM.search(l)]
     return head + ('\n' + '\n'.join(lines) if lines else '')
 
 

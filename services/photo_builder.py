@@ -293,6 +293,20 @@ def outfit_prompt(prompt: str, level: int, underwear: bool | None = None) -> str
     return prompt
 
 
+def seat_pose(place: str) -> str:
+    """V3.116.78 (owner: «в лесу кровать»): his «сидя» sits on what this place really has."""
+    from services import place_fit
+    special = {'car': 'back in her car seat', 'shower': 'on a small stool', 'bath': 'on the rim of the bath'}
+    seat = special.get(place_fit.kind(place))
+    if place_fit.has_bed(place):
+        seat = 'on the edge of the bed'
+    elif not seat:
+        have = place_fit.offers(place)
+        seat = ('on a training bench' if re.search(r'\bgym\b', place) else 'on the edge of the sofa' if 'soft' in have
+                else 'on a chair' if 'chair' in have else 'on a bench' if 'bench' in have else 'down')
+    return f'sitting {seat}, legs crossed, leaning slightly forward'
+
+
 def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc_id: str, outfit_id: str,
             pose_id: str, custom: dict | None = None, hair_id: str = '') -> dict:
     """{'scene', 'location', 'outfit', 'pose', 'nude'} or {'error': ...}."""
@@ -317,7 +331,10 @@ def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc
     pose_fixed = bool(pose)   # V3.114.0: his own pose keeps; the mood then changes only her face
     if not pose:
         import random
-        pose = random.choice([p for _i, _t, p in POSES if p])
+        from services import place_fit
+        pose = random.choice(place_fit.fit_poses([p for _i, _t, p in POSES if p], loc['prompt']))
+    elif pose_id == 'sit':
+        pose = seat_pose(loc['prompt'])
     nude = o['cat'] == 'nude' and o['level'] >= 4 and not o['underwear']
     return {'scene': BASE_SCENE.get(o['cat'], 'outfit'), 'location': loc['prompt'],
             'outfit': outfit_prompt(o['prompt'], o['level'], o['underwear']), 'pose': pose, 'nude': nude,

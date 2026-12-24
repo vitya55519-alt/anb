@@ -1,15 +1,17 @@
 """V3.116.41 (owner: «Все фото сзади сделай разные позиции»): every photo of her from behind takes its own position.
 
 Each position names what her body does and what BOTH hands do (so the engine draws two hands only) and keeps her face
-visible over her shoulder or in profile (so she stays herself). Places are never assumed: furniture is always «the
-nearest …», so a position works in an office, a park, a cafe or a kitchen; the bed set is used only where the frame is
-already in a bedroom. A position never repeats within her last few rear photos (per heroine, kept in memory).
+visible over her shoulder or in profile (so she stays herself). Furniture is always «the nearest …»; a forest, a beach and
+a park lose the positions that need it, a car and a bath have their own, and the bed set is used only where the place of
+the frame has a bed (services/place_fit.py). A position never repeats within her last few rear photos (per heroine).
 """
 from __future__ import annotations
 
 import random
 import re
 from collections import deque
+
+from services import place_fit
 
 # the auto rear shot (body_fx.rear_apply) — any place, dressed as the frame says
 ANY = (
@@ -56,7 +58,43 @@ BED = (
                  'resting on one hand and the other hand on her hip, looking back over her shoulder; her whole '
                  'figure in the frame'),
 )
-_BED_RE = re.compile(r'\b(?:bedroom|hotel room|boudoir|(?:in|on|across) (?:the |her |a )?bed)\b', re.I)
+# V3.116.78 (owner: «В лесу кровать»): a car and a bath have their own; nature has no tables and walls
+CAR = (
+    ('car_knee', 'she kneels on the car seat turned toward its backrest, both hands holding the headrest, looking back '
+                 'over her shoulder at the camera; head to knees in the frame'),
+    ('car_door', 'she stands by the open door of the car with her back to the camera, one hand on the roof and the other '
+                 'on the door, looking back over her shoulder; head to knees in the frame'),
+)
+BATH = (
+    ('bath_rim', 'she kneels in the bath with her back to the camera, both hands holding its rim, looking back over '
+                 'her shoulder; head to hips in the frame'),
+    ('bath_hair', 'she stands in the bath with her back to the camera, both hands lifting her wet hair, her face turned '
+                  'in profile over her shoulder; head to knees in the frame'),
+)
+_NOT_THERE = {
+    'wild': ('lean', 'wall', 'side', 'step', 'knee'),
+    'green': ('lean', 'wall', 'side'),
+    'shower': ('walk', 'lean', 'knee', 'step', 'side'),
+}
+_NOT_THERE_CLOSE = {'wild': ('lean', 'wall', 'knee'), 'green': ('lean', 'wall'), 'shower': ('lean', 'knee'),
+                    'car': ('lean', 'bend', 'wall', 'hip'), 'bath': ('lean', 'knee', 'wall')}
+
+
+def rear_pool(text: str):
+    """The auto rear shot for the place of this frame.
+    V3.116.49: in a world the WORLD PLACE line alone decides (a «hotel room» in the world's list put her on all fours
+    on a bed in the living room).
+    V3.116.78: outside a world too only the place lines decide — the word «boudoir» in the 18+ rules put a bed in a
+    forest."""
+    place = place_fit.place_of(text)
+    where = place_fit.kind(place)
+    if where == 'car':
+        return CAR
+    if where == 'bath':
+        return BATH
+    pool = tuple(x for x in ANY if x[0] not in _NOT_THERE.get(where, ()))
+    return pool + BED if place_fit.has_bed(place) else pool
+
 
 # «Попа» close-up (undress_stages.closeup_prompt): mid-back to thighs, same place; (tag, body, hands)
 CLOSE = (
@@ -111,16 +149,9 @@ def pick(pool, key=None, rng: random.Random | None = None):
     return out
 
 
-def rear_pool(text: str):
-    """The auto rear shot: the bed set joins only when the frame is already in a bedroom.
-    V3.116.49: in a world the WORLD PLACE line alone decides (a «hotel room» in the world's list put her on all fours
-    on a bed in the living room)."""
-    place = re.search(r'^WORLD PLACE[^\n]*', text or '', re.M)
-    return ANY + BED if _BED_RE.search(place.group(0) if place else (text or '')) else ANY
-
-
-def close_pool(nude: bool):
-    return tuple(p for p in CLOSE if not (nude and p[0] in _CLOSE_NUDE_SKIP))
+def close_pool(nude: bool, place: str = ''):
+    skip = _NOT_THERE_CLOSE.get(place_fit.kind(place), ()) if place else ()
+    return tuple(p for p in CLOSE if p[0] not in skip and not (nude and p[0] in _CLOSE_NUDE_SKIP))
 
 
 def hands_line(hands: str) -> str:

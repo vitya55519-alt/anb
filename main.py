@@ -12926,9 +12926,10 @@ LEVEL_UP_LINES_TAKEN = {
 
 
 def _level_up_scene(new_stage: str, branch: str | None, taken: bool):
-    if branch == 'passion':
-        return LEVEL_UP_SCENES_PASSION.get(new_stage)
-    return (LEVEL_UP_SCENES_TAKEN if taken else LEVEL_UP_SCENES).get(new_stage)
+    bank = LEVEL_UP_SCENES_PASSION if branch == 'passion' else (LEVEL_UP_SCENES_TAKEN if taken else LEVEL_UP_SCENES)
+    special = bank.get(new_stage)
+    # V3.116.78: the photo of that moment keeps its own shirt, coat or robe
+    return (special[0], replace(special[1], story_frame=True)) if special else special
 
 
 def _level_up_line(new_stage: str, branch: str | None, taken: bool) -> str:
@@ -20699,7 +20700,7 @@ async def _webapp_api_marital_arc_step(request: web.Request) -> web.Response:
 
 async def _marital_arc_photo(telegram_id: int, character_id: str, uid: int, spec: dict) -> None:
     try:
-        data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, PhotoRequest(customized=True, **spec))
+        data, mime, ext = await _webapp_pipeline_photo(telegram_id, character_id, PhotoRequest(customized=True, story_frame=True, **spec))
         filename = webapp_service.save_chat_media(telegram_id, data, ext, mime)
         await asyncio.to_thread(save_message, uid, character_id, 'assistant', '📸',
                                 media_kind='photo', media_url=f'/webapp/media/{filename}')
@@ -20712,7 +20713,7 @@ LEFT_HIM_PHOTO = PhotoRequest(
     scene='selfie', location='a doorway of an apartment building at night, warm light from the hall, a small suitcase beside her',
     clothing='a light trench coat over a simple dress', accessory='no ring on her fingers',
     mood='nervous, hopeful, a little teary, in love',
-    angle='selfie at arm\'s length, the suitcase and her whole face in frame', customized=True)
+    angle='selfie at arm\'s length, the suitcase and her whole face in frame', customized=True, story_frame=True)
 
 
 async def _left_him_scene(telegram_id: int, character_id: str, uid: int) -> None:

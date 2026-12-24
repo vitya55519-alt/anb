@@ -267,6 +267,10 @@ def finalize(prompt: str) -> str:
                 if _short_cut:
                     t = _pb.scrub_long_hair(t)
                     extra_neg = (extra_neg + ', ' if extra_neg else '') + _pb.SHORT_CUT_NEGATIVE
+                # V3.116.78: a bare frame is moved into a private room — the scene head names that room, not the café too
+                _moved = re.search(r'^PRIVATE PLACE OVERRIDE:[^\n]*?The real setting is ([^;\n]+);', t, re.M)
+                if _moved and _spec.get('kind') == 'scene':
+                    _spec = {**_spec, 'location': _moved.group(1), 'outdoor': False}
                 t = _pb.prompt_head(_spec) + '\n' + t
                 if _spec.get('kind') == 'scene':
                     # V3.116.23: a scene frame — outdoor loses the room words, solo / era / modest negatives
@@ -274,6 +278,8 @@ def finalize(prompt: str) -> str:
                         t = _mw2.strip_indoor(t)
                     if _spec.get('negative'):
                         extra_neg = (extra_neg + ', ' if extra_neg else '') + _spec['negative']
+                    from services import wardrobe180 as _w180
+                    t = _w180.match_time(t, _spec.get('scene_id', ''))
             _ov = TRYON_OUTFIT.get() or (( _mw2.OVERRIDE.get() or {}).get('outfit') if _mw2.WORLD_CTX.get() else '')
             if _ov and not _spec and 'WARDROBE TRY-ON' not in t and not t.lstrip().startswith('EDIT THE REFERENCE'):
                 t = '\n'.join(l for l in t.split('\n') if not l.startswith(TRYON_DROP + ('OUTFIT (',)))
@@ -327,6 +333,11 @@ def finalize(prompt: str) -> str:
                 t = body_fx.rear_apply(t)
             else:
                 t = body_fx.front_apply(t)   # V3.116.49: a butt effect no longer turns her around on its own
+        except Exception:
+            pass
+        try:
+            from services import place_fit
+            t = place_fit.fit_world_frame(t)   # V3.116.78: the pose must fit the world's background
         except Exception:
             pass
         if 'contorted body' not in t:
