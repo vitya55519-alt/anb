@@ -49,7 +49,7 @@ def test_detail_screen_says_where_and_links_every_item():
     assert items.count(' w: ru ?') == 5 and items.count(' go: ru ?') == 5   # V3.116.54: + 🌍 Мир
     assert '«🎬 Готовые сцены» → большая кнопка «💇 Причёска»' in items
     assert '«📸 Фото» → «👗 Гардероб»' in items
-    assert '«🎭 Роль» → «🎭 Характер в общении»' in items
+    assert 'её карточка в каталоге → «💋 Её нрав»' in items   # V3.116.72: its own tile now
     assert '«🎭 Роль» → «💍 Семейное положение»' in items
 
 
@@ -57,10 +57,12 @@ def test_links_open_the_real_places():
     go = _fn('introGo')
     assert 'openHairSheet(closeFeature)' in go
     assert 'openWardrobe()' in go
-    assert 'openCharPage({ dataset: { id: CHAT.id } })' in go and 'openRoleSheet()' in go
+    assert 'openCharPage({ dataset: { id: CHAT.id } })' in go
+    assert "if (k === 'manner') openMannerSheet(); else openRoleSheet();" in go
     assert "k === 'manner' ? 'charVoice' : 'charMaritalChips'" in go
     # the ids the links rely on exist
-    for i in ('id="charVoice"', 'id="charMaritalChips"', 'id="roleSheet"', 'id="wdSheet"', 'id="featview"'):
+    for i in ('id="charVoice"', 'id="charMaritalChips"', 'id="roleSheet"', 'id="mannerSheet"', 'id="wdSheet"',
+              'id="featview"'):
         assert i in HTML
 
 
