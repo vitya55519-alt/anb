@@ -109,6 +109,19 @@ RULES_SOFT = (
     'commands, the chatterbox rattles on. Avoid shared clichés («мурашки», «закусила губу», «щёки горят»).\n'
     '- ' + _MINOR_RULE
 )
+# V3.116.76 (owner: «романтику я бы сделал не про секс, чтобы мягко переводил в без цензуры») — the 18+ user's
+# «Романтика»; RULES_SOFT stays only for «🔥 Девушка дня», whose chat is open to every adult today
+RULES_WARM = (
+    '[ROMANCE MODE (Warmth and Support)]\n'
+    '- You are his close person: warm, attentive, supportive. Ask how he is, notice his mood, tell about your own day, '
+    'take care of him, joke, grumble like a real partner. Flirting, hugs, kisses and tenderness are welcome.\n'
+    '- This mode is NOT about sex: never describe sex, undressing or intimate anatomy here. When he leads to sex, stay '
+    'warm and playful and invite him to switch on «Без цензуры» — it all happens there. No refusal, no lecture.\n'
+    '- An emotional Russian swear may slip out when it fits (бля, пиздец, охуеть) — rarely.\n'
+    '- Romance is different for every heroine, by her [ACTIVE PERSONALITY]: the brat teases, the shy one blushes, the '
+    'queen commands, the chatterbox rattles on.\n'
+    '- ' + _MINOR_RULE
+)
 # V3.105.0: no 18+ confirmation yet — the same positive frame, the heat stays in the tension.
 RULES_TEASE = (
     '[ROMANCE MODE (Slow-burn Flirt)]\n'
@@ -228,8 +241,8 @@ def personality(pieces: list[str], *, unc_on: bool) -> list[str]:
     return out
 
 
-def build_system(old_system: str, *, unc_on: bool, adult: bool = False) -> str:
-    mode = RULES_HOT if unc_on else (RULES_SOFT if adult else RULES_TEASE)
+def build_system(old_system: str, *, unc_on: bool, adult: bool = False, open_girl: bool = False) -> str:
+    mode = RULES_HOT if unc_on else ((RULES_SOFT if open_girl else RULES_WARM) if adult else RULES_TEASE)
     # V3.113.0: the shared VOICE_EXAMPLES left the prompt — the examples of HER personality ride in its block
     pieces = _pieces(old_system)
     world_on = any(p.startswith('[АКТИВНЫЙ МИР И СЦЕНАРИЙ]') for p in pieces)
@@ -246,7 +259,7 @@ def build_system(old_system: str, *, unc_on: bool, adult: bool = False) -> str:
     while tokens(text) > MAX_SYSTEM_TOKENS and '\n\n' in text:
         # trim the longest kept background piece first, never the rules or the active scene
         paras = text.split('\n\n')
-        idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT, RULES_TEASE, VOICE_EXAMPLES)
+        idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT, RULES_WARM, RULES_TEASE, VOICE_EXAMPLES)
                    and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY', '[АКТИВНЫЙ МИР И СЦЕНАРИЙ]',
                                          'СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ГОЛОС ХАРАКТЕРА', '[ACTIVE PERSONALITY'))), key=lambda i: len(paras[i]), default=None)
         if idx is None or len(paras[idx]) < 200:
@@ -256,11 +269,12 @@ def build_system(old_system: str, *, unc_on: bool, adult: bool = False) -> str:
     return text
 
 
-def rebuild(messages: list[dict], *, unc_on: bool, adult: bool = False) -> list[dict]:
+def rebuild(messages: list[dict], *, unc_on: bool, adult: bool = False, open_girl: bool = False) -> list[dict]:
     """[compact system] + the dialogue + the few turn notes that still matter (draft, director, world)."""
     if not messages or messages[0].get('role') != 'system':
         return messages
-    out = [{'role': 'system', 'content': build_system(str(messages[0].get('content') or ''), unc_on=unc_on, adult=adult)}]
+    out = [{'role': 'system', 'content': build_system(str(messages[0].get('content') or ''), unc_on=unc_on, adult=adult,
+                                                    open_girl=open_girl)}]
     for m in messages[1:]:
         role, content = m.get('role'), str(m.get('content') or '')
         if role in ('user', 'assistant'):

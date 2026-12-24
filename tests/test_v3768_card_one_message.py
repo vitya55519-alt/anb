@@ -34,11 +34,13 @@ def test_one_message_joins_bubbles_and_caps_length():
     assert '\n\n' not in got and len(got) <= live_talk.ONE_MESSAGE_MAX and got.startswith('а')
 
 
-def test_romance_turn_is_one_message_one_llm_call():
-    out, cap = _run_reply(883003, 'anna_01', 'привет, как дела', answers=('ой, привет ||| да нормально ||| а ты как',))
+def test_romance_turn_is_short_messages_one_llm_call():
+    # V3.116.76 (owner: «общение как с живым человеком»): her ||| stay short messages, three at most
+    out, cap = _run_reply(883003, 'anna_01', 'привет, как дела',
+                          answers=('ой, привет ||| да нормально ||| а ты как ||| чего молчишь',))
     assert len(cap) == 1                       # one model call, so at most one voice note downstream
-    assert '\n\n' not in out and '|' not in out
-    assert 'ой, привет' in out.lower() and 'а ты как' in out.lower()
+    assert out.count('\n\n') == 2 and '|' not in out
+    assert 'ой, привет' in out.lower() and 'чего молчишь' in out.lower()
 
 
 def test_topic_and_laughter_rules_are_in_the_ru_block():

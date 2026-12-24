@@ -98,19 +98,24 @@ ONE_MESSAGE_MAX = 420
 ONE_MESSAGE_MAX_OPEN = 700   # «Без цензуры»: a graphic retelling needs room, still one message
 
 
-def one_message(answer: str, limit: int = 0) -> str:
-    """V3.84.0: a plain «Романтика» turn is ONE message (one voice note, no plate between two bubbles):
-    the paragraphs are joined; a longer answer keeps whole paragraphs up to ONE_MESSAGE_MAX characters."""
+def one_message(answer: str, limit: int = 0, bubbles: int = 1) -> str:
+    """V3.84.0: a plain turn is ONE message: the paragraphs are joined; a longer answer keeps whole paragraphs up to
+    ONE_MESSAGE_MAX characters. V3.116.76: ``bubbles`` > 1 keeps that many short messages («как живой человек»);
+    what is over goes into the last one. A voice note still reads them all as one."""
     cap = limit or ONE_MESSAGE_MAX
     parts = [b.strip() for b in (answer or '').split('\n\n') if b.strip()]
     if len(parts) < 2:
         return answer
-    out = parts[0]
+    out, used = [parts[0]], len(parts[0])
     for b in parts[1:]:
-        if len(out) + 1 + len(b) > cap:
+        if used + 1 + len(b) > cap:
             break
-        out += ' ' + b
-    return out
+        used += 1 + len(b)
+        if len(out) < max(1, bubbles):
+            out.append(b)
+        else:
+            out[-1] += ' ' + b
+    return '\n\n'.join(out)
 
 
 # ── bargaining («угадаешь — скину», «сначала ответь — потом покажу») ─────────

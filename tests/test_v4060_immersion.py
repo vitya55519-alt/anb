@@ -20,25 +20,32 @@ def test_no_4th_wall_triggers_in_any_mode():
         assert 'Живая девушка, которая переписывается с парнем.' in text
 
 
-def test_romance_is_positive_sensual_erotica_for_adults():
+def test_romance_is_warm_for_adults_and_the_day_girl_stays_open():
+    # V3.116.76 (owner: «романтику я бы сделал не про секс, чтобы мягко переводил в без цензуры»)
     assert 'Fully play out passionate intimacy, undressing, kissing' in dsp.RULES_SOFT and 'NEVER refuse or pull the brakes' in dsp.RULES_SOFT
     assert 'Raw Explicit 18+' in dsp.RULES_HOT and 'explicit anatomical details' in dsp.RULES_HOT
-    assert dsp.RULES_SOFT in dsp.build_system('Ты — Анна.', unc_on=False, adult=True)
+    assert dsp.RULES_SOFT in dsp.build_system('Ты — Анна.', unc_on=False, adult=True, open_girl=True)
+    warm = dsp.build_system('Ты — Анна.', unc_on=False, adult=True)
+    assert dsp.RULES_WARM in warm and dsp.RULES_SOFT not in warm and 'NOT about sex' in dsp.RULES_WARM
     assert dsp.RULES_TEASE in dsp.build_system('Ты — Анна.', unc_on=False, adult=False)
     for lv in (1, 4, 8):
         for adult in (False, True):
             t = rb.level_block(lv, adult=adult) + rb.stop_directive(lv, adult=adult)
-            for w in ('не так быстро', 'запрет', 'ЗАПРЕЩЕНО', 'границ', 'без интима', 'Без цензуры'):
+            for w in ('не так быстро', 'запрет', 'ЗАПРЕЩЕНО', 'границ', 'без интима') + (() if adult else ('Без цензуры',)):
                 assert w not in t, (w, lv, adult)
     for line in rb._REFUSALS + rb._REFUSALS_HIGH:
         assert 'запрет' not in line and 'не так быстро' not in line.lower()
 
 
-def test_sensual_scene_is_not_a_leak_for_adults_but_crude_is():
-    soft = 'Стягиваю с тебя футболку, прижимаюсь всем телом, дыхание сбивается… я раздеваюсь для тебя 🔥'
-    assert not rb.consent_leak(soft, adult=True) and rb.consent_leak(soft)
-    assert rb.consent_leak('выеби меня, сучка', adult=True)
-    assert not rb.consent_leak('ты входишь в меня, я выгибаюсь и кончаю с твоим именем на губах', adult=True)
+def test_a_played_out_scene_is_a_leak_in_romance_but_tenderness_is_not():
+    tender = 'Обнимаю тебя крепко и целую в макушку 🥺 Ты хоть поел? Я скучала.'
+    assert not rb.consent_leak(tender, adult=True) and not rb.consent_leak(tender)
+    sex = 'ты входишь в меня, я выгибаюсь и кончаю с твоим именем на губах'
+    assert rb.consent_leak(sex, adult=True) and rb.consent_leak('выеби меня, сучка', adult=True)
+    assert rb.consent_leak('Стягиваю с тебя футболку… я раздеваюсь для тебя 🔥', adult=True)
+    for _ in range(8):
+        line = rb.redirect_line()
+        assert 'ез цензуры' in line and not rb.consent_leak(line, adult=True)
 
 
 def test_feminine_grammar():
@@ -48,10 +55,9 @@ def test_feminine_grammar():
     assert feminize('он сам пришёл') == 'он сам пришёл'
 
 
-def test_romance_describes_the_sex_itself():   # V3.106.0
-    assert 'DESCRIBE THE SEX ITSELF' in dsp.RULES_SOFT and 'never stopping halfway' in dsp.RULES_SOFT
-    assert 'описывай сам секс' in rb.stop_directive(1, adult=True)
-    assert 'описываешь сам секс' in rb.level_block(1, adult=True)
-    assert 'описыва' not in rb.stop_directive(1) + rb.level_block(1)
+def test_romance_leads_to_uncensored():   # V3.116.76, was «describes the sex itself» (V3.106.0)
+    assert 'DESCRIBE THE SEX ITSELF' in dsp.RULES_SOFT   # the open «Девушка дня» still plays it out
+    assert '«Без цензуры»' in rb.stop_directive(1, adult=True) and '«Без цензуры»' in rb.level_block(1, adult=True)
+    assert 'описыва' not in rb.level_block(1, adult=True) + rb.stop_directive(1) + rb.level_block(1)
     src = open('services/chat_service.py', encoding='utf-8').read()
-    assert "else (answer if _rb_adult else _rb.refusal_line(adaptation_level))" in src
+    assert "else (_rb.redirect_line() if _rb_adult else _rb.refusal_line(adaptation_level))" in src

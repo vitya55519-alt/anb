@@ -7598,8 +7598,8 @@ def _uncensored_hint_due(telegram_id: int) -> bool:
 
 async def _entitled_mode_off_hint(telegram_id: int, text: str) -> bool:
     try:
-        from services import romance_bounds as _rb, explicit_mode as _xm3, uncensored_unlock as _uu3
-        return bool(_rb.is_explicit_user_request(text) and telegram_id not in ADMIN_TELEGRAM_IDS   # V3.84.0: the admin gets the card
+        from services import romance_bounds as _rb, explicit_mode as _xm3, uncensored_unlock as _uu3, wife_game as _wg3
+        return bool((_rb.is_explicit_user_request(text) or _wg3.is_cheat_ask(text)) and telegram_id not in ADMIN_TELEGRAM_IDS   # V3.84.0: the admin gets the card
                     and not await asyncio.to_thread(_xm3.is_on_for, telegram_id)
                     and await asyncio.to_thread(_uu3.entitled_for, telegram_id)
                     and await asyncio.to_thread(is_adult_confirmed, telegram_id))
@@ -7611,9 +7611,9 @@ async def _uncensored_hint(telegram_id: int, text: str):
     """Prices for the soft hint when a Romance user asks for something explicit."""
     try:
         from services import intimacy_gate as _ig, explicit_mode as _xm2, uncensored_unlock as _uu
-        from services import romance_bounds as _rb
+        from services import romance_bounds as _rb, wife_game as _wg
         # V3.81.0: the card follows a blunt 18+ request, not oftener than once per 5 turns
-        _ask = _rb.is_explicit_user_request(text) or _ig.wants_sext(text)
+        _ask = _rb.is_explicit_user_request(text) or _ig.wants_sext(text) or _wg.is_cheat_ask(text)
         if (_rb.upsell_due(telegram_id, _ask)
                 and not await asyncio.to_thread(_xm2.is_on_for, telegram_id)
                 and (telegram_id in ADMIN_TELEGRAM_IDS or not await asyncio.to_thread(_uu.entitled_for, telegram_id))
@@ -16994,6 +16994,9 @@ def _accepts_her_photo_offer(uid: int, character_id: str, text: str) -> bool:
     low = (text or '').strip().lower()
     if not low or len(low) > 40 or not PHOTO_AGREE.search(low):
         return False
+    from services import wife_game
+    if wife_game.is_cheat_ask(low):   # V3.116.76: «давай ты переспишь с другим» is not a «давай» to her photo
+        return False
     try:
         from services.memory_service import get_recent_messages
         recent = get_recent_messages(uid, character_id, 2)
@@ -17838,6 +17841,10 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
     _lc_v.VICTORY.reset(_victory_tok)
     if _victory.get('won'):
         extra = {**(extra or {}), 'persuaded': _victory['won']}
+    if _victory.get('doubt'):   # V3.116.76: «Сомневается… 2 из 5» under her answer
+        extra = {**(extra or {}), 'doubt': _victory['doubt']}
+    if _victory.get('married'):   # V3.116.76: the free wedding day — the app shows her as his wife
+        extra = {**(extra or {}), 'married': True}
     said = message_block(answer or '')
     thought_said = thought_block(answer or '')
     # V3.166.7 (владелец, «одна голова»): кадр на его печатную просьбу больше не
@@ -17982,7 +17989,8 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
         payload['uncensored_hint'] = _hint
     elif await _entitled_mode_off_hint(telegram_id, text):
         # V3.83.0: Premium / unlocked but the mode is off: the way in is the switch, not a purchase
-        payload.setdefault('chat_hint', {'text': 'Это открытый режим. Включи «После полуночи» в настройках чата, и она не будет стесняться.'})
+        # V3.116.76: named by the button on her card, and one tap turns it on right here
+        payload.setdefault('chat_hint', {'text': 'Хочешь смелее? Включи «Без цензуры» — там она не будет стесняться.', 'action': 'uncensored'})
     # V3.166.2: the thin line under her answer — today's account ceiling (both
     # modes, both platforms). reply() already burned the turn; the app reads the
     # event once ('осталось N' / the wall she hit).
@@ -20071,6 +20079,9 @@ async def _webapp_api_chat_marital(request: web.Request) -> web.Response:
             else:
                 mem.content = text_mem
             session.commit()
+            from services import wife_game, marital_arcs as _mar_s
+            wife_game.set_free_wife(uid, character_id, False)   # a new status closes the wife game
+            _mar_s.call_off(telegram_id, character_id)          # and the engagement
             # V3.146.0: the price of his NEXT change, so the app repaints the
             # label from «free» to 500 🍑 right after the free one is burned.
             next_price['value'] = webapp_service.marital_price(owner)
@@ -20518,7 +20529,12 @@ async def _webapp_api_marital_arc(request: web.Request) -> web.Response:
 
     def _get():
         status, level, premium, adult = _sync_marital_ctx(telegram_id, character_id)
-        return {'status': status, 'level': level,
+        # V3.116.76: the free wedding — «💍 Сделать предложение» on her page, or she is already his fiancee
+        from services import my_world
+        free = status in marital_arcs.WEDDING_FROM and not my_world.get_world(telegram_id, character_id)
+        engaged = free and marital_arcs.engaged(telegram_id, character_id)
+        return {'status': status, 'level': level, 'engaged': engaged, 'can_propose': free and not engaged,
+                'proposal_text': marital_arcs.PROPOSAL_TEXT if lang == 'ru' else marital_arcs.PROPOSAL_TEXT_EN,
                 'is_admin': telegram_id in ADMIN_TELEGRAM_IDS,
                 **marital_arcs.public(telegram_id, character_id, status, level, premium, adult, lang,
                                       admin=telegram_id in ADMIN_TELEGRAM_IDS)}

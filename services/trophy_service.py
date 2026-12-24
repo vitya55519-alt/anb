@@ -276,9 +276,22 @@ def _is_deep(ctx: Ctx) -> bool:
 
 def _is_finale(ctx: Ctx) -> bool:
     from services.photo_service import marital_status_for
-    if str(marital_status_for(ctx.telegram_id, ctx.character_id) or '') in FINISH_MARITAL:
+    status = str(marital_status_for(ctx.telegram_id, ctx.character_id) or '')
+    if status in FINISH_MARITAL and not _free_wife(ctx, status):
         return True
     return int(ctx.level or 0) >= FINALE_LEVEL
+
+
+def _free_wife(ctx: Ctx, status: str) -> bool:
+    """V3.116.76: the free «я её муж» pick is not a finished story."""
+    if status != 'mar_wife':
+        return False
+    try:
+        from services import wife_game
+        uid = _uid(ctx.telegram_id)
+        return bool(uid and wife_game.free_wife(uid, ctx.character_id))
+    except Exception:
+        return False
 
 
 CHECKS = {

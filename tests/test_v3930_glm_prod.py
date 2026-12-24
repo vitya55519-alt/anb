@@ -73,7 +73,7 @@ def test_romance_borders_survive_the_compact_prompt():
     out = dsp.rebuild(msgs, unc_on=False)
     assert 'ТЕМП РОМАНТИКИ' in out[0]['content'] and 'Slow-burn' in out[0]['content']   # V3.105.0: no «запреты»
     assert any('РОМАНТИКА — СЦЕНА' in m['content'] for m in out[1:])
-    assert 'запрет' not in rb.stop_directive(4) and 'ЧУВСТВЕННАЯ СЦЕНА' in rb.stop_directive(4, adult=True)
+    assert 'запрет' not in rb.stop_directive(4) and '«Без цензуры»' in rb.stop_directive(4, adult=True)   # V3.116.76
 
 
 def test_an_agreed_sex_scene_is_a_leak_at_any_level():
