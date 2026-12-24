@@ -124,8 +124,10 @@ def lock_footwear(wardrobe: str, scene_id: str) -> str:
 
 # ── OutfitBuilder ─────────────────────────────────────────────────────────
 _FABRIC = ['ribbed cotton', 'matte seamless', 'soft knit', 'washed denim', 'smooth stretch jersey', 'fine linen blend']
-_COLORS = ['black', 'white', 'sage green', 'dusty rose', 'navy', 'cream', 'burgundy', 'graphite', 'sky blue', 'olive', 'lilac']
+_COLORS = ['black', 'white', 'sage green', 'dusty rose', 'navy', 'cream', 'burgundy', 'graphite', 'sky blue', 'olive', 'lilac',
+           'bright red', 'emerald green', 'electric blue', 'hot pink', 'sunny yellow']
 
+_SPORT_FABRIC = ['ribbed stretch', 'matte seamless', 'smooth stretch jersey', 'glossy compression']
 _SPORT_TOPS = ['cropped sports bra', 'fitted crop top', 'sports tank top', 'cropped tee', 'fitted zip hoodie over a sports bra']
 _SPORT_BOTTOMS = ['matte seamless high-waist leggings', 'biker shorts', 'short tight sport shorts', 'pleated tennis skirt']
 _CASUAL_TOPS = ['ribbed bodysuit', 'fitted tank top', 'fitted longsleeve top', 'open shirt over a bralette', 'short fitted cardigan', 'cropped hoodie']
@@ -188,23 +190,34 @@ def _fresh(key: tuple, pool: list, rng) -> str:
     return pick
 
 
+def _colored(look: str, user_id, character_id, rng) -> str:
+    """V3.116.78 (owner: «в зале у всех одинаковая одежда и цвет»): an outfit without a colour of its own gets
+    one — otherwise the image model paints its own favourite on every girl."""
+    if re.search(r'\b(' + '|'.join(_COLORS) + r'|red|blue|green|pink|yellow|beige|grey|gold|silver|leopard)\b', look, re.I):
+        return look
+    color = _fresh((user_id, character_id, 'color'), _COLORS, rng)
+    bare = re.sub(r'^(a|an)\s+', '', look)
+    return f"{'an' if color[0] in 'aeiou' else 'a'} {color} {bare}"
+
+
 def build_outfit(scene_id: str, tag: str, user_id=0, character_id='', *, passion: bool = False, rng=None) -> str:
     rng = rng or random
     key = (user_id, character_id, tag)
     if tag == TAG_SPORT:
         combo = _fresh(key, [f'{t}|{b}' for t in _SPORT_TOPS for b in _SPORT_BOTTOMS], rng)
         top, bottom = combo.split('|')
-        return f'{rng.choice(_FABRIC)} {top} with {bottom}'
+        return _colored(f'{rng.choice(_SPORT_FABRIC)} {top} with {bottom}', user_id, character_id, rng)
     if tag == TAG_CASUAL:
         pool = list(_CASUAL_SETS) + [f'a {t} with {b}' for t in _CASUAL_TOPS for b in _CASUAL_BOTTOMS]
-        return _fresh(key, pool, rng)
+        return _colored(_fresh(key, pool, rng), user_id, character_id, rng)
     if tag == TAG_OFFICE:
         return _fresh(key, _OFFICE, rng)
     if tag == TAG_WATER:
-        pool = _SPA if scene_id == 'spa' else _WATER
-        return _fresh(key, pool, rng)
+        if scene_id == 'spa':
+            return _fresh(key, _SPA, rng)
+        return _colored(_fresh(key, _WATER, rng), user_id, character_id, rng)
     if tag == TAG_EVENING:
-        return _fresh(key, _EVENING, rng)
+        return _colored(_fresh(key, _EVENING, rng), user_id, character_id, rng)
     if tag == TAG_HOME:
         pool = _HOME_SEDUCTIVE if passion else _HOME
         return _fresh(key, pool, rng)
