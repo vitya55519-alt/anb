@@ -14,10 +14,11 @@ def _tg():
 def test_presets_and_names():
     assert mw.PRESET_ORDER == ['default', 'medieval', 'dark_fantasy', 'goblins', 'virus', 'life', 'space', 'cyberpunk', 'pirates', 'new_world_colonies', 'zombie',
                                'stalker', 'arctic', 'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number',
-                               'closet', 'lottery', 'no_rules', 'japan', 'ottoman', 'custom']   # V3.116.24 +3, V3.116.26 +7
+                               'closet', 'lottery', 'no_rules',
+                               'victorian', 'vikings', 'japan', 'ottoman', 'custom']   # V3.116.24 +3, V3.116.26 +7, V3.116.79 +2
     assert mw.world_name('medieval', 'en').endswith('Medieval') and 'Средневековье' in mw.world_name('medieval')
     assert mw.world_name('default', 'en') == 'Real World'
-    assert mw.CUSTOM_CHIPS['en'][0] == 'Victorian Era' and len(mw.CUSTOM_CHIPS['ru']) == 5
+    assert mw.CUSTOM_CHIPS['en'][0] == 'Wild West' and len(mw.CUSTOM_CHIPS['ru']) == 5   # V3.116.79: Victorian is its own world now
 
 
 def test_set_get_duo_shares_world_and_exit():

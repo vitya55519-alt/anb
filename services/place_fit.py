@@ -63,10 +63,10 @@ _NOT_A_BEDROOM = _rx(r'chang|wardrobe|closet|fitting|studio')
 _HOME = _rx(r'\b(?:home|apartment|flat|penthouse|loft|living room|bedroom|boudoir|hotel|privacy|private)\b|'
             r'спальн|квартир|\bдома\b|гостин')
 _INDOOR = _rx(r'\b(?:room|studio|kitchen|office|library|caf[eé]|restaurant|bar|club|lounge|shop|boutique|store|cinema|'
-              r'gym|spa|sauna|salon|hall|hallway|corridor|lobby|closet|bathroom|karaoke|subway|station|mall)\b|'
+              r'gym|spa|sauna|salon|hall|hallway|corridor|lobby|closet|bathroom|karaoke|subway|station|mall|compartment)\b|'
               r'комнат|кухн|офис|кафе|ресторан')
 _SEMI = _rx(r'\b(?:balcony|terrace|rooftop|deck|yacht|porch|veranda)\b|балкон|террас|яхт')
-_WILD = _rx(r'\b(?:forest|woods|trail|beach|meadow|lavender|field|mountain|seaside|sea shore|lakeside|desert|waterfall)\b|'
+_WILD = _rx(r'\b(?:forest|woods|trail|beach|meadow|lavender|field|mountain|seaside|sea shore|lakeside|desert|waterfall|fjord)\b|'
             r'\bлес\w{0,3}\b|пляж|на природе|в горах')
 _GREEN = _rx(r'\b(?:park|garden)\b|\bпарк\w{0,3}\b|\bсад[уе]?\b')
 
@@ -117,14 +117,14 @@ def offers(place: str) -> frozenset:
     out = set()
     if bed:
         out |= {'bed', 'soft', 'lie'}
-    if home or says(r'\b(?:lounge|karaoke|lobby|salon|penthouse)\b|диван'):
+    if home or says(r'\b(?:lounge|karaoke|lobby|salon|penthouse|sofa|couch|settee|chaise|divan)\b|диван'):
         out |= {'soft', 'lie'}
     if (indoor or semi) and not says(r'\b(?:gym|sauna|subway|station|yoga)\b|спортзал'):
         out.add('chair')
-    if says(r'\b(?:park|garden|embankment|street|station|square|sauna)\b|парк|набережн|улиц|сауна|бан[яе]'):
+    if says(r'\b(?:park|garden|embankment|street|station|square|sauna|bench|benches)\b|парк|набережн|улиц|сауна|бан[яе]'):
         out.add('bench')
     if not outside and (home or says(r'\b(?:caf[eé]|restaurant|bar|office|library|kitchen|dining|karaoke|club|lounge|'
-                                     r'terrace|balcony|desk|table|counter)\b|кафе|ресторан|офис|кухн')):
+                                     r'terrace|balcony|desk|table|tables|counter)\b|кафе|ресторан|офис|кухн')):
         out.add('table')
     if not outside and says(r'\b(?:kitchen|home|apartment|flat|bathroom|hotel|penthouse|loft)\b|кухн|квартир'):
         out.add('countertop')

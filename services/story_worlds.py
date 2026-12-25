@@ -26,7 +26,8 @@ NW_ID = 'new_world_colonies'
 # (data/story_worlds/<id>.json); 🦴 goblins (admin-only), 🏠 life (its own NTR/NTS mechanics) and ✍️ custom stay out.
 DATA_DIR = Path(__file__).resolve().parent.parent / 'data' / 'story_worlds'
 MORE_IDS = ('medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'japan', 'ottoman', 'arctic',
-            'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number', 'closet', 'lottery', 'no_rules', 'virus')
+            'heatwave', 'island', 'pompeii', 'invisible', 'wrong_number', 'closet', 'lottery', 'no_rules', 'virus',
+            'victorian', 'vikings')   # V3.116.79
 
 
 @dataclass
