@@ -214,15 +214,27 @@ def claim_sleep_hook(telegram_id, now: datetime | None = None) -> dict | None:
 
 
 # ----------------------------------------------------------- first heroine
-def pick_auto_character(telegram_id, payload: str | None = None, valid=None) -> str:
-    """Pinned girl from a deep link (char_<id>, src_girlday_<id>), else a
-    rotation through the three top converters by telegram id."""
+def pinned_girl(payload: str | None, valid=None) -> str | None:
+    """The girl a deep link names: char_<id>, src_char_<id>, src_girlday_<id>, or an ad link
+    src_<площадка>__<id> (V3.116.82: the channel stays in the source stats, her chat opens)."""
     p = (payload or '').strip().lower()
+    cand = ''
     for pre in ('char_', 'src_girlday_', 'src_char_'):
         if p.startswith(pre):
             cand = p[len(pre):]
-            if cand and (valid is None or valid(cand)):
-                return cand
+            break
+    else:
+        if p.startswith('src_') and '__' in p:
+            cand = p.rsplit('__', 1)[1]
+    return cand if cand and (valid is None or valid(cand)) else None
+
+
+def pick_auto_character(telegram_id, payload: str | None = None, valid=None) -> str:
+    """Pinned girl from a deep link (see pinned_girl), else a rotation through the three
+    top converters by telegram id."""
+    cand = pinned_girl(payload, valid)
+    if cand:
+        return cand
     try:
         n = int(telegram_id)
     except Exception:

@@ -2647,6 +2647,7 @@ async def start(message: types.Message, command: CommandObject):
             # V3.112.0 (owner metrics): 374 /start → 183 catalogue; with no pinned girl in the
             # link the top heroine (Снежана: 488 messages a week) opens the dialog.
             _pinned = any((command.args or '').lower().startswith(p) for p in ('char_', 'src_girlday_', 'src_char_')) or bool(gday)
+            _pinned = _pinned or d1_growth.pinned_girl(command.args, valid=lambda c: c in _valid) is not None
             if not _pinned and START_HERO_ID in _valid:
                 _cid = START_HERO_ID
             await asyncio.to_thread(set_user_character, message.from_user.id, _cid)
