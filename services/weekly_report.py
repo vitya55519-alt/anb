@@ -20,9 +20,9 @@ def _now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def _events(s, since, name: str) -> tuple[int, int]:
+def _events(s, since, *names: str) -> tuple[int, int]:
     row = s.execute(select(func.count(ProductEvent.id), func.count(func.distinct(ProductEvent.user_id))).where(
-        ProductEvent.created_at >= since, ProductEvent.event_name == name)).one()
+        ProductEvent.created_at >= since, ProductEvent.event_name.in_(names))).one()
     return int(row[0] or 0), int(row[1] or 0)
 
 
@@ -205,12 +205,12 @@ def collect(days: int = 7) -> dict:
             except (TypeError, ValueError):
                 pass
         out['rub'] = rub
-        out['payers'] = int(s.scalar(select(func.count(func.distinct(StarTransaction.user_id))).where(
-            StarTransaction.created_at >= since, StarTransaction.transaction_type == 'purchase',
-            StarTransaction.provider != 'manual')) or 0)
+        # V3.116.81: the streak's free date writes 0-peach «purchase» rows — a gift is not a payer
+        bought = (StarTransaction.created_at >= since, StarTransaction.transaction_type == 'purchase',
+                  StarTransaction.provider != 'manual', StarTransaction.product.not_like('free%'))
+        out['payers'] = int(s.scalar(select(func.count(func.distinct(StarTransaction.user_id))).where(*bought)) or 0)
         by_product = s.execute(select(StarTransaction.product, func.count(StarTransaction.id)).where(
-            StarTransaction.created_at >= since, StarTransaction.transaction_type == 'purchase',
-            StarTransaction.provider != 'manual').group_by(StarTransaction.product)).all()
+            *bought).group_by(StarTransaction.product)).all()
         out['by_product'] = sorted(((p, int(n)) for p, n in by_product), key=lambda x: -x[1])
         for key in ('speak_premium_wall', 'speak_free', 'chat_sleep_block', 'chat_limit_wall', 'vip_offer_shown',
                     'trial_followup_sent', 'morning_callback_sent', 'first_minutes_nudge_sent',
@@ -225,6 +225,8 @@ def collect(days: int = 7) -> dict:
                     'fantasy_photo_delivered', 'fantasy_v5s_delivered', 'fantasy_v10s_delivered',
                     'abandoned_checkout_nudge_sent', 'abandoned_checkout_nudge_clicked', 'abandoned_checkout_converted'):
             out[key] = _events(s, since, key)
+        # V3.116.81: an opened payment is a Stars invoice or a card / crypto link, in the app or in the bot
+        out['pay_open'] = _events(s, since, 'webapp_invoice_created', 'webapp_pay_link', 'platega_link_created')
         out['strip'] = strip_stats(s, since)
         out['world'] = world_stats(s, since)
         out['emo'] = emo_stats(s, since)
@@ -314,7 +316,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         '🧪 как работают новинки:',
         f'· голос бесплатно: {ev("speak_free")} · стена голоса: {ev("speak_premium_wall")}',
         f'· «уснула» (лимит): {ev_sum("chat_limit_wall", "chat_sleep_block")} · месяц −50% показан: {ev("vip_offer_shown")}',
-        f'· открыли оплату: {ev("webapp_pay_link")} · видели предложение: {ev("paywall_view")}',
+        f'· открыли оплату: {ev("pay_open")} · видели предложение: {ev("paywall_view")}',
         f'· письмо о конце пробника: {ev("trial_followup_sent")}',
         f'· после оплаты: «что открыто» {ev("paid_welcome_sent")} · на след. день {ev("paid_day1_sent")}',
         f'· «останешься?» перед концом Premium: {ev("renewal_care_sent")}',
