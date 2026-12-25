@@ -694,6 +694,11 @@ PRIVATE_POSE_POOL = [
     'sitting on a low stool with her knees together and angled to one side, both hands on her thighs',
     'lying on her side on a soft rug, propped on one elbow, the other hand on her hip, looking into the camera',
     'sitting on the floor with one leg folded under her and the other knee raised, one hand on the floor behind her and the other on that knee, face to the camera',
+    # V3.116.79: the poses a girl takes for her boyfriend's photo
+    'sitting on the bed with her knees drawn up to her chest, both arms wrapped around them, chin on one knee, looking at the camera',
+    'lying on her back on the bed, one fingertip on her lower lip and the other hand in her hair, eyes on the camera',
+    'sitting on the floor with her back against the wall, one knee up, one finger raised to her lips and the other hand on her knee, eyes on the camera',
+    'standing close to the camera, one hand making a V sign by her eye and the other on her hip',
     # V3.59.3: self-touch poses (owner request) — hands on her own body.
     'gently cupping her breasts with both hands without pressing them, lips parted, eyes on the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing facing the camera, hips cocked to one side, one hand on her hip and the other on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
@@ -1091,6 +1096,7 @@ _SPICY_TIERS = (
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
 _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # V3.116.28: her bought figure
+                     'MIRROR SELFIE FRAME',   # V3.116.79: without it the phone and the free hand are lost
                      'HAIRCUT:', 'HAIR STYLING:',   # V3.116.31: his «💇 Причёска» choice
                      # V3.116.46: a world frame — the world outfit and his hair pick (photo_tags lines)
                      'HAIRSTYLE (', 'OUTFIT (',

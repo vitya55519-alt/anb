@@ -546,19 +546,22 @@ HOT_START: dict[str, str] = {
 from services import extra_worlds2 as _x2   # noqa: E402
 from services import extra_worlds3 as _x3   # noqa: E402  V3.116.42: 🦴 «Гоблины», ☣️ «Вирус желания» (admin only)
 from services import extra_worlds4 as _x4   # noqa: E402  V3.116.44: 💍 «Mode: Life» (admin only)
+from services import extra_worlds5 as _x5   # noqa: E402  V3.116.79: 🎩 «Викторианская эпоха», 🛶 «Викинги»
 
-for _m in (_x2, _x3, _x4):
+for _m in (_x2, _x3, _x4, _x5):
     for _d, _src in ((WORLDS, _m.WORLDS), (CHAPTERS, _m.CHAPTERS), (HAIRSTYLES, _m.HAIRSTYLES),
                      (WARDROBE, _m.WARDROBE), (CHAPTER_WARDROBE, _m.CHAPTER_WARDROBE), (OUTFIT_TIERS, _m.OUTFIT_TIERS),
                      (SCENES, _m.SCENES), (PLACES, _m.PLACES), (MASSAGE, _m.MASSAGE), (HOT_START, _m.HOT_START)):
         _d.update(_src)
 V24_IDS = NEW_IDS                       # ☢️ 🧊 🔥 (V3.116.24)
 NEW_IDS = _x2.NEW_IDS                   # the «NEW» badge moves to the seven new worlds
-NO_CIVILIZATION = NO_CIVILIZATION + _x2.NO_CIVILIZATION + _x3.NO_CIVILIZATION + _x4.NO_CIVILIZATION
-MODERN_OUTFIT = MODERN_OUTFIT + _x2.MODERN_OUTFIT + _x3.MODERN_OUTFIT + _x4.MODERN_OUTFIT
+NO_CIVILIZATION = (NO_CIVILIZATION + _x2.NO_CIVILIZATION + _x3.NO_CIVILIZATION + _x4.NO_CIVILIZATION
+                   + _x5.NO_CIVILIZATION)
+MODERN_OUTFIT = MODERN_OUTFIT + _x2.MODERN_OUTFIT + _x3.MODERN_OUTFIT + _x4.MODERN_OUTFIT + _x5.MODERN_OUTFIT
 EVERYDAY = _x2.EVERYDAY + _x4.EVERYDAY  # today's city with one twist: phones, offices and flats belong here
 ADMIN_ONLY = _x3.ADMIN_ONLY + _x4.ADMIN_ONLY   # V3.116.42/44: seen and started only by an admin (V3.116.51: 🦴 alone)
 OPENED = ('virus', 'life')              # V3.116.51: were admin-only, now in everyone's list with the «NEW» badge
+LATEST = _x5.NEW_IDS                    # V3.116.79: the newest worlds carry the «NEW» badge too
 place_outfit = _x2.place_outfit
 
 

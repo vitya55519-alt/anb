@@ -25,7 +25,7 @@ def test_nude_needs_level4_and_uncensored():
 
 
 def test_spec_lists():
-    assert len(pb.LOCATIONS) == 9 and len(pb.POSES) == 8 and pb.POSES[0][0] == 'random'
+    assert len(pb.LOCATIONS) == 9 and len(pb.POSES) == 9 and pb.POSES[0][0] == 'random'
     assert {c for c, _ in pb.CATEGORIES} == {'casual', 'evening', 'lingerie', 'nude'}
 
 

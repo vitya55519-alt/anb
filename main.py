@@ -10225,7 +10225,7 @@ async def custom_place(cq: types.CallbackQuery):
         'loose': 'long loose softly wavy hair',
     }
     place_map = {
-        'mirror': ('realistic mirror photo in a tasteful modern apartment', 'full-body mirror framing'),
+        'mirror': ('realistic mirror photo in a tasteful modern apartment', 'full-body mirror selfie'),
         'sofa': ('sitting naturally on a modern sofa in a tidy apartment', 'natural three-quarter seated framing'),
         'hotel': ('tasteful modern hotel room', 'elegant full-body fashion portrait'),
     }

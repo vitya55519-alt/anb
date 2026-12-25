@@ -25,7 +25,7 @@ from services.user_service import ensure_user
 HTML = Path('webapp/index.html').read_text(encoding='utf-8')
 MAIN = Path('main.py').read_text(encoding='utf-8')
 FREE = {'medieval', 'dark_fantasy', 'space', 'cyberpunk', 'pirates', 'zombie', 'arctic', 'japan', 'island',
-        'invisible', 'wrong_number'}
+        'invisible', 'wrong_number', 'vikings'}
 LOVER = 'Я — твой любовник: ты замужем за Андреем, а я твой новый коллега, и мы встречаемся тайно.'
 
 
@@ -56,7 +56,7 @@ def test_worlds_split_half_free_half_premium():
     ids = set(cat) - {'default'}
     prem = {w for w in ids if cat[w].get('prem')}
     assert prem == set(mw.PREMIUM_WORLDS) and ids - prem == FREE
-    assert len(prem) == len(ids - prem) == 11
+    assert len(prem) == len(ids - prem) == 12   # V3.116.79: 🎩 premium, 🛶 free
     assert 'goblins' not in cat and not cat['default'].get('prem')
     assert {'stalker', 'life', 'virus', 'new_world_colonies'} <= prem
     assert mw.ADMIN_ONLY_WORLDS == frozenset({'goblins'}) and set(xw.OPENED) == {'virus', 'life'}

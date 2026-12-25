@@ -265,6 +265,15 @@ _W = {
                  'она заглянет в бар на крыше',
                  [('cocktail', '🍸', 'Коктейль «Всё можно»', 200, {'bust': 1}), ('dance', '💃', 'Танцы до утра', 200, {'butt': 1}),
                   ('red', '💋', 'Красная помада Ночи', 150, {'lips': 1}), ('silk', '🌙', 'Шёлковая лента', 200, {'waist': 1})]),
+    # V3.116.79: 🎩 «Викторианская эпоха», 🛶 «Викинги»
+    'victorian': ('vc', '👜 Ридикюль', 'Аптекарь мистер Хоуп', 'аптека на Бонд-стрит', ('🫖', 'Чай с чабрецом'),
+                  'она пройдётся по лавкам Бонд-стрит',
+                  [('rosewater', '🌹', 'Розовая вода', 200, {'bust': 1}), ('cream', '🍓', 'Клубника со сливками', 200, {'butt': 1}),
+                   ('rouge', '💄', 'Помада из Парижа', 150, {'lips': 1}), ('laces', '🎀', 'Новая шнуровка корсета', 200, {'waist': 1})]),
+    'vikings': ('vk', '🧺 Торбочка', 'Торговка Гудрун', 'торжище у воды', ('🍯', 'Рог мёда'),
+                'она обойдёт торжище и лес',
+                [('milk', '🥛', 'Топлёное молоко', 200, {'bust': 1}), ('honey', '🍯', 'Мёд диких пчёл', 200, {'butt': 1}),
+                 ('berry', '🫐', 'Брусничный бальзам', 150, {'lips': 1}), ('herbs', '🌿', 'Отвар вёльвы', 250, {'waist': 1})]),
     'custom': ('cu', '🎒 Сумка', 'Торговец', 'лавка этого мира', ('💧', 'Чистый лист'),
                'она осмотрится вокруг',
                [('lush', '🧪', 'Эликсир «Пышность»', 200, {'bust': 1}), ('curve', '🍑', 'Эликсир «Изгиб»', 200, {'butt': 1}),
@@ -876,7 +885,8 @@ REAR_POSES = tuple(p[1] for p in _rp.ANY + _rp.BED + _rp.CAR + _rp.BATH)
 REAR_NO_PHONE = ('VIEWPOINT: a third-person photo of her seen from about two metres behind her at hip height. Both her '
                  'hands are empty and free to pose. She has exactly two arms, both attached to her own shoulders and '
                  'fully inside the picture.')
-_REAR_SKIP = ('EDIT THE REFERENCE', 'TWO WOMEN IN FRAME', 'TWO WOMEN REFS', 'BOTH of them', 'UNDRESS REVEAL:')
+_REAR_SKIP = ('EDIT THE REFERENCE', 'TWO WOMEN IN FRAME', 'TWO WOMEN REFS', 'BOTH of them', 'UNDRESS REVEAL:',
+              'MIRROR SELFIE FRAME')
 _REAR_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'POSE:', 'CAMERA:', 'POSE (he chose it)', 'CAMERA (he chose it)',
               'FULL-BODY FRAME:', 'SHOT POSE:', 'SINGLE BODY POSITION:', 'Keep exactly one body position')
 # the pose clause inside a «📸 Фото» builder / scene head — up to the next CAPS label

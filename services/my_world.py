@@ -49,7 +49,7 @@ ADMIN_ONLY_WORLDS = frozenset(_xw.ADMIN_ONLY)   # V3.116.51: only 🦴 «Гоб�
 # the deepest stories (☢️ Сталкер, 🌎 Новый Свет with its plot, 💍 Mode: Life, ☣️ Вирус) and the hottest twists.
 # Only a new start asks for Premium: a run that is already going keeps playing.
 PREMIUM_WORLDS = frozenset({'stalker', 'new_world_colonies', 'life', 'virus', 'heatwave', 'pompeii', 'closet',
-                            'lottery', 'no_rules', 'ottoman', 'custom'})
+                            'lottery', 'no_rules', 'ottoman', 'custom', 'victorian'})   # V3.116.79: 12 free / 12 💎
 
 
 def is_admin(telegram_id) -> bool:
@@ -514,12 +514,12 @@ def mech_line(world: dict | None) -> str:
 
 
 PRESET_ORDER = ['default', 'medieval', 'dark_fantasy', *_xw.ADMIN_ONLY, 'virus', 'life', 'space', 'cyberpunk', 'pirates', _nw.WORLD_ID, 'zombie',
-                'stalker', 'arctic', 'heatwave', *_xw.NEW_IDS, 'japan', 'ottoman', 'custom']   # V3.116.26: +7 worlds
-NEW_WORLD_IDS = frozenset(_xw.NEW_IDS) | frozenset(_xw.OPENED)   # V3.116.24: a «NEW» badge in the world list
+                'stalker', 'arctic', 'heatwave', *_xw.NEW_IDS, *_xw.LATEST, 'japan', 'ottoman', 'custom']   # V3.116.26: +7 worlds
+NEW_WORLD_IDS = frozenset(_xw.NEW_IDS) | frozenset(_xw.OPENED) | frozenset(_xw.LATEST)   # V3.116.24: a «NEW» badge in the world list
 DEFAULT_NAMES = {'ru': 'Наш мир', 'en': 'Real World'}
 CUSTOM_CHIPS = {
-    'ru': ['Викторианская эпоха', 'Османская империя', 'Открытие Америки', 'Древний Рим', 'Викинги'],
-    'en': ['Victorian Era', 'Ottoman Empire', 'Age of Discovery', 'Ancient Rome', 'Vikings'],
+    'ru': ['Дикий Запад', 'Древний Египет', 'Открытие Америки', 'Древний Рим', 'Париж 1920-х'],
+    'en': ['Wild West', 'Ancient Egypt', 'Age of Discovery', 'Ancient Rome', '1920s Paris'],
 }
 # modern quick activities hidden outside the real world; the strip dice and location buttons stay.
 MODERN_ACTIVITIES = ('yoga', 'cafe_date', 'rps')

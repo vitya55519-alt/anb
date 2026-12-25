@@ -100,7 +100,7 @@ def test_support_bot_polling_retries_and_bot_name_is_cached():
 # ───────── (B) the registry ─────────
 
 def test_twenty_story_worlds_and_who_stays_out():
-    assert len(sw.IDS) == 20 and len(set(sw.IDS)) == 20 and sw.IDS[2:] == sw.MORE_IDS
+    assert len(sw.IDS) == 22 and len(set(sw.IDS)) == 22 and sw.IDS[2:] == sw.MORE_IDS   # V3.116.79: +🎩 🛶
     for wid in ('goblins', 'life', 'custom', '', None):
         assert sw.get(wid) is None
     assert set(mw._STORY_IDS) == set(sw.IDS)

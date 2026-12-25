@@ -1,0 +1,558 @@
+{
+ "world_id": "vikings",
+ "name": [
+  "Викинги",
+  "Vikings"
+ ],
+ "prefix": "vk",
+ "default_place": "vk_pier",
+ "nodes": {
+  "1": {
+   "q": [
+    "Твой корабль у причала, у меня рог мёда. С чего начнём знакомство?",
+    "Your ship is at my pier and I hold a horn of mead. How shall we get acquainted?"
+   ],
+   "opts": [
+    [
+     "horn",
+     "💞 Разделить рог мёда на двоих",
+     "💞 Share the horn of mead",
+     "vk_pier",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили мёд из одного рога на причале",
+     "we drank mead from one horn on the pier"
+    ],
+    [
+     "oars",
+     "🗡 Пробежать наперегонки по вёслам",
+     "🗡 Race along the oars of the ship",
+     "vk_pier",
+     "reb",
+     2,
+     10,
+     false,
+     "Бегали по вёслам драккара и чуть не упали во фьорд",
+     "we ran along the oars of the longship and nearly fell into the fjord"
+    ],
+    [
+     "amber",
+     "🤫 Тайком подарить янтарную подвеску",
+     "🤫 Slip her an amber pendant unseen",
+     "vk_pier",
+     "sec",
+     2,
+     -10,
+     false,
+     "Спрятали янтарную подвеску у неё под плащом",
+     "we hid an amber pendant under her cloak"
+    ],
+    [
+     "cloak",
+     "🔥 Укрыть её своим плащом и поцеловать",
+     "🔥 Wrap your cloak around her and kiss",
+     "vk_pier",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались под одним плащом на ветру",
+     "we kissed under one cloak in the wind"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Скальд поёт, рог идёт по кругу. Как сыграем этот вечер?",
+    "The skald sings and the horn goes round. How shall we play this evening?"
+   ],
+   "opts": [
+    [
+     "song",
+     "💞 Заказать скальду песню о ней",
+     "💞 Ask the skald for a song about her",
+     "vk_hall",
+     "rom",
+     2,
+     0,
+     false,
+     "Слушали песню скальда, сложенную о ней",
+     "we listened to the skald's song made about her"
+    ],
+    [
+     "riddle",
+     "🗡 Обыграть ярла в загадки",
+     "🗡 Beat the jarl at riddles",
+     "vk_hall",
+     "reb",
+     2,
+     10,
+     false,
+     "Обыграли самого ярла в загадки при всём зале",
+     "we beat the jarl at riddles before the whole hall"
+    ],
+    [
+     "pillar",
+     "🤫 Ускользнуть за резной столб",
+     "🤫 Slip away behind a carved pillar",
+     "vk_hall",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за резным столбом от весёлой толпы",
+     "we hid from the merry crowd behind a carved pillar"
+    ],
+    [
+     "knees",
+     "🔥 Усадить её к себе на колени у огня",
+     "🔥 Draw her onto your knees by the fire",
+     "vk_hall",
+     "pas",
+     2,
+     5,
+     true,
+     "Сидели в обнимку у длинного огня до самых углей",
+     "we sat wrapped together by the long fire until it burned to embers"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Пар, веники, а за дверью ледяной ручей. Что выберешь?",
+    "Steam, birch whisks and an icy stream outside. What will you choose?"
+   ],
+   "opts": [
+    [
+     "whisk",
+     "💞 Бережно попарить друг друга веником",
+     "💞 Whisk each other gently with birch",
+     "vk_bathhouse",
+     "rom",
+     2,
+     0,
+     false,
+     "Парили друг друга берёзовыми вениками",
+     "we whisked each other with birch in the steam"
+    ],
+    [
+     "plunge",
+     "🗡 С визгом прыгнуть в ледяной ручей",
+     "🗡 Leap shrieking into the icy stream",
+     "vk_bathhouse",
+     "reb",
+     2,
+     10,
+     false,
+     "Прыгнули из бани в ледяной ручей и визжали на всю долину",
+     "we leapt from the bathhouse into the icy stream and shrieked across the valley"
+    ],
+    [
+     "latch",
+     "🤫 Задвинуть засов и притушить лучину",
+     "🤫 Bar the door and dim the light",
+     "vk_bathhouse",
+     "sec",
+     2,
+     -10,
+     false,
+     "Задвинули засов бани и притушили лучину",
+     "we barred the bathhouse door and dimmed the light"
+    ],
+    [
+     "honey",
+     "🔥 Натереть её плечи мёдом и маслом",
+     "🔥 Rub honey and oil into her shoulders",
+     "vk_bathhouse",
+     "pas",
+     2,
+     5,
+     true,
+     "Растирали ей плечи мёдом и маслом в пару",
+     "we rubbed honey and oil into her shoulders in the steam"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Небо горит, под ногами хрустит снег. Как проведём ночь сияния?",
+    "The sky is burning and the snow crunches. How shall we spend the night of lights?"
+   ],
+   "opts": [
+    [
+     "fur",
+     "💞 Укутаться в один мех и смотреть",
+     "💞 Share one fur and watch the sky",
+     "vk_aurora",
+     "rom",
+     2,
+     0,
+     false,
+     "Смотрели сияние, укутавшись в один мех",
+     "we watched the northern lights wrapped in one fur"
+    ],
+    [
+     "slide",
+     "🗡 Скатиться с горы на старом щите",
+     "🗡 Slide down the slope on an old shield",
+     "vk_aurora",
+     "reb",
+     2,
+     10,
+     false,
+     "Катились с горы на старом щите и хохотали",
+     "we slid down the mountain on an old shield laughing"
+    ],
+    [
+     "rune",
+     "🤫 Вырезать тайную руну на сосне",
+     "🤫 Carve a secret rune into a pine",
+     "vk_forest",
+     "sec",
+     2,
+     -10,
+     false,
+     "Вырезали на сосне руну, понятную только нам",
+     "we carved a rune on a pine that only we can read"
+    ],
+    [
+     "tent",
+     "🔥 Греть друг друга в меховом шатре",
+     "🔥 Warm each other in a fur tent",
+     "vk_aurora",
+     "pas",
+     2,
+     5,
+     true,
+     "Грелись вдвоём в меховом шатре под сиянием",
+     "we warmed each other in a fur tent under the lights"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Тинг собрался, ярл спрашивает, чего стоит чужеземец. Как ответим?",
+    "The Thing has gathered and the jarl asks what the stranger is worth. How do we answer?"
+   ],
+   "opts": [
+    [
+     "vouch",
+     "💞 Попросить её поручиться за тебя",
+     "💞 Ask her to vouch for you",
+     "vk_thing",
+     "rom",
+     2,
+     0,
+     false,
+     "Стояли на тинге рука в руке перед всем фьордом",
+     "we stood hand in hand at the Thing before the whole fjord"
+    ],
+    [
+     "wrestle",
+     "🗡 Вызвать силача бороться без оружия",
+     "🗡 Challenge the strongman to wrestle",
+     "vk_thing",
+     "reb",
+     2,
+     10,
+     false,
+     "Одолели силача в борьбе под хохот всего тинга",
+     "we won a wrestling bout with the strongman to the roar of the Thing"
+    ],
+    [
+     "quiet",
+     "🤫 Уладить всё с ярлом с глазу на глаз",
+     "🤫 Settle it with the jarl in private",
+     "vk_thing",
+     "sec",
+     2,
+     -10,
+     false,
+     "Уладили дело с ярлом тихим разговором у камня",
+     "we settled it with the jarl in a quiet word by the standing stone"
+    ],
+    [
+     "rocks",
+     "🔥 Увести её за скалы, пока тинг спорит",
+     "🔥 Lead her behind the rocks while they argue",
+     "vk_thing",
+     "pas",
+     2,
+     5,
+     true,
+     "Сбежали за скалы, пока тинг спорил до хрипоты",
+     "we slipped behind the rocks while the Thing argued itself hoarse"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Йольский пир, свечи и снег. Весной корабли уйдут. Что решаем?",
+    "The Yule feast, candles and snow. The ships leave in spring. What do we decide?"
+   ],
+   "opts": [
+    [
+     "wed",
+     "💞 Остаться и сыграть свадьбу на Йоль",
+     "💞 Stay and wed at Yule",
+     "vk_hall",
+     "rom",
+     3,
+     0,
+     false,
+     "Обменялись кольцами на Йольском пиру",
+     "we exchanged rings at the Yule feast"
+    ],
+    [
+     "sail",
+     "🗡 Уплыть вместе искать новые берега",
+     "🗡 Sail off together to find new shores",
+     "vk_ship",
+     "reb",
+     3,
+     0,
+     false,
+     "Подняли парус и ушли искать новые берега",
+     "we raised the sail and went looking for new shores"
+    ],
+    [
+     "hut",
+     "🤫 Уйти в дальнюю хижину в горах",
+     "🤫 Slip away to a hut in the mountains",
+     "vk_forest",
+     "sec",
+     3,
+     0,
+     false,
+     "Тихо ушли в дальнюю хижину, о которой никто не знает",
+     "we slipped away to a hut that no one knows about"
+    ],
+    [
+     "night",
+     "🔥 Провести самую длинную ночь на мехах",
+     "🔥 Spend the longest night on the furs",
+     "vk_longhouse",
+     "pas",
+     3,
+     0,
+     true,
+     "Провели самую длинную ночь года на мехах у очага",
+     "we spent the longest night of the year on the furs by the hearth"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Свадьба на Йоль",
+   "A Yule wedding",
+   "vk_end_rom.jpg",
+   "Тепло и верность, а не погоня за славой",
+   "Warmth and loyalty over the chase for glory",
+   "Зал встаёт, рога звенят. {her} надевает тебе на палец серебряное кольцо: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Теперь этот фьорд и твой». За стеной метёт снег, а у очага тепло.",
+   "The hall rises and the horns ring. {her} slides a silver ring onto your finger: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… This fjord is yours now too.\" Snow drifts outside and the hearth is warm."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Под полосатым парусом",
+   "Under the striped sail",
+   "vk_end_reb.jpg",
+   "Гонки и вызовы вместо тихих углов",
+   "Races and challenges over quiet corners",
+   "Драккар режет волну, берег тает за кормой. {her} стоит у дракона на носу и кричит в ветер: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… И это было только начало!»",
+   "The longship cuts the waves and the shore melts astern. {her} stands by the dragon prow shouting into the wind: \"Remember ⟦{r1}⟧? And ⟦{r2}⟧… And that was only the beginning!\""
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Самая длинная ночь",
+   "The longest night",
+   "vk_end_pas.jpg",
+   "Иди за жаром: пар, мех и близость",
+   "Follow the heat: steam, furs and closeness",
+   "Угли в очаге дышат красным. {her} натягивает мех повыше и тихо смеётся: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… До весны ещё так далеко». Вы никуда не спешите.",
+   "The embers breathe red in the hearth. {her} pulls the fur higher and laughs softly: \"Remember ⟦{r1}⟧? And ⟦{r2}⟧… Spring is still so far away.\" Neither of you is in a hurry."
+  ],
+  "sec": [
+   "🤫",
+   "Тайна",
+   "Secret",
+   "Хижина под сиянием",
+   "The hut under the lights",
+   "vk_end_sec.jpg",
+   "Тихие тропы и тайные знаки, только для двоих",
+   "Quiet paths and secret signs, just for two",
+   "Над крышей дрожит зелёное сияние, и никто не знает дороги сюда. {her} проводит пальцем по вырезанной руне: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Пусть ярл ищет».",
+   "The green lights tremble over the roof and no one knows the way here. {her} traces a carved rune with her finger: \"Remember ⟦{r1}⟧? And ⟦{r2}⟧… Let the jarl search.\""
+  ]
+ },
+ "art_prompts": {
+  "rom": "A Norse mead hall at Yule, a man and a woman seen from behind standing before the long fire, her crimson gown and silver crown, his fur cloak, blurred guests raising drinking horns, candles, snow beyond the open door, their faces not visible, painterly romantic illustration.",
+  "reb": "Close view from the deck of a 10th century Viking longship under way: a tall adult man with a beard and an adult woman, both seen from behind, stand together at the carved wooden dragon head on the prow, her long blonde braid and crimson wool cloak flying in the wind, spray over the bow, a red and white striped sail above them, a deep blue fjord with snowy cliffs ahead, their faces not visible, painterly romantic illustration.",
+  "pas": "Inside a 10th century Norse longhouse with rough timber posts and an open fire pit of stones in the earthen floor, an adult man and an adult woman seen from behind sit close on thick furs, his arm around her, she wears a long cream linen shift slipping from one shoulder, her long braid over the other, round shields on the wall, warm red light, their faces not visible, painterly romantic illustration.",
+  "sec": "A tiny 10th century Norse hut of rough dark timber with a grass turf roof under snow and a heavy plank door standing open with firelight inside, deep in a pine forest under green and violet northern lights, an adult man and an adult woman seen from behind walk hand in hand toward it, both in ankle-length wool cloaks with fur collars, her long braid down her back, their faces not visible, painterly romantic illustration."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось с рога мёда на причале",
+   "how it all began with a horn of mead on the pier"
+  ],
+  [
+   "как пахло дымом и берёзой в бане",
+   "how the bathhouse smelled of smoke and birch"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Притаиться в тени",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться серебром",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "vk_pier": [
+   "Кормчий Ульф",
+   "Ulf the helmsman",
+   "кормчий, что чинит снасти",
+   "Кормчий Ульф тянет канаты у борта",
+   "🤫 Спрятаться за бочками",
+   "🪙 Дать Ульфу кусочек серебра",
+   "Ульф поднимается на причал. Что делаешь?"
+  ],
+  "vk_hall": [
+   "Ярл Хакон",
+   "Jarl Hakon",
+   "ярл с рогом в руке",
+   "Ярл Хакон ищет её взглядом",
+   "🤫 Затеряться за столами",
+   "🪙 Поднести ярлу серебряное кольцо",
+   "Ярл Хакон встаёт из-за стола. Что делаешь?"
+  ],
+  "vk_longhouse": [
+   "Торговка Гудрун",
+   "Gudrun the trader",
+   "соседка, что всё знает",
+   "Торговка Гудрун зовёт из-за двери",
+   "🤫 Накрыться мехом и замолчать",
+   "🪙 Пообещать ей нитку янтаря",
+   "Гудрун толкает дверь. Что делаешь?"
+  ],
+  "vk_bathhouse": [
+   "Старый Олаф",
+   "Old Olaf",
+   "старик, что топит баню",
+   "Старый Олаф идёт с охапкой дров",
+   "🤫 Плеснуть пару и притихнуть",
+   "🪙 Подать Олафу кружку эля",
+   "Олаф берётся за дверь бани. Что делаешь?"
+  ],
+  "vk_forest": [
+   "Вёльва Сигрун",
+   "Sigrun the seeress",
+   "провидица, что собирает травы",
+   "Вёльва Сигрун шуршит в папоротнике",
+   "🤫 Замереть за стволами",
+   "🪙 Отдать ей янтарь за молчание",
+   "Сигрун выходит на тропу. Что делаешь?"
+  ],
+  "vk_ship": [
+   "Скальд Браги",
+   "Bragi the skald",
+   "скальд, что сочиняет на ходу",
+   "Скальд Браги перебирает струны на корме",
+   "🤫 Укрыться под парусом",
+   "🪙 Пообещать ему мех за песню не про вас",
+   "Браги оборачивается к вам. Что делаешь?"
+  ],
+  "vk_aurora": [
+   "Дозорные",
+   "the night watch",
+   "дозорные с факелами",
+   "Факелы дозорных ползут по склону",
+   "🤫 Залечь за сугробом",
+   "🪙 Угостить дозорных мёдом",
+   "Дозорные выходят на уступ. Что делаешь?"
+  ],
+  "vk_thing": [
+   "Законоговоритель",
+   "the lawspeaker",
+   "законоговоритель тинга",
+   "Законоговоритель смотрит поверх толпы",
+   "🤫 Отойти за камни",
+   "🪙 Поднести ему рог мёда",
+   "Законоговоритель зовёт вас по именам. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Кормчий Ульф": "кормчего Ульфа",
+  "Ярл Хакон": "ярла Хакона",
+  "Торговка Гудрун": "торговки Гудрун",
+  "Старый Олаф": "старого Олафа",
+  "Вёльва Сигрун": "вёльвы Сигрун",
+  "Скальд Браги": "скальда Браги",
+  "Дозорные": "дозорных",
+  "Законоговоритель": "законоговорителя"
+ },
+ "low": {
+  "Кормчий Ульф": "кормчий Ульф",
+  "Ярл Хакон": "ярл Хакон",
+  "Торговка Гудрун": "торговка Гудрун",
+  "Старый Олаф": "старый Олаф",
+  "Вёльва Сигрун": "вёльва Сигрун",
+  "Скальд Браги": "скальд Браги",
+  "Дозорные": "дозорные",
+  "Законоговоритель": "законоговоритель"
+ },
+ "sex": {
+  "Кормчий Ульф": "m",
+  "Ярл Хакон": "m",
+  "Торговка Гудрун": "f",
+  "Старый Олаф": "m",
+  "Вёльва Сигрун": "f",
+  "Скальд Браги": "m",
+  "Дозорные": "p",
+  "Законоговоритель": "m"
+ },
+ "heat": {
+  "vk_pier": 4,
+  "vk_hall": 8,
+  "vk_longhouse": 3,
+  "vk_bathhouse": 4,
+  "vk_forest": 2,
+  "vk_ship": 5,
+  "vk_aurora": 2,
+  "vk_thing": 7
+ },
+ "npc_where": {
+  "vk_pier": "coils ropes by the ship",
+  "vk_hall": "looks over the tables with a horn in hand",
+  "vk_longhouse": "calls through the door curtain",
+  "vk_bathhouse": "comes along the path with firewood",
+  "vk_forest": "rustles in the ferns",
+  "vk_ship": "plucks strings at the stern",
+  "vk_aurora": "climbs the slope with torches",
+  "vk_thing": "looks over the crowd from his rock"
+ }
+}

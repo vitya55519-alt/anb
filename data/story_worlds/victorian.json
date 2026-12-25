@@ -1,0 +1,555 @@
+{
+ "world_id": "victorian",
+ "name": [
+  "Викторианская эпоха",
+  "Victorian Era"
+ ],
+ "prefix": "vc",
+ "default_place": "vc_drawing",
+ "nodes": {
+  "1": {
+   "q": [
+    "В гостиной гости, а на моей карточке одна пустая строчка. Как проведём вечер?",
+    "The drawing room is full, and one line on my dance card is still blank. How shall we spend the evening?"
+   ],
+   "opts": [
+    [
+     "waltz",
+     "💞 Вписать себя в пустую строчку вальса",
+     "💞 Write yourself into the blank waltz",
+     "vc_drawing",
+     "rom",
+     2,
+     0,
+     false,
+     "Танцевали вальс, записанный в пустой строчке",
+     "we danced the waltz you wrote into the blank line"
+    ],
+    [
+     "toast",
+     "🗡 Поднять дерзкий тост при леди Пембрук",
+     "🗡 Raise a daring toast before Lady Pembroke",
+     "vc_drawing",
+     "reb",
+     2,
+     10,
+     false,
+     "Подняли дерзкий тост прямо при леди Пембрук",
+     "we raised a daring toast right in front of Lady Pembroke"
+    ],
+    [
+     "note",
+     "🤫 Сунуть записку в её веер",
+     "🤫 Slip a note into her fan",
+     "vc_drawing",
+     "sec",
+     2,
+     -10,
+     false,
+     "Обменивались записками, спрятанными в веере",
+     "we traded notes hidden in a fan"
+    ],
+    [
+     "piano",
+     "🔥 Прижаться друг к другу за роялем",
+     "🔥 Press close behind the piano",
+     "vc_drawing",
+     "pas",
+     2,
+     5,
+     true,
+     "Целовались за роялем, пока гости слушали романс",
+     "we kissed behind the piano while the guests listened to a song"
+    ]
+   ]
+  },
+  "2": {
+   "q": [
+    "Дождь по стеклу, среди орхидей только мы. Что делаем?",
+    "Rain on the glass, only the two of us among the orchids. What do we do?"
+   ],
+   "opts": [
+    [
+     "orchid",
+     "💞 Украсить её волосы белой орхидеей",
+     "💞 Pin a white orchid into her hair",
+     "vc_conservatory",
+     "rom",
+     2,
+     0,
+     false,
+     "Украсили её волосы белой орхидеей",
+     "we pinned a white orchid into her hair"
+    ],
+    [
+     "rain",
+     "🗡 Выбежать вдвоём под ливень",
+     "🗡 Run out into the downpour together",
+     "vc_garden",
+     "reb",
+     2,
+     10,
+     false,
+     "Выбежали под ливень и смеялись в саду",
+     "we ran out into the downpour and laughed in the garden"
+    ],
+    [
+     "palms",
+     "🤫 Спрятаться за пальмами от компаньонки",
+     "🤫 Hide from the companion behind the palms",
+     "vc_conservatory",
+     "sec",
+     2,
+     -10,
+     false,
+     "Прятались за пальмами от миссис Харгрейв",
+     "we hid from Mrs. Hargrave behind the palms"
+    ],
+    [
+     "glove",
+     "🔥 Снять с неё перчатку губами",
+     "🔥 Draw off her glove with your lips",
+     "vc_conservatory",
+     "pas",
+     2,
+     5,
+     true,
+     "Снимали её перчатку палец за пальцем под шум дождя",
+     "we drew off her glove finger by finger to the sound of rain"
+    ]
+   ]
+  },
+  "3": {
+   "q": [
+    "Мистер Грей вышел за пластинками. Каким будет наш снимок?",
+    "Mr. Grey has stepped out for plates. What will our photograph be like?"
+   ],
+   "opts": [
+    [
+     "locket",
+     "💞 Снять портрет для твоего медальона",
+     "💞 Take a portrait for your locket",
+     "vc_studio",
+     "rom",
+     2,
+     0,
+     false,
+     "Сделали снимок для медальона на цепочке",
+     "we took a portrait for a locket on a chain"
+    ],
+    [
+     "hat",
+     "🗡 Нарядить её в твой цилиндр и сюртук",
+     "🗡 Dress her in your top hat and coat",
+     "vc_studio",
+     "reb",
+     2,
+     10,
+     false,
+     "Снимали её в твоём цилиндре и сюртуке",
+     "we photographed her in your top hat and coat"
+    ],
+    [
+     "negative",
+     "🤫 Выкупить негатив, чтобы видели только мы",
+     "🤫 Buy the negative so only we ever see it",
+     "vc_studio",
+     "sec",
+     2,
+     -10,
+     false,
+     "Выкупили негатив, чтобы снимок видели только мы",
+     "we bought the negative so no one else would ever see it"
+    ],
+    [
+     "laces",
+     "🔥 Распустить шнуровку перед камерой",
+     "🔥 Loosen her laces before the camera",
+     "vc_studio",
+     "pas",
+     2,
+     5,
+     true,
+     "Распустили шнуровку корсета перед объективом",
+     "we loosened her corset laces in front of the lens"
+    ]
+   ]
+  },
+  "4": {
+   "q": [
+    "Купе качает, проводник прошёл. До поместья четыре часа. Чем займёмся?",
+    "The compartment sways and the conductor has passed. Four hours to the manor. What shall we do?"
+   ],
+   "opts": [
+    [
+     "tea",
+     "💞 Пить чай из одной крышки фляги",
+     "💞 Share tea from one flask cup",
+     "vc_train",
+     "rom",
+     2,
+     0,
+     false,
+     "Пили горячий чай из одной крышки фляги",
+     "we shared hot tea from one flask cup on the night express"
+    ],
+    [
+     "window",
+     "🗡 Открыть окно и ловить ветер",
+     "🗡 Lower the window and catch the wind",
+     "vc_train",
+     "reb",
+     2,
+     10,
+     false,
+     "Открыли окно экспресса и ловили ветер на ходу",
+     "we lowered the window of the express and caught the wind"
+    ],
+    [
+     "blinds",
+     "🤫 Задёрнуть шторки и притушить лампу",
+     "🤫 Draw the blinds and turn down the lamp",
+     "vc_train",
+     "sec",
+     2,
+     -10,
+     false,
+     "Задёрнули шторки и притушили лампу в купе",
+     "we drew the blinds and turned down the lamp in our compartment"
+    ],
+    [
+     "lap",
+     "🔥 Притянуть её к себе на колени",
+     "🔥 Draw her onto your lap",
+     "vc_train",
+     "pas",
+     2,
+     5,
+     true,
+     "Ехали в обнимку под стук колёс и не могли оторваться",
+     "we rode wrapped together to the clatter of wheels"
+    ]
+   ]
+  },
+  "5": {
+   "q": [
+    "Гроза, камин, весь дом спит. Как проведём ночь?",
+    "A storm, a fire, the whole house asleep. How shall we pass the night?"
+   ],
+   "opts": [
+    [
+     "poems",
+     "💞 Читать друг другу стихи у камина",
+     "💞 Read each other poetry by the fire",
+     "vc_library",
+     "rom",
+     2,
+     0,
+     false,
+     "Читали друг другу стихи у камина в библиотеке",
+     "we read each other poetry by the library fire"
+    ],
+    [
+     "ride",
+     "🗡 Ускакать верхом прямо в грозу",
+     "🗡 Ride out into the storm on horseback",
+     "vc_garden",
+     "reb",
+     2,
+     10,
+     false,
+     "Скакали верхом под грозой по всему поместью",
+     "we rode across the manor grounds in the storm"
+    ],
+    [
+     "passage",
+     "🤫 Найти потайной ход из библиотеки",
+     "🤫 Find the hidden passage from the library",
+     "vc_library",
+     "sec",
+     2,
+     -10,
+     false,
+     "Нашли потайной ход за книжными полками",
+     "we found a hidden passage behind the bookshelves"
+    ],
+    [
+     "candle",
+     "🔥 Подняться с одной свечой в будуар",
+     "🔥 Go up to her boudoir with a single candle",
+     "vc_boudoir",
+     "pas",
+     2,
+     5,
+     true,
+     "Поднялись с одной свечой в её будуар",
+     "we went up to her boudoir with a single candle"
+    ]
+   ]
+  },
+  "6": {
+   "q": [
+    "Маскарад, люстры, весь свет шепчется о нас. Что дальше?",
+    "The masquerade, the chandeliers, the whole ton whispering about us. What now?"
+   ],
+   "opts": [
+    [
+     "ring",
+     "💞 Надеть кольцо и объявить о помолвке",
+     "💞 Put on the ring and announce the engagement",
+     "vc_ballroom",
+     "rom",
+     3,
+     0,
+     false,
+     "Объявили о помолвке посреди маскарада",
+     "we announced our engagement in the middle of the masquerade"
+    ],
+    [
+     "unmask",
+     "🗡 Снять маски и танцевать у всех на виду",
+     "🗡 Take off the masks and dance for all to see",
+     "vc_ballroom",
+     "reb",
+     3,
+     0,
+     false,
+     "Сняли маски и танцевали у всех на виду",
+     "we took off our masks and danced where everyone could see"
+    ],
+    [
+     "paris",
+     "🤫 Уехать этой же ночью в Париж",
+     "🤫 Slip away to Paris this very night",
+     "vc_ballroom",
+     "sec",
+     3,
+     0,
+     false,
+     "Уехали с маскарада в Париж под вымышленными именами",
+     "we slipped from the ball to Paris under assumed names"
+    ],
+    [
+     "box",
+     "🔥 Укрыться в тёмной ложе над залом",
+     "🔥 Hide in a dark box above the hall",
+     "vc_ballroom",
+     "pas",
+     3,
+     0,
+     true,
+     "Укрылись в тёмной ложе над бальным залом",
+     "we hid in a dark box above the ballroom"
+    ]
+   ],
+   "final": true
+  }
+ },
+ "endings": {
+  "rom": [
+   "💞",
+   "Романтика",
+   "Romance",
+   "Помолвка при свечах",
+   "An engagement by candlelight",
+   "vc_end_rom.jpg",
+   "Выбирай нежность и слова, а не вызов свету",
+   "Choose tenderness and words over defying society",
+   "Оркестр смолкает, и весь зал поднимает бокалы. {her} показывает кольцо и шепчет тебе одному: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Вот с этого всё и началось». Пусть Лондон пишет что хочет, у вас своя история.",
+   "The orchestra falls silent and the whole room raises its glasses. {her} shows the ring and whispers to you alone: \"Do you remember ⟦{r1}⟧? And ⟦{r2}⟧… That is where it all began.\" Let London write what it likes, you have your own story."
+  ],
+  "reb": [
+   "🗡",
+   "Бунт",
+   "Rebellion",
+   "Вальс против всех правил",
+   "A waltz against every rule",
+   "vc_end_reb.jpg",
+   "Дерзость и открытый вызов, а не тихие углы",
+   "Boldness and open defiance over quiet corners",
+   "Маски летят на паркет, леди Пембрук роняет лорнет. {her} кружится и смеётся тебе в лицо: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Мы ни разу не спросили разрешения». Завтра весь город будет говорить о вас, и ей это нравится.",
+   "Masks hit the parquet and Lady Pembroke drops her lorgnette. {her} spins and laughs into your face: \"Remember ⟦{r1}⟧? And ⟦{r2}⟧… We never once asked permission.\" Tomorrow the whole town will talk about you, and she likes it."
+  ],
+  "pas": [
+   "🔥",
+   "Страсть",
+   "Passion",
+   "Ночь после маскарада",
+   "The night after the masquerade",
+   "vc_end_pas.jpg",
+   "Иди за жаром: шнуровка, свечи и близость",
+   "Follow the heat: laces, candles and closeness",
+   "Свеча догорает, а внизу всё ещё играет музыка. {her} тянет ленту своей маски и улыбается: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Я до сих пор краснею». Бал спокойно закончится без вас.",
+   "The candle burns low while the music still plays below. {her} pulls at the ribbon of her mask and smiles: \"Remember ⟦{r1}⟧? And ⟦{r2}⟧… I am still blushing.\" The ball can end without you."
+  ],
+  "sec": [
+   "🤫",
+   "Тайна",
+   "Secret",
+   "Инкогнито в Париже",
+   "Incognito in Paris",
+   "vc_end_sec.jpg",
+   "Записки, шторки и вымышленные имена: пусть никто не узнает",
+   "Notes, drawn blinds and assumed names: let no one know",
+   "Паром отходит в тумане, на билетах чужие имена. {her} поднимает вуаль и прижимается к тебе: «Помнишь, ⟦{r1}⟧? А ⟦{r2}⟧… Это знаем только мы». Впереди Париж и комната под самой крышей.",
+   "The ferry pulls out into the fog, the tickets carry other names. {her} lifts her veil and leans into you: \"Remember ⟦{r1}⟧? And ⟦{r2}⟧… Only we know that.\" Ahead lie Paris and a room under the eaves."
+  ]
+ },
+ "art_prompts": {
+  "rom": "A candlelit Victorian ballroom, a man and a woman seen from behind standing close, her sapphire silk gown with bare shoulders, a ring on her raised hand, his black tailcoat, crystal chandeliers, blurred guests raising glasses, warm golden light, their faces not visible, painterly romantic illustration.",
+  "reb": "A grand Victorian ballroom, a man and a woman seen from behind waltzing in the middle of the floor, her crimson ball gown swirling, black and gold masks lying on the parquet, chandeliers, astonished blurred onlookers, their faces not visible, painterly romantic illustration.",
+  "pas": "A candlelit Victorian boudoir, a man and a woman seen from behind in a tender embrace beside a four-poster bed, her corset laces half undone, hair let down, his white shirt, soft golden light, their faces not visible, painterly romantic illustration.",
+  "sec": "A foggy night quay beside a steam ferry, a man and a woman seen from behind walking close, she wears a long travelling dress and a veiled hat, he a top hat and dark coat, gas lamps glowing through the fog, their faces not visible, painterly romantic illustration."
+ },
+ "fallback_refs": [
+  [
+   "как всё началось с пустой строчки в бальной карточке",
+   "how it all began with the blank line on a dance card"
+  ],
+  [
+   "как пахло орхидеями под дождём",
+   "how the orchids smelled in the rain"
+  ]
+ ],
+ "crisis": [
+  [
+   "hide",
+   "🤫 Затаиться за портьерой",
+   "риск → 35%",
+   null
+  ],
+  [
+   "bribe",
+   "🪙 Откупиться совереном",
+   "риск → 20% · 3 хода под защитой 🛡",
+   null
+  ],
+  [
+   "stay",
+   "🔥 Рискнуть и остаться",
+   "риск → 55% · на волосок",
+   0
+  ]
+ ],
+ "threats": {
+  "vc_drawing": [
+   "Леди Пембрук",
+   "Lady Pembroke",
+   "главная сплетница сезона",
+   "Леди Пембрук наводит на вас лорнет",
+   "🤫 Разойтись по разным углам",
+   "🪙 Подарить ей свежую сплетню",
+   "Леди Пембрук идёт прямо к вам. Что делаешь?"
+  ],
+  "vc_conservatory": [
+   "Миссис Харгрейв",
+   "Mrs. Hargrave",
+   "компаньонка с вязанием",
+   "Миссис Харгрейв зовёт её из коридора",
+   "🤫 Замереть за кадкой с пальмой",
+   "🪙 Пообещать ей выходной в Брайтоне",
+   "Миссис Харгрейв открывает стеклянную дверь. Что делаешь?"
+  ],
+  "vc_studio": [
+   "Мистер Грей",
+   "Mr. Grey",
+   "фотограф, забывший очки",
+   "Мистер Грей гремит пластинками за ширмой",
+   "🤫 Принять чинную позу",
+   "🪙 Заплатить ему ещё за полчаса",
+   "Мистер Грей возвращается в ателье. Что делаешь?"
+  ],
+  "vc_library": [
+   "Гарольд",
+   "Harold",
+   "дворецкий с подсвечником",
+   "Гарольд обходит дом и гасит лампы",
+   "🤫 Спрятаться за тяжёлой портьерой",
+   "🪙 Дать Гарольду соверен и отослать спать",
+   "Гарольд стоит на пороге библиотеки. Что делаешь?"
+  ],
+  "vc_train": [
+   "Проводник Томас",
+   "Thomas the conductor",
+   "проводник ночного экспресса",
+   "Проводник Томас идёт по коридору с фонарём",
+   "🤫 Притвориться спящими",
+   "🪙 Дать проводнику крону",
+   "Проводник стучит в дверь купе. Что делаешь?"
+  ],
+  "vc_garden": [
+   "Егерь Фрэнк",
+   "Frank the gamekeeper",
+   "егерь с фонарём",
+   "Егерь Фрэнк бродит вдоль пруда",
+   "🤫 Скрыться в живом лабиринте",
+   "🪙 Дать Фрэнку на кружку эля",
+   "Фрэнк направляет фонарь в вашу сторону. Что делаешь?"
+  ],
+  "vc_boudoir": [
+   "Миссис Харгрейв",
+   "Mrs. Hargrave",
+   "компаньонка с чуткими ушами",
+   "Миссис Харгрейв стучит в дверь будуара",
+   "🤫 Задуть свечу и молчать",
+   "🪙 Пообещать ей новый зонтик",
+   "Миссис Харгрейв берётся за ручку двери. Что делаешь?"
+  ],
+  "vc_ballroom": [
+   "Лорд Монтегю",
+   "Lord Montague",
+   "отвергнутый поклонник в маске",
+   "Лорд Монтегю ищет её среди масок",
+   "🤫 Затеряться среди танцующих",
+   "🪙 Отвлечь его бокалом лучшего шампанского",
+   "Лорд Монтегю подходит и просит танец. Что делаешь?"
+  ]
+ },
+ "gen": {
+  "Леди Пембрук": "леди Пембрук",
+  "Миссис Харгрейв": "миссис Харгрейв",
+  "Мистер Грей": "мистера Грея",
+  "Гарольд": "Гарольда",
+  "Проводник Томас": "проводника Томаса",
+  "Егерь Фрэнк": "егеря Фрэнка",
+  "Лорд Монтегю": "лорда Монтегю"
+ },
+ "low": {
+  "Леди Пембрук": "леди Пембрук",
+  "Миссис Харгрейв": "миссис Харгрейв",
+  "Мистер Грей": "мистер Грей",
+  "Гарольд": "Гарольд",
+  "Проводник Томас": "проводник Томас",
+  "Егерь Фрэнк": "егерь Фрэнк",
+  "Лорд Монтегю": "лорд Монтегю"
+ },
+ "sex": {
+  "Леди Пембрук": "f",
+  "Миссис Харгрейв": "f",
+  "Мистер Грей": "m",
+  "Гарольд": "m",
+  "Проводник Томас": "m",
+  "Егерь Фрэнк": "m",
+  "Лорд Монтегю": "m"
+ },
+ "heat": {
+  "vc_drawing": 6,
+  "vc_conservatory": 3,
+  "vc_studio": 3,
+  "vc_library": 2,
+  "vc_train": 4,
+  "vc_garden": 4,
+  "vc_boudoir": 5,
+  "vc_ballroom": 8
+ },
+ "npc_where": {
+  "vc_drawing": "raises her lorgnette from the armchair",
+  "vc_conservatory": "peers through the glass door",
+  "vc_studio": "rattles plates behind the screen",
+  "vc_library": "stands in the doorway with a candlestick",
+  "vc_train": "knocks on the compartment door",
+  "vc_garden": "walks along the pond with a lantern",
+  "vc_boudoir": "waits outside the boudoir door",
+  "vc_ballroom": "searches among the masks"
+ }
+}
