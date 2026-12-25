@@ -141,7 +141,7 @@ def test_entry_screen_line_opens_the_explainer_without_a_chat():
     assert "const nochat = !!(opts && opts.nochat) || !CHAT;" in iv
     assert "classList.toggle('ixtop', !!(opts && opts.nochat))" in iv
     assert "(nochat ? '' : '<button type=\"button\" class=\"ixlink\"" in iv   # no «open it» buttons without a heroine
-    assert 'Понятно — выбрать режим' in iv and "const pending = !nochat && " in iv
+    assert 'Понятно — выбрать режим' in iv and 'data-ixstart' not in iv   # V3.116.83: no card waits for a start
     css = HTML[HTML.index('/* V3.116.51:'):HTML.index('.wfree {')]
     assert '#introView.ixtop { z-index: 49; }' in css   # above #modeScreen (47)
     colors = set(re.findall(r'#[0-9a-fA-F]{3,6}\b', css)) - {'#introView'}

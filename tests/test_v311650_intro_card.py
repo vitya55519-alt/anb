@@ -1,6 +1,6 @@
-"""V3.116.50: «✨ Настрой её под себя» — the card before a new dialogue (hair, outfit, manner, status),
-two buttons («Подробнее» + «▶ Начать диалог») and the «Подробнее» screen where every item says where it
-lives and opens that very place."""
+"""V3.116.50: «✨ Настрой её под себя» — what a newcomer can change (hair, outfit, manner, status, world)
+and the «Подробнее» screen where every item says where it lives and opens that very place.
+V3.116.83: her first line comes first; the card is a small block under it."""
 import pathlib
 import re
 
@@ -13,30 +13,29 @@ def _fn(name: str) -> str:
     return HTML[i:j]
 
 
-def test_new_dialogue_opens_with_the_card_not_her_opener():
+def test_a_newcomer_gets_her_line_and_the_card_sits_under_it():
+    # V3.116.83: the tall card stood instead of her first line; now she writes first
     load = _fn('loadChatHistory')
-    assert 'if (introWanted(CHAT)) showIntroCard(characterId); else requestChatOpener(characterId);' in load
-    # the card stands alone: no hint chips under it, scrolled to its top
-    assert 'if (!mine && !introOn) renderChatHints();' in load
-    assert 'box.scrollTop = introOn ? 0 : box.scrollHeight;' in load
+    assert 'else requestChatOpener(characterId);' in load and 'introWanted' not in load
+    assert 'if (!mine && j.history.length) showIntroStrip(characterId);' in load
+    opener = _fn('requestChatOpener')
+    assert opener.index('box.innerHTML = html ||') < opener.index('showIntroStrip(characterId);') < opener.index('renderChatHints(')
+    show = _fn('showIntroStrip')
+    assert '!introWanted(CHAT)' in show and "insertAdjacentHTML('beforeend'" in show   # under her line, not over it
     assert 'return !!c && !c.custom;' in _fn('introFits')
     assert 'return introFits(c) && !!(ME && ME.new_user);' in _fn('introWanted')   # V3.116.51: newcomers only
 
 
-def test_card_lists_the_four_things_and_has_two_buttons():
+def test_card_offers_every_thing_and_the_details_screen():
     items = _fn('introItems')
     for k, ru in (('hair', 'Причёска'), ('outfit', 'Одежда'), ('manner', 'Манера общения'), ('marital', 'Семейное положение')):
         assert "k: '" + k + "'" in items and "'" + ru + "'" in items
-    card = _fn('introCardHtml')
-    assert 'class="chat-empty introcard" id="introCard"' in card   # his own first line removes it like any empty state
-    assert 'data-ixmore="1"' in card and "'Подробнее'" in card
-    assert 'data-ixstart="1"' in card and '▶ Начать диалог' in card
-    assert 'data-ixrow="' in card                                   # a row opens the screen on that item
-
-
-def test_start_asks_for_her_opener_only_while_the_card_is_up():
-    st = _fn('introStart')
-    assert "document.getElementById('introCard')) requestChatOpener(CHAT.id)" in st
+    strip = _fn('introStripHtml')
+    assert 'class="chat-empty introstrip" id="introStrip"' in strip   # his own first line removes it like any empty state
+    assert 'introItems().map' in strip and 'data-ixrow="' in strip    # a chip opens the screen on that item
+    assert 'data-ixmore="1"' in strip and "'Подробнее'" in strip
+    for gone in ('introStart', 'data-ixstart', 'showIntroCard', '▶ Начать диалог'):
+        assert gone not in HTML, gone
 
 
 def test_detail_screen_says_where_and_links_every_item():

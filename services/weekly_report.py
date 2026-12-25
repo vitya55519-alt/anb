@@ -322,6 +322,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         f'· «останешься?» перед концом Premium: {ev("renewal_care_sent")}',
         f'· она сама вспомнила о нём: {ev("memory_gift_used")}',
         f'· утро про вчерашний разговор: {ev("morning_callback_sent")}',
+        f'· вечер первого дня: отправлено {(d.get("d1_return") or {}).get("tonight", 0)} · вернулись {(d.get("d1_return") or {}).get("tonight_back", 0)}',
         f'· возврат День 1 (бонусное голосовое): отправлено {(d.get("d1_return") or {}).get("evening", 0)} · вернулись {(d.get("d1_return") or {}).get("back", 0)}',
         f'· дожим в первые минуты: {ev("first_minutes_nudge_sent")}',
         f'· дожим брошенного счёта (15 мин): отправлено {ev("abandoned_checkout_nudge_sent")} · '

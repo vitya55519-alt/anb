@@ -753,11 +753,12 @@ def _hero_photo_path(cid: str | None) -> str | None:
 
 async def _send_hero_card(message, lang, cid: str, photo_path: str, kb, uid=None) -> bool:
     nm = _character_display_name(cid)
-    caption = (f'{nm} is already waiting for you 💬\nWrite her first — she answers right away.'
+    # V3.116.83: the card is her own first message, not a note about her.
+    caption = (f'Hey, it’s {nm} 🙂\nI’m already wondering what you are like. Come in — I want to say hi properly.'
                if lang == EN else
-               f'{nm} уже ждёт тебя 💬\nНапиши ей первым — она ответит сразу.')
+               f'Привет, это {nm} 🙂\nУже гадаю, какой ты. Заходи — хочу поздороваться по-настоящему.')
     card_kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=(f'💬 Chat with {nm}' if lang == EN else f'💬 Написать {nm}'),
+        [InlineKeyboardButton(text=('💬 Reply to her' if lang == EN else '💬 Ответить ей'),
                               web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?open=chat&char={cid}&entry=card'))],
         [InlineKeyboardButton(text=('👗 Choose another girl' if lang == EN else '👗 Выбрать другую девушку'),
                               web_app=types.WebAppInfo(url=f'{PUBLIC_BASE_URL}/webapp?open=characters'))],

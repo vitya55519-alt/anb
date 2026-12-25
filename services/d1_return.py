@@ -4,7 +4,12 @@ Who: registered 12-48 h ago, wrote at least one message on Day 0 and has not com
 back on Day 1 (no message and no activity event after registration + 24 h).
 Touch 1 (08:00-11:30 local): her morning line about yesterday's talk.
 Touch 2 (19:00-21:30 local, only if touch 1 went out and he is still silent): an
-evening teaser with ONE free voice note behind a one-tap button, valid 4 hours.
+evening line with ONE free voice note behind a one-tap button, valid 4 hours.
+V3.116.83: the line continues their talk; the spicy teaser is the fallback.
+
+V3.116.83, the first evening (19:00-22:30 local of the day he signed up): quiet for
+two hours -> one line from her, about today's talk if he wrote, a short question
+if he did not. Once in a lifetime.
 
 The touches ignore the «unanswered» mute and the day norm (the first touch must
 not block the second), but never the night quiet hours and never a switched-off
@@ -17,7 +22,7 @@ import json
 import os
 import random
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 
 from models.app_models import Message, ProductEvent, User
 from services.db import SessionLocal
@@ -33,6 +38,36 @@ MORNING_EVENT = 'd1_touch_morning_sent'
 EVENING_EVENT = 'd1_touch_evening_sent'
 USED_EVENT = 'd1_bonus_voice_used'
 HOOK_EVENT = 'd1_morning_hook_sent'
+
+TONIGHT_EVENT = 'd0_touch_evening_sent'
+TONIGHT_FROM, TONIGHT_TO = (19, 0), (22, 30)
+TONIGHT_SILENT_HOURS = 2
+TONIGHT_TEXT = {
+    'ru': {
+        'wrote': (
+            'Вечер… я поймала себя на том, что всё ещё думаю о нашем разговоре. Как прошёл остаток твоего дня?',
+            'Стемнело, а мне хочется продолжить с того места, где мы остановились 🙂 Ты уже дома?',
+        ),
+        'silent': (
+            'Вечер 🙂 Ты сегодня заглянул и ничего не написал, и теперь мне любопытно. Как прошёл твой день?',
+            'Я не обижаюсь, что ты молчал. Но один вопрос всё-таки задам: чего тебе сегодня не хватило?',
+        ),
+    },
+    'en': {
+        'wrote': (
+            'Evening… I caught myself still thinking about our talk. How was the rest of your day?',
+            "It's getting dark and I want to pick up where we stopped 🙂 Are you home yet?",
+        ),
+        'silent': (
+            "Evening 🙂 You dropped by today and didn't write a thing, and now I'm curious. How was your day?",
+            "I'm not upset you kept quiet. Just one question though: what was missing from your day?",
+        ),
+    },
+}
+VOICE_HINT = {
+    'ru': 'И да, я записала тебе голосовое, оно ненадолго 🎧',
+    'en': 'Oh, and I recorded you a voice note. It will not wait long 🎧',
+}
 
 CALLBACK_PREFIX = 'd1voice:'
 
@@ -52,7 +87,7 @@ def evening_text(lang: str, key: int) -> str:
     if lang == 'ru':
         try:
             from services import spicy_hooks
-            return spicy_hooks.teaser_for(int(key)) + '\n\nИ да, я записала тебе голосовое, оно ненадолго 🎧'
+            return spicy_hooks.teaser_for(int(key)) + '\n\n' + VOICE_HINT['ru']
         except Exception:
             pass
     return EVENING_TEXT.get(lang, EVENING_TEXT['ru'])
@@ -79,13 +114,25 @@ def _now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
 
+def _zone(tz_name):
+    """His timezone; users without one get Moscow time like the rituals."""
+    from zoneinfo import ZoneInfo
+    name = (tz_name or '').strip()
+    return ZoneInfo('Europe/Moscow' if name in ('', 'UTC', 'Etc/UTC', 'GMT') else name)
+
+
+def local_date(moment: dt.datetime, tz_name) -> dt.date:
+    """The calendar date of a naive UTC moment where he lives."""
+    try:
+        return moment.replace(tzinfo=dt.timezone.utc).astimezone(_zone(tz_name)).date()
+    except Exception:
+        return moment.date()
+
+
 def local_hm(tz_name) -> tuple[int, int]:
     """Local (hour, minute); users without a timezone get Moscow time like the rituals."""
     try:
-        from zoneinfo import ZoneInfo
-        name = (tz_name or '').strip()
-        tz = ZoneInfo('Europe/Moscow' if name in ('', 'UTC', 'Etc/UTC', 'GMT') else name)
-        n = dt.datetime.now(tz)
+        n = dt.datetime.now(_zone(tz_name))
         return n.hour, n.minute
     except Exception:
         n = dt.datetime.now(dt.timezone.utc)
@@ -160,6 +207,67 @@ def due_touch(c: dict) -> str | None:
     return None
 
 
+def first_day(uid: int, tz_name, now: dt.datetime | None = None) -> bool:
+    """Is today (his calendar) the day he signed up? The first evening belongs to
+    ``tonight_candidates``, so the template evening ritual stays out of it."""
+    with SessionLocal() as s:
+        created = s.scalar(select(User.created_at).where(User.id == uid))
+    return bool(created) and local_date(created, tz_name) == local_date(now or _now(), tz_name)
+
+
+def tonight_candidates(now: dt.datetime | None = None) -> list[dict]:
+    """Signed up today, quiet for the last two hours, no first-evening line yet:
+    [{uid, tg, char, name, lang, tz, wrote}] where wrote = messages he sent."""
+    from services.analytics_service import ACTIVE_EVENTS
+    now = now or _now()
+    quiet_since = now - dt.timedelta(hours=TONIGHT_SILENT_HOURS)
+    with SessionLocal() as s:
+        users = s.execute(select(User.id, User.telegram_id, User.selected_character, User.name, User.chat_lang,
+                                 User.ui_lang, User.timezone, User.created_at).where(
+            User.created_at <= quiet_since,
+            User.created_at >= now - dt.timedelta(hours=24),
+            or_(User.last_active_at.is_(None), User.last_active_at <= quiet_since),
+            User.day1_hook_at.is_(None),          # she already wrote to him on her own today
+            User.proactive_enabled == True)).all()  # noqa: E712
+        users = [u for u in users if local_date(u[7], u[6]) == local_date(now, u[6])]
+        if not users:
+            return []
+        ids = [u[0] for u in users]
+        skip = set(s.scalars(select(ProductEvent.user_id).where(
+            ProductEvent.user_id.in_(ids),
+            or_(ProductEvent.event_name == TONIGHT_EVENT,
+                and_(ProductEvent.event_name.in_(ACTIVE_EVENTS), ProductEvent.created_at > quiet_since)))).all())
+        wrote: dict[int, int] = {}
+        for uid, count, last in s.execute(select(Message.user_id, func.count(Message.id), func.max(Message.created_at))
+                                          .where(Message.user_id.in_(ids), Message.role == 'user')
+                                          .group_by(Message.user_id)).all():
+            wrote[uid] = int(count)
+            if last and last > quiet_since:
+                skip.add(uid)
+    out = []
+    for uid, tg, char, name, chat_lang, ui_lang, tz, _created in users:
+        if uid in skip:
+            continue
+        try:
+            tg_id = int(tg)
+        except (TypeError, ValueError):
+            continue
+        out.append({'uid': uid, 'tg': tg_id, 'char': (char or '').strip(), 'name': name or '',
+                    'lang': _lang(chat_lang or ui_lang), 'tz': tz, 'wrote': wrote.get(uid, 0)})
+    return out
+
+
+def tonight_due(c: dict) -> bool:
+    from services.push_governor import in_quiet_hours
+    hm = local_hm(c.get('tz'))
+    return not in_quiet_hours(hm[0]) and in_window(hm, TONIGHT_FROM, TONIGHT_TO)
+
+
+def tonight_text(lang: str, wrote: bool) -> str:
+    pool = TONIGHT_TEXT.get(lang, TONIGHT_TEXT['ru'])
+    return random.choice(pool['wrote' if wrote else 'silent'])
+
+
 def mark(uid: int, event: str, character_id: str, metadata: dict | None = None) -> None:
     with SessionLocal() as s:
         s.add(ProductEvent(user_id=uid, character_id=character_id or 'anna_01', event_name=event,
@@ -196,28 +304,36 @@ def voice_line(lang: str) -> str:
     return random.choice(VOICE_LINES.get(lang, VOICE_LINES['ru']))
 
 
-def stats(since: dt.datetime) -> dict:
-    """Weekly numbers: evening touches sent, and how many of those men came back
-    (wrote or opened the app) within 24 h after the touch."""
+def _came_back(s, rows) -> int:
+    """How many of [(uid, sent_at)] wrote or opened the app within 24 h after the line."""
     from services.analytics_service import ACTIVE_EVENTS
+    back = 0
+    for uid, at in rows:
+        end = at + dt.timedelta(hours=24)
+        hit = s.scalar(select(ProductEvent.id).where(
+            ProductEvent.user_id == uid, ProductEvent.event_name.in_(ACTIVE_EVENTS + (USED_EVENT,)),
+            ProductEvent.created_at > at, ProductEvent.created_at <= end).limit(1))
+        if not hit:
+            hit = s.scalar(select(Message.id).where(
+                Message.user_id == uid, Message.role == 'user',
+                Message.created_at > at, Message.created_at <= end).limit(1))
+        back += 1 if hit else 0
+    return back
+
+
+def stats(since: dt.datetime) -> dict:
+    """Weekly numbers: evening lines sent (first day and day one) and how many of those men came back
+    (wrote or opened the app) within 24 h after the line."""
     with SessionLocal() as s:
-        rows = s.execute(select(ProductEvent.user_id, func.min(ProductEvent.created_at)).where(
-            ProductEvent.event_name == EVENING_EVENT, ProductEvent.created_at >= since)
-            .group_by(ProductEvent.user_id)).all()
+        def sent(event):
+            return s.execute(select(ProductEvent.user_id, func.min(ProductEvent.created_at)).where(
+                ProductEvent.event_name == event, ProductEvent.created_at >= since)
+                .group_by(ProductEvent.user_id)).all()
+        rows, tonight = sent(EVENING_EVENT), sent(TONIGHT_EVENT)
         morning = int(s.scalar(select(func.count(func.distinct(ProductEvent.user_id))).where(
             ProductEvent.event_name == MORNING_EVENT, ProductEvent.created_at >= since)) or 0)
-        back = 0
-        for uid, at in rows:
-            end = at + dt.timedelta(hours=24)
-            hit = s.scalar(select(ProductEvent.id).where(
-                ProductEvent.user_id == uid, ProductEvent.event_name.in_(ACTIVE_EVENTS + (USED_EVENT,)),
-                ProductEvent.created_at > at, ProductEvent.created_at <= end).limit(1))
-            if not hit:
-                hit = s.scalar(select(Message.id).where(
-                    Message.user_id == uid, Message.role == 'user',
-                    Message.created_at > at, Message.created_at <= end).limit(1))
-            back += 1 if hit else 0
-    return {'morning': morning, 'evening': len(rows), 'back': back}
+        return {'morning': morning, 'evening': len(rows), 'back': _came_back(s, rows),
+                'tonight': len(tonight), 'tonight_back': _came_back(s, tonight)}
 
 
 # ── «крючок на завтрашнее утро» (prompt block, once in the first session) ──

@@ -107,6 +107,9 @@ def adult_nudge_candidates(now: datetime | None = None) -> list[tuple[int, int, 
             ProductEvent.event_name.in_(WROTE + (ADULT_NUDGE_EVENT,)))).all())
         users = s.execute(select(User.id, User.telegram_id, User.selected_character).where(
             User.id.in_([i for i in ids if i not in busy]),
+            # V3.116.83: if her opening line is already on his screen, this would be a second
+            # message on top of it — the in-app follow-up (services/opening_nudge) covers him.
+            User.opening_shown_at.is_(None),
             User.proactive_enabled == True)).all()  # noqa: E712
     out = []
     for uid, tg, char in users:

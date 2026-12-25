@@ -65,7 +65,7 @@ def test_start_hero_card_is_snezhana_with_two_doors(monkeypatch):
 
     assert asyncio.run(main._send_hero_card(_Msg(), 'ru', 'snezhana_01', path, None, 1))
     rows = sent['kb'].inline_keyboard
-    assert rows[0][0].text == '💬 Написать Снежана' or rows[0][0].text.startswith('💬 Написать')
+    assert rows[0][0].text == '💬 Ответить ей'                       # V3.116.83: she greets him first
     assert 'open=chat&char=snezhana_01&entry=card' in rows[0][0].web_app.url
     assert rows[1][0].text == '👗 Выбрать другую девушку'
-    assert 'Снежана' in sent['caption']
+    assert sent['caption'].startswith('Привет, это Снежана')
