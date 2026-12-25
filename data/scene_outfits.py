@@ -11,9 +11,12 @@ a period-correct look from ``data.wardrobe_catalog`` instead.
   1. «Раздеть» (force_nude) beats everything;
   2. «👗 Мой текущий наряд» keeps an owned/free outfit (wet on water scenes);
   3. inside a world — the world's look for that archetype;
-  4. otherwise the scene's own outfit (18+ variant in uncensored mode).
+  4. otherwise the scene's look for her closeness level (18+ variant in uncensored mode).
 """
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 from data.wardrobe_catalog import WARDROBE_CATALOG
 
@@ -126,11 +129,11 @@ _ROWS = (
 # scene_id: ((name_ru, outfit_en) for levels 1–2, (name_ru, outfit_en) for levels 6–10)
 LEVEL_LOOKS: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
     'home_sofa': (('Свитер и домашние брюки', 'cozy cream knit sweater and soft charcoal knit lounge trousers, warm knit socks'),
-                  ('Свитер с плеч и мини-шорты', 'oversized cream knit sweater slipping off both bare shoulders, tiny '
-                   'charcoal knit lounge shorts riding high on bare thighs')),
+                  ('Боди и гольфы',
+                   'soft cream ribbed long-sleeve bodysuit and knit thigh-high socks, curled up on the sofa, bare thighs')),
     'morning_bed': (('Пижама: футболка и брюки', 'fitted ivory cotton pyjama T-shirt and long ivory pyjama trousers, tousled morning hair'),
-                    ('Шёлковый топ и шортики', 'ivory silk camisole with one thin strap slipped off the shoulder, the silk '
-                     'clinging to her curves, tiny matching satin lounge shorts, bare legs')),
+                    ('Мужская рубашка',
+                     "oversized white men's dress shirt unbuttoned low over a lace-trimmed camisole, bare legs, tousled morning hair")),
     'kitchen_cooking': (('Футболка, джинсы и фартук', 'fitted white T-shirt, high-waisted light-blue jeans, minimalist beige '
                          'linen apron tied at the waist'),
                         ('Майка, мини-шорты и фартук', 'tight thin white ribbed tank top, tiny light-blue denim shorts, the '
@@ -139,9 +142,10 @@ LEVEL_LOOKS: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
                       'water droplets on her neck'),
                      ('Короткое полотенце', 'short wet white towel wrapped low above her chest, wet hair, glistening water '
                       'droplets on bare shoulders and legs')),
-    'foam_bath': (('Плечи над пеной', 'bare shoulders and collarbones above thick white bath foam, hair pinned in a messy bun, dewy skin'),
-                  ('Плечи и декольте над пеной', 'bare shoulders and the top of her chest above thick glistening white bath '
-                   'foam, wet skin, warm candlelit glow')),
+    'foam_bath': (('Пена и тюрбан',
+                   'thick white bath foam up to her shoulders, a soft white towel wrapped as a turban on her head, rosy dewy skin'),
+                  ('Пена и чокер',
+                   'bare shoulders above thick glistening white bath foam, a black velvet choker with a tiny pendant, hair swept up, candlelight')),
     'mirror_selfie': (('Лонгслив и леггинсы', 'fitted black ribbed long-sleeve top and high-waisted charcoal leggings'),
                       ('Мини-кроп и лосины', 'tiny fitted black crop top baring her slim waist, glossy skin-tight black '
                        'leggings slung low on the hips')),
@@ -167,28 +171,30 @@ LEVEL_LOOKS: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
                    ('Тугой корсет и мини', 'tight black satin corset pushing up her cleavage and a very short black '
                     'faux-leather mini skirt')),
     'car_night': (('Косуха и джинсы', 'black leather biker jacket zipped halfway over a cream ribbed top, slim dark indigo jeans'),
-                  ('Косуха и кроп-топ', 'cropped black leather biker jacket open over a tiny cream crop top, low-rise dark jeans')),
+                  ('Косуха и кожаные брюки',
+                   'cropped black leather biker jacket open over a tiny black crop top and skin-tight black leather trousers')),
     'park_walk': (('Сарафан и кардиган', 'blush-pink floral midi sundress with a light white cardigan, white sneakers'),
                   ('Короткий сарафан', 'short blush-pink floral wrap sundress with a deep sweetheart neckline, the light skirt '
                    'fluttering above bare thighs')),
-    'rooftop_city': (('Платье и тренч', 'black midi dress with sleeves under a beige trench coat belted at the waist, windblown hair'),
-                     ('Мини-платье и тренч', 'short black silk slip dress with one strap slipping off the shoulder, the beige '
-                      'trench coat falling open off bare shoulders')),
+    'rooftop_city': (('Тренч и водолазка',
+                      'cream turtleneck sweater and tailored black trousers under a beige trench coat belted at the waist, windblown hair'),
+                     ('Топ и кожаные брюки',
+                      'black satin camisole top and high-waisted black leather trousers, the beige trench coat draped off her shoulders, windblown hair')),
     'office_desk': (('Блузка и юбка-миди', 'pearl-white silk blouse buttoned up, black tailored midi skirt'),
                     ('Блузка нараспашку и юбка', 'white silk blouse unbuttoned low showing deep cleavage, tight black pencil '
                      'skirt with a high slit')),
     'hotel_night': (('Шёлковая пижама', 'black silk pyjama shirt and long black silk pyjama trousers, the shirt buttoned'),
                     ('Кружевное боди и халат', 'black lace bodysuit under a sheer black silk kimono robe sliding off her shoulders')),
     'rain_window': (('Свитер и леггинсы', 'warm dove-grey cashmere knit sweater and soft charcoal leggings, knit socks'),
-                    ('Только свитер и гольфы', 'oversized dove-grey knit sweater as her only top (a sweater, not a dress), '
-                     'hem just covering her hips, sliding off one bare shoulder, soft knit thigh-high socks, bare thighs')),
-    'cafe_morning': (('Кардиган и юбка-миди', 'warm sand-beige ribbed cardigan buttoned up over a white top, champagne satin '
-                      'midi skirt'),
-                     ('Кардиган и мини-юбка', 'sand-beige cardigan unbuttoned low over a lace-trimmed silk camisole, short '
-                      'champagne satin skirt')),
+                    ('Боди и кардиган',
+                     'soft dove-grey ribbed bodysuit under a long open cream cardigan slipping off one shoulder, knit socks, bare legs')),
+    'cafe_morning': (('Свитер и джинсы',
+                      'cream cable-knit sweater and dark blue straight-leg jeans, white sneakers, a cup of cappuccino'),
+                     ('Топ и атласная мини',
+                      'off-shoulder ivory knit top and a short champagne satin skirt, delicate gold necklace')),
     'private_bedroom': (('Шёлковая пижама', 'black silk pyjama camisole and long black silk trousers'),
-                        ('Кружево, пояс и чулки', 'sheer black lace balconette bra, matching lace garter belt and sheer '
-                         'lace-top thigh-high stockings, dim candlelight')),
+                        ('Красное кружево и чулки',
+                         'crimson lace balconette bra, matching lace garter belt and sheer lace-top thigh-high stockings, dim candlelight')),
 }
 # V3.116.33 (owner: «локаций для фото больше»): +26 scenes live in data.scene_outfits_more
 from data import scene_outfits_more as _more  # noqa: E402
@@ -196,38 +202,41 @@ from data import scene_outfits_more as _more  # noqa: E402
 _ROWS = _ROWS + _more.ROWS_MORE
 LEVEL_LOOKS.update(_more.LEVEL_LOOKS_MORE)
 
-# the level where the next look opens: step -> level (romance), 18+ -> the 18+ look from level 3
-STEP_LEVEL = {1: 1, 2: 3, 3: 6, 4: 3}
+# V3.116.80 (owner: «каждый ур была новая одежда»): every closeness level 1..10 puts on a look of its own.
+# Levels 1 / 3 / 6 are the earlier looks (LEVEL_LOOKS pair and the card row), the other seven live in
+# data/scene_level_looks.json together with the 18+ way of wearing the same garments.
+TOP_LEVEL = 10
+_LADDER: dict[str, dict] = json.loads(Path(__file__).with_name('scene_level_looks.json').read_text(encoding='utf-8'))
 
 
-def look_step(level: int | None, spicy: bool) -> int:
-    """1..4 for a closeness level; None = no level known (the card look / the 18+ look, as before V3.116.30)."""
+def look_step(level: int | None) -> int:
+    """The ladder step 1..10 of a closeness level; None = no level known (the card look, as before V3.116.30)."""
     if level is None:
-        return 4 if spicy else 2
-    lv = max(1, int(level or 1))
-    if spicy:
-        return 3 if lv <= 2 else 4
-    return 1 if lv <= 2 else (2 if lv <= 5 else 3)
+        return 3
+    return max(1, min(TOP_LEVEL, int(level or 1)))
 
 
-def level_look(scene_id: str, step: int) -> tuple[str, str]:
-    """(outfit_en, name_ru) of a scene at a look step."""
+def level_look(scene_id: str, step: int, spicy: bool = False) -> tuple[str, str]:
+    """(outfit_en, name_ru) of a scene at a ladder step; spicy = the same garments worn the 18+ way."""
     sc = SCENE_PHOTO_OUTFITS[scene_id]
-    if step >= 4:
-        return sc['outfit_prompt_spicy_en'], sc['outfit_name_ru'] + ' (18+)'
-    pair = LEVEL_LOOKS.get(scene_id)
-    if step == 2 or not pair:
-        return sc['outfit_prompt_en'], sc['outfit_name_ru']
-    name, en = pair[0] if step <= 1 else pair[1]
-    return en, name
+    ladder = _LADDER.get(scene_id)
+    if step == 3 or not ladder:
+        name, en, hot = sc['outfit_name_ru'], sc['outfit_prompt_en'], sc['outfit_prompt_spicy_en']
+    elif step in (1, 6):
+        first = step == 1
+        name, en = LEVEL_LOOKS[scene_id][0 if first else 1]
+        hot = ladder['spicy1' if first else 'spicy6']
+    else:
+        it = ladder[str(step)]
+        name, en, hot = it['name'], it['en'], it['spicy']
+    return (hot, name + ' (18+)') if spicy else (en, name)
 
 
 def next_look(scene_id: str, step: int, spicy: bool) -> tuple[str, int]:
     """(name_ru, level) of the look the next closeness level opens, ('', 0) at the top."""
-    nxt = step + 1
-    if nxt > 4 or (not spicy and nxt > 3):
+    if step >= TOP_LEVEL:
         return '', 0
-    return level_look(scene_id, nxt)[1], STEP_LEVEL[nxt]
+    return level_look(scene_id, step + 1, spicy)[1], step + 1
 
 
 SCENE_PHOTO_OUTFITS: dict[str, dict] = {
@@ -339,8 +348,8 @@ def resolve_scene_outfit(
         suffix = (WORLD_WET_SOFT if world_id in SOFT_WORLD_WET else WET_SUFFIX) if wet else ''
         return item['prompt_en'] + suffix, item['button_label'], outdoor
 
-    # 4. «✨ Одежда под сцену» in the ordinary chat — V3.116.30: by closeness level.
-    outfit, name = level_look(scene_id, look_step(level, spicy))
+    # 4. «✨ Одежда под сцену» in the ordinary chat — a look of its own on every closeness level.
+    outfit, name = level_look(scene_id, look_step(level), spicy)
     return outfit, name, outdoor
 
 
@@ -349,7 +358,7 @@ def scene_outfit_label(scene_id: str, world_id: str | None = None, level: int | 
     """The «Образ: …» line for a scene card in scene_auto mode."""
     sc = SCENE_PHOTO_OUTFITS[scene_id]
     if not (world_id and world_id in WORLD_SCENE_OUTFIT_MAP) and level is not None:
-        return level_look(scene_id, look_step(level, spicy))[1]
+        return level_look(scene_id, look_step(level), spicy)[1]
     if world_id and world_id in WORLD_SCENE_OUTFIT_MAP:
         mapped = WORLD_SCENE_OUTFIT_MAP[world_id][sc['archetype']]
         lab = WARDROBE_CATALOG[mapped]['button_label']

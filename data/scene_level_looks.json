@@ -1,0 +1,1796 @@
+{
+ "home_sofa": {
+  "2": {
+   "name": "Кардиган и леггинсы",
+   "en": "Soft oatmeal knit cardigan over a fitted cream camisole and dark grey jersey leggings with cozy wool socks.",
+   "spicy": "Cardigan slipping off one shoulder, camisole clinging to curves, leggings hugging every inch, socks pushed down."
+  },
+  "4": {
+   "name": "Рубашка и шорты",
+   "en": "Oversized white cotton shirt with rolled sleeves and soft grey knit lounge shorts, bare legs and fuzzy socks.",
+   "spicy": "Shirt unbuttoned low, one side slipping off shoulder, shorts riding up, fuzzy socks peeking from bare thighs."
+  },
+  "5": {
+   "name": "Платье-свитер и боты",
+   "en": "Cozy beige knit sweater dress reaching mid-thigh with soft brown suede ankle boots and a wide knit belt.",
+   "spicy": "Sweater dress slipping off one shoulder, belt loose, hem riding high, boots hugging bare calves."
+  },
+  "7": {
+   "name": "Кроп-топ и юбка",
+   "en": "Cream ribbed knit crop top and high-waisted charcoal knit midi skirt with a soft side slit and bare feet.",
+   "spicy": "Crop top clinging and slipping up, skirt slit revealing thigh, waistband low, fabric soft and sheer."
+  },
+  "8": {
+   "name": "Комбинация и кардиган",
+   "en": "Silky champagne satin slip dress with thin straps under an open cream knit cardigan, bare shoulders and legs.",
+   "spicy": "Slip dress clinging, strap slipping, cardigan falling off shoulders, satin hem riding high on bare thighs."
+  },
+  "9": {
+   "name": "Кружевной топ и брюки",
+   "en": "Sheer black lace long-sleeve top over a camisole and high-waisted black satin trousers with a sash belt.",
+   "spicy": "Lace top sheer and clinging, camisole visible, trousers unbuttoned low, sash loose, shoulders bare."
+  },
+  "10": {
+   "name": "Атласный халат и кружево",
+   "en": "Deep burgundy satin robe with wide sleeves over a black lace chemise, robe belted loosely, bare legs.",
+   "spicy": "Robe slipping off both shoulders, belt undone, lace chemise clinging, hem riding high on bare thighs."
+  },
+  "spicy1": "Cream knit sweater slipping off one shoulder, charcoal lounge trousers riding low on hips, socks pushed down, fabric clinging.",
+  "spicy6": "cream ribbed bodysuit slipping off one shoulder, knit thigh-high socks, bare thighs, stretched out on the sofa"
+ },
+ "morning_bed": {
+  "2": {
+   "name": "Пижама: топ и бриджи",
+   "en": "Soft blush pink cotton pyjama tank top with thin straps and matching cropped pyjama pants, tousled morning hair",
+   "spicy": "The blush pink cotton tank top clings to her curves, one strap slipping down her shoulder, the cropped pants riding low on her hips"
+  },
+  "4": {
+   "name": "Кружевной комплект",
+   "en": "Delicate peach lace camisole with scalloped edges and matching lace-trimmed shorts, tousled morning hair",
+   "spicy": "The peach lace camisole is sheer and braless, one strap fallen, the shorts sitting low and clinging to her hips"
+  },
+  "5": {
+   "name": "Атласный халатик",
+   "en": "Short champagne satin robe with wide sleeves and a matching satin belt, tousled morning hair",
+   "spicy": "The champagne satin robe hangs open, slipping off one shoulder, the belt loosely tied, the hem grazing her thighs"
+  },
+  "7": {
+   "name": "Шёлковая сорочка",
+   "en": "Ivory silk slip dress with thin straps and a delicate lace trim at the neckline, tousled morning hair",
+   "spicy": "The ivory silk slip is braless, one strap slipped off, the fabric clinging to her curves, the hem riding high on her thighs"
+  },
+  "8": {
+   "name": "Кружевной боди и шорты",
+   "en": "Black lace bodysuit with long sleeves and a plunging neckline, paired with matching black satin shorts, tousled morning hair",
+   "spicy": "The black lace bodysuit is sheer and braless, the plunging neckline revealing cleavage, the satin shorts riding low"
+  },
+  "9": {
+   "name": "Атласный корсет и шорты",
+   "en": "Ruby red satin corset with lace-up front and matching satin shorts, tousled morning hair",
+   "spicy": "The ruby satin corset is loosely laced, the front gaping, the shorts sitting low on her hips, the fabric clinging"
+  },
+  "10": {
+   "name": "Пеньюар и шортики",
+   "en": "Black lace peignoir with a deep neckline over a black satin camisole and matching lace-trimmed satin shorts, tousled morning hair",
+   "spicy": "Black lace peignoir slipping off both shoulders, satin camisole strap falling, lace-trimmed shorts riding high, tousled morning hair"
+  },
+  "spicy1": "The ivory cotton pyjama T-shirt is braless, clinging to her curves, the trousers riding low on her hips, the fabric soft and rumpled",
+  "spicy6": "oversized white men's dress shirt slipping off one shoulder, open low over bare skin, bare legs on the sheets, tousled morning hair"
+ },
+ "kitchen_cooking": {
+  "2": {
+   "name": "Блузка, юбка и фартук",
+   "en": "Flowy white blouse with rolled sleeves, knee-length light-blue denim skirt, and a beige linen apron tied at the waist.",
+   "spicy": "Flowy white blouse unbuttoned at the collar, sleeves rolled higher, light-blue denim skirt hiked up, beige linen apron tied loosely, slipping off one shoulder."
+  },
+  "4": {
+   "name": "Сарафан и фартук",
+   "en": "Sleeveless light-blue cotton sundress with a fitted bodice, knee-length skirt, and a beige linen apron tied at the waist.",
+   "spicy": "Sleeveless light-blue cotton sundress with a fitted bodice, skirt clinging and hem riding high, beige linen apron tied loosely, one strap slipping off the shoulder."
+  },
+  "5": {
+   "name": "Комбинезон и фартук",
+   "en": "Fitted white cotton romper with short sleeves and a button front, paired with a beige linen apron tied at the waist.",
+   "spicy": "Fitted white cotton romper unbuttoned at the top, short sleeves, beige linen apron tied loosely, fabric clinging to the curves, one shoulder bare."
+  },
+  "7": {
+   "name": "Платье и фартук",
+   "en": "Fitted white cotton wrap dress with a deep V-neck and short flutter sleeves, paired with a beige linen apron tied loosely.",
+   "spicy": "Fitted white cotton wrap dress with a deep V-neck, skirt slit riding high, beige linen apron tied loosely, neckline plunging, fabric clinging to the body."
+  },
+  "8": {
+   "name": "Топ и юбка с фартуком",
+   "en": "Sleeveless light-blue silk camisole with thin straps, high-waisted white linen skirt, and a beige linen apron tied loosely at the waist.",
+   "spicy": "Sleeveless light-blue silk camisole with thin straps slipping off one shoulder, high-waisted white linen skirt with a slit, beige linen apron tied loosely, fabric clinging."
+  },
+  "9": {
+   "name": "Коралловое платье и фартук",
+   "en": "Coral-red linen maxi dress with a deep V-neck and a high slit, with a beige linen apron tied loosely at the waist.",
+   "spicy": "Coral-red linen dress slipping off one shoulder, slit parting high up her thigh, beige apron tied loosely"
+  },
+  "10": {
+   "name": "Шёлковый халат и фартук",
+   "en": "Short light-blue silk robe with a wrap front and wide sleeves, tied at the waist, with a beige linen apron tied loosely over it.",
+   "spicy": "Short light-blue silk robe with a wrap front, loosely tied, slipping off one shoulder, beige linen apron tied loosely, hem riding high, fabric clinging to curves."
+  },
+  "spicy1": "Fitted white T-shirt clinging to the body, high-waisted light-blue jeans unbuttoned, minimalist beige linen apron tied loosely, slipping off one shoulder, flour dusting on skin.",
+  "spicy6": "Tight thin white ribbed tank top clinging braless, tiny light-blue denim shorts, the beige linen apron tied loosely over them, fabric clinging, one strap slipping off the shoulder, flour dusting on warm skin."
+ },
+ "shower_steam": {
+  "2": {
+   "name": "Полотенце на плечах",
+   "en": "Soft white waffle-cotton bath towel draped over her shoulders and knotted at the front, covering her chest and upper back.",
+   "spicy": "The towel slips off one shoulder, knot loosening, damp fabric clinging to her curves as steam rises around her."
+  },
+  "4": {
+   "name": "Мокрый банный халат",
+   "en": "Light grey waffle-cotton bathrobe hanging open over a white cotton camisole and matching shorts, wet hair slicked back.",
+   "spicy": "The robe hangs open, camisole soaked and clinging to her breasts, shorts riding up as water drips down her skin."
+  },
+  "5": {
+   "name": "Полотенце с запахом",
+   "en": "White waffle-cotton bath towel wrapped securely around her body, tucked at the bust, leaving shoulders and legs bare.",
+   "spicy": "The towel tucks loosely, threatening to fall, damp fabric molded to her curves, water tracing paths down her bare thighs."
+  },
+  "7": {
+   "name": "Короткий халат",
+   "en": "Short pale blue waffle-cotton bathrobe tied at the waist, hem hitting mid-thigh, sleeves rolled up, wet hair slicked back.",
+   "spicy": "The robe's belt loosens, the neckline slipping low off one shoulder, damp fabric clinging to her curves, hem riding high as water sprays over her."
+  },
+  "8": {
+   "name": "Мокрая сорочка",
+   "en": "White satin chemise with thin straps, damp and softly clinging, hem at mid-thigh, water droplets on her shoulders",
+   "spicy": "The damp white satin chemise clings to every curve, straps slipping off her shoulders as steam envelops her."
+  },
+  "9": {
+   "name": "Шёлковый халатик",
+   "en": "Short black silk robe with lace trim, tied at the waist, open at the front over a matching silk slip, wet hair.",
+   "spicy": "The silk robe falls open, slip clinging damply to her breasts and hips, lace trim teasing her skin as water cascades."
+  },
+  "10": {
+   "name": "Кружевной халатик",
+   "en": "Sheer black lace robe with scalloped edges, tied loosely at the waist, over a matching lace bodysuit, wet hair slicked back.",
+   "spicy": "The lace robe hangs open, bodysuit soaked and transparent, clinging to her curves, water droplets glistening on her skin."
+  },
+  "spicy1": "The thick white waffle-cotton bathrobe hangs open, belt undone, revealing her bare skin as water drips from her wet hair.",
+  "spicy6": "The short wet white towel wraps low, barely covering her breasts, slipping with each movement as water glistens on her bare shoulders and legs."
+ },
+ "foam_bath": {
+  "2": {
+   "name": "Белый купальник в пене",
+   "en": "White one-piece swimsuit visible just above the thick white bath foam, hair pinned in a soft bun, warm candlelit glow on her skin",
+   "spicy": "White one-piece swimsuit slipping low on one shoulder above the thick glistening foam, wet skin, hair loosened from the bun, droplets tracing her collarbone"
+  },
+  "4": {
+   "name": "Бирюзовый купальник",
+   "en": "Turquoise swimsuit straps peeking above dense white foam, damp hair twisted in a bun, rose petals scattered on the bubbles, warm amber light",
+   "spicy": "Turquoise swimsuit clinging wet and slipping off one shoulder above the foam, rose petals stuck to her glistening skin, damp strands loose at her neck"
+  },
+  "5": {
+   "name": "Купальник и жемчуг",
+   "en": "Pearl-white swimsuit peeking above the thick foam, a strand of pearls around her neck, hair pinned up with a pearl clip, candlelit steam",
+   "spicy": "Pearl-white swimsuit drawn low over her shoulders above the foam, pearls resting on her wet collarbone, clip slipping from her hair, flushed skin glowing"
+  },
+  "7": {
+   "name": "Коралловое бикини",
+   "en": "Coral bikini top visible above the thick white bath foam, wet hair swept into a bun, a single red rose floating beside her, candlelight",
+   "spicy": "Coral bikini top slipping down one shoulder above the glistening foam, wet strands on her neck, rose petals clinging to her damp chest, lips parted"
+  },
+  "8": {
+   "name": "Купальник и шампанское",
+   "en": "Emerald swimsuit straps above dense white foam, a crystal flute of champagne in her hand, hair pinned with a gold ribbon, amber candle glow",
+   "spicy": "Emerald swimsuit sliding off one shoulder above the foam, champagne flute tilted at her wet lips, gold ribbon loosening from her hair, droplets on her chest"
+  },
+  "9": {
+   "name": "Чёрный купальник и лента",
+   "en": "Black swimsuit top just above the thick white foam, a black satin ribbon in her pinned hair, wet shoulders, flickering candlelight on marble",
+   "spicy": "Black swimsuit top pulled low above the glistening foam, satin ribbon trailing loose from her wet hair, foam sliding down her shoulder, parted lips"
+  },
+  "10": {
+   "name": "Золотое бикини и диадема",
+   "en": "golden bikini top above thick white foam, a delicate gold tiara in her sleek hair bun, candlelit steam",
+   "spicy": "golden bikini top slipping off both shoulders above the glistening foam, gold tiara tilted in loosened damp hair, parted lips"
+  },
+  "spicy1": "bare shoulders rising from thick glistening foam, white towel turban slipping from damp hair, droplets sliding down her neck",
+  "spicy6": "foam sliding low over her wet chest, black velvet choker with a tiny pendant, damp strands on her neck, warm candlelit flush"
+ },
+ "mirror_selfie": {
+  "2": {
+   "name": "Джемпер и леггинсы",
+   "en": "Soft heather-grey knit jumper with a wide boat neck and fitted charcoal leggings with a smooth high waistband",
+   "spicy": "Heather-grey knit jumper slipping off one shoulder to show a bare collarbone, hem riding up over the hips, charcoal leggings clinging to every curve"
+  },
+  "4": {
+   "name": "Боди и юбка-карандаш",
+   "en": "Fitted deep burgundy bodysuit with a sweetheart neckline and a high-waisted black pencil skirt ending above the knee",
+   "spicy": "Burgundy bodysuit unzipped at the front to reveal a hint of cleavage, black pencil skirt pulled high on the thigh as she leans toward the mirror"
+  },
+  "5": {
+   "name": "Платье-комбинация",
+   "en": "Champagne satin slip dress with thin straps, a draped cowl neckline and a hem falling just above the knee",
+   "spicy": "Champagne satin slip dress with one strap sliding down her arm, fabric clinging to her hips, hem riding high as she turns at the mirror"
+  },
+  "7": {
+   "name": "Шёлковый халат",
+   "en": "Short ivory silk robe with a shawl collar and wide sleeves, tied at the waist over a matching satin camisole",
+   "spicy": "Ivory silk robe loosened so the collar falls open over the satin camisole, belt trailing, one sleeve slipping down her shoulder"
+  },
+  "8": {
+   "name": "Корсет и мини-юбка",
+   "en": "Structured emerald satin corset with a straight neckline and a short black leather mini skirt with a front zip",
+   "spicy": "Emerald satin corset laced loose at the back and dipping low, black leather mini skirt zipped halfway, hugging her hips as she poses"
+  },
+  "9": {
+   "name": "Платье с разрезом",
+   "en": "Deep ruby velvet evening dress with a halter neck, an open back and a long slit up the thigh",
+   "spicy": "Ruby velvet dress with the halter tied loosely and the open back bared, the slit parting high as she shifts her weight before the mirror"
+  },
+  "10": {
+   "name": "Платье-сетка",
+   "en": "Floor-length obsidian sheer mesh gown with a plunging neckline, long sleeves and a high thigh slit over a black bodysuit",
+   "spicy": "Obsidian sheer mesh gown clinging to her body, plunging neckline and high slit revealing the black bodysuit beneath as she steps closer to the mirror"
+  },
+  "spicy1": "Fitted black ribbed long-sleeve top pulled up to bare a strip of waist, charcoal leggings clinging low on the hips as she arches toward the mirror",
+  "spicy6": "Tiny black crop top riding up to bare her slim waist, glossy skin-tight black leggings slung low on the hips, fabric shining as she turns before the mirror"
+ },
+ "gym_workout": {
+  "2": {
+   "name": "Топ и велосипедки",
+   "en": "A fitted sage-green athletic tank top and high-waisted black cycling shorts, light workout glow.",
+   "spicy": "The sage tank top clings damply, straps slipping off one shoulder, black cycling shorts hugging every curve tightly."
+  },
+  "4": {
+   "name": "Кроп-топ и леггинсы",
+   "en": "A cropped terracotta athletic top and high-waisted charcoal leggings, light healthy workout glow.",
+   "spicy": "The terracotta crop top rides up, hem skimming the ribs, charcoal leggings clinging wetly to the hips."
+  },
+  "5": {
+   "name": "Майка и шорты",
+   "en": "A loose white athletic tank top and mid-thigh teal running shorts, light workout glow.",
+   "spicy": "The white tank top clings sheer with sweat, one strap fallen, teal shorts riding high on the thigh."
+  },
+  "7": {
+   "name": "Топ и мини-шорты",
+   "en": "A burgundy halter sports top and very short black workout shorts, sweat-glistening skin.",
+   "spicy": "The burgundy halter top pulls tight, back bare and damp, black shorts clinging high on the hips."
+  },
+  "8": {
+   "name": "Боди и шорты",
+   "en": "A fitted navy athletic bodysuit with a low scoop back and short black workout shorts, sweat-glistening skin.",
+   "spicy": "The navy bodysuit unzips low at the back, clinging wetly, black shorts riding high on the hips."
+  },
+  "9": {
+   "name": "Кроп-топ и шорты",
+   "en": "A shimmering rose-gold cropped athletic top and high-cut black workout shorts, sweat-glistening skin.",
+   "spicy": "The rose-gold top clings sheer with sweat, slipping off one shoulder, black shorts riding high and tight."
+  },
+  "10": {
+   "name": "Комбинезон и топ",
+   "en": "A sleek emerald-green athletic jumpsuit with a plunging neckline and open back, sweat-glistening skin.",
+   "spicy": "The emerald jumpsuit unzips low, clinging wetly to every curve, legs bare and glossy, hem riding high."
+  },
+  "spicy1": "The dusty-lavender T-shirt clings damply, hem riding up, leggings hugging every curve tightly.",
+  "spicy6": "The dusty-lavender sports bra pulls low and tight, sweat-glistening skin, tiny shorts riding high on the hips."
+ },
+ "beach_sunset": {
+  "2": {
+   "name": "Коралловый купальник и юбка",
+   "en": "Coral high-waisted two-piece swimsuit with a flowing white cotton midi skirt worn low on the hips, golden sunset glow.",
+   "spicy": "Coral two-piece swimsuit, strap slipping off one shoulder, white cotton skirt riding low on her hips, sunset glow"
+  },
+  "4": {
+   "name": "Синий купальник и сарафан",
+   "en": "Navy-blue one-piece swimsuit under a sheer white cotton sundress with thin straps, flowing in the warm ocean breeze.",
+   "spicy": "Navy-blue swimsuit clinging damp under the sheer white sundress, one strap sliding off her shoulder"
+  },
+  "5": {
+   "name": "Бирюзовое бикини и туника",
+   "en": "Turquoise triangle bikini under a sheer white crochet tunic with a deep V-neck and side slits.",
+   "spicy": "Turquoise bikini under the white crochet tunic slipping off one shoulder, side slits parting high"
+  },
+  "7": {
+   "name": "Изумрудное парео-платье",
+   "en": "Emerald string bikini with a sea-green chiffon pareo tied as a halter dress, open back, flowing in the sunset breeze.",
+   "spicy": "Emerald string bikini, sea-green pareo tie loosened and sliding low, damp fabric clinging, open back"
+  },
+  "8": {
+   "name": "Чёрное бикини и сетка",
+   "en": "Black bikini with a sheer white mesh maxi dress, long sleeves, deep neckline, billowing at the shoreline.",
+   "spicy": "Black bikini under the damp white mesh dress clinging to her curves, neckline slipping off one shoulder"
+  },
+  "9": {
+   "name": "Красное бикини и парео",
+   "en": "Red string bikini with a sheer white organza wrap skirt tied low, long flowing panels catching the golden light.",
+   "spicy": "Red string bikini, organza wrap slipping off one hip, sun-kissed glistening skin in golden light"
+  },
+  "10": {
+   "name": "Золотое бикини и платье",
+   "en": "Gold string bikini under a champagne chiffon maxi dress with a high slit and open back, trailing on the sand.",
+   "spicy": "Gold bikini under the champagne chiffon dress slipping off both shoulders, high slit parting, damp hem"
+  },
+  "spicy1": "White linen shirt slipping off one shoulder, unbuttoned low over the wet terracotta one-piece swimsuit, clinging to sun-kissed curves, hem riding high.",
+  "spicy6": "Tiny terracotta string bikini clinging wet, sheer white pareo slipping off hip to reveal tanned curves, glistening droplets, strings tied low."
+ },
+ "pool_day": {
+  "2": {
+   "name": "Купальник и парео",
+   "en": "Teal-blue one-piece swimsuit with a scoop neckline and a sheer white sarong wrapped around the hips.",
+   "spicy": "Teal-blue one-piece swimsuit clinging wet to the curves, sheer white sarong slipping low on the hips and fluttering open."
+  },
+  "4": {
+   "name": "Раздельный купальник",
+   "en": "Coral-pink two-piece swimsuit with a halter top and high-waisted bottoms, plus a matching sheer cover-up skirt.",
+   "spicy": "Coral-pink halter swim top tied loosely at the neck, high-waisted bottoms damp and hugging, sheer cover-up skirt riding up."
+  },
+  "5": {
+   "name": "Купальник с баской",
+   "en": "Navy-blue one-piece swimsuit with a ruffled peplum waist and a deep V-neckline, paired with a light mesh cover-up.",
+   "spicy": "Navy-blue one-piece swimsuit with a ruffled peplum clinging wet, deep V-neckline plunging, light mesh cover-up slipping off one shoulder."
+  },
+  "7": {
+   "name": "Купальник с открытой спиной",
+   "en": "Turquoise one-piece swimsuit with an open back and a high-cut leg, plus a sheer patterned sarong tied at the hip.",
+   "spicy": "Turquoise one-piece swimsuit with an open back and high-cut leg, wet and clinging, sheer patterned sarong slipping off the hip."
+  },
+  "8": {
+   "name": "Оранжевый купальник",
+   "en": "Sunset-orange one-piece swimsuit with a deep plunging neckline and a keyhole cutout at the waist, wet and shimmering.",
+   "spicy": "Sunset-orange one-piece swimsuit with a deep plunging neckline and keyhole cutout, wet and shimmering, clinging to every curve."
+  },
+  "9": {
+   "name": "Купальник с завязками",
+   "en": "Violet two-piece swimsuit with a triangle top and tie-side bottoms, plus a long sheer cover-up skirt.",
+   "spicy": "Violet triangle swim top tied loosely at the back, tie-side bottoms damp and low, long sheer cover-up skirt clinging wet."
+  },
+  "10": {
+   "name": "Купальник с блеском",
+   "en": "Gold metallic one-piece swimsuit with a halter neck and a deep open back, paired with a flowing sheer gold sarong.",
+   "spicy": "Gold metallic one-piece swimsuit with a halter neck and deep open back, wet and gleaming, flowing sheer gold sarong slipping off the shoulders."
+  },
+  "spicy1": "Sleek emerald-green one-piece swimsuit with a modest neckline clinging wet to the curves, light sarong tied loosely at the waist and slipping low on the hips.",
+  "spicy6": "Emerald-green high-cut one-piece swimsuit with a plunging neckline and deep side cutouts, wet and clinging, water droplets glistening on the skin."
+ },
+ "sauna_spa": {
+  "2": {
+   "name": "Полотенце с простыней",
+   "en": "Long white waffle-cotton spa towel wrapped from chest to knees with a soft linen sauna sheet draped over her shoulders.",
+   "spicy": "White waffle towel loosened at the chest, linen sauna sheet slipping from one shoulder to trail over her damp collarbone and warm rosy skin."
+  },
+  "4": {
+   "name": "Купальник и парео",
+   "en": "Deep teal one-piece swimsuit with a light sand-coloured pareo knotted at her hip on the cedar sauna bench.",
+   "spicy": "Deep teal swimsuit clinging damp to her curves, sand pareo slipping low off one hip to reveal the wet fabric across her back."
+  },
+  "5": {
+   "name": "Купальник и банная шапка",
+   "en": "Black halter swimsuit with a sheer white pareo tied loosely at her waist and a felt sauna hat on her head.",
+   "spicy": "Black halter swimsuit pulled snug and wet, sheer white pareo drifting open at the hip, felt sauna hat tilted as steam curls over her skin."
+  },
+  "7": {
+   "name": "Полотенце на бёдрах",
+   "en": "Short white sauna towel folded low around her hips with a second small towel draped over one shoulder.",
+   "spicy": "Short white sauna towel riding low and loose on her hips, second towel slipping down her arm as she leans back on the warm cedar bench."
+  },
+  "8": {
+   "name": "Мокрое полотенце",
+   "en": "Crisp white waffle-cotton towel twisted around her body from bust to mid-thigh, damp and clinging in the steam.",
+   "spicy": "Damp white waffle towel twisted low and clinging wet to every curve, the edge slipping at her bust as she stretches on the bench."
+  },
+  "9": {
+   "name": "Банное полотенце и шляпа",
+   "en": "White sauna towel wrapped tightly across her bust and hips with a grey felt sauna hat and a linen sheet over her knees.",
+   "spicy": "White sauna towel tucked loosely at her bust and hips, grey felt hat askew, linen sheet sliding off her glistening thighs in the steam."
+  },
+  "10": {
+   "name": "Лёгкое парео и бикини",
+   "en": "Ivory string bikini with a translucent white pareo draped over her shoulders and a small felt sauna hat.",
+   "spicy": "Ivory string bikini wet and clinging, translucent white pareo slipping off her shoulders and drifting low across her hips in the amber steam."
+  },
+  "spicy1": "Long white waffle-cotton spa towel loosened and slipping at the chest, one shoulder bare, warm rosy skin glowing in the cedar steam.",
+  "spicy6": "Very short white sauna towel tucked loosely across her bust and slipping at the edge, flushed glistening skin with a light sweat sheen."
+ },
+ "restaurant_date": {
+  "2": {
+   "name": "Чёрное платье с вырезом",
+   "en": "Black crepe sheath dress with a modest V-neckline and short sleeves, paired with a delicate silver pendant necklace.",
+   "spicy": "Black crepe sheath dress with a deeper V-neckline and sleeves pushed up, silver pendant resting in the cleavage, fabric clinging to curves."
+  },
+  "4": {
+   "name": "Изумрудное платье",
+   "en": "Emerald green velvet wrap dress with a flattering V-neck and three-quarter sleeves, accessorized with a thin gold bracelet.",
+   "spicy": "Emerald velvet wrap dress with the V-neck loosened and sleeves pushed up, gold bracelet glinting, the wrap skirt parting to reveal a hint of thigh."
+  },
+  "5": {
+   "name": "Бордовое платье с кружевом",
+   "en": "Burgundy lace overlay dress with a sweetheart neckline and sheer long sleeves, paired with a delicate pearl necklace.",
+   "spicy": "Burgundy lace dress with the sweetheart neckline dipping low, sheer sleeves clinging to arms, pearl necklace resting on the décolletage, lace hugging every curve."
+  },
+  "7": {
+   "name": "Красное платье с открытой спиной",
+   "en": "Crimson satin halter dress with an open back and a thigh-high slit, paired with a sparkling crystal bracelet.",
+   "spicy": "Crimson satin halter dress with the open back dipping lower, the thigh-high slit riding higher, crystal bracelet catching the candlelight as the fabric clings."
+  },
+  "8": {
+   "name": "Чёрное платье с разрезом",
+   "en": "Black sequin gown with a plunging neckline and a high slit, paired with a statement diamond necklace.",
+   "spicy": "Black sequin gown with the plunging neckline gaping open, the high slit revealing a long leg, diamond necklace sparkling against bare skin, sequins shimmering."
+  },
+  "9": {
+   "name": "Золотое платье с бисером",
+   "en": "Gold beaded gown with a deep V-neckline and a flowing skirt with a high slit, accessorized with a gold cuff bracelet.",
+   "spicy": "Gold beaded gown with the deep V-neckline plunging, the high slit flowing open to expose a thigh, gold cuff bracelet sliding down the arm, beads shimmering."
+  },
+  "10": {
+   "name": "Алое платье с открытой спиной",
+   "en": "Scarlet silk gown with a halter neckline, open back, and a sweeping high slit, paired with ruby drop earrings.",
+   "spicy": "Scarlet silk gown with the halter neckline dipping low, the open back baring skin, the high slit sweeping up to the hip, ruby earrings dangling, silk clinging."
+  },
+  "spicy1": "Deep crimson satin midi dress with the boat neckline slipping off one shoulder, sleeves pushed up, gold chain necklace resting on the collarbone, fabric clinging to curves.",
+  "spicy6": "Deep crimson silk slip dress with the plunging cowl neckline dipping lower, the high thigh slit riding higher, glossy lips parted, fabric clinging to every curve."
+ },
+ "night_club": {
+  "2": {
+   "name": "Бархатный жакет и брюки",
+   "en": "Deep burgundy velvet blazer over a black silk camisole and tailored black trousers with a slim belt.",
+   "spicy": "Deep burgundy velvet blazer slipping off one shoulder, black silk camisole clinging, tailored black trousers unbuttoned at the waist."
+  },
+  "4": {
+   "name": "Сетчатый топ и юбка",
+   "en": "Sheer black mesh long-sleeve top over a black bandeau and a high-waisted faux-leather pencil skirt with a side slit.",
+   "spicy": "Sheer black mesh top clinging to her skin, bandeau barely visible, faux-leather pencil skirt slit high, waistband dipping."
+  },
+  "5": {
+   "name": "Блестящее платье-комбинация",
+   "en": "Shimmering bronze sequin slip dress with thin straps and a draped cowl neckline, paired with a cropped black velvet jacket.",
+   "spicy": "Shimmering bronze sequin slip dress with straps slipping, cowl neckline plunging, cropped velvet jacket hanging off one shoulder."
+  },
+  "7": {
+   "name": "Кружевной боди и брюки",
+   "en": "Black lace bodysuit with long sleeves and a plunging neckline under high-waisted black satin trousers with a wide leg.",
+   "spicy": "Black lace bodysuit sheer and clinging, plunging neckline, high-waisted satin trousers unzipped at the back, fabric flowing."
+  },
+  "8": {
+   "name": "Изумрудное атласное платье",
+   "en": "Backless emerald green satin gown with a thigh-high slit and thin straps, accented by a sparkling crystal belt.",
+   "spicy": "Backless emerald satin gown with straps slipping, thigh-high slit revealing leg, crystal belt glinting, fabric clinging to curves."
+  },
+  "9": {
+   "name": "Платье-сетка с вырезом",
+   "en": "Sheer black mesh maxi dress with long sleeves and a deep V-neck over a black bodysuit, paired with a metallic clutch.",
+   "spicy": "Sheer black mesh maxi dress clinging, deep V-neck plunging, bodysuit visible, sleeves slipping off shoulders, metallic clutch dangling."
+  },
+  "10": {
+   "name": "Золотое платье с пайетками",
+   "en": "Gold sequin halter gown with a plunging neckline and a high slit, featuring an open back and a flowing train.",
+   "spicy": "Gold sequin halter gown with neckline plunging, high slit revealing leg, open back bare, train trailing, sequins shimmering on curves."
+  },
+  "spicy1": "Black fitted satin top clinging, dark faux-leather midi skirt with a high slit, cropped blazer slipping off both shoulders.",
+  "spicy6": "Tight black satin corset with loosened laces pushing up cleavage, very short faux-leather mini skirt riding high, sheen on skin."
+ },
+ "car_night": {
+  "2": {
+   "name": "Косуха и блузка",
+   "en": "Black leather biker jacket zipped halfway over a cream satin blouse, slim dark indigo jeans, and black ankle boots.",
+   "spicy": "Black leather biker jacket slipping off one shoulder over a cream satin blouse unbuttoned to reveal cleavage, dark jeans clinging to curves, black ankle boots."
+  },
+  "4": {
+   "name": "Косуха и бордовое платье",
+   "en": "Cropped black leather biker jacket open over a fitted burgundy knit dress, black ankle boots.",
+   "spicy": "Cropped black leather jacket slipping off one shoulder, burgundy knit dress hugging her curves, hem riding high"
+  },
+  "5": {
+   "name": "Косуха и комбинезон",
+   "en": "Black leather biker jacket zipped halfway over a fitted black jumpsuit, black ankle boots.",
+   "spicy": "Black leather biker jacket unzipped low and slipping off one shoulder, fitted black jumpsuit clinging to every curve"
+  },
+  "7": {
+   "name": "Косуха и юбка",
+   "en": "Cropped black leather biker jacket open over a tiny cream crop top and a dark indigo leather miniskirt, black ankle boots.",
+   "spicy": "Cropped black leather biker jacket slipping off one shoulder over a sheer cream crop top, dark leather miniskirt riding high, black ankle boots."
+  },
+  "8": {
+   "name": "Косуха и шорты",
+   "en": "Cropped black leather biker jacket open over a white ribbed tank top and dark denim shorts, black ankle boots.",
+   "spicy": "Black leather biker jacket off one shoulder, white ribbed tank top clinging, short dark denim shorts riding high"
+  },
+  "9": {
+   "name": "Косуха и боди",
+   "en": "Cropped black leather biker jacket open over a cream lace bodysuit and dark indigo leather pants, black ankle boots.",
+   "spicy": "Cropped black leather biker jacket slipping off one shoulder over a sheer cream lace bodysuit, dark leather pants skin-tight, black ankle boots."
+  },
+  "10": {
+   "name": "Косуха и пайетки",
+   "en": "Cropped black leather biker jacket open over a silver sequin mini dress, black heeled ankle boots.",
+   "spicy": "Black leather jacket slipping off both shoulders, silver sequin mini dress riding high, thin strap falling"
+  },
+  "spicy1": "Black leather biker jacket zipped halfway over a cream ribbed top that clings to her curves, slim dark indigo jeans unbuttoned at the waist, black ankle boots.",
+  "spicy6": "black leather biker jacket slipping off one shoulder over a tiny black crop top, skin-tight leather trousers unbuttoned low"
+ },
+ "park_walk": {
+  "2": {
+   "name": "Сарафан и жакет",
+   "en": "Blush-pink floral midi sundress with a fitted white cropped jacket and white sneakers",
+   "spicy": "Blush-pink floral midi sundress with the white cropped jacket slipping off one shoulder, neckline plunging, sneakers"
+  },
+  "4": {
+   "name": "Платье и шляпа",
+   "en": "Blush-pink floral sundress with a tied waist, wide-brim straw hat, and white sneakers",
+   "spicy": "Blush-pink floral sundress with the tie loosened and neckline slipping, straw hat tilted, sneakers"
+  },
+  "5": {
+   "name": "Сарафан с разрезом",
+   "en": "Blush-pink floral wrap sundress with a high side slit and white sneakers",
+   "spicy": "Blush-pink floral wrap sundress with the slit riding high and wrap loosened, sneakers"
+  },
+  "7": {
+   "name": "Мини-сарафан и босоножки",
+   "en": "Blush-pink floral mini wrap sundress with a sweetheart neckline and white strappy sandals",
+   "spicy": "Blush-pink floral mini wrap sundress with the neckline slipping and hem fluttering high, white strappy sandals"
+  },
+  "8": {
+   "name": "Платье с открытой спиной",
+   "en": "Blush-pink floral backless mini dress with thin straps and white strappy sandals",
+   "spicy": "Blush-pink floral backless mini dress with straps slipping off shoulders and hem riding high, white strappy sandals"
+  },
+  "9": {
+   "name": "Платье с вырезом",
+   "en": "Blush-pink floral halter mini dress with a plunging neckline and white strappy sandals",
+   "spicy": "Blush-pink floral halter mini dress with the neckline plunging deeper and fabric clinging, white strappy sandals"
+  },
+  "10": {
+   "name": "Шифоновое платье",
+   "en": "Blush-pink floral chiffon mini dress with a deep neckline and white strappy sandals",
+   "spicy": "Blush-pink floral sheer chiffon mini dress clinging and lifting in the breeze, deep neckline, white strappy sandals"
+  },
+  "spicy1": "Blush-pink floral midi sundress with the white cardigan slipping off one shoulder, neckline plunging, white sneakers",
+  "spicy6": "Short blush-pink floral wrap sundress with the deep sweetheart neckline slipping and hem fluttering high above bare thighs"
+ },
+ "rooftop_city": {
+  "2": {
+   "name": "Серый свитер и брюки",
+   "en": "Oversized grey knit sweater with a soft cowl neck and tailored charcoal trousers, windblown hair.",
+   "spicy": "The grey knit sweater slipping off one shoulder, the charcoal trousers clinging low on the hips, hair tousled by the breeze."
+  },
+  "4": {
+   "name": "Бордовое платье и жакет",
+   "en": "Burgundy wrap dress with a deep V neckline under a black cropped blazer, windblown hair.",
+   "spicy": "The burgundy wrap dress loosened at the waist, the black blazer sliding off one shoulder, neckline plunging."
+  },
+  "5": {
+   "name": "Изумрудный комбинезон",
+   "en": "Emerald green wide-leg jumpsuit with a halter neck and open back, windblown hair.",
+   "spicy": "The emerald jumpsuit's halter ties undone, the open back bare, fabric clinging to the hips in the breeze."
+  },
+  "7": {
+   "name": "Красное платье с разрезом",
+   "en": "Crimson satin slip dress with a high slit and thin straps, windblown hair.",
+   "spicy": "The crimson slip dress clinging to every curve, one strap slipping, the high slit revealing a bare thigh."
+  },
+  "8": {
+   "name": "Золотое платье-сетка",
+   "en": "Gold metallic mesh dress with long sleeves and a plunging neckline, windblown hair.",
+   "spicy": "The gold mesh dress sheer in the city lights, clinging to the body, plunging neckline gaping open."
+  },
+  "9": {
+   "name": "Чёрное платье с вырезом",
+   "en": "Black velvet halter dress with a deep cowl neckline and open back, windblown hair.",
+   "spicy": "The black velvet dress's cowl neckline dipping low, the open back bare, fabric sliding against the skin."
+  },
+  "10": {
+   "name": "Серебристое платье-кольчуга",
+   "en": "Silver chainmail mini dress with a halter neck and daring side cutouts, windblown hair.",
+   "spicy": "The silver chainmail dress shimmering, clinging to the curves, side cutouts revealing bare skin, hem riding high."
+  },
+  "spicy1": "beige trench coat falling open, fitted cream turtleneck clinging to her curves, tailored black trousers, windblown hair",
+  "spicy6": "black satin camisole strap slipping, high-waisted black leather trousers, beige trench coat falling open off bare shoulders, windblown hair"
+ },
+ "office_desk": {
+  "2": {
+   "name": "Шелковая блузка и брюки",
+   "en": "Ivory silk blouse with soft bow at neckline, high-waisted navy tailored trousers with pressed creases",
+   "spicy": "Ivory silk blouse unbuttoned at top, bow loosened, navy trousers clinging to hips with waistband slightly undone"
+  },
+  "4": {
+   "name": "Платье-футляр и жакет",
+   "en": "Burgundy sheath dress with round neckline, matching tailored blazer worn open over shoulders",
+   "spicy": "Burgundy sheath dress zipped low in back, blazer slipping off one shoulder, fabric hugging curves tightly"
+  },
+  "5": {
+   "name": "Платье с запахом и пояс",
+   "en": "Emerald green wrap dress with V-neck and tie belt, three-quarter sleeves, knee-length hem",
+   "spicy": "Emerald wrap dress loosened at neckline, belt cinched tight, hem riding up as fabric clings to thighs"
+  },
+  "7": {
+   "name": "Платье с открытой спиной",
+   "en": "Midnight blue satin dress with deep V-neck, open back, fitted bodice, and side slit",
+   "spicy": "Midnight satin dress with plunging neckline, open back bare, side slit revealing leg as fabric slides off shoulder"
+  },
+  "8": {
+   "name": "Коктейльное платье с вырезом",
+   "en": "Scarlet red cocktail dress with sweetheart neckline, off-shoulder sleeves, and fitted waist, midi length",
+   "spicy": "Scarlet cocktail dress pulled lower on shoulders, sweetheart neckline revealing cleavage, fabric taut over hips"
+  },
+  "9": {
+   "name": "Платье с блеском и разрезом",
+   "en": "Gold sequined gown with halter neck, open back, and high thigh slit, floor-length",
+   "spicy": "Gold sequined gown with halter neck loosened, open back bare, high slit exposing leg as fabric shimmers"
+  },
+  "10": {
+   "name": "Платье с корсетом и шлейфом",
+   "en": "Black velvet corset gown with sweetheart neckline, off-shoulder straps, and dramatic train",
+   "spicy": "Black velvet corset gown with neckline pulled low, straps slipping off shoulders, train trailing as fabric molds to body"
+  },
+  "spicy1": "Pearl-white silk blouse unbuttoned at collar, sleeves rolled up, black midi skirt hiked higher on thigh",
+  "spicy6": "White silk blouse unbuttoned low, slipping off one shoulder, tight black pencil skirt with high slit riding up"
+ },
+ "hotel_night": {
+  "2": {
+   "name": "Атласная сорочка и халат",
+   "en": "Champagne satin slip dress with thin straps under a long ivory waffle-knit hotel robe, tied loosely at the waist.",
+   "spicy": "The ivory robe hangs open, the champagne satin slip clinging to her curves, one strap slipping down her shoulder."
+  },
+  "4": {
+   "name": "Шёлковый комбинезон",
+   "en": "Emerald green silk wide-leg jumpsuit with a deep V neckline and a matching sash belt, elegant for a late evening.",
+   "spicy": "The emerald jumpsuit unzips to the waist, the silk sash loose, the fabric sliding off one shoulder as she stretches."
+  },
+  "5": {
+   "name": "Бархатное платье-комбинация",
+   "en": "Burgundy velvet slip dress with a cowl neckline and thin straps, falling to mid-calf with a side slit.",
+   "spicy": "The burgundy velvet dress clings damply, one strap fallen, the side slit riding high on her thigh as she leans."
+  },
+  "7": {
+   "name": "Кружевной боди и шёлк",
+   "en": "Ivory lace bodysuit with a plunging neckline under an open black silk robe, sheer and flowing to the floor.",
+   "spicy": "The black silk robe slips off her shoulders, the ivory lace bodysuit sheer and clinging, the robe pooled at her elbows."
+  },
+  "8": {
+   "name": "Красный шёлковый халат",
+   "en": "Crimson silk kimono robe with gold embroidery, worn over a matching lace bodysuit, the sash tied at the waist.",
+   "spicy": "The crimson robe falls open, the gold-embroidered silk sliding off her shoulders, the lace bodysuit visible beneath."
+  },
+  "9": {
+   "name": "Чёрное кружево и перчатки",
+   "en": "Black lace corset bodysuit with a sweetheart neckline and sheer black tulle robe, long black satin gloves to the elbow.",
+   "spicy": "The tulle robe sheer and open, the lace corset bodysuit hugging her waist, one satin glove pulled down to her wrist."
+  },
+  "10": {
+   "name": "Золотое кружево и вуаль",
+   "en": "Gold lace bodysuit with a high neckline and open back, sheer gold tulle robe with a long train, gold satin gloves.",
+   "spicy": "The gold tulle robe sheer and trailing, the lace bodysuit open at the back, one glove sliding off her fingers."
+  },
+  "spicy1": "The black silk pyjama shirt unbuttoned to the waist, one shoulder bare, the long trousers slung low on her hips.",
+  "spicy6": "The sheer black kimono robe sliding off her shoulders, the black lace bodysuit clinging, the robe pooled at her elbows."
+ },
+ "rain_window": {
+  "2": {
+   "name": "Кардиган и джоггеры",
+   "en": "Soft oatmeal wool cardigan over a cream cotton top with relaxed taupe jogger trousers and cozy slippers.",
+   "spicy": "Oatmeal cardigan slipping off one shoulder, cream top clinging, taupe joggers riding low on the hips, slippers kicked aside."
+  },
+  "4": {
+   "name": "Платье-свитер и ботильоны",
+   "en": "Long oatmeal knit sweater dress with a wide cowl neck, paired with taupe suede ankle boots and a soft plaid scarf.",
+   "spicy": "Knit sweater dress sliding off one shoulder, cowl neck dipping low, hem riding high on the thigh, suede boots and scarf draped loosely."
+  },
+  "5": {
+   "name": "Рубашка и вельвет",
+   "en": "Cream flannel shirt tucked into high-waisted brown corduroy trousers, with a wide leather belt and wool socks.",
+   "spicy": "Flannel shirt unbuttoned to the waist, sleeves rolled, corduroy trousers unzipped at the fly, belt hanging loose, wool socks peeking."
+  },
+  "7": {
+   "name": "Шелковый халат и кружево",
+   "en": "Champagne silk robe over a matching lace-trimmed camisole and short shorts, with delicate pearl earrings and bare feet.",
+   "spicy": "Silk robe slipping open at the front, camisole strap falling off the shoulder, shorts clinging, robe hem brushing bare thighs."
+  },
+  "8": {
+   "name": "Бархатное платье и босоножки",
+   "en": "Deep burgundy velvet slip dress with thin straps and a low back, paired with strappy gold heels and a delicate pendant necklace.",
+   "spicy": "Velvet slip dress with one strap sliding down, low back exposed, hem riding high, gold heels and pendant resting on bare skin."
+  },
+  "9": {
+   "name": "Кружевной комбинезон",
+   "en": "Black lace-trimmed silk jumpsuit with wide legs and a deep V neckline, worn with a thin gold belt and high heels.",
+   "spicy": "Silk jumpsuit unzipped to the navel, lace trim peeking, wide legs flowing, gold belt loose, heels kicked off."
+  },
+  "10": {
+   "name": "Атласный халат и корсет",
+   "en": "Emerald satin robe over a matching corset-style top and high-waisted satin trousers, with crystal earrings and satin heels.",
+   "spicy": "Satin robe slipping off both shoulders, corset top unlaced at the back, trousers unbuttoned, crystal earrings catching the light."
+  },
+  "spicy1": "Dove-grey cashmere sweater slipping off one shoulder, charcoal leggings clinging, knit socks pushed down to the ankles.",
+  "spicy6": "dove-grey ribbed bodysuit clinging, cream cardigan fallen off both shoulders, knit socks, bare thighs by the rainy window"
+ },
+ "cafe_morning": {
+  "2": {
+   "name": "Блуза и юбка-миди",
+   "en": "Ivory silk blouse with soft puffed sleeves tucked into a champagne satin midi skirt with a side slit",
+   "spicy": "Ivory silk blouse unbuttoned at the neck and slipping off one shoulder, tucked into a champagne satin midi skirt with a high side slit"
+  },
+  "4": {
+   "name": "Розовое платье-комбинация",
+   "en": "Dusty-pink satin slip dress with thin straps and a softly draped neckline, falling to mid-calf",
+   "spicy": "Dusty-pink satin slip dress clinging, one strap slipping off her shoulder, draped neckline dipping low"
+  },
+  "5": {
+   "name": "Жакет и шёлковое платье",
+   "en": "Cream cropped blazer over a champagne silk slip dress with a delicate lace trim at the neckline",
+   "spicy": "Cream cropped blazer worn open over a champagne silk slip dress, the lace neckline dipping low and one strap slipping off the shoulder"
+  },
+  "7": {
+   "name": "Изумрудное мини-платье",
+   "en": "Emerald satin mini dress with a deep open back, thin straps and a softly draped cowl neckline",
+   "spicy": "Emerald satin mini dress, straps sliding off her shoulders, cowl neckline drooping low, open back, hem riding high"
+  },
+  "8": {
+   "name": "Белый комбинезон",
+   "en": "White silk wide-leg jumpsuit with a plunging wrap neckline and a tie sash at the waist",
+   "spicy": "White silk jumpsuit, wrap neckline gaping low, sash loosened, one side slipping off her shoulder"
+  },
+  "9": {
+   "name": "Красное платье-макси",
+   "en": "Crimson satin maxi dress with a halter neckline, open back and a high slit along the leg",
+   "spicy": "Crimson satin maxi dress, halter tie loosened, open back, slit parting high up her thigh"
+  },
+  "10": {
+   "name": "Платье с драпировкой",
+   "en": "Champagne satin evening dress with a draped cowl neckline, open back and a thigh-high slit",
+   "spicy": "Champagne satin evening dress with the cowl neckline dipping low, the open back bare to the waist and the thigh-high slit riding higher with every step"
+  },
+  "spicy1": "cream cable-knit sweater slipping off one shoulder, dark blue jeans unbuttoned at the waist, a cup of cappuccino",
+  "spicy6": "ivory knit top slipping low off both shoulders, short champagne satin skirt riding high on her thighs, gold necklace"
+ },
+ "private_bedroom": {
+  "2": {
+   "name": "Бордовый шёлковый халат",
+   "en": "Deep burgundy silk robe with a wide satin sash, worn over a matching burgundy silk nightdress with delicate lace trim at the neckline.",
+   "spicy": "The burgundy silk robe slips off one shoulder, the sash loosened, revealing the matching nightdress clinging to her curves as the lace neckline dips low."
+  },
+  "4": {
+   "name": "Кремовая сорочка с кружевом",
+   "en": "Ivory satin chemise with a plunging lace neckline and thin straps, falling to mid-thigh with a scalloped lace hem.",
+   "spicy": "The ivory satin chemise rides high on her thighs, one strap sliding down her arm, the lace neckline gaping as she leans forward in the candlelight."
+  },
+  "5": {
+   "name": "Чёрный кружевной боди",
+   "en": "Black floral lace bodysuit with long sheer sleeves, a deep V-neck and high-cut legs, paired with a flowing black chiffon robe.",
+   "spicy": "The black lace bodysuit clings to every curve, the chiffon robe open and slipping from her shoulders, the deep V-neck revealing a hint of cleavage."
+  },
+  "7": {
+   "name": "Изумрудный атлас",
+   "en": "emerald satin bra and matching high-waisted satin briefs with lace edging under a short sheer emerald robe",
+   "spicy": "emerald satin bra straps slipping off her shoulders, short sheer emerald robe sliding open, satin briefs riding low"
+  },
+  "8": {
+   "name": "Атласный корсет и чулки",
+   "en": "Black satin corset with lace overlay and front busk closure, matching satin thong and sheer black stockings with lace tops.",
+   "spicy": "The black satin corset is laced loosely, the front busk partly open, the thong's thin straps riding high as she arches her back on the silk sheets."
+  },
+  "9": {
+   "name": "Кружевной боди с вырезом",
+   "en": "Black sheer lace bodysuit with a plunging neckline, open back and high-cut legs, paired with sheer black thigh-high stockings and a satin garter belt.",
+   "spicy": "The sheer lace bodysuit leaves little to the imagination, the open back bare, the garter straps pulling taut as she kneels on the bed, stockings glowing."
+  },
+  "10": {
+   "name": "Чёрное кружево и шёлк",
+   "en": "Black lace corset with detachable garter straps, matching lace thong and sheer black stockings, draped in a sheer black silk robe.",
+   "spicy": "The black lace corset is unlaced at the top, the sheer robe pooled at her elbows, the thong's lace barely visible as she reclines on the dark silk sheets."
+  },
+  "spicy1": "The black silk pyjama camisole slips off one shoulder, the long trousers unbuttoned and riding low on her hips as she stretches across the charcoal sheets.",
+  "spicy6": "crimson lace balconette bra straps slipping off her shoulders, matching garter belt, sheer lace-top stockings, lying back in candlelight"
+ },
+ "street_walk": {
+  "2": {
+   "name": "Бежевый жакет и джинсы",
+   "en": "beige linen blazer over a white crew-neck tee, high-waisted light-blue jeans, tan leather loafers, small gold stud earrings",
+   "spicy": "beige linen blazer slipping off one shoulder over a fitted white tee clinging to her chest, jeans buttoned low, tan loafers"
+  },
+  "4": {
+   "name": "Миди-платье и сандалии",
+   "en": "sage-green linen midi dress with a fitted bodice, tan leather flat sandals, woven straw tote bag, delicate gold pendant necklace",
+   "spicy": "sage-green linen midi dress with the bodice clinging damp to her curves, thin straps sliding down her shoulders, hem lifted above the knee"
+  },
+  "5": {
+   "name": "Кроп-блуза и юбка",
+   "en": "cream satin cropped blouse with short puff sleeves, high-waisted camel tailored shorts, tan leather sandals, gold hoop earrings",
+   "spicy": "cream satin cropped blouse unbuttoned low at the front, camel shorts sitting low on her hips, hem riding high as she walks"
+  },
+  "7": {
+   "name": "Летний сарафан",
+   "en": "terracotta floral sundress with thin straps and a flowing skirt, tan leather flat sandals, small gold hoop earrings, straw shoulder bag",
+   "spicy": "terracotta floral sundress with straps slipping off her shoulders, fitted bodice clinging, skirt caught high by the warm breeze"
+  },
+  "8": {
+   "name": "Шёлковый комбинезон",
+   "en": "champagne silk wide-leg jumpsuit with a deep V neckline, tan leather heeled sandals, gold drop earrings, small woven clutch",
+   "spicy": "champagne silk jumpsuit unzipped to the waist, fabric clinging and slipping off one shoulder, wide legs flowing around her heels"
+  },
+  "9": {
+   "name": "Платье с разрезом",
+   "en": "emerald satin midi dress with a wrap bodice and high side slit, pale beige strappy heeled sandals, gold cuff bracelet, small satin clutch",
+   "spicy": "emerald satin dress with the wrap bodice loosened and slipping, high slit riding up her thigh as she steps, bare shoulders glowing"
+  },
+  "10": {
+   "name": "Красное платье-футляр",
+   "en": "deep-red satin halter dress with a plunging neckline and open back, gold heeled sandals, gold statement earrings, small metallic clutch",
+   "spicy": "deep-red satin halter dress clinging to every curve, neckline plunging, open back bared, slit riding high with each step"
+  },
+  "spicy1": "white button-down shirt unbuttoned low at the chest and slipping off one shoulder, high-waisted light-blue jeans clinging to her hips, sneakers",
+  "spicy6": "tight white crop top cut short under her bust, braless, low-slung light-blue jeans showing her hips, white sneakers"
+ },
+ "boutique_fitting": {
+  "2": {
+   "name": "Платье с жакетом",
+   "en": "Emerald satin midi dress with thin straps worn under a cropped cream tweed jacket, black heels on her feet.",
+   "spicy": "Emerald satin dress clinging as the cream tweed jacket slips off one shoulder, straps easing down, black heels tapping the velvet floor."
+  },
+  "4": {
+   "name": "Платье с поясом",
+   "en": "Emerald satin midi dress cinched with a wide gold belt, open-toe black sandals, a small ivory clutch in hand.",
+   "spicy": "Emerald satin dress pulled low at the neckline, gold belt loosened, hem riding high as the ivory clutch dangles from her fingers."
+  },
+  "5": {
+   "name": "Бархатное платье",
+   "en": "Deep burgundy velvet wrap dress with a V neckline and long sleeves, tied at the waist, dark heels.",
+   "spicy": "Burgundy velvet wrap dress loosening at the tie, V neckline falling open, one sleeve sliding down her shoulder, dark heels."
+  },
+  "7": {
+   "name": "Шёлковый комбинезон",
+   "en": "Champagne silk jumpsuit with a plunging neckline and wide legs, gold sandals, a thin chain belt.",
+   "spicy": "Champagne silk jumpsuit unzipped to the waist, neckline plunging, fabric clinging to her hips, gold sandals and chain belt."
+  },
+  "8": {
+   "name": "Платье с вырезом",
+   "en": "Scarlet satin halter dress with a deep open back and a high slit, gold strappy heels, red lips.",
+   "spicy": "Scarlet satin halter dress tied loosely at the neck, open back bare to the waist, slit climbing high on her thigh, gold heels."
+  },
+  "9": {
+   "name": "Чёрное платье-сетка",
+   "en": "Black sheer mesh evening dress over a fitted black slip, long sleeves, high slit, silver heels.",
+   "spicy": "Black sheer mesh dress clinging wet to her curves, slip visible beneath, sleeve slipping off one shoulder, slit riding high, silver heels."
+  },
+  "10": {
+   "name": "Платье с перьями",
+   "en": "Midnight blue sequin gown with a feathered hem and a dramatic open back, silver heels, diamond earrings.",
+   "spicy": "Midnight blue sequin gown slipping off both shoulders, open back bare, feathered hem brushing her thighs, silver heels, diamonds glinting."
+  },
+  "spicy1": "ivory tailored blazer open low over bare skin, matching wide-leg trousers riding low, fitting-room mirror behind her",
+  "spicy6": "Emerald satin dress unzipped at the back, slipping off one shoulder, satin clinging to her curves as she turns toward the mirror."
+ },
+ "cinema_date": {
+  "2": {
+   "name": "Кардиган и джинсы",
+   "en": "A cozy burgundy knit cardigan over a white cotton top and dark blue jeans, with a small popcorn tub resting on her lap.",
+   "spicy": "The burgundy cardigan slips off one shoulder, the white top clinging sheer and braless, dark blue jeans unbuttoned at the waist."
+  },
+  "4": {
+   "name": "Платье и жакет",
+   "en": "A fitted emerald green midi dress under a cropped black blazer, with delicate gold jewelry and a soda cup in hand.",
+   "spicy": "The emerald dress hugs every curve, the black blazer open, the dress slit riding high on her thigh as she leans back."
+  },
+  "5": {
+   "name": "Комбинезон и блуза",
+   "en": "A navy blue jumpsuit with a silky cream blouse tied at the waist, paired with ankle boots and a shared popcorn bucket.",
+   "spicy": "The cream blouse unbuttons low, the navy jumpsuit unzipped to the waist, clinging as she stretches in the velvet seat."
+  },
+  "7": {
+   "name": "Платье с разрезом",
+   "en": "A sleek crimson satin slip dress with a thigh-high slit, thin straps and a delicate silver necklace, glowing in the screen light.",
+   "spicy": "The crimson satin clings like liquid, one strap sliding down her arm, the slit revealing her leg as she crosses them slowly."
+  },
+  "8": {
+   "name": "Бархатное платье",
+   "en": "A deep purple velvet off-shoulder dress with a sweetheart neckline and fitted bodice, a statement ring catching the blue glow.",
+   "spicy": "The purple velvet dress slips lower off her shoulders, the bodice clinging, the hem inching up her thighs as she shifts."
+  },
+  "9": {
+   "name": "Платье с блеском",
+   "en": "A shimmering gold sequin mini dress with a plunging neckline and bare shoulders, paired with strappy heels and bold earrings.",
+   "spicy": "The gold sequins sparkle as the dress rides higher, the plunging neckline gaping, one heel dangling from her toes."
+  },
+  "10": {
+   "name": "Платье с вырезом",
+   "en": "A dramatic black halter gown with a deep backless cut and a high slit, worn with long gloves and a sparkling clutch.",
+   "spicy": "The black gown's backless cut bares her skin, the high slit parting to her hip, the halter neck tied loose as she reclines."
+  },
+  "spicy1": "The oversized grey sweatshirt slips off one shoulder, braless, the light blue jeans unbuttoned and clinging as she lounges in the velvet seat.",
+  "spicy6": "fitted black ribbed top pulled low off both shoulders, short black leather skirt riding up her thighs, popcorn on her lap"
+ },
+ "river_sunset": {
+  "2": {
+   "name": "Платье и кардиган",
+   "en": "Cream linen midi dress with short sleeves and a soft beige knit cardigan worn open over it.",
+   "spicy": "The cardigan slips off one shoulder, the linen dress clings softly in the warm breeze, hem fluttering high."
+  },
+  "4": {
+   "name": "Сарафан и рубашка",
+   "en": "White cotton sundress with a square neckline and a light blue chambray shirt tied at the waist.",
+   "spicy": "The shirt hangs open, the sundress strap slides down, the skirt billows up in the sunset wind."
+  },
+  "5": {
+   "name": "Платье с запахом",
+   "en": "Soft coral wrap dress with a deep V-neck and three-quarter sleeves, tied at the side.",
+   "spicy": "The wrap loosens, the neckline plunges, the skirt parts to show a hint of leg with each step."
+  },
+  "7": {
+   "name": "Шёлковое платье-комбинация",
+   "en": "Champagne silk slip dress with thin straps and a bias cut that skims her figure.",
+   "spicy": "The straps slip off her shoulders, the silk clings to her curves, the hem rides high in the breeze."
+  },
+  "8": {
+   "name": "Платье с открытой спиной",
+   "en": "Emerald green satin dress with a halter neck and a low open back, falling to mid-calf.",
+   "spicy": "The halter tie loosens, the open back glows in the sunset, the satin slides over her hips."
+  },
+  "9": {
+   "name": "Кружевное платье",
+   "en": "Black lace midi dress with long sheer sleeves and a fitted bodice over a lining.",
+   "spicy": "The lace sleeves are sheer, the bodice clings, the skirt lifts to reveal the lining's edge."
+  },
+  "10": {
+   "name": "Платье с разрезом",
+   "en": "Crimson satin gown with a plunging neckline and a high slit, sweeping the ground.",
+   "spicy": "The neckline plunges, the slit opens high on her thigh, the satin catches the golden light."
+  },
+  "spicy1": "denim jacket slipping off one shoulder over a fitted blush-pink top, light blue jeans riding low on her hips",
+  "spicy6": "The thin straps slip down her arms, the white cotton dress clings to her curves, the sunset glowing through the fabric."
+ },
+ "yacht_deck": {
+  "2": {
+   "name": "Топ и бриджи",
+   "en": "White crochet crop top with scalloped edges and high-waisted turquoise linen shorts, a sheer white cover-up tied at the waist.",
+   "spicy": "The crochet top clings damply, the cover-up slipping off one shoulder, shorts unbuttoned at the waist as she leans on the rail."
+  },
+  "4": {
+   "name": "Сарафан и парео",
+   "en": "Airy yellow sundress with thin straps and a flowing white pareo wrapped around the hips, leather sandals on her feet.",
+   "spicy": "The sundress straps slide down her arms, the pareo loosens and rides high on her thigh, the thin fabric clinging to her curves."
+  },
+  "5": {
+   "name": "Комбинезон и кроп",
+   "en": "Sleeveless coral linen jumpsuit with wide legs and a matching cropped jacket tied around her waist, straw hat on her head.",
+   "spicy": "The jumpsuit unzips to the waist, the cropped jacket hangs off one shoulder, the wide legs fluttering in the sea breeze."
+  },
+  "7": {
+   "name": "Платье и накидка",
+   "en": "Backless emerald silk maxi dress with a plunging neckline and a sheer gold kimono draped over her shoulders, gold sandals.",
+   "spicy": "The silk dress clings to her damp skin, the kimono slips off her shoulders, the high slit revealing her leg as she walks."
+  },
+  "8": {
+   "name": "Кроп-топ и юбка",
+   "en": "Sequin turquoise halter crop top and a matching high-slit maxi skirt with a gold chain belt, bare shoulders and back.",
+   "spicy": "The halter top ties loosely at the neck, the skirt's slit rides high, the sequins shimmering wetly as she moves."
+  },
+  "9": {
+   "name": "Платье-сетка и боди",
+   "en": "Sheer white mesh maxi dress over a metallic silver bodysuit, deep V-neck, long sleeves, and a wide gold belt.",
+   "spicy": "The mesh dress clings wetly to her body, the bodysuit's deep neckline plunges, the belt cinching her waist as the dress slips off one shoulder."
+  },
+  "10": {
+   "name": "Платье с вырезом",
+   "en": "Shimmering gold halter gown with a plunging neckline, open back, and a thigh-high slit, paired with strappy gold heels.",
+   "spicy": "The gown's halter ties loosen, the open back bare, the thigh-high slit riding higher as she leans against the yacht rail, fabric clinging to her curves."
+  },
+  "spicy1": "The light-blue linen shirt hangs open over the white swimsuit, sleeves rolled up, shorts unbuttoned and riding low on her hips.",
+  "spicy6": "The tiny white bikini clings wetly, the open linen shirt sliding off her shoulders, revealing sun-kissed skin as she stretches on the deck."
+ },
+ "balcony_morning": {
+  "2": {
+   "name": "Халат и топ",
+   "en": "A light grey cotton robe tied loosely over a white camisole top and matching grey lounge pants, holding a coffee mug.",
+   "spicy": "The grey robe hangs open, revealing a white camisole top clinging to her curves, the robe slipping off one shoulder, pants low on her hips."
+  },
+  "4": {
+   "name": "Сарафан и кардиган",
+   "en": "A pale yellow floral sundress with thin straps under a soft cream knit cardigan, bare feet on the balcony tiles.",
+   "spicy": "The cream cardigan slides off one shoulder, the sundress straps slipping down her arms, the hem fluttering high in the morning breeze."
+  },
+  "5": {
+   "name": "Шорты и топ",
+   "en": "A fitted coral tank top and high-waisted white denim shorts, a light scarf draped around her neck, holding a coffee cup.",
+   "spicy": "The coral tank top clings to her chest, one strap slipping, the white shorts unbuttoned at the waist, the scarf trailing loose."
+  },
+  "7": {
+   "name": "Платье-комбинация",
+   "en": "A silky champagne satin slip dress with thin straps and a low back, reaching mid-thigh, bare shoulders in the morning sun.",
+   "spicy": "The satin slip dress clings to every curve, one strap fallen, the fabric sheer in the golden light, the hem riding high on her thighs."
+  },
+  "8": {
+   "name": "Кроп-топ и юбка",
+   "en": "A black cropped halter top and a flowing white maxi skirt with a high slit, a wide-brimmed straw hat in her hand.",
+   "spicy": "The black halter top ties loosely at the neck, the white skirt's slit opens high, the fabric billowing and clinging to her legs."
+  },
+  "9": {
+   "name": "Корсет и брюки",
+   "en": "A deep burgundy satin corset top with lace trim and tailored black trousers, a sheer shawl draped over her arms.",
+   "spicy": "The burgundy corset is laced loosely, the black trousers unbuttoned, the sheer shawl slipping off her bare shoulders."
+  },
+  "10": {
+   "name": "Платье с разрезом",
+   "en": "A backless emerald green evening gown with a thigh-high slit and draped cowl neckline, gold jewellery glinting in the sunlight.",
+   "spicy": "The emerald gown's cowl neckline plunges, the backless cut bares her skin, the high slit reveals her leg as she leans on the railing."
+  },
+  "spicy1": "The white cotton pyjama shirt is unbuttoned low, slipping off one shoulder, the long trousers loose and riding low on her hips, mug held close.",
+  "spicy6": "oversized light-blue cotton shirt unbuttoned low and slipping off both shoulders, bare legs, morning light through the fabric"
+ },
+ "flower_garden": {
+  "2": {
+   "name": "Сарафан с рюшами",
+   "en": "A lavender cotton sundress with ruffled straps and a fitted bodice, paired with a woven straw belt.",
+   "spicy": "The sundress straps slipping off her shoulders, the bodice clinging to her curves, the skirt hem lifting in the breeze."
+  },
+  "4": {
+   "name": "Блузка и юбка",
+   "en": "A mint green silk blouse with a bow at the neck and a white A-line skirt with a floral print.",
+   "spicy": "The blouse unbuttoned at the top, the silk clinging to her chest, the skirt hem riding high in the breeze."
+  },
+  "5": {
+   "name": "Кружевной сарафан",
+   "en": "A peach lace sundress with a sweetheart neckline and a flared skirt, paired with a thin cardigan.",
+   "spicy": "The cardigan slipping off one shoulder, the lace bodice clinging, the skirt billowing up to reveal her legs."
+  },
+  "7": {
+   "name": "Платье с разрезом",
+   "en": "A coral chiffon maxi dress with a halter neck and a high slit, paired with a wide-brimmed sun hat.",
+   "spicy": "The halter neck tied loosely, the chiffon sheer in the sunlight, the high slit revealing her thigh as she walks."
+  },
+  "8": {
+   "name": "Платье с открытой спиной",
+   "en": "A yellow silk maxi dress with a deep open back and thin straps, paired with a delicate shawl.",
+   "spicy": "The shawl slipping off her shoulders, the open back bare, the silk clinging to her curves in the breeze."
+  },
+  "9": {
+   "name": "Платье с корсетом",
+   "en": "A blush pink satin gown with a corset bodice and a flowing skirt, paired with long gloves.",
+   "spicy": "The corset laced loosely, the satin sheen highlighting her figure, the skirt slit high as she moves."
+  },
+  "10": {
+   "name": "Платье с перьями",
+   "en": "A white tulle gown with a plunging neckline and feathered trim, paired with a sparkling tiara.",
+   "spicy": "The plunging neckline revealing her décolletage, the tulle sheer and clinging, the feathered trim brushing her skin."
+  },
+  "spicy1": "The floral chiffon dress unbuttoned at the neckline, the long sleeves pushed up, the skirt hem lifting in the breeze.",
+  "spicy6": "The off-shoulder dress slipping lower, the chiffon clinging to her curves, the high slit revealing her thigh as she walks."
+ },
+ "yoga_studio": {
+  "2": {
+   "name": "Лонгслив и леггинсы",
+   "en": "Fitted cream long-sleeve yoga shirt and high-waisted warm taupe leggings, barefoot on the wooden floor",
+   "spicy": "Fitted cream long-sleeve yoga shirt clinging damply to the skin, sleeves pushed up, high-waisted taupe leggings hugging every curve, barefoot"
+  },
+  "4": {
+   "name": "Спортивный топ и шорты",
+   "en": "Terracotta racerback yoga tank and matching high-waisted biker shorts, barefoot on a yoga mat",
+   "spicy": "Terracotta racerback yoga tank slipping off one shoulder, damp fabric clinging to the chest, matching biker shorts riding high on the thighs"
+  },
+  "5": {
+   "name": "Топ и бриджи для йоги",
+   "en": "Dusty rose cropped yoga top and matching high-waisted capri leggings, barefoot with a soft sheen of sweat",
+   "spicy": "Dusty rose cropped yoga top clinging wetly, neckline pulled low, matching capri leggings glossy with sweat and hugging the hips"
+  },
+  "7": {
+   "name": "Топ-халтер и леггинсы",
+   "en": "Deep plum halter yoga top with an open back and matching high-waisted leggings, barefoot on a mat",
+   "spicy": "Deep plum halter yoga top tied low, open back glistening with sweat, matching leggings clinging wetly and riding high at the waist"
+  },
+  "8": {
+   "name": "Кроп-топ и шорты",
+   "en": "Emerald green cropped yoga top with a twisted front and matching high-waisted shorts, barefoot",
+   "spicy": "Emerald green cropped yoga top twisted and damp, hem riding high, matching shorts clinging wetly to the hips, barefoot"
+  },
+  "9": {
+   "name": "Топ с вырезом и леггинсы",
+   "en": "Burgundy one-shoulder yoga top with a side cutout and matching glossy high-waisted leggings, barefoot",
+   "spicy": "Burgundy one-shoulder yoga top slipping lower, side cutout revealing a sheen of sweat, glossy leggings clinging and riding high"
+  },
+  "10": {
+   "name": "Сет с открытой спиной",
+   "en": "Midnight blue yoga set with a low open-back top and matching high-waisted leggings with a side slit, barefoot",
+   "spicy": "Midnight blue open-back yoga top tied loosely and damp with sweat, matching leggings with a high side slit clinging wetly to every curve"
+  },
+  "spicy1": "Loose sage-green T-shirt slipping off one shoulder, hem knotted high, high-waisted leggings clinging damply, barefoot",
+  "spicy6": "Very short sage-green yoga top clinging wetly and riding up, glossy skin-tight leggings shining with sweat, barefoot"
+ },
+ "bridge_night": {
+  "2": {
+   "name": "Платье и жакет",
+   "en": "A fitted charcoal wool blazer over a midi black knit dress with long sleeves and black leather ankle boots.",
+   "spicy": "The charcoal blazer slips off one shoulder, the black knit dress clinging to her hips with the hem riding high above her knee, ankle boots gleaming."
+  },
+  "4": {
+   "name": "Платье и шуба",
+   "en": "A short emerald satin dress with long sleeves under a plush cream faux fur coat, paired with black heeled ankle boots.",
+   "spicy": "The cream fur coat hangs open off her shoulders, the emerald satin dress sliding up her thighs as she leans on the bridge rail."
+  },
+  "5": {
+   "name": "Костюм и блуза",
+   "en": "A tailored midnight-blue trouser suit with a silky ivory blouse and pointed black pumps, elegant for the evening promenade.",
+   "spicy": "The midnight-blue jacket hangs open, the ivory blouse unbuttoned low and slipping off one shoulder, trousers fitted tight at the hip."
+  },
+  "7": {
+   "name": "Платье с разрезом",
+   "en": "A long burgundy velvet gown with a high slit and draped one-shoulder neckline, paired with delicate gold heeled sandals.",
+   "spicy": "The burgundy velvet gown drapes low across one shoulder, the high slit climbing her thigh as the fabric clings to every curve."
+  },
+  "8": {
+   "name": "Платье и накидка",
+   "en": "A fitted black sequin cocktail dress under a sheer bronze chiffon wrap, with strappy gold heeled sandals and a slim clutch.",
+   "spicy": "The sheer bronze wrap slides down her arms, the sequin dress hugging her figure with the hem riding high and one strap slipping."
+  },
+  "9": {
+   "name": "Платье с открытой спиной",
+   "en": "A floor-length scarlet satin gown with an open back, thin straps and a thigh slit, worn with silver heeled sandals.",
+   "spicy": "The scarlet satin gown clings wet to her hips, the open back bare to the waist, the slit riding high as one strap slips down."
+  },
+  "10": {
+   "name": "Платье с бисером",
+   "en": "A shimmering gold beaded gown with a plunging neckline, open back and sweeping train, paired with crystal heeled sandals.",
+   "spicy": "The gold beaded gown hangs low on her shoulders, the plunging neckline and open back bared as the train trails over the bridge stones."
+  },
+  "spicy1": "The long camel coat unbuttoned to reveal the black turtleneck clinging to her chest, black trousers fitted tight as the coat slides off one shoulder.",
+  "spicy6": "black leather jacket falling off one shoulder, burgundy satin slip dress riding high, strap slipping, black ankle boots"
+ },
+ "concert_crowd": {
+  "2": {
+   "name": "Рубашка и шорты",
+   "en": "Oversized white cotton shirt with rolled sleeves, high-waisted black denim shorts, and a studded belt.",
+   "spicy": "Oversized white shirt unbuttoned low, slipping off one shoulder, high-waisted black shorts unbuttoned at the top, belt hanging loose."
+  },
+  "4": {
+   "name": "Платье и косуха",
+   "en": "Short black slip dress with thin straps, black leather biker jacket, and ankle boots.",
+   "spicy": "Short black slip dress with one strap sliding down, leather jacket off the shoulders, hem riding high, ankle boots."
+  },
+  "5": {
+   "name": "Кроп-топ и юбка",
+   "en": "Metallic silver crop top, high-waisted black leather mini skirt, and a denim jacket tied around her waist.",
+   "spicy": "Metallic silver crop top clinging, high-waisted leather mini skirt with a high slit, denim jacket slipping off one shoulder."
+  },
+  "7": {
+   "name": "Комбинезон и косуха",
+   "en": "Sleeveless black denim overalls with a deep neckline, cropped leather jacket, and chunky boots.",
+   "spicy": "Sleeveless denim overalls unbuttoned on one side, cropped leather jacket off the shoulders, boots, fabric clinging."
+  },
+  "8": {
+   "name": "Сетчатый топ и брюки",
+   "en": "Sheer black mesh long-sleeve top over a black bandeau, high-waisted leather trousers, and platform boots.",
+   "spicy": "Sheer black mesh top clinging, bandeau visible, leather trousers unzipped at the waist, platform boots."
+  },
+  "9": {
+   "name": "Корсет и кожаные шорты",
+   "en": "Black satin corset top with lace-up front, high-waisted leather shorts, and thigh-high boots.",
+   "spicy": "Black satin corset top laced loosely, leather shorts unbuttoned, thigh-high boots, corset slipping off one shoulder."
+  },
+  "10": {
+   "name": "Платье с разрезом",
+   "en": "Backless black sequin mini dress with a high slit, strappy heels, and a cropped faux fur jacket.",
+   "spicy": "Backless sequin mini dress with a high slit, one strap sliding down, faux fur jacket off the shoulders, strappy heels."
+  },
+  "spicy1": "Black band T-shirt knotted at the waist, high-waisted jeans unbuttoned, leather jacket slipping off one shoulder.",
+  "spicy6": "Tiny black crop top tied under her bust, very short denim shorts unbuttoned, fabric clinging to her curves."
+ },
+ "forest_walk": {
+  "2": {
+   "name": "Флис и леггинсы",
+   "en": "A soft olive fleece pullover with a half-zip, dark green leggings, and brown hiking boots.",
+   "spicy": "The olive fleece half-zipped low, slipping off one shoulder, clinging to the chest, dark green leggings hugging every curve, boots on."
+  },
+  "4": {
+   "name": "Рубашка и шорты",
+   "en": "A light beige cotton shirt tied at the waist, khaki shorts, and brown hiking boots.",
+   "spicy": "The beige shirt unbuttoned low and tied high, khaki shorts riding up, boots on, fabric clinging to the skin."
+  },
+  "5": {
+   "name": "Платье и кардиган",
+   "en": "A long olive green knit dress with a matching open cardigan and brown ankle boots.",
+   "spicy": "The olive knit dress clinging to the body, cardigan slipping off one shoulder, hem riding high, boots on."
+  },
+  "7": {
+   "name": "Топ и юбка",
+   "en": "A rust-colored sleeveless top, a flowing olive midi skirt, and brown hiking boots.",
+   "spicy": "The rust top slipping off one shoulder, the olive skirt hiked up, boots on, fabric clinging in the breeze."
+  },
+  "8": {
+   "name": "Комбинезон и жакет",
+   "en": "A fitted dark green jumpsuit with a cropped beige jacket and brown hiking boots.",
+   "spicy": "The jumpsuit unzipped low, jacket slipping off the shoulders, boots on, fabric clinging to every curve."
+  },
+  "9": {
+   "name": "Платье с разрезом",
+   "en": "A deep burgundy wrap dress with a high slit and brown hiking boots.",
+   "spicy": "The burgundy wrap dress slipping off one shoulder, the slit riding high, boots on, fabric clinging to the body."
+  },
+  "10": {
+   "name": "Платье с вырезом",
+   "en": "A flowing emerald green maxi dress with a plunging neckline and brown hiking boots.",
+   "spicy": "The emerald dress slipping off both shoulders, neckline plunging low, hem trailing, boots on, fabric clinging in the sunbeams."
+  },
+  "spicy1": "The light outdoor jacket unzipped low, slipping off one shoulder, dark green leggings clinging to every curve, hiking boots on.",
+  "spicy6": "The chunky cream sweater slipping off one shoulder, braless, tight dark green leggings hugging every curve, hiking boots on."
+ },
+ "library_books": {
+  "2": {
+   "name": "Блузка и юбка",
+   "en": "Ivory silk blouse tucked into a charcoal wool midi skirt with a slim brown leather belt and low heels.",
+   "spicy": "Ivory silk blouse unbuttoned at the collar, sleeves rolled, clinging softly to her chest, charcoal wool midi skirt riding high on her thigh."
+  },
+  "4": {
+   "name": "Платье с поясом",
+   "en": "Deep green wrap dress in soft jersey with a narrow tan belt, three-quarter sleeves and a modest V neckline.",
+   "spicy": "Deep green jersey wrap dress loosened at the waist, the neckline slipping open, the hem clinging and riding up her thigh as she reaches for a shelf."
+  },
+  "5": {
+   "name": "Джемпер и брюки",
+   "en": "Burgundy fine-knit jumper over a cream collared shirt, tailored navy trousers and dark loafers.",
+   "spicy": "Burgundy fine-knit jumper slipping off one shoulder over the cream shirt, navy trousers fitted and creased, the collar open low."
+  },
+  "7": {
+   "name": "Платье с вырезом",
+   "en": "Emerald satin midi dress with a draped cowl neckline, long sleeves and a side slit at the hem.",
+   "spicy": "Emerald satin dress with the cowl neckline dipping low, the fabric clinging to her curves, the side slit climbing high as she leans against the shelves."
+  },
+  "8": {
+   "name": "Комбинезон с запахом",
+   "en": "Black crepe jumpsuit with a deep V wrap front, wide flowing legs and a matching fabric sash at the waist.",
+   "spicy": "Black crepe jumpsuit with the wrap front gaping open low, the sash loose, the wide legs flowing and the neckline plunging as she bends."
+  },
+  "9": {
+   "name": "Платье с открытой спиной",
+   "en": "Wine-red velvet evening dress with a halter neck, an open back and a long flowing skirt with a high slit.",
+   "spicy": "Wine-red velvet halter dress with the open back bare to the waist, the skirt slit high, the velvet clinging to every curve in the warm lamplight."
+  },
+  "10": {
+   "name": "Платье с блёстками",
+   "en": "Gold sequined floor-length gown with a plunging neckline, thin straps and a sweeping side slit.",
+   "spicy": "Gold sequined gown with the plunging neckline low, the thin straps slipping from her shoulders, the sweeping slit baring her leg to the hip."
+  },
+  "spicy1": "Soft beige cardigan unbuttoned and slipping off one shoulder over the white shirt, the black pencil skirt clinging and riding high on her thigh.",
+  "spicy6": "White shirt unbuttoned low showing deep cleavage, braless, the black pencil skirt fitted and riding high, glasses on, a book pressed to her chest."
+ },
+ "karaoke_neon": {
+  "2": {
+   "name": "Рубашка и брюки",
+   "en": "A fitted purple satin shirt tucked into high-waisted black trousers with a sleek belt.",
+   "spicy": "The purple satin shirt unbuttoned to the waist, clinging to her curves, tucked into black trousers with the belt loosened."
+  },
+  "4": {
+   "name": "Платье с пайетками",
+   "en": "A short purple sequined dress with thin straps and a flared skirt that catches the neon lights.",
+   "spicy": "The purple sequined dress with one strap slipping off her shoulder, the short hem riding high as she moves."
+  },
+  "5": {
+   "name": "Комбинезон с блеском",
+   "en": "A black satin jumpsuit with wide legs and a deep V-neck, cinched at the waist with a silver belt.",
+   "spicy": "The black satin jumpsuit unzipped to the waist, the deep V-neck revealing her cleavage, the wide legs flowing."
+  },
+  "7": {
+   "name": "Корсет и кожа",
+   "en": "A black leather corset top with silver buckles paired with a short black leather skirt.",
+   "spicy": "The black leather corset top laced loosely, the short leather skirt riding up as she leans forward."
+  },
+  "8": {
+   "name": "Сетчатое платье",
+   "en": "A sheer black mesh dress over a silver sequined mini dress, with long sleeves and a high slit.",
+   "spicy": "The sheer black mesh dress clinging to her body, the silver sequined mini dress underneath sparkling, the high slit revealing her leg."
+  },
+  "9": {
+   "name": "Бархатное платье",
+   "en": "A deep purple velvet dress with a plunging neckline, long sleeves, and a thigh-high slit.",
+   "spicy": "The deep purple velvet dress with the plunging neckline gaping, the thigh-high slit exposing her leg as she sits."
+  },
+  "10": {
+   "name": "Платье с разрезом",
+   "en": "A shimmering silver metallic gown with a halter neck, open back, and a dramatic thigh-high slit.",
+   "spicy": "The shimmering silver metallic gown with the open back bare, the halter neck tied loosely, the thigh-high slit revealing her entire leg."
+  },
+  "spicy1": "The silver satin blouse unbuttoned to the waist, clinging to her chest, tucked into high-waisted black jeans that hug her hips.",
+  "spicy6": "The silver sequined camisole with one strap slipped off, braless, clinging to her curves, paired with the short black satin skirt riding high."
+ },
+ "cocktail_bar": {
+  "2": {
+   "name": "Шёлковая блуза и юбка",
+   "en": "Champagne silk blouse tucked into a fitted bronze satin midi skirt with a thin gold belt and delicate gold earrings.",
+   "spicy": "The champagne silk blouse unbuttoned low at the collar and slipping off one shoulder, the fitted bronze satin skirt clinging to her hips."
+  },
+  "4": {
+   "name": "Кружевной корсет и брюки",
+   "en": "Ivory lace corset top with a sweetheart neckline paired with high-waisted black satin trousers and a gold pendant necklace.",
+   "spicy": "The ivory lace corset top worn low and clinging, one strap sliding down her shoulder, the black satin trousers sitting on her hips."
+  },
+  "5": {
+   "name": "Бархатное мини-платье",
+   "en": "Deep burgundy velvet mini dress with a square neckline, short puff sleeves and a fitted waist, gold drop earrings.",
+   "spicy": "The burgundy velvet mini dress zipped low at the back and clinging to her curves, the hem riding high as she leans on the marble counter."
+  },
+  "7": {
+   "name": "Платье с открытой спиной",
+   "en": "Emerald green satin halter dress with a plunging neckline and a low open back, paired with gold cuff bracelets.",
+   "spicy": "The emerald satin halter dress tied loosely at the neck, the plunging front and open back revealing her skin in the amber light."
+  },
+  "8": {
+   "name": "Красное платье с драпировкой",
+   "en": "Scarlet red crepe evening dress with a draped cowl front, thin straps and a thigh-high slit, gold statement earrings.",
+   "spicy": "The scarlet crepe dress slipping off one shoulder, the draped cowl dipping low and the thigh-high slit parting with every step."
+  },
+  "9": {
+   "name": "Чёрное платье с блёстками",
+   "en": "Black sequined evening gown with a deep V neckline, sheer long sleeves and a fitted silhouette, diamond drop earrings.",
+   "spicy": "The black sequined gown with the deep V neckline plunging low, the sheer sleeves clinging to her arms, the fabric shimmering against her skin."
+  },
+  "10": {
+   "name": "Золотое платье-сетка",
+   "en": "Gold metallic mesh gown with a plunging halter neckline, open back and a sweeping high slit, layered gold necklaces.",
+   "spicy": "The gold metallic mesh gown clinging sheer to her body, the plunging halter neckline low, the open back and high slit catching the amber light."
+  },
+  "spicy1": "The champagne silk blouse unbuttoned to the waist and slipping off one shoulder, the wide black trousers sitting low on her hips, the gold necklace resting on her collarbone.",
+  "spicy6": "The champagne satin slip dress worn braless, the deep cowl neckline dipping low, the high slit riding up her thigh as she leans against the marble counter."
+ },
+ "photo_studio": {
+  "2": {
+   "name": "Рубашка и брюки",
+   "en": "A crisp white shirt buttoned up and tucked into tailored beige trousers, barefoot, simple and neat.",
+   "spicy": "The white shirt unbuttoned at the top, sleeves rolled up, tails half out of the beige trousers, barefoot and relaxed."
+  },
+  "4": {
+   "name": "Рубашка и шорты",
+   "en": "An oversized white shirt tucked into high-waisted denim shorts, barefoot, casual and airy.",
+   "spicy": "The oversized white shirt slipping off one shoulder, unbuttoned low, denim shorts hugging the hips, barefoot."
+  },
+  "5": {
+   "name": "Платье-рубашка",
+   "en": "A light blue cotton shirt dress belted at the waist, barefoot, relaxed and fresh.",
+   "spicy": "The shirt dress unbuttoned to the waist, belt loose, hem riding high, barefoot, fabric clinging."
+  },
+  "7": {
+   "name": "Шёлковый халат",
+   "en": "A short emerald silk robe tied at the waist, barefoot, luxurious and soft.",
+   "spicy": "The silk robe slipping open at the front, tied loosely, hem high on the thighs, barefoot."
+  },
+  "8": {
+   "name": "Кружевной комбинезон",
+   "en": "A black lace jumpsuit with wide legs and a deep V-neck, barefoot, elegant and bold.",
+   "spicy": "The lace jumpsuit unzipped to the navel, sleeves pushed up, fabric sheer in the light, barefoot."
+  },
+  "9": {
+   "name": "Красное платье",
+   "en": "A fitted red satin slip dress with thin straps and a high slit, barefoot, glamorous.",
+   "spicy": "The red slip dress clinging, strap slipping off a shoulder, slit revealing a thigh, barefoot."
+  },
+  "10": {
+   "name": "Золотое платье",
+   "en": "A gold sequined halter dress with a plunging neckline and open back, barefoot, dazzling.",
+   "spicy": "The gold halter dress backless, neckline plunging, sequins shimmering, hem high, barefoot."
+  },
+  "spicy1": "fitted black turtleneck clinging to her curves, light beige tailored trousers riding low on her hips, studio softbox light",
+  "spicy6": "The oversized white shirt unbuttoned low, slipping off one shoulder, bare legs, barefoot, fabric clinging."
+ },
+ "evening_gala": {
+  "2": {
+   "name": "Тёмно-синее платье",
+   "en": "Midnight blue velvet cocktail dress with three-quarter sleeves and a modest boat neckline, paired with pearl stud earrings.",
+   "spicy": "Midnight blue velvet dress with sleeves pushed to the elbows, neckline slipping lower, velvet clinging to the curves as you move."
+  },
+  "4": {
+   "name": "Изумрудный шёлк",
+   "en": "Emerald green silk wrap dress with a V neckline, flutter sleeves and a softly draped skirt falling below the knee.",
+   "spicy": "Emerald silk wrap dress loosened at the waist, neckline falling open, the wrap skirt parting to reveal a long leg."
+  },
+  "5": {
+   "name": "Бордовое платье",
+   "en": "Burgundy crepe sheath dress with cap sleeves, a square neckline and a fitted silhouette ending at mid-calf.",
+   "spicy": "Burgundy crepe sheath dress unzipped at the back, cap sleeves slipping off the shoulders, fabric stretched tight over the hips."
+  },
+  "7": {
+   "name": "Платье с вырезом",
+   "en": "Deep wine satin gown with a halter neckline, open shoulders and a fitted bodice flowing into a long sweeping skirt.",
+   "spicy": "Wine satin halter gown tied loosely, bare shoulders glowing, the skirt slit high and trailing behind every step."
+  },
+  "8": {
+   "name": "Золотое платье",
+   "en": "Gold sequin gown with a sweetheart neckline, thin straps and a column skirt shimmering from hip to floor.",
+   "spicy": "Gold sequin gown with straps sliding down the arms, neckline dipping, sequins catching the chandelier light across every curve."
+  },
+  "9": {
+   "name": "Чёрный бархат",
+   "en": "Black velvet mermaid gown with a dramatic sweetheart neckline, open back and a long train pooling behind.",
+   "spicy": "Black velvet mermaid gown unclasped at the back, neckline plunging, the fitted skirt hugging the figure with a high slit."
+  },
+  "10": {
+   "name": "Королевский атлас",
+   "en": "Crimson satin ball gown with an off-shoulder neckline, structured corset bodice and a full floor-length skirt with a high slit.",
+   "spicy": "Crimson satin ball gown slipping off the shoulders, corset laced loosely, the slit rising as the skirt sweeps across the marble floor."
+  },
+  "spicy1": "Black satin floor-length gown with sleeves pushed up, high neckline unbuttoned at the collar, satin clinging to the figure as it moves.",
+  "spicy6": "Black satin gown with the plunging neckline falling deeper, thigh-high slit riding higher, satin sliding off one shoulder."
+ },
+ "airport_travel": {
+  "2": {
+   "name": "Джинсовый комбинезон",
+   "en": "Light blue denim overalls over a white cotton t-shirt, white sneakers, and a small crossbody bag.",
+   "spicy": "The denim overalls unbuttoned at one strap, the white t-shirt clinging, the crossbody bag resting against her hip."
+  },
+  "4": {
+   "name": "Шелковая рубашка и брюки",
+   "en": "Ivory silk button-down shirt tucked into navy tailored trousers, with tan loafers and a leather tote bag.",
+   "spicy": "The ivory silk shirt unbuttoned to the sternum, sleeves rolled, the navy trousers fitted and creased at the hips."
+  },
+  "5": {
+   "name": "Платье-рубашка",
+   "en": "Olive green shirt dress with a fabric belt, white sneakers, and a woven straw hat.",
+   "spicy": "The olive shirt dress unbuttoned at the top and belted loosely, the hem brushing her thighs as she walks."
+  },
+  "7": {
+   "name": "Вязаное платье",
+   "en": "Burgundy ribbed knit midi dress with long sleeves, black ankle boots, and a structured black handbag.",
+   "spicy": "The burgundy knit dress clinging to every curve, the neckline slipping off one shoulder, the hem riding up."
+  },
+  "8": {
+   "name": "Кожаный жакет и юбка",
+   "en": "Black leather jacket over a charcoal turtleneck, a matching black leather mini skirt, and heeled ankle boots.",
+   "spicy": "The leather jacket unzipped, the turtleneck sheer and fitted, the mini skirt hugging her hips with a high slit."
+  },
+  "9": {
+   "name": "Бархатный брючный костюм",
+   "en": "Deep emerald velvet blazer with matching wide-leg trousers, a cream silk camisole, and gold heeled sandals.",
+   "spicy": "The velvet blazer open over the cream camisole, the trousers low on her hips, the silk clinging to her skin."
+  },
+  "10": {
+   "name": "Платье с разрезом",
+   "en": "Scarlet satin halter gown with a plunging neckline and a thigh-high slit, paired with strappy gold heels.",
+   "spicy": "The scarlet satin gown draped low on her back, the slit revealing her leg, the fabric clinging to her curves."
+  },
+  "spicy1": "The beige knit cardigan unbuttoned to the waist, slipping off one shoulder, the wide knit trousers low on her hips.",
+  "spicy6": "The beige cardigan falling off both shoulders, the tiny ribbed tube top clinging, the wide trousers slung low on her hips."
+ },
+ "winter_snow": {
+  "2": {
+   "name": "Шуба и серый свитер",
+   "en": "short white faux-fur coat buttoned over a soft grey wool sweater, dark jeans, cream knitted hat and matching scarf",
+   "spicy": "the white faux-fur coat unbuttoned at the collar, grey wool sweater slipping off one shoulder, dark jeans clinging to her hips, cream hat tilted"
+  },
+  "4": {
+   "name": "Шуба и бордовый свитер",
+   "en": "short white faux-fur coat open over a burgundy knit sweater, black jeans, cream knitted hat and long burgundy scarf",
+   "spicy": "the white faux-fur coat sliding off her shoulders, burgundy sweater riding up to show a strip of waist, black jeans hugging her curves, scarf loose"
+  },
+  "5": {
+   "name": "Шуба и кашемировый кардиган",
+   "en": "white faux-fur coat draped open over a long camel cashmere cardigan, fitted black trousers, white knitted hat and soft cream scarf",
+   "spicy": "the white faux-fur coat slipping down her arms, camel cardigan unbuttoned low with a deep neckline, black trousers clinging, scarf trailing"
+  },
+  "7": {
+   "name": "Шуба и чёрное платье",
+   "en": "white faux-fur coat open over a fitted black knit midi dress, black ankle boots, cream knitted hat and long white scarf",
+   "spicy": "the white faux-fur coat hanging off one shoulder, black knit dress clinging to her figure with a high slit, boots wet from snow, scarf loose"
+  },
+  "8": {
+   "name": "Шуба и вишнёвое платье",
+   "en": "short white faux-fur coat open over a fitted burgundy velvet dress with a side slit, black heeled boots, white knitted hat",
+   "spicy": "the white faux-fur coat slipping off her shoulders, burgundy velvet dress clinging and unzipped low at the back, slit riding high, hat askew"
+  },
+  "9": {
+   "name": "Шуба и шёлковое платье",
+   "en": "white faux-fur coat draped over a fitted emerald silk slip dress, black heeled ankle boots, cream knitted hat and fur-trimmed scarf",
+   "spicy": "the white faux-fur coat sliding down her arms, emerald silk dress clinging and slipping off one shoulder, hem riding high, scarf falling loose"
+  },
+  "10": {
+   "name": "Шуба и золотое платье",
+   "en": "white faux-fur coat draped open over a shimmering gold sequin mini dress, black heeled boots, cream knitted hat and long white scarf",
+   "spicy": "the white faux-fur coat hanging off her shoulders, gold sequin dress clinging and slipping low, short hem riding high, scarf trailing in the snow"
+  },
+  "spicy1": "the short white faux-fur coat unbuttoned at the top, cream scarf loosened, jeans clinging to her hips, knitted hat tilted over her hair",
+  "spicy6": "the white faux-fur coat sliding off her shoulders over the tight cream crop turtleneck, bare midriff in the cold air, jeans clinging low on her hips"
+ },
+ "autumn_park": {
+  "2": {
+   "name": "Тренч и джинсы",
+   "en": "Beige trench coat worn open over a burgundy turtleneck sweater, dark blue jeans, and brown leather ankle boots.",
+   "spicy": "Beige trench coat slipping off one shoulder over a clinging burgundy turtleneck, dark blue jeans hugging the hips, brown leather ankle boots."
+  },
+  "4": {
+   "name": "Свитер и юбка",
+   "en": "Burgundy knit sweater with a deep V neckline, black midi skirt with a front slit, and brown suede knee-high boots.",
+   "spicy": "Burgundy knit sweater slipping off one shoulder, black midi skirt with a high front slit revealing the thigh, brown suede knee-high boots."
+  },
+  "5": {
+   "name": "Платье и тренч",
+   "en": "Beige trench coat over a black wrap dress with a V neckline and long sleeves, paired with brown leather ankle boots.",
+   "spicy": "Beige trench coat open over a black wrap dress, the V neckline plunging, the wrap loosening to show cleavage, brown leather ankle boots."
+  },
+  "7": {
+   "name": "Кожа и свитер",
+   "en": "Black leather jacket over a burgundy sweater, black leather skirt, and black ankle boots.",
+   "spicy": "Black leather jacket unzipped over a tight burgundy sweater, black leather skirt clinging to the hips, black ankle boots."
+  },
+  "8": {
+   "name": "Платье и ботфорты",
+   "en": "Burgundy knit dress with a high slit, black leather jacket draped over the shoulders, and black over-the-knee boots.",
+   "spicy": "Burgundy knit dress with a high slit revealing the leg, black leather jacket slipping off the shoulders, black over-the-knee boots."
+  },
+  "9": {
+   "name": "Шёлк и тренч",
+   "en": "Beige trench coat over a black silk slip dress with thin straps and a high slit, and black strappy heels.",
+   "spicy": "Beige trench coat open over a black silk slip dress, thin straps slipping off the shoulders, high slit revealing the thigh, black strappy heels."
+  },
+  "10": {
+   "name": "Платье и шуба",
+   "en": "Burgundy velvet dress with a plunging neckline and high slit, black fur coat draped over the shoulders, and black stiletto heels.",
+   "spicy": "Burgundy velvet dress with a plunging neckline and high slit, black fur coat slipping off the shoulders, black stiletto heels."
+  },
+  "spicy1": "Beige trench coat unbuttoned and belted loosely, burgundy sweater clinging to the chest, dark blue jeans, brown leather boots.",
+  "spicy6": "Beige trench coat open over a tight burgundy top, short black skirt riding high, black ankle boots."
+ },
+ "lavender_field": {
+  "2": {
+   "name": "Льняная рубашка и шорты",
+   "en": "A light lavender linen button-up shirt with rolled sleeves and beige cotton shorts, a woven straw fedora.",
+   "spicy": "The lavender linen shirt unbuttoned low, sleeves rolled, clinging to the chest, beige shorts riding high on the hips, fedora tilted."
+  },
+  "4": {
+   "name": "Платье-миди и шляпа",
+   "en": "A flowing lilac cotton midi dress with a V-neck and short sleeves, paired with a wide-brimmed straw hat.",
+   "spicy": "The lilac dress slipping off one shoulder, V-neck plunging, fabric clinging to the curves, hem swirling high, straw hat shading the eyes."
+  },
+  "5": {
+   "name": "Комбинезон и сандалии",
+   "en": "A lavender linen jumpsuit with wide legs and a tied waist, leather sandals, and a straw hat.",
+   "spicy": "The jumpsuit unbuttoned to the waist, sleeves rolled, fabric clinging to the body, wide legs billowing, sandals and hat completing the look."
+  },
+  "7": {
+   "name": "Платье с открытой спиной",
+   "en": "A backless lavender silk maxi dress with thin straps and a flowing skirt, paired with a straw hat.",
+   "spicy": "The backless silk dress clinging to the body, thin straps sliding down the shoulders, skirt billowing high in the breeze, hat tilted back."
+  },
+  "8": {
+   "name": "Платье с разрезом",
+   "en": "A deep purple linen wrap dress with a plunging neckline and a high slit, a straw hat, and leather sandals.",
+   "spicy": "The wrap dress loosened, neckline plunging, slit riding high to the hip, fabric slipping off the shoulder, sandals and hat adding allure."
+  },
+  "9": {
+   "name": "Шифоновое платье",
+   "en": "A sheer lavender chiffon maxi dress with a halter neck and open back, a wide-brimmed straw hat, and leather sandals.",
+   "spicy": "The sheer chiffon dress clinging to every curve, halter neck tied low, open back bare, fabric transparent in the golden light, hat and sandals."
+  },
+  "10": {
+   "name": "Платье с драпировкой",
+   "en": "A flowing plum silk gown with a draped neckline, open back, and high slit, paired with a straw hat and leather sandals.",
+   "spicy": "The plum silk gown draped low, open back bare, high slit revealing the leg, fabric clinging and slipping off the shoulder, hat and sandals."
+  },
+  "spicy1": "The white linen sundress slipping off one shoulder, cardigan unbuttoned and falling open, straw hat tilted, fabric clinging to the body.",
+  "spicy6": "The white linen sundress with straps slipped down, braless, sunlight shining through the thin fabric, clinging to the curves, straw hat tilted."
+ },
+ "ski_resort": {
+  "2": {
+   "name": "Лыжный костюм с шарфом",
+   "en": "White ski jacket with black accents, matching white ski pants, and a red knitted scarf, goggles on her head.",
+   "spicy": "The white ski jacket unzipped to show a hint of black thermal layer, matching pants clinging, red scarf loosely draped, goggles pushed up."
+  },
+  "4": {
+   "name": "Белая куртка и чёрные брюки",
+   "en": "White ski jacket with a fur-trimmed hood, black ski pants, and a white fluffy headband, goggles resting on her forehead.",
+   "spicy": "The white ski jacket unzipped, revealing a black thermal top underneath, black pants hugging her curves, headband slightly askew, goggles on her head."
+  },
+  "5": {
+   "name": "Серый лыжный костюм",
+   "en": "Grey ski jacket with white stripes, matching grey ski pants, and a white headband, goggles on her head.",
+   "spicy": "Grey ski jacket unzipped to the waist over a white thermal top, pants fitted and slightly damp, headband slipping, goggles pushed up."
+  },
+  "7": {
+   "name": "Куртка расстёгнута",
+   "en": "White ski jacket unzipped over a black thermal top, black ski pants, and a white headband, goggles on her head.",
+   "spicy": "The white ski jacket hanging open, black thermal top clinging, black pants low on her hips, headband off, goggles around her neck."
+  },
+  "8": {
+   "name": "Чёрный лыжный костюм",
+   "en": "Black ski jacket with white piping, matching black ski pants, and a white headband, goggles on her head.",
+   "spicy": "Black ski jacket unzipped to show a white thermal crop top, pants tight and slightly wet, headband tilted, goggles resting on her head."
+  },
+  "9": {
+   "name": "Красная куртка и белые брюки",
+   "en": "Red ski jacket with white trim, white ski pants, and a white headband, goggles on her head.",
+   "spicy": "Red ski jacket unzipped over a white thermal top, white pants clinging, headband off, goggles hanging around her neck."
+  },
+  "10": {
+   "name": "Белый лыжный костюм с вырезом",
+   "en": "White ski suit with a deep V-neck, fitted waist, and wide-leg pants, goggles on her head, white headband.",
+   "spicy": "The white ski suit unzipped low, revealing a black lace thermal top, pants flowing, headband off, goggles around her neck, fabric clinging."
+  },
+  "spicy1": "White ski suit unzipped to the waist, revealing a black thermal top, goggles pushed up, fluffy headband slipping, suit clinging to her curves.",
+  "spicy6": "White ski suit unzipped to the waist over a tight black crop top, the suit slipping off one shoulder, goggles on her head, fabric clinging."
+ },
+ "lake_picnic": {
+  "2": {
+   "name": "Джинсовый сарафан и рубашка",
+   "en": "Light wash denim overall dress over a white cotton shirt, white sneakers, and a straw hat for the lakeside picnic.",
+   "spicy": "The denim overall dress worn with one strap down, the white shirt knotted high to show a bare midriff, and the straw hat tilted back."
+  },
+  "4": {
+   "name": "Льняной сарафан и сандалии",
+   "en": "Mint green linen sundress with a square neckline and thin straps, paired with tan leather sandals and a woven belt.",
+   "spicy": "The mint linen sundress with one strap sliding off her shoulder, the square neckline gaping, and the woven belt loosened for a relaxed fit."
+  },
+  "5": {
+   "name": "Шифоновое платье и босоножки",
+   "en": "Coral chiffon sundress with a ruffled hem and a tie waist, worn with espadrille wedges and a delicate anklet.",
+   "spicy": "The coral chiffon sundress with the tie waist undone, the ruffled hem fluttering high in the breeze, and the neckline slipping off one shoulder."
+  },
+  "7": {
+   "name": "Кружевное платье и босоножки",
+   "en": "White lace off-shoulder dress with a fitted bodice and a scalloped hem, paired with strappy sandals and a pendant necklace.",
+   "spicy": "The white lace off-shoulder dress slipping down to reveal bare shoulders, the fitted bodice clinging, and the scalloped hem riding up her thighs."
+  },
+  "8": {
+   "name": "Атласное платье и сандалии",
+   "en": "Emerald satin slip dress with a cowl neckline and a thigh-high slit, worn with gold strappy sandals and a bangle.",
+   "spicy": "The emerald satin slip dress with the cowl neckline dipping low, the thigh-high slit revealing a bare leg, and the fabric clinging to her curves."
+  },
+  "9": {
+   "name": "Платье с открытой спиной",
+   "en": "Black halter-neck maxi dress with an open back and a flowing skirt, paired with metallic heeled sandals and a clutch bag.",
+   "spicy": "The black halter dress with the open back plunging low, the halter tie loosened, and the flowing skirt caught in the breeze, clinging to her hips."
+  },
+  "10": {
+   "name": "Красное платье с разрезом",
+   "en": "Red silk wrap dress with a deep V-neckline and a high slit, worn with gold heeled sandals and a statement necklace.",
+   "spicy": "The red silk wrap dress with the V-neckline plunging, the wrap tie loosened, and the high slit revealing her leg as she walks barefoot on the grass."
+  },
+  "spicy1": "The blue gingham sundress with the white cardigan slipping off one shoulder, the sundress hem fluttering up, and the sneakers kicked off.",
+  "spicy6": "The blue gingham sundress with the neckline slipping very low, the fabric clinging to her curves, and the hem riding high as she sits barefoot on the blanket."
+ },
+ "art_gallery": {
+  "2": {
+   "name": "Серый жакет с юбкой",
+   "en": "A soft grey wool blazer over a cream silk shell top and a matching grey midi skirt with low heels.",
+   "spicy": "The grey blazer unbuttoned over a slightly sheer cream top, the midi skirt hugging curves with a high slit, low heels accentuating the legs."
+  },
+  "4": {
+   "name": "Бежевый брючный костюм",
+   "en": "A beige linen suit with a relaxed blazer and tailored trousers, a light ivory blouse underneath and beige pumps.",
+   "spicy": "The beige blazer draped over shoulders, ivory blouse unbuttoned to reveal a hint of lace, trousers clinging to the hips, beige pumps."
+  },
+  "5": {
+   "name": "Тёмно-синее платье",
+   "en": "A navy blue sheath dress with a round neckline and short sleeves, paired with pearl earrings and classic pumps.",
+   "spicy": "The navy dress clinging to every curve, the hem riding high, a hidden slit revealing a glimpse of leg, pearl earrings and pumps."
+  },
+  "7": {
+   "name": "Красное платье с вырезом",
+   "en": "A crimson satin dress with a plunging V neckline and a thigh-high slit, worn with strappy heels and a delicate necklace.",
+   "spicy": "The crimson satin dress slipping off one shoulder, the plunging neckline revealing cleavage, the slit exposing a bare leg, strappy heels."
+  },
+  "8": {
+   "name": "Чёрное кружевное платье",
+   "en": "A black lace cocktail dress with a fitted bodice and sheer sleeves, paired with black heels and a statement ring.",
+   "spicy": "The black lace dress with a deep back, the sheer sleeves hinting at skin, the bodice clinging, the hem rising, black heels and ring."
+  },
+  "9": {
+   "name": "Золотое платье с блёстками",
+   "en": "A gold sequined gown with a halter neck and a high slit, worn with gold heels and a matching clutch.",
+   "spicy": "The gold sequined gown with a plunging halter neck, the high slit revealing a toned leg, the fabric shimmering, gold heels and clutch."
+  },
+  "10": {
+   "name": "Платье с открытой спиной",
+   "en": "A silver metallic gown with a deep open back and a sweeping train, paired with crystal heels and diamond earrings.",
+   "spicy": "The silver gown with a plunging open back, the fabric clinging to the body, a thigh-high slit, crystal heels and diamond earrings."
+  },
+  "spicy1": "The black tailored suit unbuttoned, the white silk blouse slightly sheer and clinging, a hint of lace at the neckline, the trousers hugging the hips.",
+  "spicy6": "The black blazer worn open over bare skin, the deep V neckline plunging, the fabric slipping off one shoulder, paired with wide black trousers and gold earrings."
+ },
+ "vineyard_wine": {
+  "2": {
+   "name": "Платье и кардиган",
+   "en": "Cream linen midi dress with a beige knit cardigan draped over the shoulders and a wide straw hat.",
+   "spicy": "The cream linen dress clings softly, the beige cardigan slipping off one shoulder, straw hat tilted, a hint of bare collarbone."
+  },
+  "4": {
+   "name": "Сарафан и шаль",
+   "en": "White cotton sundress with thin straps, a light grey shawl loosely wrapped around the shoulders, and a straw hat.",
+   "spicy": "The white sundress straps slide down one arm, the grey shawl falling open to reveal bare shoulders, the straw hat askew."
+  },
+  "5": {
+   "name": "Блузка и юбка",
+   "en": "Ivory silk blouse tucked into a terracotta linen midi skirt, with a thin brown belt and a straw hat.",
+   "spicy": "The ivory blouse unbuttoned at the top, sleeves rolled up, the terracotta skirt slit riding high, belt loosened, hat tipped back."
+  },
+  "7": {
+   "name": "Платье с разрезом",
+   "en": "Emerald green satin wrap dress with a deep V-neck and a high slit, paired with strappy sandals and a straw hat.",
+   "spicy": "The emerald wrap dress slips off one shoulder, the deep V gaping, the high slit revealing a bare thigh, sandals dangling."
+  },
+  "8": {
+   "name": "Комбинезон с вырезом",
+   "en": "Black linen jumpsuit with wide legs and a plunging neckline, cinched with a gold belt, and a wide straw hat.",
+   "spicy": "The black jumpsuit unzipped to the waist, sleeves pushed up, the gold belt loose, fabric clinging to the hips, hat tilted."
+  },
+  "9": {
+   "name": "Платье с бисером",
+   "en": "Burgundy silk slip dress with delicate beading along the neckline, a low back, and a matching straw hat.",
+   "spicy": "The burgundy slip dress clings like water, one strap fallen, the low back exposed, beading glinting, hem riding high on the thigh."
+  },
+  "10": {
+   "name": "Платье с корсетом",
+   "en": "Gold sequined gown with a corset bodice, a thigh-high slit, and a dramatic straw hat with a wide brim.",
+   "spicy": "The gold gown's corset laces loosened, sequins shimmering, the thigh-high slit parting to reveal a bare leg, hat brim casting shadows."
+  },
+  "spicy1": "The cream linen dress buttoned up but clinging to the curves, the wide straw hat tilted low, a hint of bare ankle as the hem sways.",
+  "spicy6": "The cream linen dress unbuttoned low, bare shoulders glowing, the fabric slipping off one arm, red wine glass held loosely."
+ },
+ "fireplace_cabin": {
+  "2": {
+   "name": "Кардиган и джинсы",
+   "en": "A long cream cardigan over a fitted black turtleneck, dark blue jeans, and cozy sheepskin slippers.",
+   "spicy": "The cream cardigan slipping off one shoulder, the black turtleneck clinging, jeans unbuttoned and unzipped at the waist."
+  },
+  "4": {
+   "name": "Платье и шаль",
+   "en": "A soft beige knit dress with long sleeves, a warm plaid shawl draped over the shoulders, and leather ankle boots.",
+   "spicy": "The beige knit dress pulled up to mid-thigh, the plaid shawl slipping off one shoulder, leather boots unzipped."
+  },
+  "5": {
+   "name": "Рубашка и леггинсы",
+   "en": "An oversized white linen shirt knotted at the waist, black leggings, and thick wool socks.",
+   "spicy": "The white shirt unbuttoned to the navel, slipping off one shoulder, black leggings clinging, wool socks pulled up."
+  },
+  "7": {
+   "name": "Комбинезон и кардиган",
+   "en": "A fitted burgundy velvet jumpsuit with wide legs, a long grey cardigan, and bare feet.",
+   "spicy": "The burgundy jumpsuit unzipped to the waist, the grey cardigan sliding off both shoulders, velvet clinging to the curves."
+  },
+  "8": {
+   "name": "Платье с разрезом",
+   "en": "A silky emerald green wrap dress with a deep neckline and high slit, paired with gold hoop earrings.",
+   "spicy": "The emerald wrap dress untied at the waist, the neckline plunging, the high slit revealing a bare thigh."
+  },
+  "9": {
+   "name": "Кружевной халат",
+   "en": "A sheer black lace robe over a matching satin slip dress, with delicate gold jewelry and high heels.",
+   "spicy": "The sheer lace robe open, the satin slip clinging and slipping off one shoulder, heels high, jewelry glinting."
+  },
+  "10": {
+   "name": "Платье с блеском",
+   "en": "A shimmering gold sequin dress with a plunging neckline, open back, and high slit, paired with strappy heels.",
+   "spicy": "The gold sequin dress clinging, the plunging neckline gaping, the open back bare, the high slit riding up."
+  },
+  "spicy1": "The chunky red knit sweater slipping off one shoulder, the soft grey knit trousers unrolled and clinging, wool socks pulled up.",
+  "spicy6": "cream knit bodysuit slipping off one shoulder, plaid blanket sliding down her back, thick wool socks, bare thighs by the fire"
+ },
+ "hot_tub": {
+  "2": {
+   "name": "Купальник с парео",
+   "en": "Black one-piece swimsuit with a soft white cotton pareo wrapped around her waist and shoulders, steam curling up.",
+   "spicy": "Black one-piece swimsuit clinging wet to her curves, the white pareo slipping low off one shoulder and riding high on her thigh, steam curling up."
+  },
+  "4": {
+   "name": "Купальник и шёлковый халат",
+   "en": "Deep emerald one-piece swimsuit with a short silk robe in warm ivory draped loosely over her shoulders and tied at the waist.",
+   "spicy": "Deep emerald one-piece swimsuit wet and clinging, the ivory silk robe fallen open off both shoulders and loosely knotted, hem sliding up her thigh."
+  },
+  "5": {
+   "name": "Купальник с юбкой",
+   "en": "Wine-red one-piece swimsuit with a short matching wrap skirt tied at her hip, hair twisted up in a loose bun.",
+   "spicy": "Wine-red one-piece swimsuit clinging damp to her body, the matching wrap skirt untied and slipping down one hip, hair loosening from its bun."
+  },
+  "7": {
+   "name": "Мокрый бикини и парео",
+   "en": "Coral-pink triangle bikini with a sheer white chiffon pareo knotted at one hip, steam drifting around her shoulders.",
+   "spicy": "Coral-pink triangle bikini soaked and clinging, the sheer white chiffon pareo wet and nearly transparent, knotted low and sliding off her hip."
+  },
+  "8": {
+   "name": "Бикини с сеткой",
+   "en": "Turquoise halter bikini with a fine black mesh sarong draped over her hips and one shoulder, warm lights glowing behind.",
+   "spicy": "Turquoise halter bikini wet and clinging, the fine black mesh sarong sheer and damp, slipping from her shoulder and riding high up her thigh."
+  },
+  "9": {
+   "name": "Бикини и открытый халат",
+   "en": "Gold metallic bikini with a long open-front satin robe in deep burgundy flowing from her shoulders to the water.",
+   "spicy": "Gold metallic bikini glistening wet, the burgundy satin robe hanging open off her shoulders, its front parted wide as steam rises over her skin."
+  },
+  "10": {
+   "name": "Бикини с пайетками",
+   "en": "Champagne sequined bikini with a flowing sheer champagne cover-up tied at the neck, catching the warm terrace lights.",
+   "spicy": "Champagne sequined bikini wet and sparkling, the sheer champagne cover-up soaked transparent and knotted loosely at her neck, hem floating high on her hips."
+  },
+  "spicy1": "Black one-piece swimsuit wet and clinging to every curve, the white towel slipping off one shoulder and hanging low across her chest, steam rising.",
+  "spicy6": "Tiny black bikini soaked and clinging, strings tied loose at her hips, wet skin glistening as steam rises around her bare shoulders."
+ }
+}

@@ -541,7 +541,7 @@ def scenes_view(telegram_id: int, character_id: str, world: dict | None = None, 
     have = unlocked_ids(telegram_id, character_id)
     cur_ok = bool(st['current']) and is_allowed(st['current'], have, cw)
     level = closeness_level(telegram_id, character_id)
-    step = SO.look_step(level, bool(uncensored))
+    step = SO.look_step(level)
     scenes = []
     for sid, sc in SO.SCENE_PHOTO_OUTFITS.items():
         if world and sid in SO.MODERN_ONLY_SCENES:

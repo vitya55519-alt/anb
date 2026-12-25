@@ -119,20 +119,21 @@ def test_hot_duo_sends_the_guest_face(monkeypatch):
 
 def test_scene_looks_follow_the_closeness_level():
     from data import scene_outfits as SO
-    assert [SO.look_step(lv, False) for lv in (1, 2, 3, 5, 6, 10)] == [1, 1, 2, 2, 3, 3]
-    assert [SO.look_step(lv, True) for lv in (1, 2, 3, 9)] == [3, 3, 4, 4]
-    assert SO.look_step(None, False) == 2 and SO.look_step(None, True) == 4
+    # V3.116.80: a look of its own on every level 1..10
+    assert [SO.look_step(lv) for lv in (0, 1, 2, 6, 10, 15)] == [1, 1, 2, 6, 10, 10]
+    assert SO.look_step(None) == 3
     assert set(SO.LEVEL_LOOKS) == set(SO.SCENE_PHOTO_OUTFITS)
     r = SO.resolve_scene_outfit
     gym1 = r('gym_workout', 'romance', 'scene_auto', level=1)
     gym4 = r('gym_workout', 'romance', 'scene_auto', level=4)
     gym7 = r('gym_workout', 'romance', 'scene_auto', level=7)
-    assert gym1[1] == 'Футболка и леггинсы' and gym4[1] == 'Спортивный топ и леггинсы'
-    assert gym7[1] == 'Спортивный топ и шортики'
+    assert gym1[1] == 'Футболка и леггинсы' and gym7[1] != gym4[1] != gym1[1]
+    assert r('gym_workout', 'romance', 'scene_auto', level=3)[1] == 'Спортивный топ и леггинсы'
+    assert r('gym_workout', 'romance', 'scene_auto', level=6)[1] == 'Спортивный топ и шортики'
     assert r('gym_workout', 'uncensored_18', 'scene_auto', level=5)[1].endswith('(18+)')
-    assert SO.next_look('gym_workout', 1, False) == ('Спортивный топ и леггинсы', 3)
-    assert SO.next_look('gym_workout', 3, False) == ('', 0)
-    assert SO.next_look('gym_workout', 3, True)[1] == 3
+    assert SO.next_look('gym_workout', 2, False) == ('Спортивный топ и леггинсы', 3)
+    assert SO.next_look('gym_workout', 10, False) == ('', 0)
+    assert SO.next_look('gym_workout', 5, True) == ('Спортивный топ и шортики (18+)', 6)
     # the modest step never shows underwear, so it never moves the frame to the lingerie gate
     from services import wardrobe180 as W
     for sid, (modest, _close) in SO.LEVEL_LOOKS.items():
