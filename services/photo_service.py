@@ -484,6 +484,12 @@ POSE_POOL = [
     'spinning slightly so the hem of her outfit swings, caught mid-turn with a grin',
     'lying on her stomach on a bed or grass, feet in the air, propped up on her elbows',
     'adjusting her sleeve or collar while looking down, then glancing up under her lashes',
+    # V3.116.79 (owner: «как фотаются девушки для парней — позы, мимика»): little gestures «for him»
+    'making a V sign beside her face with one hand, the other hand on her hip, looking into the camera',
+    'both hands shaping a small heart in front of her chest, smiling into the camera',
+    'one finger raised to her lips in a hush gesture, the other hand resting on her hip, looking into the camera',
+    'blowing a kiss toward the camera from her open palm, the other arm relaxed',
+    'gathering her hair up on top of her head with both hands, elbows out, looking into the camera',
 ]
 
 # V3.43.4: boudoir posing for the private/intimate scenes only — the everyday
@@ -526,6 +532,10 @@ SPICY_POSE_POOL = [
     'lying on her side on a soft rug, propped on one elbow, the other hand resting on her hip, looking into the camera',
     'sitting on the floor with one leg folded under her and the other knee raised, one hand on the floor behind her and the other on that knee, face to the camera',
     'lying on her stomach by the edge of the pool, propped on her forearms, ankles crossed up behind her, smiling into the camera',
+    # V3.116.79
+    'standing facing the camera, both hands tugging the hem of her outfit down, looking into the lens with a coy smile',
+    'sitting on the floor, one fingertip on her lower lip and the other hand on her thigh, a teasing look into the camera',
+    'leaning in close to the camera, both hands clasped behind her back, her head tilted, looking into the lens',
 ]
 SPICY_FIGURE_LOCK = (
     'FIGURE LOCK (18+): her outfit and her pose never change her body. '
@@ -548,6 +558,11 @@ PRIVATE_POSE_POOL = [
     'bending forward toward the camera with both hands on her knees, looking up into the lens',
     'lying on her side on a soft rug, propped on one elbow, the other hand on her hip, looking into the camera',
     'sitting on a low stool with her knees together and angled to one side, both hands on her thighs',
+    # V3.116.79: the poses a girl takes for her boyfriend's photo
+    'sitting on the bed with her knees drawn up to her chest, both arms wrapped around them, her chin on one knee, looking into the camera',
+    'lying on her back on the bed, one fingertip on her lower lip and the other hand in her hair, eyes on the camera',
+    'kneeling on the bed facing the camera, gathering her hair up with both hands, looking into the lens',
+    'standing close to the camera, one hand making a V sign by her eye and the other on her hip',
     # V3.59.3: self-touch poses the owner asked for (hands on her own body).
     'cupping her own breasts over her lingerie with both hands, chest pushed forward, looking into the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing facing the camera, hips cocked to one side, one hand on her hip and the other resting on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
@@ -567,6 +582,9 @@ PASSION_PUBLIC_POSE_POOL = [
     'arching her back slightly, hands in her hair, lips parted — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'one hand pulling the strap of her top off her shoulder, teasing look — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'lifting the hem of her top with both hands to show her stomach, a teasing smile — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
+    # V3.116.79
+    'one fingertip resting on her lower lip, the other hand on her hip, a long look into the camera — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
+    'gathering her hair up with both hands, chin lowered, neck and collarbones open, looking into the camera — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
 ]
 
 # V3.166.12 (владелец: «убери телефон, всё селфи-рамки»): here used to live the
@@ -587,6 +605,10 @@ TENDER_POSE_POOL = [
     f'tucking a strand of hair behind her ear, shy smile, romantic soft focus — {_HANDS_FACE}',
     f'holding a bouquet of flowers close to her face, gentle laugh — {_HANDS_FACE}',
     f'hugging herself lightly by a soft warm light, a calm loving smile — {_HANDS_FACE}',
+    # V3.116.79
+    f'both hands making a small heart in front of her, a warm shy smile — {_HANDS_FACE}',
+    f'blowing a kiss from her open palm, bright eyes, soft warm light — {_HANDS_FACE}',
+    f'hugging her knees to her chest with both arms, her chin on one knee, a tender look into the camera — {_HANDS_FACE}',
 ]
 
 MAKEUP_POOL = [
@@ -852,6 +874,11 @@ UNDERWEAR_STYLE_POOL = [
     'dotted sheer-mesh balconette bra and matching string briefs',
     'lace camisole and matching low-rise briefs',
     'cropped tee and high-waisted briefs',
+    # V3.116.79
+    'string-tie triangle bra and matching side-tie briefs',
+    'soft front-clasp bra and matching boyshorts',
+    'sheer mesh bra with floral embroidery and matching briefs',
+    'ribbed crop cami and matching bikini briefs',
 ]
 
 # V3.167.14: 10 уровней сексуальной одежды для режима «Без цензуры 18+».

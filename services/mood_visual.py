@@ -66,6 +66,7 @@ FACES = {
         'a sultry closed-lip smile, eyes narrowed with desire',
         'a confident seductive smile showing her teeth, a smouldering stare',
         'eyes almost closed in pleasure, lips relaxed and slightly apart, head tipped back a little',
+        'a teasing pout with softly parted lips, looking up through her lashes',
     ),
     'happy': (
         'a wide bright smile showing her teeth, laughing eyes',
@@ -76,6 +77,8 @@ FACES = {
         'lips softly pursed in an air kiss toward the camera, smiling eyes',
         'a shy smile, eyes lowered for a moment, lashes fluttering',
         'the tip of her tongue peeking between her teeth in a playful grin',
+        'a playful duck-face pout with sparkling eyes',
+        'her nose scrunched in a bright giggle, eyes shining',
     ),
     'neutral': (
         'a calm composed face with a subtle half-smile, steady eye contact',
@@ -84,6 +87,7 @@ FACES = {
         'a dreamy distant look, a faint smile at the corners of her mouth',
         'a curious look with slightly raised eyebrows and a small smile',
         'a calm serious model face, lips relaxed, a direct gaze',
+        'chin lowered, a long soft look up into the camera with lips barely parted',
     ),
     'offended': (
         'pouty lips, slightly furrowed brows, looking aside',
