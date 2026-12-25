@@ -336,6 +336,9 @@ BRA_CUT_POOL = (
     "a lace balconette bra", "a smooth t-shirt bra", "a satin plunge bra", "a sheer mesh bra",
     "a cotton bralette", "a triangle lace bralette", "a sporty bra", "a strappy cage bra",
     "a bra with small bows", "a velvet bra", "a floral-embroidered bra",
+    # V3.116.78 (owner's screenshots)
+    "a triangle bra with thin straps crossing around the ribs", "a dotted sheer mesh balconette bra",
+    "a sports bralette with a wide soft band", "a longline lace bra", "a strappy cut-out bra",
 )
 BRA_COLOR_POOL = (
     "black", "white", "red", "wine red", "nude beige", "dusty pink", "emerald green",
@@ -685,6 +688,12 @@ PRIVATE_POSE_POOL = [
     'standing arching her back, hands in hair, eyes on the camera',
     'leaning against the wall, one knee bent, hands behind her back',
     'kneeling on the bed, turning to face the camera',
+    # V3.116.78 (owner's screenshots)
+    'kneeling on the floor, sitting back on her heels, both hands resting on her thighs, eyes on the camera',
+    'bending forward toward the camera with both hands on her knees, looking up into the lens',
+    'sitting on a low stool with her knees together and angled to one side, both hands on her thighs',
+    'lying on her side on a soft rug, propped on one elbow, the other hand on her hip, looking into the camera',
+    'sitting on the floor with one leg folded under her and the other knee raised, one hand on the floor behind her and the other on that knee, face to the camera',
     # V3.59.3: self-touch poses (owner request) — hands on her own body.
     'gently cupping her breasts with both hands without pressing them, lips parted, eyes on the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing facing the camera, hips cocked to one side, one hand on her hip and the other on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',

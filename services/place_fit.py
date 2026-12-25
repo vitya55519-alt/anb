@@ -155,6 +155,8 @@ def offers(place: str) -> frozenset:
         out.add('glass')
     if says(r'\b(?:beach|sand|meadow|lawn|grass|park|garden|pool|yacht|deck|yoga)\b|пляж'):
         out.add('lie')
+    if says(r'\bpool\b|бассейн'):
+        out.add('pool')
     return frozenset(out)
 
 
@@ -176,6 +178,8 @@ _NEEDS = tuple((_rx(words), need) for words, need in (
     (r'\bwall\b', ('wall',)),
     (r'\brailing\b', ('rail',)),
     (r'\bfloor\b', ('floor',)),
+    (r'\brug\b', ('floor',)),
+    (r'\bpool\b', ('pool',)),
     (r'\bmug\b', ('mug',)),
     (r'\bcup\b', ('cup',)),
     (r'\bglass in\b|\ba glass\b', ('glass',)),

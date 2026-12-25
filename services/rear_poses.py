@@ -44,6 +44,9 @@ ANY = (
              'whole figure from head to feet in the frame'),
     ('squat', 'she squats down low on her heels with her back to the camera, both hands resting on her knees, looking '
               'back over her shoulder; her whole figure from head to feet in the frame'),
+    ('arms_wall', 'she stands with her back to the camera, both forearms resting on the nearest wall above her head, '
+                  'her back arched, her face turned in profile over her shoulder; her whole figure from her raised '
+                  'hands to her knees in the frame'),
 )
 # only where the frame is already in her bedroom / a hotel room (the bed is there)
 BED = (
@@ -57,6 +60,11 @@ BED = (
     ('side_bed', 'she lies on her side on the bed with her back to the camera, her top knee drawn forward, her head '
                  'resting on one hand and the other hand on her hip, looking back over her shoulder; her whole '
                  'figure in the frame'),
+    ('rug', 'she kneels on a soft rug beside the bed with her back to the camera, sitting back on her heels, both hands '
+            'resting on her thighs, looking back over her shoulder; her whole figure in the frame'),
+    ('rug_side', 'she sits on a soft rug beside the bed half turned away from the camera with her legs folded to one '
+                 'side, one hand on the rug and the other on her hip, looking back over her shoulder; her whole figure '
+                 'in the frame'),
 )
 # V3.116.78 (owner: «В лесу кровать»): a car and a bath have their own; nature has no tables and walls
 CAR = (
@@ -70,10 +78,12 @@ BATH = (
                  'her shoulder; head to hips in the frame'),
     ('bath_hair', 'she stands in the bath with her back to the camera, both hands lifting her wet hair, her face turned '
                   'in profile over her shoulder; head to knees in the frame'),
+    ('bath_seat', 'she sits on the rim of the bath with her back to the camera, one hand on the rim and the other on '
+                  'her thigh, looking back over her shoulder; head to hips in the frame'),
 )
 _NOT_THERE = {
-    'wild': ('lean', 'wall', 'side', 'step', 'knee'),
-    'green': ('lean', 'wall', 'side'),
+    'wild': ('lean', 'wall', 'side', 'step', 'knee', 'arms_wall'),
+    'green': ('lean', 'wall', 'side', 'arms_wall'),
     'shower': ('walk', 'lean', 'knee', 'step', 'side'),
 }
 _NOT_THERE_CLOSE = {'wild': ('lean', 'wall', 'knee'), 'green': ('lean', 'wall'), 'shower': ('lean', 'knee'),

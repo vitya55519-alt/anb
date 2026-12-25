@@ -104,3 +104,22 @@ def test_pov_act_in_a_hayloft_has_no_bed():
     scene = {'act': 'she rides him on the bed, both hands gripping the pillow, cheek on the pillow', 'place': 'a hayloft'}
     out = pov_photo.build_act_prompt('WORLD PLACE: a wooden hayloft full of hay.', scene=scene, world_place='a hayloft')
     assert not re.search(r'on the bed|pillow', out.split('\nAvoid')[0]), out
+
+
+def _new(pool, *words):
+    return [p for p in pool if any(w in p for w in words)]
+
+
+def test_new_home_poses_stay_at_home():
+    """Owner's screenshots («вот сколько поз»): rug, stool, pool and floor poses appear only where those things are."""
+    from services import private_photo_service as pps
+    pools = tuple(ps.SPICY_POSE_POOL) + tuple(ps.PRIVATE_POSE_POOL) + tuple(pps.PRIVATE_POSE_POOL)
+    new = _new(pools, 'soft rug', 'low stool', 'edge of the pool', 'on the floor')
+    assert len(new) >= 8
+    assert not [p for p in new if place_fit.fits(p, 'a forest trail')]
+    assert not [p for p in place_fit.fit_poses(pools, 'her living room at home') if 'edge of the pool' in p]
+    assert [p for p in place_fit.fit_poses(pools, 'by the hotel pool') if 'edge of the pool' in p]
+    assert {'rug', 'rug_side'} <= {t for t, _ in rear_poses.rear_pool('SCENE: her bedroom at home.')}
+    for place in ('a forest trail', 'a city park', 'a cosy cafe', 'the gym'):
+        assert not {'rug', 'rug_side'} & {t for t, _ in rear_poses.rear_pool(f'SCENE: {place}.')}, place
+    assert 'arms_wall' not in {t for t, _ in rear_poses.rear_pool('SCENE: a forest trail.')}

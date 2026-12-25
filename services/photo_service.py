@@ -518,6 +518,14 @@ SPICY_POSE_POOL = [
     'sitting on the floor with her legs stretched out and slightly apart, leaning back on her hands, chin up',
     'leaning over a table toward the camera with her forearms flat on it, a dare in her eyes',
     'lying on her stomach across the bed with her feet up behind her, one hand reaching toward the lens',
+    # V3.116.78 (owner's screenshots «вот сколько поз»): home poses, still facing the camera
+    'kneeling on the floor, sitting back on her heels with her knees angled to one side, both hands resting on her thighs, eyes on the camera',
+    'bending forward toward the camera with both hands on her knees, hair falling forward, looking up into the lens with a smile',
+    'leaning her back against the wall with both forearms raised above her head, hip pushed to one side, looking into the camera',
+    'sitting on a low stool with her knees together and angled to one side, both hands resting on her thighs, chin lifted',
+    'lying on her side on a soft rug, propped on one elbow, the other hand resting on her hip, looking into the camera',
+    'sitting on the floor with one leg folded under her and the other knee raised, one hand on the floor behind her and the other on that knee, face to the camera',
+    'lying on her stomach by the edge of the pool, propped on her forearms, ankles crossed up behind her, smiling into the camera',
 ]
 SPICY_FIGURE_LOCK = (
     'FIGURE LOCK (18+): her outfit and her pose never change her body. '
@@ -535,6 +543,11 @@ PRIVATE_POSE_POOL = [
     'a languid stretch with arms raised and eyes half-closed',
     'leaning close to the camera with a playful smolder',
     'sitting cross-legged on the bed, leaning slightly forward',
+    # V3.116.78
+    'kneeling on the floor, sitting back on her heels, one hand in her hair and the other on her thigh, eyes on the camera',
+    'bending forward toward the camera with both hands on her knees, looking up into the lens',
+    'lying on her side on a soft rug, propped on one elbow, the other hand on her hip, looking into the camera',
+    'sitting on a low stool with her knees together and angled to one side, both hands on her thighs',
     # V3.59.3: self-touch poses the owner asked for (hands on her own body).
     'cupping her own breasts over her lingerie with both hands, chest pushed forward, looking into the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing facing the camera, hips cocked to one side, one hand on her hip and the other resting on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
@@ -553,6 +566,7 @@ PASSION_PUBLIC_POSE_POOL = [
     'sitting with legs crossed high, hand sliding along her own thigh, sultry gaze — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'arching her back slightly, hands in her hair, lips parted — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
     'one hand pulling the strap of her top off her shoulder, teasing look — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
+    'lifting the hem of her top with both hands to show her stomach, a teasing smile — natural slender female hands with five correct fingers each; her face stays clearly visible, exactly the same face as reference image 1',
 ]
 
 # V3.166.12 (владелец: «убери телефон, всё селфи-рамки»): here used to live the
@@ -831,6 +845,13 @@ UNDERWEAR_STYLE_POOL = [
     'longline lace mesh bra and Brazilian panties',
     'strapless lace bandeau set',
     'white bridal lace set with garters',
+    # V3.116.78 (owner's screenshots)
+    'triangle bra with thin straps crossing around her ribs and matching cut-out briefs',
+    'sports bralette with a wide soft band and matching high-cut briefs',
+    'strappy cut-out bra and briefs with double side straps',
+    'dotted sheer-mesh balconette bra and matching string briefs',
+    'lace camisole and matching low-rise briefs',
+    'cropped tee and high-waisted briefs',
 ]
 
 # V3.167.14: 10 уровней сексуальной одежды для режима «Без цензуры 18+».
@@ -1278,6 +1299,14 @@ _SPICY_EXTRA = {
         'a plunging wrap dress tied at the hip, bare legs, heels; dinner terrace, candlelight',
         'a mesh-panel crop top over a bralette, high-waisted vinyl shorts, platform boots; night market, neon',
         'a satin robe loosely tied over a lace bodysuit, bare feet; hotel room, golden lamplight',
+        # V3.116.78 (owner's screenshots): home looks
+        'a black triangle bra with thin straps crossing around her ribs and matching cut-out briefs; bedroom, soft lamp light',
+        'a white sports bralette with a wide soft band and high-cut white briefs; bathroom, morning light',
+        'an oversized black sweatshirt lifted to her ribs over black briefs; bedroom, evening lamp',
+        'a cropped black tee and black high-waisted briefs; living room, daylight',
+        'a dotted sheer-mesh balconette bra and matching string briefs; bedroom, soft light',
+        'an unbuttoned black shirt slipping open over black lace briefs; bedroom, warm lamp',
+        'low unbuttoned jeans and a black lace bralette; by the window, evening sky',
     ],
     (4, 7): [
         'a see-through black mesh dress over a lace thong, no bra, stiletto heels; hotel corridor, low light',
