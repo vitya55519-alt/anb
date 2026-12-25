@@ -1,4 +1,4 @@
-"""V3.116.75: nationalities (flag, temper, native words, four national costumes) and «Ей / Всем» in the
+"""V3.116.75: nationalities (temper, manner, four national costumes) and «Ей / Всем» in the
 wardrobe — a bought look is hers alone at its price, or every heroine's at ×2.5 (the upgrade pays the difference)."""
 import json
 import re
@@ -63,12 +63,25 @@ def test_nation_reaches_the_prompt_and_survives_the_trim():
     assert 'nationalities.prompt_block(character_id)' in src and '{nation_block}' in src
 
 
-def test_card_shows_her_nationality():
+def test_nationality_is_for_the_system_only():
+    """V3.116.78 (owner: «флаги убери, я имел в виду для системы прописать героинь»)."""
     from services import webapp_service as W
-    assert W._card_nation(ANNA) == {'flag': '🇷🇺', 'label': 'русская'}
-    assert W._card_nation('custom_1') is None
+    assert not hasattr(W, '_card_nation')
     h = open('webapp/index.html', encoding='utf-8').read()
-    assert 'function natText(c)' in h and '${esc(natText(c))}' in h
+    assert 'natText' not in h and 'c.nation' not in h and 't.flag' not in h
+    assert all('flag' not in info for info in N.NATIONS.values())
+
+
+def test_nothing_folkloric_reaches_the_prompt():
+    """V3.116.78 (owner: «про чак-чак и җаным так не говорят татары»): behaviour only, no dishes or native words."""
+    folk = re.compile(r'чак-чак|эчпочм|җаным|жаным|джаным|салям|пахлав|хачапур|долм|паст[аой]\b|круассан|фика|сальс|'
+                      r'«(оппа|джан|ачча|аморе|белло|гуапо|генацвале|ваймэ|папи)', re.I)
+    for cid in N.HEROINES:
+        block = N.prompt_block(cid)
+        assert 'Без национальных словечек' in block and not folk.search(block.split('Работа:')[0]), cid
+        for text in ('привет', 'прости, пропал', 'я устал', 'спокойной ночи', 'какая ты красивая', 'что делаешь'):
+            note = N.turn_note(cid, text)
+            assert not folk.search(note['voice'] + note['move']), (cid, note)
 
 
 # ── «Ей» / «Всем» ─────────────────────────────────────────────────────────
@@ -145,7 +158,7 @@ def test_national_costume_only_for_her_nation(env, monkeypatch):
     assert W.buy(TG, ANNA, 'nat_tt_1')['status'] == 'not_for_sale'
     v = W.wardrobe_view(TG, ANNA, None)
     tab = next(t for t in v['tabs'] if t['key'] == 'nat')
-    assert tab['flag'] == '🇷🇺' and [i['id'] for i in tab['items']] == list(N.costume_ids(ANNA))
+    assert 'flag' not in tab and [i['id'] for i in tab['items']] == list(N.costume_ids(ANNA))
     assert W.buy(TG, ANNA, 'nat_ru_1', scope='all')['status'] == 'bought'
     other = next(c for c, (code, _) in N.HEROINES.items() if code == 'tt')
     tab = next(t for t in W.wardrobe_view(TG, other, None)['tabs'] if t['key'] == 'nat')

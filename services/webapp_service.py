@@ -98,7 +98,7 @@ from config import (
     fiat_values,
 )
 from models.app_models import CharacterCard, CharacterComment, CharacterLike, CharacterStat, ChatMedia, Message, NotificationPref, SimulatedMessage, User
-from services import legal_service
+from services import legal_service, minor_guard
 from services.access_service import is_premium
 from services.character_card_service import get_card, get_scenario_hook, list_cards, update_card
 from services.custom_character_service import (
@@ -182,6 +182,9 @@ _PICTURE_BLOCKED_RE = re.compile(
     r'rape|raped|изнасил|насили|принуд|non.?consensual)',
     re.IGNORECASE,
 )
+_PICTURE_KIN_RE = re.compile(r'инцест|incest|зоофил|bestial|zoophil|папочк\w*\s+(?:и\s+)?дочк|младш\w*\s+(?:сестр|брат)', re.IGNORECASE)
+# a dog in a clothed picture is fine; an animal in an adult one is not
+_PICTURE_ANIMAL_RE = re.compile(r'животн|собак|\bпс[аоуы]\w*\b|лошад|конь|\bкон(?:ём|ем|я|ю)\b|\banimal|\bdog\b|\bhorse\b', re.IGNORECASE)
 PICTURE_PROMPT_SUFFIX = (
     ', fully clothed, elegant outfit, safe for work, no nudity, '
     'high quality, detailed, cinematic lighting'
@@ -209,8 +212,12 @@ PICTURE_FORMAT_SUFFIXES = {
 
 
 def picture_prompt_allowed(prompt: str) -> bool:
-    """V3.38.0: hard reject for the studio — minors/coercion never reach an engine."""
-    return not _PICTURE_BLOCKED_RE.search(prompt or '')
+    """V3.38.0: hard reject for the studio — minors/coercion never reach an engine.
+    V3.116.78: also an age under 18 in any wording, incest and bestiality."""
+    text = prompt or ''
+    if _PICTURE_BLOCKED_RE.search(text) or minor_guard.blocked_in_picture(text) or _PICTURE_KIN_RE.search(text):
+        return False
+    return not (picture_prompt_spicy(text) and _PICTURE_ANIMAL_RE.search(text))
 
 
 # V3.86.0: owner — explicit studio pictures are a Premium feature. A prompt
@@ -811,12 +818,6 @@ def _batch_official(character_ids: list[str]) -> set[str]:
     return out
 
 
-def _card_nation(character_id: str) -> dict | None:
-    from data import nationalities
-    info = nationalities.nation(character_id)
-    return {'flag': info['flag'], 'label': info['one']} if info else None
-
-
 def api_characters(telegram_id: int | None = None) -> list[dict]:
     """Storefront grid: every visible card plus its storefront photo URL.
 
@@ -955,7 +956,6 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
             # V3.45.28: sanitized tags for custom personas ([] for built-ins).
             'tags': parse_tags(tags_by_id.get(card.character_id)),
             # V3.116.75: her nationality on the card («🌷 татарка»); None for custom personas.
-            'nation': None if custom else _card_nation(card.character_id),
             # V3.116.61: her anime card («Аниме» tab) and whether he keeps her drawn as anime.
             'anime_card': (f'/webapp/anime/{card.character_id}?v={anime_art.version(card.character_id)}'
                            if anime_art and not custom and card.character_id in anime_ready else None),

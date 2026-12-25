@@ -7839,10 +7839,6 @@ if (LANG !== 'ru') {
 // V3.116.55: a shot that failed to load shows a quiet dark placeholder instead of the browser's broken-image icon
 const NOIMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#1c1916"/><text x="150" y="225" font-size="96" text-anchor="middle">👩</text></svg>');
 // V3.116.75: « · 🌷 татарка» after her age
-function natText(c) {
-  return c.nation ? ' · ' + c.nation.flag + ' ' + c.nation.label : '';
-}
-
 function ageText(n) {
   const a = parseInt(n, 10);
   if (LANG !== 'ru' || !isFinite(a)) return n + ' ' + L.years;
@@ -8160,7 +8156,7 @@ function renderCharacters(list) {
       </div>
       <div class="body">
         <div class="name">${esc(c.name)}</div>
-        <div class="age">${esc(ageText(c.age))}${esc(natText(c))}</div>
+        <div class="age">${esc(ageText(c.age))}</div>
         ${hookLine}
         <div class="bio">${esc(c.bio)}</div>
         ${tagChips}
@@ -8662,7 +8658,7 @@ function wdTabsOn() {
     const t = WD2 ? WD2.tabs.find(x => x.key === k) : null;   // V3.116.75: no national tab for a heroine without one
     b.classList.toggle('on', WD_TAB === k);
     b.style.display = WD2 && (k !== 'nat' || (t && t.items.length)) ? '' : 'none';
-    if (k === 'nat' && t) b.textContent = ((t.flag || '👘') + ' ' + R('Национальные костюмы'));
+    if (k === 'nat' && t) b.textContent = ('👘 ' + R('Национальные костюмы'));
   });
   const w = document.getElementById('wdTabWear'); if (w) { w.classList.toggle('on', WD_TAB === 'wear'); w.style.display = WD ? '' : 'none'; }
   const rm = document.getElementById('wdTabRoom'); if (rm) { rm.classList.toggle('on', WD_TAB === 'room'); rm.style.display = (!WD || worldOn()) ? 'none' : ''; }
@@ -13680,8 +13676,7 @@ function openCharPage(el) {
       '<div class="views">👁 ' + esc(fmtK(j.views)) + '</div>');
   }).catch(() => {});
   document.getElementById('charName').textContent = c.name;
-  document.getElementById('charSub').textContent = (c.custom ? L.made_badge : (status === 'premium' ? L.prem : L.active))
-    + (c.nation ? ' · ' + c.nation.flag + ' ' + c.nation.label : '');
+  document.getElementById('charSub').textContent = c.custom ? L.made_badge : (status === 'premium' ? L.prem : L.active);
   document.getElementById('charTitle').textContent = c.name;
   document.getElementById('charMeta').textContent =
     `${esc(ageText(c.age))} · ${status === 'premium' ? L.prem : L.active}` + (c.selected ? ` · ❤️ ${L.selected}` : '');
@@ -17384,7 +17379,7 @@ async function shopRender(reload) {
     if (!SHOP_W2_TAB || !tlist.find(t => t.key === SHOP_W2_TAB)) SHOP_W2_TAB = inW ? 'xw' : ((tlist.find(t => t.key === (SHOP_W2.world_id ? 'world' : 'base')) || tlist[0] || {}).key || '');
     const tab = tlist.find(t => t.key === SHOP_W2_TAB);
     let b = wal(SHOP_W2 && SHOP_W2.paid_peaches_balance, SHOP_W2 && SHOP_W2.bonus_peaches_balance)
-      + '<div class="shopchips">' + tlist.map(t => '<button type="button" data-w2t="' + esc(t.key) + '" class="' + (t.key === SHOP_W2_TAB ? 'on' : '') + '">' + esc(t.key === 'world' && t.world_title ? t.world_title : t.flag ? t.flag + ' ' + t.title : t.title) + '</button>').join('') + '</div>';
+      + '<div class="shopchips">' + tlist.map(t => '<button type="button" data-w2t="' + esc(t.key) + '" class="' + (t.key === SHOP_W2_TAB ? 'on' : '') + '">' + esc(t.key === 'world' && t.world_title ? t.world_title : t.title) + '</button>').join('') + '</div>';
     if (tab && tab.key === 'xw') {
       const xwBadge = it => it.locked && !it.buy ? '🔒 ' + (it.left ? it.left + ' 💬' : (ru ? 'с главы ' : tx('from ch. ')) + it.chapter)
         : it.worn ? '✓ ' + (ru ? 'надето' : tx('worn'))

@@ -29,7 +29,8 @@ def test_private_prompt_has_expression():
 def test_private_scene_has_no_out_of_place_location_or_pose():
     # V3.64.3: «пляж, балкон, около окна — не вписываются»
     ids = {loc['id'] for loc in pps.LOCATIONS}
-    assert not ids & {'beach', 'balcony', 'nature'}
+    # the night balcony and the sunset beach came back with the owner's longer location list (#223)
+    assert not ids & {'beach', 'nature'}
     assert not any('window' in p for p in pps.PRIVATE_POSE_POOL)
     assert not any('bed' in p for p in pps._pose_pool_for('closet'))
     req = pps.PrivatePhotoRequest(category='fully_nude', type_id='shower', location_id='beach', mood_id='passionate', character_id='zlata_01')

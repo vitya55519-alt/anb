@@ -79,6 +79,18 @@ _NUDE_RE = re.compile(r'(?i)(?<!no )(?<!not )\b(?:completely nude|nude|naked|top
 _LINGERIE_RE = re.compile(r'(?i)\b(?:(?<!sports )bra|bralette|lingerie|panties|briefs|thong|tanga|knickers|garter|'
                           r'stockings|balconette|demi-bra)\b')
 
+# V3.116.78 (owner: «все промпты проверь»): a bralette under a sweater, «no bra» or stockings with a dress are clothes
+# — they used to make a gym, a car or a café frame «lingerie», and the private-place rule moved her into a bedroom
+_BOTTOMS_RE = re.compile(r'(?i)\b(?:panties|briefs|thong|tanga|knickers|garter|bodysuit)\b')
+_OUTER_RE = re.compile(r'(?i)\b(?:sweater|sweatshirt|hoodie|cardigan|blazer|jacket|coat|shirt|blouse|(?<!lace-)top|'
+                       r'leggings|jeans|trousers|pants|skirt|dress|sundress|shorts|overalls|swimsuit|bikini|costume)\b')
+
+
+def shows_underwear(outfit: str) -> bool:
+    """Is underwear the outfit itself (not something worn under other clothes)?"""
+    return bool(_LINGERIE_RE.search(outfit) and (_BOTTOMS_RE.search(outfit) or not _OUTER_RE.search(outfit)))
+
+
 # the ordinary (clothed) gate scene of each photo scene — one of main.PHOTO_MENU_ORDER
 BASE_GATE = {
     'home_sofa': 'home', 'morning_bed': 'bedroom', 'kitchen_cooking': 'kitchen', 'shower_steam': 'spa',
@@ -103,6 +115,56 @@ POSES = {
     'spicy_intimate': ('lying back on the sheets, one knee raised, slow inviting gaze',
                        'kneeling on the bed, back arched, looking up at the camera'),
 }
+
+
+# V3.116.78: cards whose place cannot hold the archetype's pose («walking» inside a car, «in the water» on a bench)
+SCENE_POSES = {
+    'car_night': ('sitting in the passenger seat turned toward the camera, one forearm on the back of the seat, a slow smile',
+                  'sitting back in her seat with her head against the headrest, looking over at the camera'),
+    'sauna_spa': ('sitting on the wooden bench, leaning back with her eyes on the camera, a calm sensual gaze',
+                  'sitting on the wooden bench turned half away, glancing back over a warm shoulder'),
+    'shower_steam': ('standing under the running water, head tilted, both hands smoothing her wet hair back, calm sensual gaze',
+                     'turned half away under the spray, glancing back over a wet shoulder'),
+}
+
+# cards that are themselves a time of day; every other card follows her clock
+_NIGHT = 'evening or night'
+CARD_TIME = {
+    'morning_bed': 'soft morning light', 'balcony_morning': 'soft golden morning light',
+    'beach_sunset': 'golden sunset light', 'river_sunset': 'golden sunset light',
+    'lavender_field': 'golden hour light', 'vineyard_wine': 'golden hour light',
+    **{i: _NIGHT for i in ('night_club', 'car_night', 'rooftop_city', 'office_desk', 'hotel_night', 'bridge_night',
+                           'concert_crowd', 'hot_tub', 'restaurant_date', 'private_bedroom')},
+}
+_DAY_WORDS = re.compile(
+    r'(?:,|\s+and)?\s*(?:(?:warm|crisp|soft|muted|moody|natural|bright|dappled|golden|spring|summer|overcast|afternoon|'
+    r'morning)\s+)*(?:sunbeams|sunlight|daylight|sunny day|afternoon light|afternoon sun|summer sun|blue sky)'
+    r'(?:\s+(?:through|shining through)\s+(?:the\s+)?(?:tall trees|fabric|window|leaves|it))?'
+    r'|\bsunlit\b\s*|\bsunny\b\s*', re.I)
+_TIME_LINE = re.compile(r'^TIME (?:OF DAY|SETTING):.*$', re.M)
+
+
+def match_time(text: str, scene_id: str) -> str:
+    """V3.116.78 (owner: «все промпты проверь»): a «📸 Фото → сцена» frame has one time of day. A card that is itself a
+    time (sunset, night club) replaces her clock; on any other card a dark clock removes the card's sun."""
+    head, sep, body = text.partition('\n')
+    if not head.startswith('PHOTO SCENE ('):
+        return text
+    card = CARD_TIME.get(scene_id)
+    if card:
+        line = f'TIME OF DAY: {card}, as the PHOTO SCENE line says; the light matches it.'
+        if card == _NIGHT:
+            head = head.replace(' Outdoors, open sky light.', ' Outdoors.')
+        if _TIME_LINE.search(body):
+            body = _TIME_LINE.sub('', body)
+            body = line + '\n' + re.sub(r'\n{2,}', '\n', body).strip('\n')
+        return head + sep + body
+    clock = re.search(r'^TIME OF DAY: (.*)$', body, re.M)
+    from services.photo_service import is_dark_light
+    if clock and is_dark_light(clock.group(1)):
+        head = _DAY_WORDS.sub('', head)
+        head = head.replace(' Outdoors, open sky light.', ' Outdoors at night, dark sky, the place lit by its own lamps.')
+    return head + sep + body
 
 
 # ── helpers ───────────────────────────────────────────────────────────────
@@ -424,10 +486,9 @@ def wardrobe_view(telegram_id: int, character_id: str, world: dict | None = None
                 continue
             rows.append(_row(it, cat))
         tab = {'key': cat, 'title': TAB_TITLES[cat], 'items': rows}
-        if cat == 'nat':   # her nation's flag; the app puts it before the (translated) title
-            code = NAT.nation_code(character_id)   # her own costumes first
+        if cat == 'nat':   # her own costumes first
+            code = NAT.nation_code(character_id)
             rows.sort(key=lambda r: WC.WARDROBE_CATALOG[r['id']].get('nation') != code)
-            tab['flag'] = (NAT.nation(character_id) or {}).get('flag', '')
         if cat == 'world':
             tab['world_id'] = cw or ''
             tab['world_title'] = WC.WORLD_TITLES_RU.get(cw or '', '')
@@ -502,7 +563,7 @@ def gate_scene(scene_id: str, outfit_prompt: str, in_world: bool, category: str 
     otherwise the scene's ordinary place ('selfie' inside a world)."""
     if _NUDE_RE.search(outfit_prompt or ''):
         return 'personal'
-    if category == 'lingerie' or _LINGERIE_RE.search(outfit_prompt or ''):
+    if category == 'lingerie' or shows_underwear(outfit_prompt or ''):
         return 'lingerie'
     return 'selfie' if in_world else BASE_GATE.get(scene_id, 'selfie')
 
@@ -547,7 +608,8 @@ def compose(telegram_id: int, character_id: str, scene_id: str, *, outfit_mode: 
     return {
         'kind': 'scene', 'scene_id': scene_id, 'scene': gate_scene(scene_id, outfit, bool(world), (item or {}).get('category', '')),
         'location': '' if world else sc['scene_bg_en'], 'outfit': outfit, 'label': label,
-        'pose': r.choice(POSES[sc['archetype']]), 'pose_fixed': False, 'nude': nude, 'modest': modest,
+        'pose': r.choice(SCENE_POSES.get(scene_id) or POSES[sc['archetype']]), 'pose_fixed': False, 'nude': nude,
+        'modest': modest,
         'outdoor': bool(outdoor), 'wet': bool(sc['is_wet_scene']), 'negative': ', '.join(neg),
         'historical': cw in WC.HISTORICAL_WORLDS, 'world': cw or '', 'mode': mode,
         'seed': r.randint(1, 2_147_483_647), 'ottoman': False,
@@ -564,8 +626,10 @@ def prompt_head(spec: dict) -> str:
             pose = f"{_mv.mood_pose(pose, _m)}; {_mv.layer(_m, 'emotion')}"
     except Exception:
         pass
+    outfit = spec['outfit']
+    wears = 'she wears only' if outfit.startswith('wearing only ') else 'she wears exactly'
     head = (f"PHOTO SCENE (overrides every other place, clothing and pose line): POSE: {pose}. "
-            f"OUTFIT: she wears exactly {spec['outfit']}")
+            f"OUTFIT: {wears} {outfit.removeprefix('wearing only ')}")
     if spec.get('modest'):
         head += ' — a covered, modest-sensual cut: no nudity, nothing see-through at the chest'
     head += '.'

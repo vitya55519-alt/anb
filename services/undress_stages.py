@@ -199,7 +199,7 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
     if kind == 'butt':
         # V3.116.41 (owner: «Все фото сзади сделай разные позиции»): a random position and a job for both hands
         from services import rear_poses as _rp
-        _tag, body, hands = _rp.pick(_rp.close_pool(nude), key=(tuple(who) + ('close',)) if who else None, rng=rng)
+        _tag, body, hands = _rp.pick(_rp.close_pool(nude, location), key=(tuple(who) + ('close',)) if who else None, rng=rng)
         focus = focus.replace('turned away', f'turned away, {body},', 1)
         butt_hands = '\n' + _rp.hands_line(hands)
     if mood is not None:
@@ -269,6 +269,9 @@ UNDRESS_POSES = (
     'kneeling upright on the floor, both hands resting on her thighs, chest forward, chin slightly raised',
     'sitting on the nearest seat or edge, legs crossed, leaning back on both hands',
     'standing with her legs apart and her hands sliding down her own hips, head tilted, a slow teasing look',
+    'kneeling side-on on the floor, sitting back on her heels, one hand in her hair and the other on her thigh, face turned to the camera',
+    'bending forward toward the camera with both hands on her knees, looking up into the lens',
+    'sitting on the floor with one leg folded under her and the other knee raised, one hand on the floor behind her, face to the camera',
 )
 POSE_CAMERA = ('a new shot of the same moment seen from about two metres away at eye level, '
                'her whole body from head to knees in the frame')

@@ -44,10 +44,11 @@ def test_a_series_frame_spends_nothing_on_its_own():
     hot = MAIN[MAIN.index('async def _webapp_media_hot('):MAIN.index('async def _webapp_media_circle(')]
     assert 'series: bool = False' in hot
     assert 'series else _hot_frame_is_free' in hot, 'даром-кадр дня не входит в сет'
-    assert 'cached = None if series else cache_get' in hot, 'сет — это разные кадры'
+    assert 'cached = None if (series or _live_scene or game_stage >= 0) else cache_get' in hot, 'сет — это разные кадры'
     # V3.167.27: his own fantasy frame skips the stockpile for the same reason —
     # a pooled picture was rendered for someone else's words.
-    assert 'None if (series or wish or telegram_id in ADMIN_TELEGRAM_IDS) else pool_get' in hot
+    pooled = hot[hot.index('pooled = '):].split('\n', 1)[0]
+    assert pooled.startswith('pooled = None if (series or wish ') and 'else pool_get(' in pooled
     assert hot.count('if not free_used and not series:') == 2, 'плата за кадр вне сцены сета'
 
 

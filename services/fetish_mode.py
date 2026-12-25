@@ -17,7 +17,7 @@ import logging
 import re
 from datetime import datetime, timedelta, timezone
 
-from services import dialog_store
+from services import dialog_store, minor_guard
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +147,7 @@ def photo_theme(telegram_id: int, character_id: str, key: str = '') -> dict | No
         item = _item(int(telegram_id), character_id) or {}
         text = str(item.get('custom') or '').strip()
         if key == 'custom' or item.get('key') == 'custom':
-            if not text or _BLOCKED.search(text):
+            if not text or _refused(text):
                 return None
             return {'key': 'custom', 'title': text, 'visual': CUSTOM_PHOTO_NOTE.format(text=text)}
         f = _BY_KEY.get(item.get('key', ''))
@@ -173,9 +173,14 @@ def photo_theme_text(text: str, max_len: int = CUSTOM_MAX) -> dict | None:
 # the custom text must never touch these: minors (or anything that reads as one),
 # coercion and violence, animals, the dead, blood
 _BLOCKED = re.compile(
-    r"(малолет|школьн|школьниц|ребён|ребен|\bдет(?:и|ей|ям|ьми|ск\w*|ств\w*)\b|подрост|лолит|\bloli|shota|\bteen|\bkid|"
-    r"изнасил|\brape|насил|принужд|без\s+согласи|против\s+воли|"
-    r"труп|некро|кров(?:ь|и|ав\w*)\b|убий|убит|kill|mutilat|расчлен|пытк)", re.I)
+    r"(малолет|несовершен|школьн|школьниц|ребён|ребен|\bдет(?:и|ей|ям|ьми|ск\w*|ств\w*)\b|подрост|лолит|\bloli|shota|\bteen|\bkid|"
+    r"младш|папочк\w*\s+(?:и\s+)?дочк|инцест|incest|изнасил|\brape|насил|принужд|без\s+согласи|против\s+воли|"
+    r"животн|зоо|собак|лошад|\banimal|bestial|труп|некро|кров(?:ь|и|ав\w*)\b|убий|убит|kill|mutilat|расчлен|пытк)", re.I)
+
+
+def _refused(text: str) -> bool:
+    """A hard limit: the word list above, or an age under 18 / a school in any wording (services.minor_guard)."""
+    return bool(_BLOCKED.search(text)) or minor_guard.blocked_in_picture(text)
 
 
 def _now() -> datetime:
@@ -193,7 +198,7 @@ def clean_custom(text: str, max_len: int = CUSTOM_MAX) -> str | None:
     while the fetish sheet keeps its 80 — the same _BLOCKED filter either way."""
     t = re.sub(r'\s+', ' ', str(text or '')).strip()[:max_len]
     t = t.replace('«', '').replace('»', '').replace('"', '').strip()
-    if len(t) < 3 or _BLOCKED.search(t):
+    if len(t) < 3 or _refused(t):
         return None
     return t
 
@@ -264,7 +269,7 @@ def status(telegram_id: int, character_id: str, lang: str = 'ru') -> dict | None
 
 HARD_LIMITS = (
     'Пределы неизменны: оба взрослые, всё по взаимному согласию и игре, без насилия и принуждения, '
-    'без несовершеннолетних и всего, что их напоминает. Если разговор уходит за эти пределы — '
+    'без несовершеннолетних и всего, что их напоминает, без животных. Если разговор уходит за эти пределы — '
     'мягко, в образе и без лекций поверни сцену обратно.'
 )
 

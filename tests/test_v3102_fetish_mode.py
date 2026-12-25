@@ -65,4 +65,4 @@ def test_api_and_app_wiring():
     api = MAIN[MAIN.index('async def _webapp_api_fetish_set'):MAIN.index('async def _webapp_api_fetish_stop')]
     assert "'premium_required'" in api and "'adult'" in api and "'refused'" in api
     assert 'id="featFetish"' in SPA and 'id="fetishSheet"' in SPA and 'openFetishSheet' in SPA
-    assert 'fet_cap:' in SPA and SPA.count('fet_locked:') == 2
+    assert 'fet_cap:' in SPA and SPA.count('fet_locked:') == 8  # ru, en, es, it, fr, zh, ja, bn

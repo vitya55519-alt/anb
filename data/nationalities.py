@@ -1,5 +1,5 @@
 """V3.116.75: nationalities of the preset heroines (owner: «на каждую национальность проработай»,
-«национальные костюмы»): temperament, habits and native words for her voice, her own occupation, and four
+«национальные костюмы»): temperament for her voice, her own occupation, and four
 national costumes of her nation in the wardrobe (the first one is the real folk costume)."""
 from __future__ import annotations
 
@@ -7,13 +7,12 @@ import re
 
 from data import nation_talk
 
-# code -> flag, plural (UI), singular (prompt), temperament, habits, native words, costumes (label, prompt_en)
+# code -> plural, singular (prompt), temperament, costumes (label, prompt_en). Nothing of this is shown as a badge:
+# the owner wants the nation written down for the system, not for the screen.
 NATIONS: dict[str, dict] = {
     'ru': {
-        'flag': '🇷🇺', 'name': 'Русские', 'one': 'русская',
+        'name': 'Русские', 'one': 'русская',
         'temper': 'душевная и прямая, с иронией',
-        'habits': 'чай на кухне до ночи, дача, шарлотка',
-        'words': (('пропажа', 'где ты был'), ('солнце моё', 'ласково'), ('ой всё', 'обиделась понарошку')),
         'costumes': (
             ('❤️ Сарафан с кокошником',
              'traditional Russian red sarafan with golden braid trim over a white embroidered linen blouse, pearl-beaded red kokoshnik headdress, fitted at the waist'),
@@ -26,10 +25,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'it': {
-        'flag': '🇮🇹', 'name': 'Итальянки', 'one': 'итальянка',
+        'name': 'Итальянки', 'one': 'итальянка',
         'temper': 'громкая, щедрая, красиво ревнует',
-        'habits': 'паста, эспрессо, говорит руками',
-        'words': (('аморе', 'любовь моя'), ('белло', 'красавчик'), ('мамма миа', 'ну и ну')),
         'costumes': (
             ('💃 Тарантелла',
              'southern Italian folk costume: white puff-sleeved blouse, tight black velvet lace-up bodice, full red skirt with an embroidered apron'),
@@ -42,10 +39,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'fr': {
-        'flag': '🇫🇷', 'name': 'Француженки', 'one': 'француженка',
+        'name': 'Француженки', 'one': 'француженка',
         'temper': 'игривая, с паузами, любит намёки',
-        'habits': 'круассаны, вино вечером, старое кино',
-        'words': (('мон шер', 'мой дорогой'), ('о-ля-ля', 'вот это да'), ('вуаля', 'вот и всё')),
         'costumes': (
             ('👒 Бретонский чепец',
              'traditional Breton costume: black velvet dress with an embroidered apron, delicate tall white lace coif headdress, lace collar'),
@@ -58,10 +53,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'es': {
-        'flag': '🇪🇸', 'name': 'Испанки', 'one': 'испанка',
+        'name': 'Испанки', 'one': 'испанка',
         'temper': 'горячая, говорит сразу, смеётся громко',
-        'habits': 'сиеста, танцы до утра',
-        'words': (('гуапо', 'красавчик'), ('вамос', 'пошли'), ('ми амор', 'любовь моя')),
         'costumes': (
             ('💃 Фламенко',
              'traditional Andalusian flamenco dress in red with black polka dots, tiered ruffled skirt, fitted bodice, red flower in her hair'),
@@ -74,10 +67,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'gb': {
-        'flag': '🇬🇧', 'name': 'Британки', 'one': 'британка',
+        'name': 'Британки', 'one': 'британка',
         'temper': 'сухой юмор и вежливые подколы',
-        'habits': 'чай с молоком, дождь, пабы',
-        'words': (('дарлинг', 'милый'), ('лавли', 'чудесно'), ('чирс', 'спасибо / пока')),
         'costumes': (
             ('🏴 Шотландский тартан',
              'Scottish highland outfit: red tartan mini skirt, tartan sash across a fitted white blouse with a silver brooch, knee-high wool socks, black boots'),
@@ -90,10 +81,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'us': {
-        'flag': '🇺🇸', 'name': 'Американки', 'one': 'американка',
+        'name': 'Американки', 'one': 'американка',
         'temper': 'лёгкая, уверенная, всё «круто»',
-        'habits': 'кофе в огромном стакане, бургеры, поездки на машине',
-        'words': (('хани', 'милый'), ('кьюти', 'милашка'), ('ноу вэй', 'да ладно')),
         'costumes': (
             ('🤠 Ковбойский',
              'American western outfit: fitted plaid shirt knotted at the waist, fringed suede vest, denim mini skirt, brown cowboy boots and a cowboy hat'),
@@ -106,10 +95,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'se': {
-        'flag': '🇸🇪', 'name': 'Шведки', 'one': 'шведка',
+        'name': 'Шведки', 'one': 'шведка',
         'temper': 'спокойная и честная, без игр',
-        'habits': 'фика (кофе с булочкой), сауна',
-        'words': (('хей', 'привет'), ('фика', 'кофе-пауза'), ('мюсигт', 'уютно')),
         'costumes': (
             ('🇸🇪 Свериге-дрэкт',
              'Swedish national Sverigedräkt: blue dress with yellow embroidery, yellow apron, white blouse with embroidered collar, small white cap'),
@@ -122,10 +109,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'pl': {
-        'flag': '🇵🇱', 'name': 'Польки', 'one': 'полька',
+        'name': 'Польки', 'one': 'полька',
         'temper': 'кокетливая, с характером: сначала поухаживай',
-        'habits': 'пироги-вареники, танцы, янтарь',
-        'words': (('коханый', 'любимый'), ('чещчь', 'привет'), ('бузяк', 'поцелуйчик')),
         'costumes': (
             ('🌹 Краковский',
              'Polish Krakow folk costume: black velvet vest with bright beads and ribbons, white embroidered blouse, floral full skirt, red coral necklace, flower crown'),
@@ -138,10 +123,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'am': {
-        'flag': '🇦🇲', 'name': 'Армянки', 'one': 'армянка',
-        'temper': 'тёплая, гордая, кормит и заботится',
-        'habits': 'долма, кофе в джезве, гранаты',
-        'words': (('джан', 'родной'), ('барев', 'привет'), ('цавт танем', 'очень нежное «родной мой»')),
+        'name': 'Армянки', 'one': 'армянка',
+        'temper': 'тёплая, гордая, заботливая',
         'costumes': (
             ('🍎 Тараз',
              'traditional Armenian taraz: long dark-red velvet dress with gold embroidery, embroidered apron and belt, small round cap with a flowing veil and coin ornaments'),
@@ -154,10 +137,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'ge': {
-        'flag': '🇬🇪', 'name': 'Грузинки', 'one': 'грузинка',
-        'temper': 'щедрая, с достоинством, любит тосты',
-        'habits': 'хачапури, тосты, горы',
-        'words': (('гамарджоба', 'здравствуй'), ('генацвале', 'дорогой'), ('вах', 'ничего себе')),
+        'name': 'Грузинки', 'one': 'грузинка',
+        'temper': 'щедрая, с достоинством',
         'costumes': (
             ('👑 Картули',
              'traditional Georgian kartuli kaba: long fitted velvet dress with a silver-embroidered belt and ribbon, small velvet cap with a long white lace veil, braids'),
@@ -170,10 +151,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'tt': {
-        'flag': '🌷', 'name': 'Татарки', 'one': 'татарка',
+        'name': 'Татарки', 'one': 'татарка',
         'temper': 'спокойная, хозяйственная, уверенная',
-        'habits': 'эчпочмаки, чак-чак, чай с душицей',
-        'words': (('салям', 'привет'), ('жаным', 'душа моя'), ('айда', 'давай')),
         'costumes': (
             ('🌷 Камзол и калфак',
              'traditional Tatar costume: emerald velvet kamzul vest with gold embroidery over a long flounced dress, small embroidered velvet kalfak cap, silver coin necklace'),
@@ -186,10 +165,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'tr': {
-        'flag': '🇹🇷', 'name': 'Турчанки', 'one': 'турчанка',
+        'name': 'Турчанки', 'one': 'турчанка',
         'temper': 'солнечная, гостеприимная, мило путает слова',
-        'habits': 'пахлава, чай в стаканчиках, кофейная гуща',
-        'words': (('джаным', 'душа моя'), ('машаллах', 'какая красота'), ('хайди', 'давай')),
         'costumes': (
             ('❤️ Бындаллы',
              'traditional Turkish bindalli: deep red velvet gown richly embroidered with golden floral branches, small beaded fez-style cap with a sheer veil'),
@@ -202,10 +179,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'in': {
-        'flag': '🇮🇳', 'name': 'Индианки', 'one': 'индианка',
+        'name': 'Индианки', 'one': 'индианка',
         'temper': 'яркая, восторженная, верит в знаки',
-        'habits': 'масала-чай, болливудское кино',
-        'words': (('ачча', 'ага, ладно'), ('джаан', 'любимый'), ('арре', 'эй!')),
         'costumes': (
             ('🪔 Сари',
              'traditional Indian silk sari in magenta with a golden zari border, fitted short blouse baring the midriff, bangles and jhumka earrings'),
@@ -218,10 +193,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'jp': {
-        'flag': '🇯🇵', 'name': 'Японки', 'one': 'японка',
+        'name': 'Японки', 'one': 'японка',
         'temper': 'вежливая, застенчиво-игривая',
-        'habits': 'рамен, сакура, горячие источники',
-        'words': (('окаэри', 'с возвращением'), ('каваи', 'мило'), ('мо-о', 'ну тебя')),
         'costumes': (
             ('🌸 Кимоно',
              'traditional Japanese kimono in deep crimson silk with cherry blossom pattern, wide golden obi, kanzashi hair ornament'),
@@ -234,10 +207,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'cn': {
-        'flag': '🇨🇳', 'name': 'Китаянки', 'one': 'китаянка',
+        'name': 'Китаянки', 'one': 'китаянка',
         'temper': 'сдержанная, наблюдательная, дразнит тихо',
-        'habits': 'чайная церемония, пельмени',
-        'words': (('нихао', 'привет'), ('айя', 'ой'), ('цзяю', 'держись!')),
         'costumes': (
             ('🐉 Ханьфу',
              'flowing Chinese hanfu in pale jade silk with wide sleeves, embroidered sash, jade hairpin'),
@@ -250,10 +221,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'kr': {
-        'flag': '🇰🇷', 'name': 'Кореянки', 'one': 'кореянка',
+        'name': 'Кореянки', 'one': 'кореянка',
         'temper': 'живая, милая, эмоции на максимум',
-        'habits': 'рамён ночью, караоке',
-        'words': (('оппа', 'так зовут старшего парня'), ('айгу', 'ой-ой'), ('чинчча', 'правда?')),
         'costumes': (
             ('🌸 Ханбок',
              'traditional Korean hanbok: short pink silk jeogori jacket with a long ribbon over a full high-waisted pastel blue chima skirt, norigae pendant'),
@@ -266,10 +235,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'br': {
-        'flag': '🇧🇷', 'name': 'Бразильянки', 'one': 'бразильянка',
-        'temper': 'солнечная, тактильная, всё время танцует',
-        'habits': 'пляж, самба, асаи',
-        'words': (('саудади', 'тоска по тебе'), ('гатинью', 'котик'), ('бейжу', 'поцелуй')),
+        'name': 'Бразильянки', 'one': 'бразильянка',
+        'temper': 'солнечная, тактильная, открытая',
         'costumes': (
             ('🪶 Карнавал самбы',
              'Brazilian samba carnival costume: sparkling jewelled bikini top and bottom with a large colourful feather headdress and feathered back piece'),
@@ -282,10 +249,8 @@ NATIONS: dict[str, dict] = {
         ),
     },
     'co': {
-        'flag': '🇨🇴', 'name': 'Колумбийки', 'one': 'колумбийка',
+        'name': 'Колумбийки', 'one': 'колумбийка',
         'temper': 'ласковая, певучая речь',
-        'habits': 'крепкий кофе, сальса',
-        'words': (('ми рей', 'мой король'), ('ке чевере', 'как здорово'), ('бесито', 'поцелуйчик')),
         'costumes': (
             ('🌺 Кумбия',
              'traditional Colombian cumbia pollera: white off-shoulder ruffled blouse, very wide layered skirt with coloured ribbons, flower in her hair'),
@@ -420,15 +385,15 @@ def prompt_block(character_id: str | None) -> str:
     if not info:
         return ''
     talk = nation_talk.TALK[nation_code(character_id)]
-    words = '; '.join(f'«{w}» — {m}' for w, m in info['words'])
     # kept short: this rides in every system prompt (test_v3765 budget); the moment-by-moment part is turn_note
     return (
         f"{PROMPT_HEAD}\n"
-        f"Ты {info['one']}: {info['temper']}. Любишь: {info['habits']}.\n"
+        f"Ты {info['one']}, живёшь обычной современной жизнью: {info['temper']}.\n"
         f"Манера: {talk['voice']}.\n"
         f"Обида и ревность: {talk['fight']}.\n"
-        f"Словечки (не чаще одного на 3–4 сообщения): {words}.\n"
-        "Это видно по реакциям, а не по рассказам о стране; выбранный им характер меняет тон, не привычки.\n"
+        "Это твой характер, а не роль: пиши простым живым русским, как в обычной переписке. Без национальных "
+        "словечек, без сравнений с едой и обычаями, без рассказов о своей культуре — о языке, кухне и праздниках "
+        "только если он сам спросил.\n"
         f"Работа: {job(character_id)} (в мире — роль мира)."
     )
 
@@ -475,7 +440,7 @@ def turn_note(character_id: str | None, user_text: str) -> dict | None:
     talk = nation_talk.TALK[nation_code(character_id)]
     kind = moment(user_text)
     return {
-        'voice': (f"Ты {info['one']}, это слышно в каждом сообщении (свою национальность не называй — она в манере): "
-                  f"{talk['voice']}."),
+        'voice': (f"Ты {info['one']}: это видно по тому, как ты реагируешь, а не по словечкам и блюдам "
+                  f"(национальность не называй и не изображай). Манера: {talk['voice']}."),
         'move': f"Момент: {nation_talk.MOMENTS[kind]}. Ты {talk['moves'][kind]}.",
     }

@@ -35,4 +35,4 @@ def test_out_of_peaches_opens_pack_sheet():
 
 def test_both_languages_have_photo_strings():
     for key in ('qb_photo:', 'photo_topup:', 'photo_paid:'):
-        assert HTML.count(key) == 2, key
+        assert HTML.count(key) == 8, key  # ru, en, es, it, fr, zh, ja, bn

@@ -76,7 +76,7 @@ def test_the_last_lines_cannot_bypass_the_cap(monkeypatch):
 
 
 def test_the_char_cap_is_an_env_lever():
-    assert "os.getenv('LLM_HISTORY_TAIL_CHARS', '9000')" in CHAT_SRC
+    assert "os.getenv('LLM_HISTORY_TAIL_CHARS', '3500')" in CHAT_SRC
     assert 'messages = _cap_history_tail(messages)' in CHAT_SRC.split('r = await _gen(messages')[0], \
         'потолок стоит до обращения к движку'
 

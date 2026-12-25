@@ -17,9 +17,13 @@ DEFAULT_SPEC = PHOTO[PHOTO.index('DEFAULT_FEMALE_BODY_SPEC = ('):PHOTO.index('OR
 SPICY_SET = PHOTO[PHOTO.index('async def _run_spicy_set('):PHOTO.index('def choose_photo_provider(')]
 
 
+# V3.116.x: these heroines are built from the owner's own AI pictures, their figure follows the picture
+FROM_OWNER_PICTURES = ('esenia_01', 'olesya_01', 'stasya_01', 'nicole_01', 'adel_01')
+
+
 def test_no_body_spec_leads_with_slim():
     for line in SPECS.splitlines():
-        if "': 'a " in line:
+        if "': 'a " in line and not any(f"'{cid}'" in line for cid in FROM_OWNER_PICTURES):
             assert "'a slim" not in line, line
             assert 'hourglass build' in line, line
     assert "'a slim" not in DEFAULT_SPEC

@@ -96,7 +96,7 @@ def gift_request(shot: tuple):
     scene, location, clothing, angle, mood = shot
     return PhotoRequest(
         scene=scene, location=location, clothing=clothing,
-        angle=f'{angle}; {GIFT_FRAMING}', mood=mood, customized=True,
+        angle=f'{angle}; {GIFT_FRAMING}', mood=mood, customized=True, story_frame=True,
         # V3.62.14: the random pose pool used to add its own gesture on top of
         # the shot's hand placement — one gesture too many is a third arm.
         pose_rotation=(GIFT_POSE,),

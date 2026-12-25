@@ -27,6 +27,7 @@ from datetime import datetime, timedelta, date, timezone
 from typing import Optional, Dict, List, Any
 from dataclasses import dataclass, asdict
 from sqlalchemy import select, func
+from services import place_fit
 from services.db import SessionLocal
 from models.app_models import User, PrivateGallery
 from services.user_service import ensure_user
@@ -294,7 +295,7 @@ LOCATIONS = [
     {"id": "bathroom", "name_ru": "🚿 Ванная", "name_en": "🚿 Bathroom"},
     {"id": "closet", "name_ru": "🪞 Гардеробная", "name_en": "🪞 Walk-in closet"},
     {"id": "candles", "name_ru": "🕯️ При свечах", "name_en": "🕯️ Candles (dark room)"},
-    {"id": "hotel", "name_ru": "🏨 Отель", "name_en": "🏨 Hotel"},
+    {"id": "hotel", "name_ru": "🏨 Отель", "name_en": "🏨 Hotel", "prompt": "a hotel room with a city view"},
     {"id": "studio", "name_ru": "📸 Фотостудия", "name_en": "📸 Photo studio", "prompt": "a styled photo studio set: warm textured backdrop in blush, beige or terracotta, a velvet armchair or draped fabric, plants and soft directional light — never a plain black void"},
     {"id": "shower", "name_ru": "🚿 В душе (в пару)", "name_en": "🚿 Steamy Shower", "prompt": "inside a glass walk-in shower, steamy foggy glass, water droplets on skin, warm moody lighting"},
     {"id": "balcony", "name_ru": "🌃 Ночной балкон", "name_en": "🌃 Night Balcony", "prompt": "luxury apartment balcony at night, city lights bokeh in background, warm evening glow"},
@@ -335,6 +336,9 @@ BRA_CUT_POOL = (
     "a lace balconette bra", "a smooth t-shirt bra", "a satin plunge bra", "a sheer mesh bra",
     "a cotton bralette", "a triangle lace bralette", "a sporty bra", "a strappy cage bra",
     "a bra with small bows", "a velvet bra", "a floral-embroidered bra",
+    # V3.116.78 (owner's screenshots)
+    "a triangle bra with thin straps crossing around the ribs", "a dotted sheer mesh balconette bra",
+    "a sports bralette with a wide soft band", "a longline lace bra", "a strappy cut-out bra",
 )
 BRA_COLOR_POOL = (
     "black", "white", "red", "wine red", "nude beige", "dusty pink", "emerald green",
@@ -655,6 +659,8 @@ HOT_PRIVATE_CATEGORIES = frozenset({'lingerie', 'fully_nude', 'nude_art', 'sugge
 
 # Places where a bed is actually in the frame — bed poses are drawn only there.
 _BED_PLACES = frozenset({'bedroom', 'hotel', 'candles', 'bed', 'silk_sheets', 'lazy_sunday', 'massage'})
+# the choices that mean a bed is in the picture even when their words do not say «bed»
+_BED_IN_FRAME = frozenset({'bedroom', 'bed', 'silk_sheets', 'lazy_sunday', 'massage'})
 
 
 def _pose_pool_for(place: str) -> list:
@@ -682,6 +688,12 @@ PRIVATE_POSE_POOL = [
     'standing arching her back, hands in hair, eyes on the camera',
     'leaning against the wall, one knee bent, hands behind her back',
     'kneeling on the bed, turning to face the camera',
+    # V3.116.78 (owner's screenshots)
+    'kneeling on the floor, sitting back on her heels, both hands resting on her thighs, eyes on the camera',
+    'bending forward toward the camera with both hands on her knees, looking up into the lens',
+    'sitting on a low stool with her knees together and angled to one side, both hands on her thighs',
+    'lying on her side on a soft rug, propped on one elbow, the other hand on her hip, looking into the camera',
+    'sitting on the floor with one leg folded under her and the other knee raised, one hand on the floor behind her and the other on that knee, face to the camera',
     # V3.59.3: self-touch poses (owner request) — hands on her own body.
     'gently cupping her breasts with both hands without pressing them, lips parted, eyes on the camera — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
     'standing facing the camera, hips cocked to one side, one hand on her hip and the other on her thigh — natural slender female hands with five correct fingers each, both hands free for the pose; her face stays clearly visible and turned to the camera, exactly the same face as reference image 1',
@@ -756,27 +768,38 @@ def build_private_photo_prompt(
     location = next((loc for loc in LOCATIONS if loc["id"] == request.location_id), None)
     place_typed = request.category in PLACE_TYPED_CATEGORIES
     game = request.game_stage >= 0
+    # V3.116.78 (owner: «В лесу кровать»): the words of the place decide which pose and camera are possible
+    place_text = ''
     if game:
         pass   # V3.116.40: the STRIP GAME SCENE line names the place (she sits opposite him)
     elif request.theme:
         # V3.165.0 (#104): his theme line names the room and the wardrobe itself,
         # so the wizard's Location must not fight it — but she never stands in the
         # old black void either (V3.60.1).
-        parts.append('PLACE: a closed, private room that fits what she is doing — her own home or a hotel room, '
-                     'a lived-in real setting with depth and detail, never a plain black or empty backdrop')
+        if place_fit.names_a_place(request.theme):     # «в лесу», «в машине»: no second, private room on top
+            place_text = request.theme
+            parts.append('PLACE: exactly where the THEME line puts her, a lived-in real setting with depth and '
+                         'detail, never a plain black or empty backdrop')
+        else:
+            place_text = 'her own home or a hotel room'
+            parts.append('PLACE: a closed, private room that fits what she is doing — her own home or a hotel room, '
+                         'a lived-in real setting with depth and detail, never a plain black or empty backdrop')
     elif place_typed:
         # V3.64.3: the type is the place — no second, conflicting location.
         location = None
         place_type = next((t for t in PRIVATE_PHOTO_CATEGORIES.get(request.category, {}).get("types", [])
                            if t["id"] == request.type_id), None)
         if place_type:
-            parts.append(f"Location: {_plain(place_type['name_en'])}, the whole scene takes place there")
+            place_text = _plain(place_type['name_en'])
+            parts.append(f"Location: {place_text}, the whole scene takes place there")
     elif location and request.location_id != "random":
-        parts.append(f"Location: {_plain(location.get('prompt') or location['name_en'])}")
+        place_text = _plain(location.get('prompt') or location['name_en'])
+        parts.append(f"Location: {place_text}")
     else:
         # V3.60.1: no location (the «Картинки» studio) or «random» used to leave
         # the model alone with a black backdrop — give her a real place.
-        parts.append(f"Location: {random.choice(_REAL_PLACES)}, a lived-in real setting with depth and detail, never a plain black or empty backdrop")
+        place_text = random.choice(_REAL_PLACES)
+        parts.append(f"Location: {place_text}, a lived-in real setting with depth and detail, never a plain black or empty backdrop")
     
     # Настроение
     mood = next((m for m in MOODS if m["id"] == request.mood_id), None)
@@ -871,13 +894,20 @@ def build_private_photo_prompt(
     
     # V3.45.23: random pose + camera so consecutive photos never repeat.
     pose_place = request.type_id if place_typed else (request.location_id if location else '')
-    pose = random.choice(_pose_pool_for(pose_place))
+    if pose_place in _BED_IN_FRAME:
+        place_text += ' (with a bed)'
+    bare = request.category in ('fully_nude', 'nude_art')
+    pose = random.choice(place_fit.fit_poses(_pose_pool_for(pose_place), place_text, nude=bare))
     # V3.166.12: the «take one hand for the phone» branch is gone with the
     # phone itself — PRIVATE_POSE_POOL spends both hands as it says.
     # V3.165.0 (#104): a fetish theme says what she wears AND what her hands do;
     # a second random pose on top of it is how a frame grows a third arm.
     picked_pose = hot_pose_prompt(request.pose_id)
     picked_angle = hot_angle_prompt(request.angle_id)
+    if not place_fit.has_bed(place_text):   # his own pick stays; only the bed that is not there goes
+        picked_pose = picked_pose.replace(' on the bed', '')
+        if request.angle_id == 'bed_level':
+            picked_angle = 'camera low at the height of her hips, the foreground softly blurred'
     # V3.114.0: her mood (services/mood_visual.py) — full pose when he did not pick one, face only when he did
     try:
         from services import mood_service as _ms
@@ -900,7 +930,9 @@ def build_private_photo_prompt(
     elif picked_angle:
         parts.append(f"CAMERA (he chose it): {picked_angle}.")
     else:
-        parts.append(f"CAMERA: {random.choice(FETISH_CAMERA_POOL if request.theme else PRIVATE_CAMERA_POOL)}.")
+        cameras = FETISH_CAMERA_POOL if request.theme else PRIVATE_CAMERA_POOL
+        cameras = [c for c in cameras if place_fit.fits(c, place_text)]   # no «angle from the bed» without one
+        parts.append(f"CAMERA: {random.choice(cameras)}.")
     # V3.95.0: her hair changes from frame to frame (the reference alone kept one look)
     if request.category != "cosplay":
         try:

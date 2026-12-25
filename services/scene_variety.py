@@ -13,6 +13,8 @@ import random
 import re
 from collections import defaultdict, deque
 
+from services import place_fit
+
 TAG_SPORT = 'sport'
 TAG_CASUAL = 'casual_street'
 TAG_OFFICE = 'office'
@@ -51,6 +53,8 @@ SCENE_TAG_MAP = {
 
 # Only these scenes may keep a handheld selfie.
 SELFIE_SCENES = frozenset({'selfie', 'mirror', 'car'})
+_BARE_SCENES = frozenset({'nude', 'tease', 'shower', 'bath', 'bedroom_intimate', 'morning_nude', 'changing_room',
+                          'topless', 'explicit'})
 
 
 def tag_for(scene_id: str) -> str:
@@ -124,8 +128,10 @@ def lock_footwear(wardrobe: str, scene_id: str) -> str:
 
 # ── OutfitBuilder ─────────────────────────────────────────────────────────
 _FABRIC = ['ribbed cotton', 'matte seamless', 'soft knit', 'washed denim', 'smooth stretch jersey', 'fine linen blend']
-_COLORS = ['black', 'white', 'sage green', 'dusty rose', 'navy', 'cream', 'burgundy', 'graphite', 'sky blue', 'olive', 'lilac']
+_COLORS = ['black', 'white', 'sage green', 'dusty rose', 'navy', 'cream', 'burgundy', 'graphite', 'sky blue', 'olive', 'lilac',
+           'bright red', 'emerald green', 'electric blue', 'hot pink', 'sunny yellow']
 
+_SPORT_FABRIC = ['ribbed stretch', 'matte seamless', 'smooth stretch jersey', 'glossy compression']
 _SPORT_TOPS = ['cropped sports bra', 'fitted crop top', 'sports tank top', 'cropped tee', 'fitted zip hoodie over a sports bra']
 _SPORT_BOTTOMS = ['matte seamless high-waist leggings', 'biker shorts', 'short tight sport shorts', 'pleated tennis skirt']
 _CASUAL_TOPS = ['ribbed bodysuit', 'fitted tank top', 'fitted longsleeve top', 'open shirt over a bralette', 'short fitted cardigan', 'cropped hoodie']
@@ -188,23 +194,34 @@ def _fresh(key: tuple, pool: list, rng) -> str:
     return pick
 
 
+def _colored(look: str, user_id, character_id, rng) -> str:
+    """V3.116.78 (owner: «в зале у всех одинаковая одежда и цвет»): an outfit without a colour of its own gets
+    one — otherwise the image model paints its own favourite on every girl."""
+    if re.search(r'\b(' + '|'.join(_COLORS) + r'|red|blue|green|pink|yellow|beige|grey|gold|silver|leopard)\b', look, re.I):
+        return look
+    color = _fresh((user_id, character_id, 'color'), _COLORS, rng)
+    bare = re.sub(r'^(a|an)\s+', '', look)
+    return f"{'an' if color[0] in 'aeiou' else 'a'} {color} {bare}"
+
+
 def build_outfit(scene_id: str, tag: str, user_id=0, character_id='', *, passion: bool = False, rng=None) -> str:
     rng = rng or random
     key = (user_id, character_id, tag)
     if tag == TAG_SPORT:
         combo = _fresh(key, [f'{t}|{b}' for t in _SPORT_TOPS for b in _SPORT_BOTTOMS], rng)
         top, bottom = combo.split('|')
-        return f'{rng.choice(_FABRIC)} {top} with {bottom}'
+        return _colored(f'{rng.choice(_SPORT_FABRIC)} {top} with {bottom}', user_id, character_id, rng)
     if tag == TAG_CASUAL:
         pool = list(_CASUAL_SETS) + [f'a {t} with {b}' for t in _CASUAL_TOPS for b in _CASUAL_BOTTOMS]
-        return _fresh(key, pool, rng)
+        return _colored(_fresh(key, pool, rng), user_id, character_id, rng)
     if tag == TAG_OFFICE:
         return _fresh(key, _OFFICE, rng)
     if tag == TAG_WATER:
-        pool = _SPA if scene_id == 'spa' else _WATER
-        return _fresh(key, pool, rng)
+        if scene_id == 'spa':
+            return _fresh(key, _SPA, rng)
+        return _colored(_fresh(key, _WATER, rng), user_id, character_id, rng)
     if tag == TAG_EVENING:
-        return _fresh(key, _EVENING, rng)
+        return _colored(_fresh(key, _EVENING, rng), user_id, character_id, rng)
     if tag == TAG_HOME:
         pool = _HOME_SEDUCTIVE if passion else _HOME
         return _fresh(key, pool, rng)
@@ -250,9 +267,11 @@ SPORT_POSES = {
 }
 
 
-def pick_pose(scene_id: str, user_id=0, character_id='', rng=None) -> str:
+def pick_pose(scene_id: str, user_id=0, character_id='', rng=None, place: str = '', nude: bool = False) -> str:
     rng = rng or random
     pool = SPORT_POSES.get(scene_id) or SAFE_POSES
+    if place and scene_id not in SPORT_POSES:   # V3.116.78: no sofa or bed edge in a forest
+        pool = list(place_fit.fit_poses(pool, place, nude=nude))
     return _fresh((user_id, character_id, 'pose', scene_id if scene_id in SPORT_POSES else ''), pool, rng) + '; ' + _HANDS
 
 
@@ -271,11 +290,13 @@ def time_slot(hour) -> str:
     return 'night'
 
 
+# V3.116.78 (owner: «В лесу кровать»): the hour changes only the light — the old lines added a kitchen, a bath or a
+# «cozy bedroom or hotel mood» to every scene, a forest included
 SLOT_SETTING = {
-    'morning': 'soft morning sunlight; a real morning moment such as coffee in the kitchen, just waking up or getting ready for work',
-    'day': 'bright daylight; a real daytime life moment (work, errands, studio, cafe), no bed and no candles',
-    'evening': 'sunset and warm lamps; coming home, wine in the living room, dinner or a bath',
-    'night': 'dim night light, candles or city lights through the window, cozy bedroom or hotel mood',
+    'morning': 'soft morning light',
+    'day': 'bright natural daytime light',
+    'evening': 'warm low evening light',
+    'night': 'dim night light from lamps or the lights of the place itself',
 }
 SLOT_ROOMS = {
     'morning': [ROOMS[0], ROOMS[3], ROOMS[4]],
@@ -336,17 +357,22 @@ def enrich_scene_prompt(scene_id, user_id, character_id, base_prompt, passion_mo
     elif tag == TAG_FIXED18 and 'POSE NOTE:' in base_prompt:
         lines.append('Keep exactly one body position as stated in the pose note; never merge two poses.')
         base_prompt = base_prompt
+    # a private scene that names no place gets a room of its own (not when a pose note already decided what she does)
+    place, room = place_fit.place_of(base_prompt), ''
+    if slot and tag in (TAG_HOME, TAG_FIXED18) and 'POSE NOTE:' not in base_prompt and not place_fit.names_a_place(place):
+        room = _fresh((user_id, character_id, 'room', slot), SLOT_ROOMS[slot], random)
     if tag != TAG_FIXED18 or 'POSE NOTE:' not in base_prompt:
-      lines.append(f'SINGLE BODY POSITION: exactly one position for her whole body: {pick_pose(scene_id, user_id, character_id)}. '
-                 'Do not combine two different poses.')
+        pose = pick_pose(scene_id, user_id, character_id, place=room or place, nude=scene_id in _BARE_SCENES)
+        lines.append(f'SINGLE BODY POSITION: exactly one position for her whole body: {pose}. '
+                     'Do not combine two different poses.')
     foot = footwear_for(scene_id)
     if foot:
         lines.append(f'FOOTWEAR LOCK: {foot}.')
-    if slot and tag in (TAG_HOME, TAG_FIXED18):
-        room = _fresh((user_id, character_id, 'room', slot), SLOT_ROOMS[slot], random)
-        lines.append(f'TIME SETTING: {SLOT_SETTING[slot]}; room: {room}.')
-    elif slot:
-        lines.append(f'TIME SETTING: {SLOT_SETTING[slot]}.')
+    if slot:
+        light = SLOT_SETTING[slot]
+        if slot == 'day' and not place_fit.has_bed(room or place):
+            light += ', no bed'      # a daytime frame is never staged on one
+        lines.append(f'TIME SETTING: {light}; room: {room}.' if room else f'TIME SETTING: {light}.')
     if scene_id == 'yoga':
         lines.append('PLACE: a bright yoga or pilates studio with a wooden floor and a mat in daylight; no bed and no pillows.')
     if not allow_selfie(scene_id, base_prompt):

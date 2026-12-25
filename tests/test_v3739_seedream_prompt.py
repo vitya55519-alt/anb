@@ -58,7 +58,8 @@ def test_wedding_templates_are_stable():
     assert 'floral wedding arch' in steps['The wedding']['angle']
     assert 'two arms only, two hands total' in steps['The wedding']['angle']
     assert 'full-body shot, standing straight in front of a mirror' in steps['The dress']['angle']
-    assert 'sitting naturally on the edge of a bed or balcony chair' in steps['Honeymoon']['angle']
+    # V3.116.78: the honeymoon is on a beach — no bed in that frame
+    assert 'sitting on the sand by the water' in steps['Honeymoon']['angle'] and 'bed' not in steps['Honeymoon']['angle']
     for ph in steps.values():
         if ph['scene'] in ('portrait', 'mirror', 'beach'):
             assert 'two arms only' in ph['angle']
