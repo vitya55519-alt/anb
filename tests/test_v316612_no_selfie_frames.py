@@ -47,7 +47,7 @@ def _after_head(prompt: str) -> str:
 
 
 def test_lock_is_the_first_line_of_a_built_scene_prompt():
-    for scene in ('selfie', 'cafe', 'lingerie', 'nude', 'mirror'):
+    for scene in ('selfie', 'cafe', 'lingerie', 'nude'):   # «в зеркале» is a mirror selfie since V3.116.79
         prompt = ps._build_prompt(ps.PhotoRequest(scene=scene), 0, seedream=True,
                                   relationship_level=6, character_id='anna_01')
         assert _after_head(prompt).startswith(ps.NO_PHONE_LOCK), scene
@@ -129,7 +129,7 @@ def test_every_bank_line_reaches_the_engine_phone_free():
 
 
 def test_built_scene_prompts_carry_no_handheld_wording():
-    for scene in ('selfie', 'cafe', 'lingerie', 'nude', 'mirror', 'park'):
+    for scene in ('selfie', 'cafe', 'lingerie', 'nude', 'car', 'park'):   # mirror: test_v311679_mirror_selfie
         for level in (2, 5, 6):
             prompt = ps._build_prompt(ps.PhotoRequest(scene=scene), 0, seedream=True,
                                       relationship_level=level, character_id='anna_01')

@@ -885,7 +885,8 @@ REAR_POSES = tuple(p[1] for p in _rp.ANY + _rp.BED + _rp.CAR + _rp.BATH)
 REAR_NO_PHONE = ('VIEWPOINT: a third-person photo of her seen from about two metres behind her at hip height. Both her '
                  'hands are empty and free to pose. She has exactly two arms, both attached to her own shoulders and '
                  'fully inside the picture.')
-_REAR_SKIP = ('EDIT THE REFERENCE', 'TWO WOMEN IN FRAME', 'TWO WOMEN REFS', 'BOTH of them', 'UNDRESS REVEAL:')
+_REAR_SKIP = ('EDIT THE REFERENCE', 'TWO WOMEN IN FRAME', 'TWO WOMEN REFS', 'BOTH of them', 'UNDRESS REVEAL:',
+              'MIRROR SELFIE FRAME')
 _REAR_DROP = ('CAMERA/POSE:', 'POSE NOTE:', 'POSE:', 'CAMERA:', 'POSE (he chose it)', 'CAMERA (he chose it)',
               'FULL-BODY FRAME:', 'SHOT POSE:', 'SINGLE BODY POSITION:', 'Keep exactly one body position')
 # the pose clause inside a «📸 Фото» builder / scene head — up to the next CAPS label

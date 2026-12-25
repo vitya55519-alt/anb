@@ -681,7 +681,7 @@ SHOT_VARIANTS = {
     'shop': ['fitting-room mirror selfie in a new outfit', 'photo between the clothing racks holding a dress up to herself', 'full-body boutique mirror photo with shopping bags'],
     'car': ['front-camera selfie in the driver seat', 'slightly high-angle selfie with the dashboard in frame', 'three-quarter photo leaning on the open car door'],
     'gym': ['gym mirror selfie during a break', 'candid photo stretching on a mat', 'full-body gym mirror photo facing the mirror in her sports set, one hip pushed to the side'],
-    'mirror': ['full-body mirror selfie, phone in hand', 'three-quarter mirror selfie turned slightly sideways', 'full-body mirror photo facing the mirror, one hip pushed to the side, a confident smile'],
+    'mirror': ['full-body mirror selfie, phone in hand', 'three-quarter mirror selfie turned slightly sideways', 'full-body mirror selfie facing the mirror, one hip pushed to the side, a confident smile'],
     'outfit': ['full-body hallway-mirror photo of today’s outfit', 'three-quarter outfit photo by the front door, bag in hand', 'full-body outfit photo on the stairs outside her building, facing the camera mid-step'],
     'restaurant': ['front-camera selfie at the dinner table, candle in frame', 'three-quarter photo across the table with wine glass', 'photo of her laughing at the table, plates and candles in the foreground'],
     'cinema': ['front-camera selfie in the lobby with popcorn', 'three-quarter photo next to a movie poster', 'full-body photo by the neon cinema sign'],
@@ -2098,11 +2098,80 @@ _NO_PHONE_HEAD_KEEP = ('TWO WOMEN IN FRAME:', 'TWO WOMEN REFS:', 'PRIVATE PLACE 
                        'SHOT PLACE:', 'SHOT POSE:', 'UNDRESS REVEAL:', 'REAR VIEW FRAME')
 
 
+# V3.116.79 (владелец: «селфи в зеркале добавь»): the one frame where the phone belongs — she takes it herself in a
+# mirror. One hand holds the phone and the other does the pose: two arms, none reaching for the lens. Said in positive
+# words only, as one line of its own that no rewrite and no length cap touches.
+MIRROR_SELFIE_MARK = 'MIRROR SELFIE FRAME'
+MIRROR_SELFIE_POSES = (
+    'rests on her hip, her weight on one leg',
+    'slides into her hair, her head tilted a little',
+    'makes a small V sign beside her cheek',
+    'rests on her thigh, one knee softly bent',
+    'touches her lower lip with one finger, a playful look',
+    'holds a loose lock of her hair by her shoulder',
+)
+# the usual hands rules («if one hand is in her hair, the other rests on her hip») would give her a third one here
+MIRROR_HANDS_LINE = ('HANDS: two arms only, two hands total, both attached to her own shoulders — one hand holds the phone, '
+                     'the other makes the single gesture the mirror line names.')
+_MIRROR_DROP = ('SINGLE BODY POSITION:', 'Keep exactly one body position', 'POSE NOTE:', 'HANDS:', 'ANATOMY:', 'CAMERA:')
+_BOTH_HANDS_FREE = re.compile(r'\bboth (?:of )?(?:her )?hands (?:are )?(?:empty and free(?: to pose)?|free|empty)\b', re.I)
+
+
+def is_mirror_selfie(request: 'PhotoRequest', angle: str) -> bool:
+    """Does she shoot this one herself in a mirror? Never on a duo or a starter frame, in his POV, or in a themed
+    world that has no phones."""
+    if request.with_guest or request.starter_note:
+        return False
+    if not (request.mirror_selfie or 'mirror selfie' in (angle or '').lower()):
+        return False
+    from services import my_world, pov_photo, wardrobe180
+    return not (pov_photo.POV.get() or wardrobe180.modern_closed(my_world.WORLD_CTX.get()))
+
+
+def mirror_selfie_lines(request: 'PhotoRequest', shot_index: int, angle: str) -> str:
+    framing = ('three-quarter view of her reflection, turned slightly sideways' if 'three-quarter' in angle
+               else 'full-body view of her reflection in the mirror')
+    seed = len(request.pose_rotation[0]) if request.pose_rotation else random.randrange(len(MIRROR_SELFIE_POSES))
+    pose = MIRROR_SELFIE_POSES[0 if request.story_frame else (seed + shot_index) % len(MIRROR_SELFIE_POSES)]
+    return (f'CAMERA/POSE: {framing}.\n'
+            f'{MIRROR_SELFIE_MARK}: the whole picture is her reflection in a tall mirror — one woman, seen from the front. '
+            'She takes the picture herself: one hand holds one black phone low at chest height, well below her chin, its '
+            f'camera lenses facing the mirror, so her whole face is seen clearly above it, and her other hand {pose}. '
+            'Two arms, two hands, one phone.\n')
+
+
+def _phone_free(text: str) -> str:
+    for pattern, replacement in _NO_PHONE_PHRASES:
+        text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
+    # a phrase the table missed never reaches the engine as an instruction —
+    # the clause carrying it is dropped, the lock already says how the frame
+    # is shot.
+    return _NO_PHONE_LEFTOVER.sub('', text)
+
+
+def _mirror_selfie_prompt(text: str) -> str:
+    """The mirror line stays as written and moves up; every other line is scrubbed as usual, so no second phone and
+    no «both hands free» argues with it."""
+    mirror, rest = [], []
+    for line in text.split('\n'):
+        if line.startswith(MIRROR_SELFIE_MARK):
+            mirror.append(line)
+        elif not line.startswith(_MIRROR_DROP):
+            rest.append(_BOTH_HANDS_FREE.sub('one hand is free', _phone_free(line)))
+    keep = 0
+    while keep < len(rest) and rest[keep].startswith(_NO_PHONE_HEAD_KEEP):
+        keep += 1
+    return '\n'.join(rest[:keep] + mirror[:1] + [MIRROR_HANDS_LINE] + rest[keep:])
+
+
 def no_phone_frame(prompt: str) -> str:
-    """Selfie-free prompt: rewrite the handheld wording, then put the lock first."""
+    """Selfie-free prompt: rewrite the handheld wording, then put the lock first.
+    A mirror selfie frame is the exception: there she holds the one phone of the picture."""
     text = (prompt or '').strip()
     if not text or NO_PHONE_LOCK in text:
         return text
+    if MIRROR_SELFIE_MARK in text:
+        return _mirror_selfie_prompt(text)
     # V3.116.38: a rear shot (body_fx.rear_apply) is taken from behind her — its own lock, never «in front of her»
     lock = NO_PHONE_LOCK
     if 'REAR VIEW FRAME' in text:
@@ -2110,12 +2179,7 @@ def no_phone_frame(prompt: str) -> str:
         lock = _bf.REAR_NO_PHONE
         if lock in text:     # rear_apply already swapped the lock in — «handheld» must not be rewritten in it
             return text
-    for pattern, replacement in _NO_PHONE_PHRASES:
-        text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
-    # a phrase the table missed never reaches the engine as an instruction —
-    # the clause carrying it is dropped, the lock already says how the frame
-    # is shot.
-    text = _NO_PHONE_LEFTOVER.sub('', text)
+    text = _phone_free(text)
     if lock in text:
         return text
     lines = text.split('\n')
@@ -2736,6 +2800,8 @@ class PhotoRequest:
     # V3.116.0: today's garment he gave her («👗 Надеть сегодня») — wins over the
     # level-5+ at-home lingerie rule and the community pool.
     gift_outfit: bool = False
+    # V3.116.79: he asked for the mirror — she holds the phone herself (is_mirror_selfie)
+    mirror_selfie: bool = False
     # V3.166.4 (Блок 2, owner): the hidden English frame of a greeting scenario.
     # He never reads it — it is what the generator is told when he taps the chip
     # under her opening line, and it outranks the improvised wardrobe of that
@@ -3116,9 +3182,10 @@ def parse_photo_request(text: str) -> Optional[PhotoRequest]:
         location = _place_from_text(low)
 
     rear_auto = bool(REAR_VIEW_STYLE.search(low))
+    mirror = bool(re.search(r'зеркал|mirror|镜', low)) and not rear_auto and not angle.startswith(('back', 'side', 'high'))
     customized = bool(clothing or hairstyle or location or (angle and not rear_auto))
     return PhotoRequest(scene=scene, clothing=clothing, hairstyle=hairstyle, location=location, angle=angle, season=season, customized=customized,
-                        time_of_day=_time_from_text(low))
+                        time_of_day=_time_from_text(low), mirror_selfie=mirror)
 
 
 def _reference_folder(character: dict) -> Path:
@@ -4383,6 +4450,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     angle = scrub_daylight(_shot_variant(request.scene, shot_index, request.angle), request.time_of_day, request.scene)
     outfits = tuple(request.pack_outfits) if request.pack_outfits else (request.clothing,)
     wardrobe = outfits[min(shot_index, len(outfits) - 1)] if outfits else request.clothing
+    mirror_selfie = is_mirror_selfie(request, angle)
     if not seedream:
         # Normal OpenAI lifestyle route stays clearly general-audience while still looking styled.
         wardrobe = (wardrobe
@@ -4623,10 +4691,11 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'TIME OF DAY: {request.time_of_day}. The light must match this time of day'
         + ('; it is dark outside — no sun, no daylight, no blue daytime sky anywhere in the frame.\n'
            if is_dark_light(request.time_of_day) else '.\n')
-        + f'CAMERA/POSE: {angle}.\n'
-        + (f'POSE NOTE: {_pose_note(request, shot_index, wardrobe)}. '
-           'Use exactly this posture for this frame and keep it clearly different from the other frames of the set.\n'
-           if request.pose_rotation else '')
+        + (mirror_selfie_lines(request, shot_index, angle) if mirror_selfie else
+           f'CAMERA/POSE: {angle}.\n'
+           + (f'POSE NOTE: {_pose_note(request, shot_index, wardrobe)}. '
+              'Use exactly this posture for this frame and keep it clearly different from the other frames of the set.\n'
+              if request.pose_rotation else ''))
         + (f'NO BEDDING: {NO_BEDDING_CLAUSE}.\n' if _public_place(request.location, request.scene) else '')
         + (f'HAIR COLOR: {request.hair_color}. This is the character\'s current hair color; it overrides the hair color in the reference photos and in the identity description above; her face, features and everything else stay exactly the same.\n' if request.hair_color else '')
         + f'{body_reinforcement}\n'
@@ -4685,6 +4754,7 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
                 _head_face = bool((_pbx.BUILDER_CTX.get() or {}).get('pose'))   # its head line carries her face
             except Exception:
                 pass
+            _fixed = _fixed or mirror_selfie   # one hand holds the phone — the mood changes her face only
             if not _fixed:
                 body = _mv.strip_calm(body)
             # V3.116.35 (owner: «эмоция с губами одна и та же»): the rotating EXPRESSION line already gives her a

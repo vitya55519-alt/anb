@@ -34,6 +34,7 @@ LOCATIONS = [
 POSES = [
     ('random', '🎲 На вкус героини', ''),
     ('mirror', 'Стоя в полный рост у зеркала', 'standing full-length in front of a mirror, the whole figure in frame'),
+    ('mirror_selfie', '🤳 Селфи в зеркале', 'mirror selfie in front of a tall mirror'),
     ('sit', 'Сидя на краю кровати / дивана', 'sitting on the edge of the bed or sofa, legs crossed, leaning slightly forward'),
     ('belly', 'Лёжа на животе с прогибом', 'lying on her belly with an arched back, focus on the curve of her hips and buttocks'),
     ('back', 'Вид сзади вполоборота', 'seen from behind, turned half around, looking back over her shoulder'),
@@ -243,6 +244,12 @@ def outfits(world: dict | None, character_id: str = '') -> list[dict]:
     return out
 
 
+def poses(world: dict | None) -> list[tuple]:
+    """V3.116.79: «Селфи в зеркале» needs a phone — a themed world has none."""
+    from services import wardrobe180
+    return [p for p in POSES if p[0] != 'mirror_selfie' or not wardrobe180.modern_closed(world)]
+
+
 def categories(world: dict | None) -> list[tuple]:
     return OTTOMAN_CATEGORIES if _is_ottoman(world) else CATEGORIES
 
@@ -268,7 +275,7 @@ def menu(world: dict | None, character_id: str, level: int, unc_on: bool, admin:
                          'custom': bool(o.get('custom'))})
         cats.append({'id': cid, 'title': title, 'items': rows})
     out = {'level': level, 'world': _world_id(world), 'locations': [{'id': x['id'], 'title': x['title']} for x in locations(world)],
-           'categories': cats, 'poses': [{'id': i, 'title': t} for i, t, _ in POSES],
+           'categories': cats, 'poses': [{'id': i, 'title': t} for i, t, _ in poses(world)],
            'hairstyles': [{'id': i, 'title': t, 'group': 'style'} for i, t, _ in HAIRSTYLES]
            + [{'id': i, 'title': t, 'group': 'cut'} for i, t, _p, _e in HAIRCUTS]}
     if admin:
@@ -327,12 +334,12 @@ def compose(world: dict | None, character_id: str, level: int, unc_on: bool, loc
             return {'error': 'locked', 'note': lock_note(o['level'], level)}
         if o['cat'] == 'nude' and not unc_on:
             return {'error': 'nude_needs_uncensored'}
-    pose = next((p for i, _t, p in POSES if i == pose_id), '')
+    pose = next((p for i, _t, p in poses(world) if i == pose_id), '')
     pose_fixed = bool(pose)   # V3.114.0: his own pose keeps; the mood then changes only her face
     if not pose:
         import random
         from services import place_fit
-        pose = random.choice(place_fit.fit_poses([p for _i, _t, p in POSES if p], loc['prompt']))
+        pose = random.choice(place_fit.fit_poses([p for i, _t, p in POSES if p and i != 'mirror_selfie'], loc['prompt']))
     elif pose_id == 'sit':
         pose = seat_pose(loc['prompt'])
     nude = o['cat'] == 'nude' and o['level'] >= 4 and not o['underwear']
