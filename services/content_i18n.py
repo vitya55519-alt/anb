@@ -47,7 +47,7 @@ SKIP_KEYS = frozenset((
     'photo', 'photos', 'anime_card', 'url', 'urls', 'href', 'src', 'image', 'img',
     'images', 'art', 'video', 'gif', 'thumb', 'cover', 'avatar', 'bg', 'file', 'audio', 'voice', 'poster',
     'path', 'kind', 'type', 'code', 'key', 'keys', 'status', 'emoji', 'icon', 'color', 'tone', 'slug', 'sku',
-    'prompt', 'prompts', 'params', 'backstory', 'outfit_name_ru', 'outfit_prompt', 'look_prompt', 'say',
+    'prompt', 'prompts', 'params', 'backstory', 'outfit_prompt', 'look_prompt', 'say',
     'content', 'last_message', 'history', 'messages', 'reply', 'init_data', 'token', 'hash', 'username',
     'link', 'share_url', 'invoice', 'invoice_link', 'pay_url', 'payload', 'mode', 'lang', 'ref', 'refs_raw',
     'frame', 'value', 'author_id', 'tg_id', 'telegram_id', 'user_id', 'uid', 'ts', 'date', 'time', 'at',
