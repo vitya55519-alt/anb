@@ -156,6 +156,8 @@ CLOSE_GUARD = 'merged head and chest, missing neck, chin hidden behind chest, he
 # «Раздеть» after it, the strip game's chest final) gives her hands one random job on her own breasts. Each pose names
 # what BOTH hands do, so the edit draws two hands only. 'dressed' = over her top (or bra) fabric, 'bra' = in her lace bra,
 # 'bare' = topless — the bare set is used only where the frame is already bare (paid «Раздеть» / the paid game final).
+# V3.116.92 (владелец, «нажал на грудь» — three hands): every job stays at chest level. «Buried in her hair» could not
+# fit a collarbones-to-waist crop with both hands in frame: the engine kept the hair hand and drew two more below.
 CHEST_HANDS = {
     'dressed': (
         'both palms pressed against the sides of her breasts, squeezing them together into a deep cleavage through '
@@ -164,8 +166,8 @@ CHEST_HANDS = {
         'her right hand squeezing her left breast through the fabric, her left hand hooking a finger into her neckline '
         'and tugging it down',
         'her arms folded under her breasts and pushing them up, each hand holding the opposite side of her waist',
-        'her left hand squeezing her right breast through the fabric, her right hand buried in her hair at the back of '
-        'her head',
+        'her left hand squeezing her right breast through the fabric, her right hand resting flat on her stomach just '
+        'under her breasts',
     ),
     'bra': (
         'both palms pressed against the sides of her breasts, squeezing them together in her lace bra into a deep '
@@ -175,15 +177,16 @@ CHEST_HANDS = {
         'strap and sliding it off her shoulder',
         'her arms folded under her breasts and pushing them up in the bra, each hand holding the opposite side of her '
         'waist',
-        'her left hand squeezing her right breast in the lace bra, her right hand buried in her hair at the back of her '
-        'head',
+        'her left hand squeezing her right breast in the lace bra, her right hand resting flat on her stomach just '
+        'under her breasts',
     ),
     'bare': (
         'both palms pressed against the sides of her bare breasts, squeezing them together',
         'both hands cupping her bare breasts from below and lifting them slightly, her nipples above her fingers',
         'her right hand squeezing her left bare breast, her left hand resting on her collarbone, fingertips at her throat',
         'her arms folded under her bare breasts and pushing them up, each hand holding the opposite side of her waist',
-        'her left hand squeezing her right bare breast, her right hand buried in her hair at the back of her head',
+        'her left hand squeezing her right bare breast, her right hand resting flat on her stomach just under her '
+        'breasts',
     ),
 }
 
@@ -192,7 +195,8 @@ def chest_hands(state: str = 'dressed', rng: random.Random | None = None) -> str
     """One random «HANDS:» line for a chest frame (state: dressed | bra | bare)."""
     pose = (rng or random).choice(CHEST_HANDS.get(state) or CHEST_HANDS['dressed'])
     return (f'HANDS: {pose} — two hands in total, each with five natural fingers, attached to her own arms and fully '
-            'inside the frame.')
+            'inside the frame. Both her arms move from wherever they were in the reference into this pose, so these are '
+            'the only hands in the picture.')
 
 
 def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit: bool = False,

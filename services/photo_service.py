@@ -2035,6 +2035,14 @@ NO_PHONE_LOCK = (
     'eye level. Both her hands are empty and free to pose. She has exactly two arms, both attached to her own '
     'shoulders and fully inside the picture.'
 )
+# V3.116.92: an edit that keeps the frame («Грудь» / «Попа», then «Раздеть» under them) gets a lock without a distance
+# or a job for her hands: «two metres in front, both hands empty» argued with the close-up, the view from behind and
+# the HANDS line, and pushed «EDIT THE REFERENCE» off the first line.
+KEEP_FRAME_LOCK = (
+    'VIEWPOINT: a third-person photo of her. She is the only person in the picture; both arms are her own, each '
+    'coming from her own shoulder.'
+)
+_KEEPS_FRAME = ('CLOSE-UP FRAME:', 'same camera angle, same framing')
 # V3.116.33 (владелец: «убрать 3 руку имитации селфи»): even with that lock the engine still drew a high-angle
 # selfie — an arm out to the lens on top of two hands on her chest. The cue was the wording around it: «photo of
 # herself», «smartphone photo she takes», «slightly high angle», «shot from above». They are rewritten into a
@@ -2184,12 +2192,14 @@ def no_phone_frame(prompt: str) -> str:
     """Selfie-free prompt: rewrite the handheld wording, then put the lock first.
     A mirror selfie frame is the exception: there she holds the one phone of the picture."""
     text = (prompt or '').strip()
-    if not text or NO_PHONE_LOCK in text:
+    if not text or NO_PHONE_LOCK in text or KEEP_FRAME_LOCK in text:
         return text
     if MIRROR_SELFIE_MARK in text:
         return _mirror_selfie_prompt(text)
     # V3.116.38: a rear shot (body_fx.rear_apply) is taken from behind her — its own lock, never «in front of her»
-    lock = NO_PHONE_LOCK
+    lock, head = NO_PHONE_LOCK, _NO_PHONE_HEAD_KEEP
+    if any(mark in text for mark in _KEEPS_FRAME):
+        lock, head = KEEP_FRAME_LOCK, head + ('EDIT THE REFERENCE',)
     if 'REAR VIEW FRAME' in text:
         from services import body_fx as _bf
         lock = _bf.REAR_NO_PHONE
@@ -2200,7 +2210,7 @@ def no_phone_frame(prompt: str) -> str:
         return text
     lines = text.split('\n')
     keep = 0
-    while keep < len(lines) and lines[keep].startswith(_NO_PHONE_HEAD_KEEP):
+    while keep < len(lines) and lines[keep].startswith(head):
         keep += 1
     return '\n'.join(lines[:keep] + [lock] + lines[keep:])
 
