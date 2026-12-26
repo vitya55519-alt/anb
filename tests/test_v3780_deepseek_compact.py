@@ -41,6 +41,8 @@ def test_arli_route_respects_the_chat_mode_switch(monkeypatch):
 
 
 def test_compact_prompt_is_short_and_drops_the_frame_rule(monkeypatch):
+    from services import warm_card   # V3.116.88: plain «Романтика» uses the short card — tests/test_v311688_warm_card
+    monkeypatch.setattr(warm_card, 'MODEL', 'off')
     out, cap = _run(880771, 'привет, как дела', monkeypatch)
     msgs = cap[0][0]
     system = msgs[0]['content']

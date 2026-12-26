@@ -171,8 +171,9 @@ def record(purpose: str, model: str, raw) -> None:
 
 async def complete(messages: list[dict], *, purpose: str = 'dialogue', max_tokens: int = DIALOGUE_MAX_TOKENS,
                    temperature: float | None = None, top_p: float | None = None, stop: list[str] | None = None,
-                   budget: float | None = None):
-    """(text, finished, raw, model). Raises when nothing came back (NanoBusy, provider error, empty)."""
+                   budget: float | None = None, model: str | None = None):
+    """(text, finished, raw, model). Raises when nothing came back (NanoBusy, provider error, empty).
+    ``model`` (V3.116.88, services/warm_card) goes first; the usual model then backs it up."""
     key = api_key()
     if not key:
         raise RuntimeError('NanoGPT: no key')
@@ -191,10 +192,12 @@ async def complete(messages: list[dict], *, purpose: str = 'dialogue', max_token
         if top_p is not None:
             params['top_p'] = float(top_p)
         tokens = max(16, int(max_tokens or 0) or 400)
-    models = [MODEL]
+    primary = model or MODEL
+    models = [primary]
     # the fallback model reads photos badly (tests: 145 s and nothing) — a photo call stays on the main model
-    if purpose == 'dialogue' and FALLBACK_MODEL and FALLBACK_MODEL != MODEL:
-        models.append(FALLBACK_MODEL)
+    backup = MODEL if primary != MODEL else FALLBACK_MODEL
+    if purpose == 'dialogue' and backup and backup != primary:
+        models.append(backup)
     errors: list[str] = []
     t0 = time.monotonic()
     queue = [(m, messages) for m in models]
@@ -243,7 +246,7 @@ async def complete(messages: list[dict], *, purpose: str = 'dialogue', max_token
             text = _CJK.sub('', text).strip()
         if text:
             _stats['ok'] += 1
-            if model != MODEL:
+            if model != primary:
                 _stats['fallback'] += 1
             done = getattr(choice, 'finish_reason', 'stop') != 'length'
             return text, done, raw, model

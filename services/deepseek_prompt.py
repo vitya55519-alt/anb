@@ -247,25 +247,38 @@ def personality(pieces: list[str], *, unc_on: bool) -> list[str]:
     return out
 
 
-def build_system(old_system: str, *, unc_on: bool, adult: bool = False, open_girl: bool = False) -> str:
+# V3.116.88: the short card (services/warm_card) — no shared sample lines, no rule paragraphs
+_CARD_DROP = ('ТЕМП РОМАНТИКИ', '[АКТИВНАЯ СЦЕНА]')   # pacing rules that fight «как писать»
+_VOICE_SAMPLES = re.compile(r'\n- Voice examples[^\n]*')
+
+
+def build_system(old_system: str, *, unc_on: bool, adult: bool = False, open_girl: bool = False,
+                 card: bool = False) -> str:
     mode = RULES_HOT if unc_on else ((RULES_SOFT if open_girl else RULES_WARM) if adult else RULES_TEASE)
     # V3.113.0: the shared VOICE_EXAMPLES left the prompt — the examples of HER personality ride in its block
     pieces = _pieces(old_system)
     world_on = any(p.startswith('[АКТИВНЫЙ МИР И СЦЕНАРИЙ]') for p in pieces)
     if world_on:
         pieces = [p for p in pieces if not p.startswith(_WORLD_DROP)]
-    parts = [immersive(p) for p in personality(pieces, unc_on=unc_on)] + [RULES, mode]
+    if card:
+        from services import warm_card
+        keep = [p for p in personality(pieces, unc_on=unc_on) if not p.startswith(_CARD_DROP)]
+        sheet = warm_card.sheet(adult)
+        parts = [immersive(_VOICE_SAMPLES.sub('', p)) for p in keep] + [sheet]
+    else:
+        sheet = ''
+        parts = [immersive(p) for p in personality(pieces, unc_on=unc_on)] + [RULES, mode]
     if world_on:
         parts.append(WORLD_LORE_LOCK)
     text = '\n\n'.join(p for p in parts if p)
     # the active scene closes the prompt: it carries this turn's pace and the open-mode rule
-    m = re.search(r'\[АКТИВНАЯ СЦЕНА\][\s\S]*?(?=\n\n|\Z)', text)
+    m = None if card else re.search(r'\[АКТИВНАЯ СЦЕНА\][\s\S]*?(?=\n\n|\Z)', text)
     if m:
         text = (text[:m.start()] + text[m.end():]).strip() + '\n\n' + m.group(0).strip()
     while tokens(text) > MAX_SYSTEM_TOKENS and '\n\n' in text:
         # trim the longest kept background piece first, never the rules or the active scene
         paras = text.split('\n\n')
-        idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT, RULES_WARM, RULES_TEASE, VOICE_EXAMPLES)
+        idx = max((i for i, p in enumerate(paras) if p not in (RULES, RULES_HOT, RULES_SOFT, RULES_WARM, RULES_TEASE, VOICE_EXAMPLES, sheet)
                    and not p.startswith(('[АКТИВНАЯ СЦЕНА]', 'CHARACTER PERSONALITY', '[АКТИВНЫЙ МИР И СЦЕНАРИЙ]',
                                          'СЕМЕЙНОЕ ПОЛОЖЕНИЕ', 'ГОЛОС ХАРАКТЕРА', '[ACTIVE PERSONALITY', 'НАЦИОНАЛЬНОСТЬ'))), key=lambda i: len(paras[i]), default=None)
         if idx is None or len(paras[idx]) < 200:
@@ -275,12 +288,13 @@ def build_system(old_system: str, *, unc_on: bool, adult: bool = False, open_gir
     return text
 
 
-def rebuild(messages: list[dict], *, unc_on: bool, adult: bool = False, open_girl: bool = False) -> list[dict]:
+def rebuild(messages: list[dict], *, unc_on: bool, adult: bool = False, open_girl: bool = False,
+            card: bool = False) -> list[dict]:
     """[compact system] + the dialogue + the few turn notes that still matter (draft, director, world)."""
     if not messages or messages[0].get('role') != 'system':
         return messages
     out = [{'role': 'system', 'content': build_system(str(messages[0].get('content') or ''), unc_on=unc_on, adult=adult,
-                                                    open_girl=open_girl)}]
+                                                    open_girl=open_girl, card=card)}]
     for m in messages[1:]:
         role, content = m.get('role'), str(m.get('content') or '')
         if role in ('user', 'assistant'):

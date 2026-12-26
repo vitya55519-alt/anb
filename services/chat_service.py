@@ -1919,15 +1919,26 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         _arli = bool(_arr.enabled_for(user_id)) and not duo_chat
     except Exception:
         _arli = False
+    # V3.116.88: a plain «Романтика» chat is written by the Pro model from the short card (services/warm_card)
+    _card = False
+    try:
+        from services import warm_card
+        _card = bool(_arli and _romance and not (foreign or _world_on or _scene_turn or scene or _wife_turn
+                                                 or _shock_on or guest_reminder or care_kind == 'crisis'
+                                                 or behavior_kind.startswith('task'))
+                     and warm_card.enabled())
+    except Exception:
+        _logger.debug('warm card check failed user=%s', user_id, exc_info=True)
     if _arli:
         try:
             from services import deepseek_prompt as _dsp
             messages = _dsp.rebuild(messages, unc_on=bool(_unc_on), adult=bool(_unc_on or _adult_ok(user_id)),
-                                    open_girl=_open_girl)
+                                    open_girl=_open_girl, card=_card)
             # V3.101.0: one request, two voices — her [GIRL] line and a side character's [NPC: Имя] line
             if not foreign and messages and messages[0].get('role') == 'system':
                 from services import npc_lines as _npl
-                messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
+                if not _card:   # V3.116.88: alone together the short card needs no [GIRL]/[NPC] format
+                    messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
                 # V3.116.1: «🎭 Партнёр участвует в диалоге» — his role and scene, or a hard ban when off
                 try:
                     from services import npc_partner as _npp
@@ -1959,6 +1970,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 except Exception:
                     _np_note = ''
                 _who = '' if _np_note else _npl.addressed(user_text, str((character or {}).get('name') or ''))
+                if _card and ((_nps and _nps['enabled']) or _who):   # a second voice is in the scene
+                    messages[0] = {**messages[0], 'content': messages[0]['content'] + '\n\n' + _npl.RULE}
                 if _np_note or _who:   # «Дед Коля, ответь» — his line must come from Коля, not her retelling
                     _iu = max(i for i, m in enumerate(messages) if m.get('role') == 'user')
                     messages.insert(_iu, {'role': 'system', 'content': _np_note or _npl.direct_note(_who)})

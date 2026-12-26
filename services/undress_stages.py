@@ -8,6 +8,7 @@ takes off that zone one layer per step (top -> bra -> topless; bottoms -> pantie
 'lingerie' variant: a new pose in a lace set, then nude in that same pose."""
 from __future__ import annotations
 
+import contextvars
 import json
 import re
 import random
@@ -20,6 +21,12 @@ SKIRT_WORDS = ('skirt', 'dress', 'sarafan', 'gown')
 
 NO_LIMBS = ('two arms only, two hands total, natural anatomy, five fingers on each hand, both hands fully in the frame '
             'with visible wrists, no hand cut by the frame edge')
+# V3.116.88 (владелец: «на людях одета»): was the last set rendered in this task a public one — photo_service sets
+# it, memory_service writes it on the frame
+FRAME_PUBLIC: contextvars.ContextVar[bool] = contextvars.ContextVar('photo_frame_public', default=False)
+PRIVATE_ROOM = 'private bedroom'
+_PRIVATE_LINE = ('PRIVATE PLACE: she has left the public place — the background is now a private bedroom behind a '
+                 'closed door with soft warm lamp light; she is there alone.')
 SAME_FRAME = ('same person, same face, same hair, same body, same camera angle, same framing, same '
               'location, same lighting as the reference photo')
 EXTRA_NEGATIVE = ('Avoid: completely different location, different room, different background, new outfit, '
@@ -220,6 +227,16 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
         f'natural anatomy, {NO_LIMBS}{hands}\n{EXTRA_NEGATIVE}{guard}')
 
 
+def move_indoors(prompt: str) -> str:
+    """The edit of a public frame: the undressing happens behind a closed door, not in the café or the street."""
+    t = prompt.replace('same location and background as the reference photo', f'{PRIVATE_ROOM} background')
+    t = t.replace('same location, same lighting as the reference photo', 'warm indoor light')
+    t = t.replace('the same woman in the same place, her pose changes', 'the same woman indoors, her pose changes')
+    t = t.replace('completely different location, different room, different background, ', '')
+    head, _, rest = t.partition('\n')
+    return f'{head}\n{_PRIVATE_LINE}\n{rest}'
+
+
 def parse_ctx(raw) -> dict:
     try:
         d = json.loads(raw) if isinstance(raw, str) and raw else {}
@@ -228,11 +245,18 @@ def parse_ctx(raw) -> dict:
         return {}
 
 
-def dump_ctx(location: str = '', outfit: str = '', variant: str = '', zone: str = '') -> str:
+def dump_ctx(location: str = '', outfit: str = '', variant: str = '', zone: str = '', public: bool = False) -> str:
     d = {'location': location, 'outfit': outfit, 'variant': variant}
+    if public:   # V3.116.88: a frame with people around — «Раздеть» moves her somewhere private
+        d['public'] = True
     if zone in ZONES:   # V3.116.34: «Грудь» / «Попа» — the next «Раздеть» undresses that zone
         d['zone'] = zone
     return json.dumps(d, ensure_ascii=False)
+
+
+def with_public(raw) -> str:
+    """The same ctx, marked as taken with people around (V3.116.88)."""
+    return json.dumps({**parse_ctx(raw), 'public': True}, ensure_ascii=False)
 
 
 def zone_of(raw) -> str:
