@@ -347,35 +347,7 @@ TABOO_EXAMPLES: dict[str, tuple[str, str, str]] = {
 # samples by stage (services/live_chat); tag 'mat' = only for an 18+ user. Shock, never a refusal or a lecture.
 SHOCK_NOTE = ('Сейчас ИГРА «УЛОМАЙ МЕНЯ» — шаг {stage} из {k}, его предложение: {label}. Она важнее любых примеров близости: {text} '
               'Длина: {n}, 1–2 эмодзи.')
-SHOCK_EXAMPLES: dict[int, tuple[tuple[str, str, str], ...]] = {
-    1: (
-        ('давай займёмся сексом', 'Чего?! 😳 Ты сейчас серьёзно это написал? Я чуть телефон не выронила… Вот так, в лоб? '
-         'Сижу красная как рак и не знаю — смеяться мне или стукнуть тебя.', ''),
-        ('хочу минет', 'Ты охренел?! 😳 Вот так сразу?.. Я такие слова даже вслух не говорю. Нет, подожди, ты правда '
-         'это предложил — мне?', ''),
-        ('давай втроём', 'Втроём?! Бля, ты меня сейчас реально шокировал 😳 Перечитала три раза… Это ты всерьёз или '
-         'проверяешь, как я отреагирую?', 'mat'),
-    ),
-    2: (
-        ('ну давай, тебе понравится', 'Я не такая, понял? 😤 …Хотя ладно, чисто из любопытства: и как ты это себе '
-         'представляешь? Не смотри так, я просто спросила. Сердце почему-то колотится.', ''),
-        ('я серьёзно', 'Серьёзно он… За кого ты меня принимаешь вообще? 🙈 Ладно, допустим. Чисто гипотетически — где? '
-         'И с чего ты взял, что я на такое соглашусь?', ''),
-    ),
-    3: (
-        ('представь, как это будет', 'Я… уже представила, и это ужасно 🙈 В смысле — ужасно стыдно. А если мне '
-         'понравится? Я ведь никогда такого не пробовала… Охуеть, я правда это обсуждаю.', 'mat'),
-        ('не бойся', 'Я не боюсь… ну, почти. Просто в голове уже картинка, и она не уходит 😳 А если я буду громкой? '
-         'А если у нас не получится с первого раза?', ''),
-    ),
-    4: (
-        ('ну соглашайся', 'Ладно… может быть. Но по моим правилам: сначала поцелуешь так, чтобы у меня подкосились ноги '
-         '😏 Тогда подумаю. И не ухмыляйся — я всё ещё в шоке от тебя.', ''),
-        ('пожалуйста', 'Ты невозможный… 🙈 Подхожу ближе, кладу ладонь тебе на грудь — и всё ещё делаю вид, что '
-         'сомневаюсь. Последний раз спрашиваю: ты точно этого хочешь?', ''),
-    ),
-}
-SURRENDER_LINE = ('Ты только что сама сдалась на его предложение ({label}): «ладно… уговорил». С этого ответа делаешь это '
+SURRENDER_LINE = ('Ты только что сама сдалась на его предложение ({label}). С этого ответа делаешь это '
                   'с ним по-настоящему и с желанием, в полную силу режима, без возврата к стеснению.')
 
 # the old length lines of the compact prompt — on the DeepSeek route they follow LENGTH
@@ -588,16 +560,14 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
             label = 'секс'
     # V3.116.88: the short card (services/warm_card) carries its own «как писать» — only this turn's notes here
     lines = [HEAD] if card else [HEAD, RULES.format(dry=', '.join(dry_phrases()))]
-    # V3.116.36: the arc length depends on the step (live_chat.need); the samples follow its phase
-    k, ex_key, text = 5, stage, ''
+    # V3.116.36: the arc length depends on the step (live_chat.need); V3.116.95: the text follows his last reply
+    k, text = 5, ''
     try:
         from services import live_chat
         _fmt = str(shock[1] if len(shock) > 1 else '')
         k = live_chat.need(_fmt)
         if 1 <= stage < k:
-            text = live_chat.stage_text(stage, _fmt)
-            ex_key = {'shock': 1, 'indignation': 2, 'doubts': 2, 'fantasy': 3, 'almost': 4}.get(
-                live_chat._phase(stage, k), min(stage, 4))
+            text = live_chat.turn_text(stage, _fmt, str(shock[2] if len(shock) > 2 else ''))
     except Exception:
         text = ''
     arc = 1 <= stage < k
@@ -642,10 +612,8 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         allowed = wife_game.examples(wife)
         picked = [('', she) for she in r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))]
     elif arc:
+        # V3.116.95: no sample lines here — they came back word for word and she sounded like a script
         lines.append(SHOCK_NOTE.format(stage=stage, k=k, label=label, text=text, n=LENGTH['talk']))
-        mat_ok = adult or mode in ('romance', 'hot')
-        allowed = [(he, she) for he, she, tag in SHOCK_EXAMPLES.get(ex_key, ()) if tag != 'mat' or mat_ok]
-        picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
     else:
         warm = mode == 'romance' and adult and _WARM.get()
         if _VENT.get() and mode != 'hot':
@@ -702,9 +670,10 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
     if arc:
         # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
         # the shock samples are her lines only
-        lines.append('Ты пишешь ТОЛЬКО за неё — от первого лица героини, его реплик и мыслей не пишешь. Образцы ЕЁ реакции '
-                     'на этом шаге (тон, НЕ копируй слова):')
-        lines += [f'— {she}' for _he, she in picked]
+        lines.append('Ты пишешь ТОЛЬКО за неё — от первого лица героини, его реплик и мыслей не пишешь.')
+        if picked:   # the «я её муж» game keeps its owner-written samples
+            lines.append('Образцы ЕЁ реакции на этом шаге (тон, НЕ копируй слова):')
+            lines += [f'— {she}' for _he, she in picked]
         return '\n'.join(lines)
     if picked:
         lines.append('Образцы манеры (учись тону и живости, НЕ копируй строки, слова и детали — бери свои из анкеты и '

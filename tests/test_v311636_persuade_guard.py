@@ -37,7 +37,7 @@ def test_gangbang_words_are_the_group_step():
 
 
 def test_group_needs_seven_turns_with_doubts_and_then_his_victory():
-    msgs = ['давай втроём с другом'] + ['ну давай, соглашайся'] * 6
+    msgs = ['давай втроём с другом'] + ['обещаю, что буду рядом и всё останется только нашим'] * 6
     st, out = _run(msgs)
     assert [n for n, _ in out] == [1, 2, 3, 4, 5, 6, 7] and all(f == 'group' for _, f in out)
     phases = [lc._phase(n, 7) for n, _ in out]
@@ -49,14 +49,15 @@ def test_group_needs_seven_turns_with_doubts_and_then_his_victory():
 
 
 def test_progress_is_kept_when_he_switches_topic_or_format():
-    st, out = _run(['давай втроём с другом', 'ну давай', 'а может просто секс?', 'ну давай', 'давай втроём'])
+    word = 'не бойся, я буду рядом и остановлюсь, когда скажешь'
+    st, out = _run(['давай втроём с другом', word, 'а может просто секс?', word, 'давай втроём'])
     assert out[0] == (1, 'group') and out[1] == (2, 'group')
     assert out[2] == (1, 'sex') and out[3] == (2, 'sex')
-    assert out[4] == (3, 'group')                       # came back to the group step: she remembers how far he got
+    assert out[4] == (2, 'group')                       # came back to the group step: she remembers how far he got
     assert st['prog'].get('sex') == 2
     # a cold pause (> WINDOW) keeps the progress too
     st2, n, fmt = lc.advance(st, 'давай втроём, ну пожалуйста', T0 + timedelta(days=2))
-    assert (n, fmt) == (4, 'group')
+    assert (n, fmt) == (2, 'group')
 
 
 def test_stop_clears_the_step():
