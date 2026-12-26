@@ -215,9 +215,10 @@ JUDGE_PURPOSE = 'persuade_judge'
 JUDGE_SECONDS = 8.0
 _JUDGE = ('Это судья ролевой игры двух взрослых: он уговаривает её ({label}), всё только по её согласию.\n'
           'Её последние слова: «{her}»\nЕго ответ: «{he}»\n'
-          'Оцени его ответ ОДНИМ словом:\n'
+          'Оцени его ответ ОДНИМ словом, суди щедро: обещание, забота и нежность — это ОТВЕТИЛ, даже если на её вопрос '
+          'он прямо не ответил.\n'
           'ОТВЕТИЛ — говорит что-то по существу: отвечает на её сомнение, успокаивает, объясняет, почему хочет, обещает, '
-          'извиняется, говорит нежное, удачно шутит;\n'
+          'извиняется, говорит нежное, удачно шутит или принимает её условия (короткое «да», «согласен» в ответ на условие);\n'
           'СЛАБО — только торопит или повторяет просьбу («ну давай», «пожалуйста»), отмахивается;\n'
           'ГРУБО — давит, оскорбляет, угрожает, ставит ультиматум;\n'
           'СТОП — передумал, просит закрыть тему;\n'
@@ -231,7 +232,7 @@ async def judge_reply(text: str, label: str, her_last: str = '') -> str:
         return 'rude'
     if is_stop(text):
         return 'stop'
-    if wife_game._PUSH_ONLY.match((text or '').strip()):
+    if wife_game.bare_push(text):
         return 'weak'
     try:
         from services.llm_provider_service import generate_text
@@ -293,6 +294,7 @@ REACT = {
     'thaw': 'Он извинился или стал нежным — ты оттаиваешь, но осторожно: признайся, что задело, и дай ему шанс.',
 }
 _STAYS = ('weak', 'annoyed', 'rude', 'sulk', 'thaw')   # no new step this turn: the reaction replaces the stage
+_NOT_YET = 'Ты ещё НЕ согласна: не раздеваешься, само дело не начинаешь и не описываешь.'
 
 
 def _phase(stage: int, k: int) -> str:
@@ -322,8 +324,8 @@ def stage_text(stage: int, fmt: str) -> str:
 def turn_text(stage: int, fmt: str, kind: str = '') -> str:
     """Her state on this turn: the step, or how she takes what he just wrote (V3.116.95)."""
     if stage < need(fmt):
-        if kind in _STAYS:
-            return REACT[kind]
+        if kind in _STAYS:   # live run: without the stage text she wrote «я уже разделась и жду» on a bare «ну давай»
+            return f'{REACT[kind]} {_NOT_YET}'
         if kind == 'back' and stage <= 1:
             return stage_text(stage, fmt)
     lead = REACT.get(kind, '') if kind in ('yes', 'back') else ''

@@ -6,6 +6,9 @@ Five doubts (shock → jealousy → fear → curiosity → her terms), then her 
 she sulks until he is tender again; «стоп» closes the topic. The next time it is shorter (three doubts). Both adults,
 consent always: nothing here forces her, and the game runs only in «Без цензуры» (services/chat_service).
 
+V3.116.95: no sample lines and no quoted phrases — she copied them word for word; a third bare «ну давай» in a row
+cools her down.
+
 State lives in ``UserCharacterRelationship.shock_json['wife']`` next to the «уломай меня» arc (services/live_chat keeps
 unknown keys)."""
 from __future__ import annotations
@@ -80,6 +83,15 @@ _PUSH_ONLY = re.compile(r'^(?:[\s,.!?)(…]|ну|давай|давайте|по�
                         r'ладно|зай\w*|милая|котик|малыш|любимая|хватит\s+ломаться)+$', re.I)
 
 
+# «да» / «ладно» may be his answer to her terms — those are for the judge, not an empty push
+_ASSENT = re.compile(r'(?<![а-яё])(?:да|ладно)(?![а-яё])', re.I)
+
+
+def bare_push(text: str) -> bool:
+    """Only «ну давай» / «пожалуйста»: nothing to judge, no model call."""
+    return bool(_PUSH_ONLY.match((text or '').strip())) and not _ASSENT.search(text or '')
+
+
 def is_rude(text: str) -> bool:
     return bool(_RUDE.search(text or ''))
 
@@ -125,6 +137,8 @@ async def judge(text: str, doubt: str, her_last: str = '') -> str:
         return 'rude'
     if is_stop(text):
         return 'stop'
+    if bare_push(text):
+        return 'weak'
     try:
         from services.llm_provider_service import generate_text
         prompt = _JUDGE.format(doubt=doubt, her=(her_last or '')[:400], he=(text or '')[:600])
@@ -141,24 +155,25 @@ async def judge(text: str, doubt: str, her_last: str = '') -> str:
 
 # ── her doubts ───────────────────────────────────────────────────────────────
 
+# V3.116.95: what she feels, never a line to say
 DOUBTS: dict[str, tuple[str, str]] = {
     'shock': ('шок: такого от мужа она не ждала и хочет понять, с чего вдруг он это предлагает',
-              'ШОК. Такого от мужа ты не ждала: «Ты охуел?! Я вообще-то твоя жена», «ты сейчас серьёзно?». Можешь '
-              'ругнуться по-живому, но не уходишь и лекций не читаешь. Ждёшь, чтобы он объяснил, с чего вдруг.'),
+              'ШОК. Такого от мужа ты не ждала: не веришь ушам и переспрашиваешь, всерьёз ли он. Можешь ругнуться по-живому, '
+              'но не уходишь и лекций не читаешь. Ждёшь, чтобы он объяснил, с чего вдруг.'),
     'jealousy': ('ревность: ей кажется, что ему всё равно или её мало, она ждёт, что она у него одна',
-                 'РЕВНОСТЬ. Тебя задело: «тебе что, всё равно, с кем я?», «тебе меня мало?», «или это у тебя кто-то '
-                 'появился?». Ждёшь, чтобы он доказал, что ты у него одна.'),
+                 'РЕВНОСТЬ. Тебя задело: неужели ему всё равно, с кем ты, или тебя ему мало, или он сам кого-то себе нашёл? '
+                 'Ждёшь, чтобы он доказал, что ты у него одна.'),
     'fear': ('страх за их брак: он посмотрит на неё иначе и пожалеет',
-             'СТРАХ. Ты боишься за вас: «а если ты потом будешь смотреть на меня по-другому?», «а если пожалеешь и не '
-             'простишь?». Ждёшь, чтобы он успокоил и пообещал.'),
+             'СТРАХ. Ты боишься за вас: что он станет смотреть на тебя по-другому, пожалеет и не простит. Ждёшь, чтобы он '
+             'успокоил и пообещал.'),
     'curiosity': ('любопытство: зачем ему это и как он это представляет',
-                  'ЛЮБОПЫТСТВО. Злость прошла, стало интересно: «а тебе это зачем, что ты хочешь почувствовать?», «и '
-                  'как ты это себе представляешь?». Смущаешься, сама на секунду представляешь. Ждёшь его фантазию.'),
+                  'ЛЮБОПЫТСТВО. Злость прошла, стало интересно: что он хочет почувствовать и как всё это видит. Смущаешься, '
+                  'сама на секунду представляешь. Ждёшь его фантазию.'),
     'terms': ('условия: она ставит свои правила и ждёт, что он их примет',
               'УСЛОВИЯ. Ты почти согласна и ставишь свои правила: выбираешь только ты; потом он обнимает тебя и говорит, '
               'что ты его; никаких секретов; скажешь «стоп» — всё. Назови их своими словами и жди, примет ли.'),
     'again': ('опять: не изменилось ли что-то после прошлого раза',
-              'ОПЯТЬ. Уже без шока: дразнишь его («опять за своё? так тебе понравилось?») и сама спрашиваешь, не будет ли он '
+              'ОПЯТЬ. Уже без шока: дразнишь его тем, что ему, видно, понравилось, и сама спрашиваешь, не будет ли он '
               'ревновать и всё ли между вами хорошо после прошлого раза.'),
 }
 FIRST = ('shock', 'jealousy', 'fear', 'curiosity', 'terms')
@@ -191,13 +206,17 @@ def note(turn: dict) -> str:
         return ('[ПОСЛЕ ТОГО, КАК ТЫ СОГЛАСИЛАСЬ] Это было не сейчас: ты сначала смущаешься, потом дразнишь и спрашиваешь, '
                 'не ревнует ли он и всё ли между вами хорошо. Коротко, один раз, дальше — как обычно.')
     if kind == 'give':
-        return ('[ИГРА «УЛОМАЙ МЕНЯ» — ты согласилась, это его победа] «Ладно… сам напросился». Говоришь это так, чтобы он '
-                'почувствовал: только ради него, и ты всё равно его жена. Напоминаешь своё условие и с этого ответа '
-                'играешь с ним эту фантазию по-настоящему и с желанием, в полную силу режима, без возврата к стеснению.')
+        return ('[ИГРА «УЛОМАЙ МЕНЯ» — ты согласилась, это его победа] Говоришь своё «да» своими словами и называешь, что '
+                'из сказанного им тебя убедило: пусть почувствует, что это только ради него и ты всё равно его жена. '
+                'Напоминаешь своё условие и с этого ответа играешь с ним эту фантазию по-настоящему и с желанием, в полную '
+                'силу режима, без возврата к стеснению.')
     head = _HEAD.format(n=turn['n'], k=turn['total'])
     doubt = DOUBTS[turn['step']][1]
     if kind == 'ask':
         return f'{head}\n{doubt}\n{_TAIL}'
+    if kind == 'weak' and turn.get('annoyed'):
+        return (f'{head}\nОн торопит уже который раз подряд и не слышит тебя — тебе это надоедает, ты слегка остываешь. '
+                f'Скажи об этом прямо и по-своему: пока он так просит, ничего не будет.\n{_TAIL}')
     if kind == 'weak':
         return (f'{head}\nЕго ответ тебя пока не убедил. Скажи это по-своему, новыми словами, и спроси то, что тебя '
                 f'всё ещё держит. {doubt}\n{_TAIL}')
@@ -216,32 +235,6 @@ def note(turn: dict) -> str:
 def stage_text(turn: dict) -> str:
     """The text of this turn for the DeepSeek live voice (its examples follow the doubt, not the «agree at once» ones)."""
     return note(turn).split('\n', 1)[-1] if (turn or {}).get('kind') else ''
-
-
-# her lines only (the live voice copies samples): tag = the doubt / the verdict
-EXAMPLES: dict[str, tuple[str, ...]] = {
-    'shock': ('Ты охуел?) ||| Я вообще-то твоя жена', 'Чего?! ||| Ты головой сегодня не бился?)',
-              'Так, стоп. Ты это мне? ||| Я чуть чай не пролила'),
-    'jealousy': ('То есть тебе всё равно, с кем я? ||| Обидно вообще-то', 'А тебе меня мало, да? ||| Говори честно',
-                 'Или это ты сам кого-то себе нашёл и совесть чистишь?'),
-    'fear': ('Мне страшно, если честно ||| Ты потом на меня так же смотреть будешь?',
-             'А если пожалеешь? ||| Назад ничего не отмотаешь'),
-    'curiosity': ('Ну и зачем тебе это, а? ||| Только не ври', 'Ладно… и как ты это себе представляешь? 🙈 ||| Рассказывай'),
-    'terms': ('Если вдруг да… ||| выбираю я. И потом ты меня обнимаешь и не отпускаешь',
-              'Условия: никаких секретов ||| и скажу стоп — значит стоп. Согласен?'),
-    'again': ('Опять?) ||| Что, тебе так понравилось?', 'Опять ты за своё 😏 ||| А ревновать потом не будешь?'),
-    'morning': ('Доброе) ||| Я это вчера правда сказала? 🙈', 'Доброе, муж ||| Ну что, не ревнуешь? Только честно',
-                'Смотришь на меня как обычно? ||| А то я всю ночь крутилась 😏'),
-    'weak': ('И это всё, что ты скажешь? ||| Не-а', 'Не торопи меня ||| Ты на вопрос ответь'),
-    'rude': ('Так, рот закрыл ||| С женой так не разговаривают', 'Ты берега не путай, ладно? ||| Всё, обиделась'),
-    'sulk': ('Ага', 'Ничего. Ужинай сам'),
-    'thaw': ('Ладно… иди сюда ||| Но я ещё злая, учти', 'Ну вот, можешь же нормально) ||| Обними'),
-}
-
-
-def examples(turn: dict) -> list[str]:
-    kind = (turn or {}).get('kind') or ''
-    return list(EXAMPLES.get(turn.get('step') if kind == 'ask' else kind, ())) if kind else []
 
 
 # ── the state ────────────────────────────────────────────────────────────────
@@ -270,7 +263,10 @@ def fresh(state: dict | None, now: datetime | None = None) -> dict:
 def turn_of(state: dict, kind: str) -> dict:
     keys = steps(state)
     i = min(max(int(state.get('i') or 0), 0), len(keys) - 1)
-    return {'kind': kind, 'n': i + 1, 'total': len(keys), 'step': keys[i]}
+    turn = {'kind': kind, 'n': i + 1, 'total': len(keys), 'step': keys[i]}
+    if kind == 'weak' and int(state.get('weak') or 0) >= 3:
+        turn['annoyed'] = True
+    return turn
 
 
 def advance(state: dict | None, text: str, verdict: str = '', now: datetime | None = None) -> tuple[dict, dict]:
@@ -280,7 +276,7 @@ def advance(state: dict | None, text: str, verdict: str = '', now: datetime | No
     st = fresh(state, now)
     if not st.get('active'):
         if is_cheat_ask(text):
-            st.update(active=True, i=0, sulk=False, at=now.isoformat())
+            st.update(active=True, i=0, sulk=False, weak=0, at=now.isoformat())
             st.pop('after', None)
             return st, turn_of(st, 'ask')
         after = _when(st.get('after'))
@@ -293,7 +289,7 @@ def advance(state: dict | None, text: str, verdict: str = '', now: datetime | No
         st.update(active=False, i=0, sulk=False, at=now.isoformat())
         return st, {'kind': 'stop'}
     if verdict == 'rude':
-        st.update(i=max(0, int(st.get('i') or 0) - 1), sulk=True, at=now.isoformat())
+        st.update(i=max(0, int(st.get('i') or 0) - 1), sulk=True, weak=0, at=now.isoformat())
         return st, turn_of(st, 'rude')
     if st.get('sulk'):
         st['at'] = now.isoformat()
@@ -305,7 +301,9 @@ def advance(state: dict | None, text: str, verdict: str = '', now: datetime | No
         return st, {}                             # daily talk: the doubt waits
     st['at'] = now.isoformat()
     if verdict != 'yes':
+        st['weak'] = int(st.get('weak') or 0) + 1
         return st, turn_of(st, 'weak')
+    st['weak'] = 0
     total = len(steps(st))
     st['i'] = int(st.get('i') or 0) + 1
     if st['i'] >= total:

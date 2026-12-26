@@ -4,6 +4,7 @@ The «уломай меня» arc counted any «ну давай» as a step and 
 Now each reply of his is judged, and she answers what he actually wrote.
 """
 import asyncio
+import contextvars
 import os
 import random
 import re
@@ -115,3 +116,40 @@ def test_chat_service_passes_how_she_took_it_and_shows_the_doubt():
     assert 'kind=_shock_kind' in src and 'shock=(_shock_stage, _shock_fmt, _shock_kind)' in src
     assert '_lc.mark_doubt(_shock_stage, _lc.need(_shock_fmt))' in src
     assert "if _shock_kind == 'wait':" in src
+
+
+def test_the_wife_game_has_no_lines_to_copy_either():
+    from services import wife_game as wg
+    assert not hasattr(wg, 'EXAMPLES')
+    turns = [{'kind': k, 'n': 1, 'total': 5, 'step': s} for s in wg.DOUBTS
+             for k in ('ask', 'weak', 'rude', 'sulk', 'thaw')]
+    for turn in turns + [{'kind': 'give'}, {'kind': 'morning'}]:
+        assert not re.search('«[^»]*[?!…][^»]*»', wg.note(turn)), turn
+
+    def go():
+        ds.set_turn_extras(adult=True, wife={'kind': 'ask', 'n': 1, 'total': 5, 'step': 'shock'})
+        return ds.block('hot', 'playful', random.Random(1))
+    blk = contextvars.copy_context().run(go)
+    assert 'ШОК' in blk and 'Образцы' not in blk
+
+
+def test_a_third_bare_push_in_a_row_cools_the_wife_too():
+    from services import wife_game as wg
+    st, turn = wg.advance({}, 'переспи с другим', now=datetime(2026, 12, 26, 12))
+    seen = []
+    for i, verdict in enumerate(['weak', 'weak', 'weak', 'yes', 'weak']):
+        st, turn = wg.advance(st, 'ответ', verdict, datetime(2026, 12, 26, 12, i + 1))
+        seen.append(bool(turn.get('annoyed')))
+    assert seen == [False, False, True, False, False]
+    assert 'остываешь' in wg.note({'kind': 'weak', 'n': 1, 'total': 5, 'step': 'fear', 'annoyed': True})
+
+
+def test_yes_and_ladno_go_to_the_judge_but_a_bare_push_does_not():
+    from services import wife_game as wg
+    assert wg.bare_push('ну давай') and wg.bare_push('пожалуйста…') and wg.bare_push('хочу')
+    assert not wg.bare_push('да') and not wg.bare_push('ладно, давай')
+
+
+def test_the_judge_is_a_helper_call_under_the_daily_budget():
+    from services import spend_service
+    assert {lc.JUDGE_PURPOSE, 'wife_judge'} <= spend_service.AUX_PURPOSES

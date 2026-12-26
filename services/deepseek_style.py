@@ -609,8 +609,6 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         arc = True
         lines.append(f'Сейчас ИГРА «УЛОМАЙ МЕНЯ» с мужем. Она важнее любых примеров близости: {wife_game.stage_text(wife)} '
                      f'Длина: {LENGTH["talk"]}, 1–2 эмодзи.')
-        allowed = wife_game.examples(wife)
-        picked = [('', she) for she in r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))]
     elif arc:
         # V3.116.95: no sample lines here — they came back word for word and she sounded like a script
         lines.append(SHOCK_NOTE.format(stage=stage, k=k, label=label, text=text, n=LENGTH['talk']))
@@ -632,12 +630,9 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         allowed = [] if (mode == 'talk' or warm) else pool(arch, mode, world=world)
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
         if wife_kind == 'morning':   # the next morning after her «да» comes first, whatever the scene is
-            from services import wife_game
             lines.append('В этом ответе обязательно: вспомни ваш разговор про другого и своё «да» — смутись, подразни и '
                          'спроси, не ревнует ли он и всё ли у вас хорошо.')
-            mine = wife_game.examples(wife)
-            picked = [('привет', she) for she in r.sample(mine, min(EXAMPLES_PER_TURN, len(mine)))]
-            taboo = False
+            picked, taboo = [], False
         # V3.116.28 (owner: «Муж муж заебал»): the «муж за стенкой» sample made him a refrain of every reply —
         # chat_service sets taboo only when HE talks about the husband / boyfriend this turn
         if taboo and not world and not warm:
@@ -671,9 +666,6 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
         # the shock samples are her lines only
         lines.append('Ты пишешь ТОЛЬКО за неё — от первого лица героини, его реплик и мыслей не пишешь.')
-        if picked:   # the «я её муж» game keeps its owner-written samples
-            lines.append('Образцы ЕЁ реакции на этом шаге (тон, НЕ копируй слова):')
-            lines += [f'— {she}' for _he, she in picked]
         return '\n'.join(lines)
     if picked:
         lines.append('Образцы манеры (учись тону и живости, НЕ копируй строки, слова и детали — бери свои из анкеты и '

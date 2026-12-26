@@ -30,7 +30,9 @@ PROD_FALLBACK = NANOGPT_PROD_FALLBACK
 RESERVE = 4                      # slots the helpers never take
 RPM_RESERVE = 10                 # requests a minute the helpers never take
 AUX_QUEUE_WAIT = 4.0             # a helper waits this long for a slot, then skips
-PRIORITY_PURPOSES = frozenset({'dialogue'})   # + VISION_PURPOSES (a reaction to his photo is part of the turn)
+# + VISION_PURPOSES (a reaction to his photo is part of the turn); V3.116.95: the judges of his reply too — her
+# answer waits for them
+PRIORITY_PURPOSES = frozenset({'dialogue', 'persuade_judge', 'wife_judge'})
 DIALOGUE_MAX_TOKENS = 550        # same live-reply room as the Arli route
 DIALOGUE_MAX_TOKENS_CAP = 650
 # V3.116.27: a touch warmer for a livelier voice (1.0 drifted into side topics in the A/B, 0.9 kept the scene)

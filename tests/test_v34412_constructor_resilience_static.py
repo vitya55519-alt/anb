@@ -37,7 +37,7 @@ def test_persona_saved_even_when_avatar_fails():
 def test_refund_still_fires_for_paid_runs():
     body = _finish_body()
     assert "elif source == 'peaches':" in body
-    assert 'grant_photo_credits(' in body
+    assert 'refund_constructor_peaches(' in body
     assert 'constructor_refund:' in body
     assert 'asyncio.create_task(_retry_constructor_avatar(telegram_id, row.character_id, face_payload))' in body
 

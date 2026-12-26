@@ -231,8 +231,8 @@ def test_catalog_locks_adult_items_and_shows_the_state():
 def test_app_endpoints_charge_then_grant_with_a_refund():
     assert "'/webapp/api/gifts'" in MAIN and "'/webapp/api/gifts/buy'" in MAIN
     fn = MAIN[MAIN.index('async def _webapp_api_gifts_buy_impl'):MAIN.index('async def _deliver_gift_photo')]
-    assert 'spend_peaches(telegram_id, gift.price)' in fn
-    assert 'add_peaches(telegram_id, gift.price)' in fn        # failed write gives it back
+    assert 'spend_peaches_split(telegram_id, gift.price)' in fn
+    assert 'refund_peaches(telegram_id, split)' in fn        # failed write gives it back
     assert "'insufficient_peaches'" in fn and "'owned'" in fn
     assert 'not _wardrobe_adult_open(telegram_id)' in fn       # 18+ gifts: Premium + 18+
     assert 'gift_shop_service.repeatable(gift)' in fn          # a bottle may be bought again
