@@ -122,6 +122,10 @@
   .card .body { padding: 10px 12px 12px; }
   .card .name { font-weight: 600; font-size: 15px; }
   .card .age { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+  .card .name .yrs { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .card .sit { color: var(--gold-hi); font-size: 14px; font-weight: 600; line-height: 1.3; margin: 6px 0 5px; min-height: 36px; }
+  .card.wide .sit { min-height: 0; }
+  .card .role { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
   .card .bio { color: var(--muted); font-size: 12px; line-height: 1.45;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .hero {
@@ -8164,7 +8168,7 @@ function renderCharacters(list) {
     // V3.45.28: in the community tab the search narrows by name, bio or tag.
     // V3.55.3: the premium витрина reuses the same search box.
     if ((CHAR_SEG === 'community' || CHAR_SEG === 'prem') && q) {
-      const hay = (c.name + ' ' + (c.bio || '') + ' ' + ((c.tags || []).join(' '))).toLowerCase();
+      const hay = [c.name, c.bio, c.card_line, c.card_role, ...(c.tags || [])].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -8207,6 +8211,16 @@ function renderCharacters(list) {
     // V3.38.0: the Come Closer story-hook under the name ("мать твоего
     // друга") — the bio stays as the smaller descriptive line.
     const hookLine = c.hook ? `<div class="hook">${esc(c.hook)}</div>` : '';
+    // V3.116.89: a built-in heroine's card says what is happening now and who she is, in two short lines
+    // (her long description is on her page); a custom one keeps the text her author wrote.
+    const words = c.card_line
+      ? `<div class="name">${esc(c.name)} <span class="yrs">${esc(c.age || '')}</span></div>
+        <div class="sit">${esc(c.card_line)}</div>
+        <div class="role">${esc(c.card_role)}</div>`
+      : `<div class="name">${esc(c.name)}</div>
+        <div class="age">${esc(ageText(c.age))}</div>
+        ${hookLine}
+        <div class="bio">${esc(c.bio)}</div>`;
     // V3.40.0: the view badge («👁 427k») — built from esc()'d parts, shown
     // from the first view on; the grid card refreshes after each page open.
     const viewsBadge = c.views ? '<div class="views">👁 ' + esc(fmtK(c.views)) + '</div>' : '';
@@ -8236,10 +8250,7 @@ function renderCharacters(list) {
         ${badge}${viewsBadge}${gdayBadge}${newBadge}${c.selected ? `<span class="badge" style="left:8px;top:auto;bottom:8px;color:#c9a45c">❤️</span>` : ''}${customBadge}
       </div>
       <div class="body">
-        <div class="name">${esc(c.name)}</div>
-        <div class="age">${esc(ageText(c.age))}</div>
-        ${hookLine}
-        <div class="bio">${esc(c.bio)}</div>
+        ${words}
         ${tagChips}
       </div>
     </div>`;
@@ -9822,10 +9833,10 @@ function introItems() {
       go: ru ? 'Открыть гардероб' : tx('Open the wardrobe') },
     { k: 'manner', ic: '🗣', t: ru ? 'Манера общения' : tx('Manner of speech'),
       s: ru ? '78 характеров: соблазнительница, недотрога, госпожа…' : tx('78 manners: temptress, hard-to-get, mistress…'),
-      d: ru ? ['Как она с тобой разговаривает: её собственный характер или один из 78: «Соблазнительница», «Послушная кошечка», «Колючая недотрога», «Ночная шептунья», «Властная госпожа» и другие.',
+      d: ru ? ['Как она с тобой разговаривает: её собственный характер или один из 78: «Соблазнительница», «Послушная кошечка», «Колючая недотрога», «Ночная нежность», «Властная госпожа» и другие.',
         'У каждого характера свой голос — нажми 🔊, чтобы послушать.',
         'Действует со следующего сообщения. Смена — 100 🍑, вернуть её собственный — бесплатно.']
-        : ['How she talks to you: her own manner or one of 78 — temptress, obedient kitten, hard-to-get, night whisperer, dominant mistress and more.',
+        : ['How she talks to you: her own manner or one of 78 — temptress, obedient kitten, hard-to-get, night tenderness, dominant mistress and more.',
           'Every manner has its own voice — tap 🔊 to listen.', 'Works from the next message. A change is 100 🍑, back to her own is free.'],
       w: ru ? 'её карточка в каталоге → «💋 Её нрав»' : tx('her card in the catalogue → «💋 Her vibe»'),
       go: ru ? 'Открыть манеру общения' : tx('Open her manner') },

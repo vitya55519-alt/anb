@@ -101,6 +101,7 @@ from config import (
 from models.app_models import CharacterCard, CharacterComment, CharacterLike, CharacterStat, ChatMedia, Message, NotificationPref, SimulatedMessage, User
 from services import legal_service, minor_guard
 from services.access_service import is_premium
+from data.card_lines import card_line
 from services.character_card_service import get_card, get_scenario_hook, list_cards, update_card
 from services.custom_character_service import (
     CONSTRUCTOR_STEPS, OPTION_LABELS_EN, STEP_TITLES_EN, STEP_GROUPS,
@@ -916,6 +917,9 @@ def api_characters(telegram_id: int | None = None) -> list[dict]:
             # V3.38.0: the Come Closer story-hook line under the name ("мать
             # твоего друга", "подруга детства приехала в твой город").
             'hook': get_scenario_hook(card.character_id) or '',
+            # V3.116.89: the two lines on the catalogue card — what is happening now and who she is
+            'card_line': card_line(card.character_id)[0],
+            'card_role': card_line(card.character_id)[1],
             'status': card.status,
             'emoji': card.button_emoji or '',
             'photo': f"/webapp/photo/{card.character_id}?v={ver}",

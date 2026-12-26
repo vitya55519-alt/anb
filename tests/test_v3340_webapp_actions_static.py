@@ -269,6 +269,8 @@ def test_no_unescaped_backend_strings_in_templates():
             # V3.116.53: catalog card — a static NEW badge, a local eager/lazy
             # ternary and a fixed ❤️ badge; no backend data in any of them.
             'newBadge', "(_ix++ < 3) ? 'eager' : 'lazy'",
+            # V3.116.89: the card's text lines — a local fragment, every backend field esc()'d inside.
+            'words',
             'c.selected ? `<span class="badge" style="left:8px;top:auto;bottom:8px;color:#c9a45c">❤️</span>` : \'\'',
         ) or expr.startswith('`') or 'esc(' in expr or expr == "c.selected ? ' selected' : ''"):
             continue
