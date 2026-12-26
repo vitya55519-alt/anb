@@ -143,8 +143,8 @@ def inject(messages: list[dict], text: str) -> list[dict]:
 # emoji the voice humanizer turns into a laugh / giggle / sigh stay for it; the rest become a pause
 _KEEP_EMOJI = set('😂🤣😆😹😁😄😅🙈😜😝🤭😏😉🥺😔😢😞😥🥲😘💋😚')
 _EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]+')
-_SERVICE_TAG = re.compile(r'<think>.*?</think>|\[(?:/?(?:GIRL|DRAFT|THOUGHT|MESSAGE|NPC|SCENE|MOOD)[^\]]*)\]'
-                          r'|\[(?:SCENE|MOOD|NPC)[^\]]*$|</?think>', re.I | re.S)
+_SERVICE_TAG = re.compile(r'<think>.*?</think>|\[(?:/?(?:GIRL|DRAFT|THOUGHT|MESSAGE|NPC|SCENE|MOOD|REACT)[^\]]*)\]'
+                          r'|\[(?:SCENE|MOOD|NPC|REACT)[^\]]*$|</?think>', re.I | re.S)
 
 
 def _emoji_to_pause(m: re.Match) -> str:
