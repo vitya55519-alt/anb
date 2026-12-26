@@ -817,6 +817,8 @@
     border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 12px;
   }
   .freerow .fr-go { font-size: 20px; color: var(--accent); }
+  .freerow > span:first-child { text-align: left; }
+  .freerow small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
   .promocard { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
   .promorow { display: flex; gap: 8px; }
   .promorow .promoinp { flex: 1; min-width: 0; }
@@ -2824,7 +2826,7 @@ const L_EN = {
   mis_invite_stat: (a, w) => 'friends: ' + a + (w ? ' · still chatting: ' + w : ''),
   mis_invite_next: (n, p, d) => 'at ' + n + ' friends: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + (d === 1 ? ' day' : ' days') + ' of Premium' : ''].filter(Boolean).join(' and '),
   mis_today_hint: 'Chat with her for real — short and repeated messages do not count', mis_span: (a, b) => a + '/' + b + ' min',
-  mis_claim: n => 'Claim +' + n + ' 🍑', mis_earned: (a, b) => 'Claimed ' + a + ' of ' + b + ' 🍑', mis_streak: n => n + ' d. streak',
+  mis_claim: n => 'Claim +' + n + ' 🍑', mis_earned: (a, b) => 'Claimed ' + a + ' of ' + b + ' 🍑', mis_series_today: (a, b, p) => 'today ' + a + '/' + b + ' messages → +' + p + ' 🍑', mis_series_done: p => 'today +' + p + ' 🍑 ✅', mis_streak: n => n + ' d. streak',
   mis_ready: n => 'Ready — claim ' + n + ' 🍑', mis_done_list: n => 'Done (' + n + ')',
   mis_done_toast: (name, n) => '🏆 «' + name + '» done — claim +' + n + ' 🍑 in Missions',
   shop_title: 'Shop', missions_title: 'Missions', month: '/ 30 days', week: '7 days', pay_hint: 'Tap a pack — pay by card or with Telegram Stars.',
@@ -3190,7 +3192,7 @@ const L_RU = {
   mis_invite_stat: (a, w) => 'приглашено: ' + a + (w ? ' · ещё общаются: ' + w : ''),
   mis_invite_next: (n, p, d) => 'за ' + n + ' друзей: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + ' дн. Premium' : ''].filter(Boolean).join(' и '),
   mis_today_hint: 'Общайся по-настоящему: короткие и повторяющиеся сообщения не засчитываются', mis_span: (a, b) => a + '/' + b + ' мин',
-  mis_claim: n => 'Забрать +' + n + ' 🍑', mis_earned: (a, b) => 'Забрано ' + a + ' из ' + b + ' 🍑', mis_streak: n => 'серия ' + n + ' дн.',
+  mis_claim: n => 'Забрать +' + n + ' 🍑', mis_earned: (a, b) => 'Забрано ' + a + ' из ' + b + ' 🍑', mis_series_today: (a, b, p) => 'сегодня ' + a + '/' + b + ' сообщений → +' + p + ' 🍑', mis_series_done: p => 'сегодня +' + p + ' 🍑 ✅', mis_streak: n => 'серия ' + n + ' дн.',
   mis_ready: n => 'Готово — забирай ' + n + ' 🍑', mis_done_list: n => 'Выполнено (' + n + ')',
   mis_done_toast: (name, n) => '🏆 «' + name + '» выполнено — забери +' + n + ' 🍑 в «Миссиях»',
   shop_title: 'Магазин', missions_title: 'Миссии', month: '/ 30 дней', week: '7 дней', pay_hint: 'Нажми на пакет — оплата картой, СБП или звёздами Telegram.',
@@ -3694,7 +3696,7 @@ const L_OV = {
     mis_span: (a, b) => a + '/' + b + ' min',
     mis_claim: n => 'Recoger +' + n + ' 🍑',
     mis_earned: (a, b) => 'Recogido ' + a + ' de ' + b + ' 🍑',
-    mis_streak: n => 'racha de ' + n + ' d.',
+    mis_series_today: (a, b, p) => 'hoy ' + a + '/' + b + ' mensajes → +' + p + ' 🍑', mis_series_done: p => 'hoy +' + p + ' 🍑 ✅', mis_streak: n => 'racha de ' + n + ' d.',
     mis_ready: n => 'Listo — recoge ' + n + ' 🍑',
     mis_done_list: n => 'Hechas (' + n + ')',
     mis_done_toast: (name, n) => '🏆 «' + name + '» hecho — recoge +' + n + ' 🍑 en Misiones',
@@ -4408,7 +4410,7 @@ const L_OV = {
     mis_span: (a, b) => a + '/' + b + ' min',
     mis_claim: n => 'Riscatta +' + n + ' 🍑',
     mis_earned: (a, b) => 'Riscattate ' + a + ' su ' + b + ' 🍑',
-    mis_streak: n => 'serie di ' + n + ' g.',
+    mis_series_today: (a, b, p) => 'oggi ' + a + '/' + b + ' messaggi → +' + p + ' 🍑', mis_series_done: p => 'oggi +' + p + ' 🍑 ✅', mis_streak: n => 'serie di ' + n + ' g.',
     mis_ready: n => 'Pronto — riscatta ' + n + ' 🍑',
     mis_done_list: n => 'Completate (' + n + ')',
     mis_done_toast: (name, n) => '🏆 «' + name + '» completata — riscatta +' + n + ' 🍑 nelle Missioni',
@@ -5122,7 +5124,7 @@ const L_OV = {
     mis_span: (a, b) => a + '/' + b + ' min',
     mis_claim: n => 'Récupérer +' + n + ' 🍑',
     mis_earned: (a, b) => 'Récupéré ' + a + ' sur ' + b + ' 🍑',
-    mis_streak: n => 'série de ' + n + ' j',
+    mis_series_today: (a, b, p) => 'aujourd\'hui ' + a + '/' + b + ' messages → +' + p + ' 🍑', mis_series_done: p => 'aujourd\'hui +' + p + ' 🍑 ✅', mis_streak: n => 'série de ' + n + ' j',
     mis_ready: n => 'Prêt — récupère ' + n + ' 🍑',
     mis_done_list: n => 'Terminées (' + n + ')',
     mis_done_toast: (name, n) => '🏆 «' + name + '» terminé — récupère +' + n + ' 🍑 dans les Missions',
@@ -5836,7 +5838,7 @@ const L_OV = {
     mis_span: (a, b) => a + '/' + b + ' 分钟',
     mis_claim: n => '领取 +' + n + ' 🍑',
     mis_earned: (a, b) => '已领取 ' + a + ' / ' + b + ' 🍑',
-    mis_streak: n => '连续 ' + n + ' 天',
+    mis_series_today: (a, b, p) => '今天 ' + a + '/' + b + ' 条消息 → +' + p + ' 🍑', mis_series_done: p => '今天 +' + p + ' 🍑 ✅', mis_streak: n => '连续 ' + n + ' 天',
     mis_ready: n => '完成——领取 ' + n + ' 🍑',
     mis_done_list: n => '已完成（' + n + '）',
     mis_done_toast: (name, n) => '🏆 「' + name + '」已完成——去任务中领取 +' + n + ' 🍑',
@@ -6550,7 +6552,7 @@ const L_OV = {
     mis_span: (a, b) => a + '/' + b + ' 分',
     mis_claim: n => '+' + n + ' 🍑 を受け取る',
     mis_earned: (a, b) => b + ' 🍑 中 ' + a + ' 受け取り済み',
-    mis_streak: n => n + '日連続',
+    mis_series_today: (a, b, p) => '今日 ' + a + '/' + b + ' 通 → +' + p + ' 🍑', mis_series_done: p => '今日は +' + p + ' 🍑 ✅', mis_streak: n => n + '日連続',
     mis_ready: n => '完了——' + n + ' 🍑 を受け取る',
     mis_done_list: n => '完了（' + n + '）',
     mis_done_toast: (name, n) => '🏆 「' + name + '」達成——ミッションで +' + n + ' 🍑 を受け取ってね',
@@ -7240,7 +7242,7 @@ const L_OV = {
     mis_today_hint: "ওর সাথে সত্যিই কথা বলো — ছোট বা একই মেসেজ গোনা হয় না",
     mis_span: (a, b) => a + '/' + b + ' মিনিট',
     mis_earned: (a, b) => b + ' 🍑-এর মধ্যে ' + a + ' নেওয়া হয়েছে',
-    mis_streak: n => n + ' দিনের ধারা',
+    mis_series_today: (a, b, p) => 'আজ ' + a + '/' + b + ' মেসেজ → +' + p + ' 🍑', mis_series_done: p => 'আজ +' + p + ' 🍑 ✅', mis_streak: n => n + ' দিনের ধারা',
     mis_ready: n => 'তৈরি — ' + n + ' 🍑 নাও',
     mis_done_list: n => 'সম্পন্ন (' + n + ')',
     mis_done_toast: (name, n) => '🏆 «' + name + '» সম্পন্ন — মিশনে +' + n + ' 🍑 নাও',
@@ -14550,6 +14552,7 @@ async function loadShop() {
       <div class="sec-h"><span>🍑 ${esc(L.peaches_title)}</span><small>${esc(photoPrice ? L.peach_photo_hint(fmtN(photoPrice)) : '')}</small></div>
       <div class="packs">${packs}</div>
       ${customTile}
+      ${s.invite && s.invite.peaches ? `<button class="freerow" id="invitePeachRow"><span>👥 ${esc(L.mis_invite)}<small>${esc(L.mis_invite_hint(fmtN(s.invite.peaches), s.invite.messages))}</small></span><span class="fr-go">›</span></button>` : ''}
       <button class="freerow" id="freePeachRow"><span>🎁 ${esc(L.free_peaches_row)}</span><span class="fr-go">›</span></button>
       <div id="promoBlock"></div>
       <details class="doc pricelist"><summary>📋 ${esc(L.price_list)}</summary><div class="pl-body">${items}
@@ -14604,6 +14607,9 @@ async function loadShop() {
     });
     const fr = document.getElementById('freePeachRow');
     if (fr) fr.addEventListener('click', () => showTab('missions'));
+    const iv = document.getElementById('invitePeachRow');
+    // ME may still be loading: the missions tab has the same invite card
+    if (iv) iv.addEventListener('click', () => { if (!_fallbackShare()) showTab('missions'); });
     // V3.44.23: wire up the custom-peach tile.
     const customInput = document.getElementById('customN');
     const customBtn = document.getElementById('customGet');
@@ -18032,6 +18038,7 @@ function setMissionsDot(on) {
 }
 // V3.66.0: a chat turn that finished a mission says so right away.
 function noteMissionsDone(j) {
+  _missionsLoaded = false;  // V3.116.84: «сегодня 2/5» moved with this turn
   const done = (j && j.missions_done) || [];
   if (!done.length) return;
   const m = done[0];
@@ -18133,7 +18140,7 @@ async function loadMissions() {
     // V3.80.0: «Пригласи друга» — 1 000 🍑 to both once the friend writes 10 real messages.
     const inv = j.invite;
     const inviteCard = (inv && _inviteLink()) ? `<div class="dailycard">
-        <div class="misrow" style="border:0;padding:0;margin:0">
+        <div class="misrow" style="border:0;padding:0;margin:0;background:none">
           <div class="misicon">👥</div>
           <div class="mis-body"><div class="nm">${esc(L.mis_invite)}</div>
             <div class="sub2">${esc(L.mis_invite_hint(fmtPeach(inv.peaches), inv.messages))}</div>
@@ -18141,11 +18148,12 @@ async function loadMissions() {
           <div class="misright"><button class="misclaim" id="misInviteBtn">${esc(L.mis_invite_btn)}</button></div>
         </div>
       </div>` : '';
+    const sr = j.series;
     const head = `<div class="dailycard">
         <div class="dc-head"><span class="dc-t">🎯 ${esc(L.mis_today)}</span><span class="dc-s">${esc(L.mis_reset)}</span></div>
         <div class="dc-hint">${esc(L.mis_today_hint)}</div>
         ${daily.map(dRow).join('')}
-        <div class="dc-streak">🔥 ${esc(L.mis_streak(j.streak || 0))}</div>
+        <div class="dc-streak">🔥 ${esc(L.mis_streak(j.streak || 0))}${sr ? ' · ' + esc(sr.paid ? L.mis_series_done(fmtPeach(sr.peaches)) : L.mis_series_today(sr.today, sr.need, fmtPeach(sr.peaches))) : ''}</div>
       </div>
       ${inviteCard}
       <div class="mis-group">🏆 ${esc(L.mis_achievements)}</div>`;
@@ -18219,7 +18227,7 @@ document.getElementById('achBack').addEventListener('click', () => {
 // back to a plain invite share. All links carry ?start=src_share_<uid> so a
 // friend who installs is attributed to this channel AND credits the sharer.
 function _inviteLink() { return (ME && ME.invite) || ''; }
-function _shareText() { return L.gal_share_hint || BRAND; }
+function _shareText() { return L.p_share_text || BRAND; }  // V3.116.84: this line is read by the FRIEND
 function _fallbackShare() {
   const invite = _inviteLink();
   if (invite && typeof tg.openTelegramLink === 'function') {

@@ -1278,7 +1278,10 @@ def api_shop(lang: str = 'ru') -> dict:
         # V3.44.22: public personas are free, private ones cost peaches.
         ('👩', 'Создание персонажа' if not en else 'Character creation', 0),
     ]
+    from config import REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_CREDITS
     return {
+        # V3.116.84: «Пригласи друга» stands in the shop too, not only in the missions tab.
+        'invite': {'peaches': REFERRAL_REFERRER_CREDITS, 'messages': REFERRAL_QUALIFY_MESSAGES},
         'premium': {
             'stars': PREMIUM_MONTHLY_STARS,
             'rub': PLATEGA_PREMIUM_PRICE_RUB if PLATEGA_ENABLED else None,
@@ -1844,6 +1847,12 @@ def api_missions(telegram_id: int) -> dict:
         return {'ok': True, 'total': 0, 'unlocked': 0, 'pct': 0, 'items': []}
     for it in data.get('items', []):
         it['cta'] = _MISSION_APP_ACTION.get(it.get('cta_cb') or '', '')
+    # V3.116.84: the reason to come back today is on the screen — «2/5 → +50 🍑».
+    try:
+        from services import series_reward
+        data['series'] = series_reward.progress(telegram_id)
+    except Exception:
+        logger.exception('app series progress failed user=%s', telegram_id)
     return {'ok': True, **data}
 
 

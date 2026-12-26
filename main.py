@@ -2592,6 +2592,7 @@ async def start(message: types.Message, command: CommandObject):
                 res = apply_referral(message.from_user.id, ref)
                 logger.info('referral on start invitee=%s referrer=%s status=%s',
                             message.from_user.id, ref, res.get('status'))
+                asyncio.create_task(_referral_joined_notice(ref, res))
                 if res.get('awarded'):
                     track_event(uid, 'referral_awarded_on_consent', metadata={'referrer_id': str(ref)})
             first_start = apply_first_start_bonuses(message.from_user.id)
@@ -2684,7 +2685,7 @@ async def start(message: types.Message, command: CommandObject):
     async with referral_user_lock(message.from_user.id):
         ref = pending_referral(message.from_user.id)
         if ref:
-            apply_referral(message.from_user.id, ref)
+            asyncio.create_task(_referral_joined_notice(ref, apply_referral(message.from_user.id, ref)))
         first_start = apply_first_start_bonuses(message.from_user.id)
         if first_start['credits'] or first_start['trial_days']:
             track_event(uid, 'first_start_bonus_granted', metadata=first_start)
@@ -2723,6 +2724,7 @@ async def consent_accept(cq: types.CallbackQuery):
         if ref:
             res = apply_referral(cq.from_user.id, ref)
             logger.info('referral on consent invitee=%s referrer=%s status=%s', cq.from_user.id, ref, res.get('status'))
+            asyncio.create_task(_referral_joined_notice(ref, res))
             if res.get('awarded'):
                 track_event(uid, 'referral_awarded_on_consent', metadata={'referrer_id': str(ref)})
         first_start = apply_first_start_bonuses(cq.from_user.id)
@@ -18565,19 +18567,41 @@ async def _referral_qualify_check(telegram_id: int, text: str | None = None) -> 
         return
     if not res:
         return
+    referrer_id, got, friend_got = res['referrer_telegram_id'], res['referrer_credits'], res['invitee_credits']
+    # V3.116.84: each side reads it in his own language — the audience is not only Russian.
     try:
         await bot.send_message(
-            res['referrer_telegram_id'],
-            f'🎉 твой друг разговорился с ней — держи +{res["referrer_credits"]} 🍑 за приглашение! '
+            referrer_id,
+            f'🎉 your friend got talking with her — here is your +{got} 🍑 for the invite! '
+            'Your friend got the same. Invite more 😉' if user_lang(referrer_id) == EN else
+            f'🎉 твой друг разговорился с ней — держи +{got} 🍑 за приглашение! '
             'другу тоже начислено. зови ещё 😉')
     except Exception:
-        logger.info('referral notify referrer failed id=%s', res.get('referrer_telegram_id'))
+        logger.info('referral notify referrer failed id=%s', referrer_id)
     try:
         await bot.send_message(
             telegram_id,
-            f'🎁 бонус за приглашение: +{res["invitee_credits"]} 🍑 тебе и столько же другу, который тебя позвал.')
+            f'🎁 invite bonus: +{friend_got} 🍑 for you, and the same for the friend who invited you.'
+            if user_lang(telegram_id) == EN else
+            f'🎁 бонус за приглашение: +{friend_got} 🍑 тебе и столько же другу, который тебя позвал.')
     except Exception:
         logger.info('referral notify invitee failed id=%s', telegram_id)
+
+
+async def _referral_joined_notice(referrer_telegram_id: int, res: dict | None) -> None:
+    """V3.116.84: he shared the link and heard nothing until the friend's fifth
+    message. apply_referral answers «pending» once per friend, so this is sent once."""
+    if not res or res.get('status') != 'pending' or REFERRAL_REFERRER_CREDITS <= 0:
+        return
+    try:
+        await bot.send_message(
+            referrer_telegram_id,
+            f'👀 your friend opened your link. Once they write her {REFERRAL_QUALIFY_MESSAGES} messages, '
+            f'you both get {REFERRAL_REFERRER_CREDITS} 🍑.' if user_lang(referrer_telegram_id) == EN else
+            f'👀 твой друг зашёл по твоей ссылке. Как только он напишет ей {REFERRAL_QUALIFY_MESSAGES} сообщений — '
+            f'вам обоим по {REFERRAL_REFERRER_CREDITS} 🍑.')
+    except Exception:
+        logger.info('referral joined notice failed id=%s', referrer_telegram_id)
 
 
 async def _app_chat_missions(telegram_id: int, voice: bool = False, text: str | None = None) -> dict:
