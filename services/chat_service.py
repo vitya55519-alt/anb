@@ -301,6 +301,7 @@ async def _gen(messages, **kw):
 # пузыря знаком |||; _clean() превращает его в обычный абзац (\n\n), а бот и
 # Mini App уже умеют показывать абзацы отдельными пузырями с паузой «печатает…».
 LIVELY_BUBBLE_MAX = 3
+UNCENSORED_TOKENS = 650   # V3.116.94: the dialogue ceiling of the NanoGPT route (DIALOGUE_MAX_TOKENS_CAP)
 CONSISTENCY_BLOCK = (
     'GENDER & GRAMMAR (STRICT): you are a woman. In Russian always use feminine endings for yourself '
     '(«сама», «сказала», «хотела», «пришла»), never «сам», «сказал», «хотел». Threats and body parts '
@@ -1831,6 +1832,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # V3.166.7: the hidden card is ~60 tokens of its own — on the old cap it
         # ate the end of MESSAGE instead of the end of its own line.
         token_budget += 90
+    if _unc_on and not chosen.intent.startswith('task'):
+        token_budget = max(token_budget, UNCENSORED_TOKENS)   # V3.116.94: room for a free description
     if scene:
         token_budget = 420
     if draft_due:
@@ -2273,7 +2276,9 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             answer = await _fix_stray_english(
                 answer, [user_text] + [m.content for m in history if m.role == 'user'], user_id, db_user_id)
     if not behavior_kind.startswith('task') and not scene and not care_kind:
-        if not _scene_turn:
+        # V3.116.94 (владелец: «в без цензуры описывает секс свободно»): a short «ещё» / «да» no longer cuts her
+        # answer down to its first message there
+        if not _scene_turn and not _unc_on:
             answer = live_talk.fit_rhythm(answer, user_text)
         if not duo_chat and not foreign and not _as_girl:
             # V3.84.0: one message, one voice note per turn; V3.84.3: in every mode (a longer cap for the open mode)
@@ -2293,7 +2298,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                 if _nano_turn:
                     # V3.116.27: DeepSeek's torn rhythm («Ой… ещё… я сейчас…») counts as many sentences —
                     # the 4-sentence cut left her hook and her last line behind
-                    answer = _cap_bubbles(answer, limit=8, hard=760)
+                    answer = _cap_bubbles(answer, limit=30, hard=1400)
                 else:
                     answer = _lp2.cap_sentences(answer, limit=4, hard=640)   # V3.77.7: 2–4 dense phrases, no walls
             if _director:

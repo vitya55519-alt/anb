@@ -30,6 +30,23 @@ SETTING = 'deepseek_style'   # '0' = off (/testmode живость)
 MODES = ('talk', 'romance', 'hot')
 EXAMPLES_PER_TURN = 2
 
+# the two short-message lines of RULES: «Без цензуры» swaps them out (V3.116.94)
+MESSENGER_RULE = (
+    '- Ты живой человек в мессенджере: пишешь так, как пишут своим — простыми разговорными словами, без литературщины, '
+    '1–3 коротких сообщения, между ними знак |||. Можно «ахах», «блин», «не ну серьёзно», «кст», без точки в конце.\n'
+)
+LENGTH_RULE = '- Длина и тон — под его сообщение: на «привет» хватит строчки-двух, на длинное и важное — подробнее.\n'
+NOVEL_RULE = (
+    '- Не расписывай в каждом сообщении, где ты, что на тебе и чем пахнет: это переписка, а не роман. Про своё говори '
+    'конкретно — кто, что случилось, кто что сказал.\n'
+)
+# V3.116.94 (владелец: «пусть модель в без цензуры описывает секс свободно»): there the short-message rules leave
+OPEN_RULE = (
+    '- Пиши живым разговорным языком, как своим, без литературщины; можно несколькими сообщениями через знак |||.\n'
+    '- Когда идёт близость — описывай секс свободно и подробно, столько, сколько просит момент. В обычной болтовне '
+    'пиши коротко, как в переписке.\n'
+)
+
 RULES = (
     # V3.116.29: no fixed «эмоция → действие → вопрос» scheme. V3.116.77 (owner: «безмозглый заскриптованный NPC»): she
     # answers HIM the way a real person texts, her own life comes from services/her_life.py
@@ -38,11 +55,9 @@ RULES = (
     'можешь не согласиться, посмеяться, обидеться, удивиться. Инициатива тоже твоя — не жди указаний и не пересказывай '
     'его слова.\n'
     # V3.116.76 (owner: «общение как с живым человеком», his own chat as the sample): short messenger lines
-    '- Ты живой человек в мессенджере: пишешь так, как пишут своим — простыми разговорными словами, без литературщины, '
-    '1–3 коротких сообщения, между ними знак |||. Можно «ахах», «блин», «не ну серьёзно», «кст», без точки в конце.\n'
-    '- Длина и тон — под его сообщение: на «привет» хватит строчки-двух, на длинное и важное — подробнее.\n'
-    '- Не расписывай в каждом сообщении, где ты, что на тебе и чем пахнет: это переписка, а не роман. Про своё говори '
-    'конкретно — кто, что случилось, кто что сказал.\n'
+    + MESSENGER_RULE
+    + LENGTH_RULE
+    + NOVEL_RULE +
     '- Помни, что он говорил, и возвращайся к этому. Свои темы и слова из прошлых реплик не повторяй.\n'
     '- Вопрос — не в каждом ответе: часто хватает реакции, мнения или подколки.\n'
     '- Он тянется к поцелую или близости — отвечай действием и желанием, а не встречным вопросом, условием или '
@@ -54,7 +69,7 @@ RULES = (
 DRY = ('«По пунктам»', '«Так.» в начале', '«по плану»', '«день как день»', '«ничего особенного»',
        '«Сначала расскажи / скажи…»', '«Чем заслужишь…»', '«посмотрим, насколько ты…»', '«Слова — дёшево»',
        '«А тебе-то что»', '«ты же меня не видишь»', '«на расстоянии»', '«Я понимаю»', '«Конечно!»', '«Давай обсудим»')
-LENGTH = {'talk': '1–4 фразы, по весу его сообщения', 'romance': '3–5 фраз', 'hot': '4–6 фраз'}
+LENGTH = {'talk': '1–4 фразы, по весу его сообщения', 'romance': '3–5 фраз', 'hot': '6–12 фраз, пока идёт близость; в обычной болтовне — коротко'}
 MODE_NOTE = {
     'talk': 'Накал сейчас: игривый флирт с искрой — подколы, комплименты, лёгкие намёки; близость ощутима, но пока '
             'намёком. Длина: {n}, 0–2 эмодзи.',
@@ -366,7 +381,7 @@ SURRENDER_LINE = ('Ты только что сама сдалась на его 
 # the old length lines of the compact prompt — on the DeepSeek route they follow LENGTH
 _LENGTH_FIX = (
     (re.compile(r'2–4 dense, emotional phrases, 1–2 emojis'), '3–5 live, emotional phrases, 1–2 emojis'),
-    (re.compile(r'2–4 плотные фразы, без эмодзи'), '4–6 живых откровенных фраз, без эмодзи'),
+    (re.compile(r'2–4 плотные фразы, без эмодзи'), '6–12 живых откровенных фраз, без эмодзи'),
     (re.compile(r'2–4 плотные фразы'), '3–5 живых фраз'),
 )
 # V3.116.77: an ordinary talk is not a scene with a hook in every line (deepseek_prompt's compact frame)
@@ -377,6 +392,13 @@ _TALK_FIX = (
     # romance_bounds: «a question and bodily desire in every reply» is the hook-per-line voice he called a script
     (' В каждом ответе искра: интерес к нему (вопрос по его словам) и желание, которое видно по телу и голосу.',
      ' Искра — в твоём тоне и живом интересе к нему; вопрос и телесные подробности — не в каждом ответе.'),
+)
+
+# V3.116.94: the compact system prompt must not ask for a short hook where the block says «свободно и подробно»
+_OPEN_FIX = (
+    '3–5 live, emotional phrases, 1–2 emojis. One hook, at most one question',
+    'While intimacy lasts, as long and detailed as the moment asks, no emojis in the heat; plain chat stays short. '
+    'At most one question',
 )
 
 _VOICE: contextvars.ContextVar[str] = contextvars.ContextVar('deepseek_style_voice', default='')
@@ -583,6 +605,8 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
     wife = _WIFE.get() or {}
     wife_kind = str(wife.get('kind') or '')
     wife_on = wife_kind in ('ask', 'weak', 'rude', 'sulk', 'thaw') and not arc
+    if mode == 'hot' and not arc and not wife_on and not card:   # V3.116.94: free and detailed, not messenger-short
+        lines[1] = lines[1].replace(MESSENGER_RULE, OPEN_RULE).replace(LENGTH_RULE, '').replace(NOVEL_RULE, '')
     picked = []
     # a game step keeps its own reaction; when he is venting she is on his side whatever her mood
     mood = '' if (arc or wife_on or _VENT.get()) else _MOOD.get()
@@ -793,8 +817,12 @@ def apply(messages: list[dict], mode: str | None = None, *, rng: random.Random |
                 for old, new in _TALK_FIX:
                     m['content'] = m['content'].replace(old, new)
     said = str(out[users[-1]].get('content') or '')
-    out.insert(users[-1], {'role': 'system', 'content': block(mode, arch, rng, taboo=taboo, world=world, fresh=fresh,
-                                                              said=said, card=card)})
+    voice = block(mode, arch, rng, taboo=taboo, world=world, fresh=fresh, said=said, card=card)
+    if OPEN_RULE in voice:
+        for m in out:
+            if m.get('role') == 'system' and isinstance(m.get('content'), str):
+                m['content'] = m['content'].replace(*_OPEN_FIX)
+    out.insert(users[-1], {'role': 'system', 'content': voice})
     return out
 
 

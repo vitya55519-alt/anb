@@ -95,7 +95,7 @@ def fit_rhythm(answer: str, user_text: str) -> str:
 
 
 ONE_MESSAGE_MAX = 420
-ONE_MESSAGE_MAX_OPEN = 700   # «Без цензуры»: a graphic retelling needs room, still one message
+ONE_MESSAGE_MAX_OPEN = 1400  # «Без цензуры»: a graphic retelling needs room, still one message (V3.116.94: x2)
 
 
 def one_message(answer: str, limit: int = 0, bubbles: int = 1) -> str:
