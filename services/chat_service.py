@@ -1599,6 +1599,16 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             messages.append({"role": "system", "content": care_note})
     except Exception:
         care_kind = ''
+    # V3.116.85: «на работе заебали» in «Романтика» — she takes his side; «Без цензуры» stays as it was
+    vent = False
+    try:
+        if not (mode_on or _unc_on or _shock_on or _wife_turn or _world_on or scene or care_kind == 'crisis'):
+            vent = care_followup.venting(user_text)
+        if vent:
+            messages.append({'role': 'system', 'content': care_followup.VENT_DIRECTIVE})
+            care_kind = care_kind or 'vent'   # no hooks or cliffhangers over his bad day
+    except Exception:
+        _logger.debug('vent note failed user=%s', user_id, exc_info=True)
     ordinary_turn = not (scene or guest_reminder or care_kind or behavior_kind.startswith('task'))
     pause_turn = ordinary_turn and is_explicit_pause(user_text)
     # Computed once above (it also decided the scenario priority); reuse it.
@@ -2102,7 +2112,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     try:
         from services import minimax_style as _mms
         from services.intimacy_style import TABOO_STATUSES as _taboo_st
-        if duo_chat or foreign or _as_girl or _scene_turn or behavior_kind.startswith('task'):
+        if duo_chat or foreign or _as_girl or _scene_turn or behavior_kind.startswith('task') or care_kind == 'crisis':
             _mms_mode = ''
         elif _unc_on:
             _mms_mode = 'hot'
@@ -2119,7 +2129,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # V3.116.29: the shock step, the 18+ confirmation (emotional мат in the flirt) and the user (move rotation)
         _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt) if _shock_stage else (),
                              adult=bool(_unc_on or _adult_ok(user_id)), user=user_id, warm=bool(_romance),
-                             wife=_wife_turn)
+                             wife=_wife_turn, vent=vent)
         if _is_admin(user_id):
             _mms.remember(user_id, messages, mode=_mms_mode, max_tokens=token_budget, stop=stops)
     except Exception:

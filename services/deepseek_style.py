@@ -76,6 +76,10 @@ WARM_NOTE = ('Накал сейчас: тепло и поддержка, не с
              'интересуешься им, делишься своим, шутишь, обнимаешь, когда уместно. Заботу не своди к «поел?» и '
              '«выспался?». Ведёт к сексу — тепло и игриво зови в «Без цензуры», сам секс и тело не описывай. '
              'Длина: {n}, 0–2 эмодзи.')
+# V3.116.85 (owner: «на работе заебали» — «да начальник долбоёб»): he is venting, so no flirt heat this turn
+VENT_NOTE = ('Накал сейчас: он злится или вымотан и выговаривается. Ты за него: эмоция вместе с ним, без флирта, '
+             'подколов и эмодзи-сердечек. Начни сразу с реакции на того, кто его довёл, не с вопроса и не с «ох». '
+             'Длина: {n}.')
 WARM_EXAMPLES: dict[str, tuple[tuple[str, str], ...]] = {
     'gentle': (
         ('устал как собака', 'Бедный мой 🥺 ||| Ты хоть поел? А то опять на одном чае ||| Ложись, я рядом посижу'),
@@ -361,6 +365,7 @@ _SHOCK: contextvars.ContextVar[tuple] = contextvars.ContextVar('deepseek_style_s
 _ADULT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_adult', default=False)
 _USER: contextvars.ContextVar[int] = contextvars.ContextVar('deepseek_style_user', default=0)
 _WARM: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_warm', default=False)
+_VENT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_vent', default=False)
 _WIFE: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_wife', default=None)
 _NATION: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_nation', default=None)
 _RECENT_MOVES: dict[int, list[str]] = {}
@@ -368,12 +373,13 @@ RECENT_KEEP = 3
 
 
 def set_turn_extras(*, shock: tuple = (), adult: bool = False, user: int = 0, warm: bool = False,
-                    wife: dict | None = None) -> None:
+                    wife: dict | None = None, vent: bool = False) -> None:
     """chat_service (V3.116.29): the shock-arc stage of this turn (stage, format), the 18+ confirmation, the user;
     ``warm`` (V3.116.76) — «Романтика и Поддержка»: an 18+ user gets care, not sex; ``wife`` — the turn of the
     «я её муж» game (services/wife_game)."""
     _SHOCK.set(tuple(shock or ()))
     _WARM.set(bool(warm))
+    _VENT.set(bool(vent))
     _WIFE.set(dict(wife) if wife else None)
     _ADULT.set(bool(adult))
     try:
@@ -570,9 +576,13 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         picked = r.sample(allowed, min(EXAMPLES_PER_TURN, len(allowed)))
     else:
         warm = mode == 'romance' and adult and _WARM.get()
-        lines.append((WARM_NOTE if warm else MODE_NOTE[mode]).format(n=LENGTH[mode]))
-        if mode == 'talk' and adult:
-            lines.append(TALK_ADULT_MAT)
+        if _VENT.get() and mode != 'hot':
+            warm = True   # no flirt samples either
+            lines.append(VENT_NOTE.format(n=LENGTH['talk']))
+        else:
+            lines.append((WARM_NOTE if warm else MODE_NOTE[mode]).format(n=LENGTH[mode]))
+            if mode == 'talk' and adult:
+                lines.append(TALK_ADULT_MAT)
         if stage and stage >= k:
             lines.append(SURRENDER_LINE.format(label=label))
         if wife_kind == 'give':
@@ -593,11 +603,13 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         if taboo and not world and not warm:
             he, she, _ = TABOO_EXAMPLES[mode]
             picked.append((he, she))
+    vent = bool(_VENT.get()) and not arc and mode != 'hot'
     _m = manner['talk'] if arc else manner[mode]   # the shock speaks in her everyday voice
-    lines.append(f'Твой характер в флирте ({title}): {_m} Это твой голос — держи его в каждой фразе.')
+    if not vent:
+        lines.append(f'Твой характер в флирте ({title}): {_m} Это твой голос — держи его в каждой фразе.')
     # V3.116.75: how a woman of her nation writes and meets this moment (a game step keeps its own reaction)
     nation = _NATION.get() or {}
-    if not arc:
+    if not arc and not vent:
         if mode == 'talk' or (mode == 'romance' and adult and _WARM.get()):
             lines.append(react_line(said))
         else:
@@ -608,7 +620,7 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
         lines.append(fresh)
     if world:
         lines.append(WORLD_NOTE)
-    if nation:   # before the samples: a line after them next to his message got taken for a turn of the dialogue
+    if nation and not vent:   # before the samples: a line after them next to his message got taken for a turn of the dialogue
         lines.append(f"{nation['voice']} {nation['move']}" if not arc else nation['voice'])
     if arc:
         # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
