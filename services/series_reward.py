@@ -130,6 +130,22 @@ def note_his_message(telegram_id: int, uid: int) -> dict | None:
     return notice
 
 
+def progress(telegram_id: int) -> dict | None:
+    """V3.116.84: сегодняшний шаг серии для «Заданий» — сколько из нужных
+    сообщений он уже написал и получил ли награду. Ничего не начисляет."""
+    if not SERIES_REWARD_ENABLED:
+        return None
+    today = day_key()
+    with SessionLocal() as s:
+        row = s.scalar(select(User).where(User.telegram_id == str(telegram_id)))
+        if row is None:
+            return None
+        paid = str(row.streak_reward_day or '')[:10] == today
+        said = _his_messages_today(s, int(row.id), datetime.fromisoformat(today))
+    return {'need': SERIES_REWARD_MIN_MESSAGES, 'today': min(said, SERIES_REWARD_MIN_MESSAGES),
+            'peaches': SERIES_REWARD_PEACHES, 'paid': paid}
+
+
 def take_notice(telegram_id: int) -> dict | None:
     """Одноразовая плашка «сегодня серия N — вот твои персики»."""
     entry = _pending.pop(int(telegram_id), None)

@@ -1102,6 +1102,13 @@ PHOTO_REACTION_COOLDOWN_SECONDS = max(0, int(os.getenv("PHOTO_REACTION_COOLDOWN_
 # account opened for the bonus earns nothing.
 REFERRAL_REFERRER_CREDITS = _peach_env("REFERRAL_REFERRER_CREDITS", 10, 0)
 REFERRAL_INVITEE_CREDITS = _peach_env("REFERRAL_INVITEE_CREDITS", 10, 0)
+# V3.116.84: owner — «пригласившему одно фото»: the bonus peaches do not pay renders, so the inviter also gets
+# one chat photo in the bought wallet per friend who qualifies (0 = off).
+REFERRAL_REFERRER_PHOTOS = max(0, int(os.getenv("REFERRAL_REFERRER_PHOTOS", "1")))
+# Owner: no more than 5 invite photos a calendar month (fake friends writing five lines cost real renders).
+REFERRAL_PHOTO_MONTHLY_CAP = max(0, int(os.getenv("REFERRAL_PHOTO_MONTHLY_CAP", "5")))
+if not REFERRAL_PHOTO_MONTHLY_CAP:
+    REFERRAL_REFERRER_PHOTOS = 0
 # V3.84.0: owner — a friend counts after 5 real messages (was 10).
 REFERRAL_QUALIFY_MESSAGES = max(1, int(os.getenv("REFERRAL_QUALIFY_MESSAGES", "5")))
 FIRST_START_BONUS_CREDITS = _peach_env("FIRST_START_BONUS_CREDITS", 2, 0)
@@ -1318,6 +1325,8 @@ if not MINIMAX_API_KEY:
 # right after «Без цензуры».
 BLUR_TEASE_ENABLED = os.getenv("BLUR_TEASE_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
 BLUR_TEASE_RUB = int(os.getenv("BLUR_TEASE_RUB", "29"))
+# V3.116.84: owner — abroad the frame is paid in Stars or crypto (the same money as the 29 ₽ card / SBP link).
+BLUR_TEASE_STARS = max(1, int(os.getenv("BLUR_TEASE_STARS", "15")))
 # displayed peaches (photo_credits units). V3.80.0: owner — «цена строго 200 🍑».
 BLUR_TEASE_PEACHES = int(os.getenv("BLUR_TEASE_PEACHES", "200"))
 BLUR_TEASE_MIN_MESSAGES = int(os.getenv("BLUR_TEASE_MIN_MESSAGES", "6"))

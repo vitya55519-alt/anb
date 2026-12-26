@@ -34,7 +34,7 @@ from config import (
     PHOTO_TOTAL_BUDGET_SECONDS,
     AI_KEY, LIBRARY_MODERATION_ENABLED, LIBRARY_MODERATION_MODEL,
     GEMINI_VIDEO_ENABLED, VIDEO_COST_STARS, GALLERY_DOWNLOAD_STARS, WALLET_PAY_ENABLED,
-    REFERRAL_REFERRER_CREDITS, REFERRAL_INVITEE_CREDITS, REFERRAL_QUALIFY_MESSAGES,
+    REFERRAL_REFERRER_CREDITS, REFERRAL_INVITEE_CREDITS, REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_PHOTOS, REFERRAL_PHOTO_MONTHLY_CAP,
     CONSTRUCTOR_COST_STARS, PHOTO_REACTION_ENABLED, PHOTO_REACTION_COOLDOWN_SECONDS,
     CONSTRUCTOR_COST_RUB, TOKEN_PRICE_RUB, TOKEN_PACK_SIZE, VIDEO_TOKEN_COST, COSPLAY_TOKEN_COST,
     CONSTRUCTOR_COST_PEACHES, MARITAL_CHANGE_PEACHES,
@@ -2592,6 +2592,7 @@ async def start(message: types.Message, command: CommandObject):
                 res = apply_referral(message.from_user.id, ref)
                 logger.info('referral on start invitee=%s referrer=%s status=%s',
                             message.from_user.id, ref, res.get('status'))
+                asyncio.create_task(_referral_joined_notice(ref, res))
                 if res.get('awarded'):
                     track_event(uid, 'referral_awarded_on_consent', metadata={'referrer_id': str(ref)})
             first_start = apply_first_start_bonuses(message.from_user.id)
@@ -2684,7 +2685,7 @@ async def start(message: types.Message, command: CommandObject):
     async with referral_user_lock(message.from_user.id):
         ref = pending_referral(message.from_user.id)
         if ref:
-            apply_referral(message.from_user.id, ref)
+            asyncio.create_task(_referral_joined_notice(ref, apply_referral(message.from_user.id, ref)))
         first_start = apply_first_start_bonuses(message.from_user.id)
         if first_start['credits'] or first_start['trial_days']:
             track_event(uid, 'first_start_bonus_granted', metadata=first_start)
@@ -2723,6 +2724,7 @@ async def consent_accept(cq: types.CallbackQuery):
         if ref:
             res = apply_referral(cq.from_user.id, ref)
             logger.info('referral on consent invitee=%s referrer=%s status=%s', cq.from_user.id, ref, res.get('status'))
+            asyncio.create_task(_referral_joined_notice(ref, res))
             if res.get('awarded'):
                 track_event(uid, 'referral_awarded_on_consent', metadata={'referrer_id': str(ref)})
         first_start = apply_first_start_bonuses(cq.from_user.id)
@@ -5873,7 +5875,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
             f'💵 total earned: {stats["earned_rub"]:g} ₽\n'
             f'💳 available to withdraw: {stats["balance_rub"]:g} ₽\n\n'
             f'🔗 your link:\n{link}\n\n'
-            f'Once a friend who came through it writes her {REFERRAL_QUALIFY_MESSAGES} messages, they get {REFERRAL_INVITEE_CREDITS} 🍑 and you get {REFERRAL_REFERRER_CREDITS} 🍑. '
+            f'Once a friend who came through it writes her {REFERRAL_QUALIFY_MESSAGES} messages, they get {REFERRAL_INVITEE_CREDITS} 🍑 and you get {REFERRAL_REFERRER_CREDITS} 🍑{f" plus a free photo (up to {REFERRAL_PHOTO_MONTHLY_CAP} a month)" if REFERRAL_REFERRER_PHOTOS else ""}. '
             f'And afterwards your {pct}% lands with every purchase they make.\n'
             f'Minimum payout — {PARTNER_MIN_PAYOUT_RUB} ₽.'
         )
@@ -5886,7 +5888,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
             f'💵 заработано всего: {stats["earned_rub"]:g} ₽\n'
             f'💳 доступно к выводу: {stats["balance_rub"]:g} ₽\n\n'
             f'🔗 твоя ссылка:\n{link}\n\n'
-            f'когда друг, пришедший по ней, напишет ей {REFERRAL_QUALIFY_MESSAGES} сообщений, он получит {REFERRAL_INVITEE_CREDITS} 🍑, а ты — {REFERRAL_REFERRER_CREDITS} 🍑. '
+            f'когда друг, пришедший по ней, напишет ей {REFERRAL_QUALIFY_MESSAGES} сообщений, он получит {REFERRAL_INVITEE_CREDITS} 🍑, а ты — {REFERRAL_REFERRER_CREDITS} 🍑{f" и одно фото от неё (до {REFERRAL_PHOTO_MONTHLY_CAP} в месяц)" if REFERRAL_REFERRER_PHOTOS else ""}. '
             f'а дальше твои {pct}% капают с каждой его покупки.\n'
             f'минимум для вывода — {PARTNER_MIN_PAYOUT_RUB} ₽.'
         )
@@ -7811,19 +7813,27 @@ async def _blur_source(character_id: str):
     return _reference_photo(character_id)
 
 
-def _blur_keyboard(tease_id: str, has_peach: bool, pay_url: str | None = None) -> InlineKeyboardMarkup:
+def _blur_keyboard(tease_id: str, has_peach: bool, pay_url: str | None = None, lang: str = RU) -> InlineKeyboardMarkup:
     """V3.80.0: the first button is always the peach unlock, «🔓 Открыть фото · 200 🍑» (it was a
     ruble link on top and, for a man without 300 🍑, a «Пополнить персики» row nobody saw as the
     price): with enough peaches the tap spends them and opens the frame, without them it opens the
-    peach shop. Both taps are counted (``blur_photo_click``). The ruble button stays one tap
-    (a card/SBP link when we have one) under it."""
-    from config import BLUR_TEASE_RUB, BLUR_TEASE_PEACHES
-    peach = InlineKeyboardButton(text=f'🔓 Открыть фото · {BLUR_TEASE_PEACHES} 🍑',
+    peach shop. Every tap is counted (``blur_photo_click``). The ruble button stays one tap
+    (a card/SBP link when we have one) under it.
+    V3.116.84: the peach price is the same for everyone; the money button follows the country —
+    card / SBP in the CIS, Stars and crypto abroad."""
+    from config import BLUR_TEASE_RUB, BLUR_TEASE_PEACHES, BLUR_TEASE_STARS
+    abroad = lang == EN
+    peach = InlineKeyboardButton(text=(f'🔓 Open photo · {BLUR_TEASE_PEACHES} 🍑' if abroad
+                                       else f'🔓 Открыть фото · {BLUR_TEASE_PEACHES} 🍑'),
                                  callback_data=f'blur_unlock_peach:{tease_id}')
-    label = f'💳 Картой / СБП · {BLUR_TEASE_RUB} ₽'
+    label = f'💎 Crypto / card · {BLUR_TEASE_RUB} ₽' if abroad else f'💳 Картой / СБП · {BLUR_TEASE_RUB} ₽'
     rub = (InlineKeyboardButton(text=label, url=pay_url) if pay_url
            else InlineKeyboardButton(text=label, callback_data=f'blur_unlock_rub:{tease_id}'))
-    return InlineKeyboardMarkup(inline_keyboard=[[peach], [rub]])
+    if not abroad:
+        return InlineKeyboardMarkup(inline_keyboard=[[peach], [rub]])
+    stars = InlineKeyboardButton(text=f'⭐ Open for {BLUR_TEASE_STARS} Stars',
+                                 callback_data=f'blur_unlock_stars:{tease_id}')
+    return InlineKeyboardMarkup(inline_keyboard=[[peach], [stars]] + ([[rub]] if PLATEGA_ENABLED else []))
 
 
 async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 4.0) -> None:
@@ -7842,6 +7852,7 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
         _BLUR_SEND_LOCKS[telegram_id] = _time.time()
         await asyncio.sleep(delay)
         uid = await asyncio.to_thread(ensure_user, telegram_id)
+        lang = await asyncio.to_thread(user_lang, telegram_id)
         from config import BLUR_TEASE_PEACHES
         has_peach = await asyncio.to_thread(get_paid_peaches, telegram_id) >= BLUR_TEASE_PEACHES
         tease_id = await asyncio.to_thread(blur_tease.create, telegram_id, character_id)
@@ -7854,12 +7865,12 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
                 pay_url = await platega_service.create_payment(_oid, str(BLUR_TEASE_RUB), telegram_id=telegram_id)
             except Exception:
                 logger.warning('blur tease link failed user=%s', telegram_id, exc_info=True)
-        kb = _blur_keyboard(tease_id, has_peach, pay_url)
+        kb = _blur_keyboard(tease_id, has_peach, pay_url, lang)
         fid = blur_tease.cached_file_id(character_id)
         sent = None
         if fid:
             try:
-                sent = await bot.send_photo(telegram_id, fid, caption=blur_tease.caption(), reply_markup=kb)
+                sent = await bot.send_photo(telegram_id, fid, caption=blur_tease.caption(lang), reply_markup=kb)
             except Exception:
                 sent = None
         if sent is None:
@@ -7869,7 +7880,7 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
                 body = await asyncio.to_thread(blur_tease.blur_bytes, source)
                 blur_tease.remember_blur(character_id, body)
             sent = await bot.send_photo(telegram_id, types.BufferedInputFile(body, filename='blur.jpg'),
-                                        caption=blur_tease.caption(), reply_markup=kb)
+                                        caption=blur_tease.caption(lang), reply_markup=kb)
             if sent.photo:
                 blur_tease.remember_file_id(character_id, sent.photo[-1].file_id)
         await asyncio.to_thread(track_event, uid, 'blur_tease_shown',
@@ -7880,7 +7891,7 @@ async def _maybe_blur_tease(telegram_id: int, character_id: str, delay: float = 
 
 
 async def _blur_render(telegram_id: int, character_id: str, *, method: str, tease_id: str | None,
-                       message: types.Message | None) -> bool:
+                       message: types.Message | None, charge: str | None = None) -> bool:
     """Render a fresh private frame (source blur_unlock: no photo cap, no wall)
     and swap it into the blurred message."""
     from services import spend_service, blur_tease
@@ -7892,6 +7903,8 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
     getattr(spend_service, 'set_spend_source', lambda _s: None)('blur_unlock')
     _body_fx_ensure(telegram_id, character_id)
     uid = await asyncio.to_thread(ensure_user, telegram_id)
+    lang = await asyncio.to_thread(user_lang, telegram_id)
+    abroad = lang == EN
     allowed, reason = await asyncio.to_thread(budget_allows_photo)
     image = None
     if allowed:
@@ -7909,9 +7922,14 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
         if method == 'peach':
             await asyncio.to_thread(grant_photo_credits, telegram_id, BLUR_TEASE_PEACHES,
                                     f'blur_refund:{tease_id}', bonus=False)
-            note = 'не вышло нарисовать кадр, персики вернула 💗 попробуй ещё раз'
+            note = ("couldn't make the shot, your peaches are back 💗 try again" if abroad
+                    else 'не вышло нарисовать кадр, персики вернула 💗 попробуй ещё раз')
+        elif method == 'stars' and await _refund_blur_stars(telegram_id, charge):
+            note = ("couldn't make the shot, your Stars are back ⭐ try again" if abroad
+                    else 'не вышло нарисовать кадр, Stars вернула ⭐ попробуй ещё раз')
         else:
-            note = 'кадр не получился, оплату вернём — напиши /support, я передам'
+            note = ("the shot didn't work out — send /support and we will return your payment" if abroad
+                    else 'кадр не получился, оплату вернём — напиши /support, я передам')
         await bot.send_message(telegram_id, note)
         if tease_id:
             await asyncio.to_thread(blur_tease.release, telegram_id, tease_id)
@@ -7922,7 +7940,7 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
                                          engine='spicyapi', cost_usd=SPICYAPI_ESTIMATED_COST_USD)
     except Exception:
         pass
-    reaction = random.choice(blur_tease.OPEN_REACTIONS)
+    reaction = blur_tease.open_reaction(lang)
     media = types.InputMediaPhoto(media=types.BufferedInputFile(image, filename='open.jpg'), caption=reaction)
     done = False
     if message is not None:
@@ -7940,8 +7958,9 @@ async def _blur_render(telegram_id: int, character_id: str, *, method: str, teas
                                 media_kind='photo', media_url=f'/webapp/media/{filename}')
     except Exception:
         logger.warning('blur frame history save failed user=%s', telegram_id, exc_info=True)
-    await asyncio.to_thread(track_event, uid, 'blur_tease_unlocked',
-                            metadata={'method': method, 'character_id': character_id})
+    if method != 'rub':  # a ruble unlock is already counted by record_payment
+        await asyncio.to_thread(track_event, uid, 'blur_tease_unlocked',
+                                metadata={'method': method, 'character_id': character_id})
     return True
 
 
@@ -7953,15 +7972,17 @@ async def blur_unlock_peach(cq: types.CallbackQuery):
     tease_id = cq.data.split(':', 1)[1]
     await asyncio.to_thread(track_event, await asyncio.to_thread(ensure_user, tid), 'blur_photo_click',
                             metadata={'method': 'peach', 'tease_id': tease_id})
+    abroad = await asyncio.to_thread(user_lang, tid) == EN
     state = await asyncio.to_thread(blur_tease.claim, tid, tease_id)
     if not state:
-        await cq.answer('это фото уже открыто или устарело', show_alert=True); return
+        await cq.answer(_blur_gone(abroad), show_alert=True); return
     if not await asyncio.to_thread(spend_peaches, tid, BLUR_TEASE_PEACHES, paid_only=True):
         await asyncio.to_thread(blur_tease.release, tid, tease_id)
-        await cq.answer(f'Для этого фото нужно {BLUR_TEASE_PEACHES} 🍑 — пополни персики', show_alert=False)
+        await cq.answer(f'This photo costs {BLUR_TEASE_PEACHES} 🍑 — top up your peaches' if abroad
+                        else f'Для этого фото нужно {BLUR_TEASE_PEACHES} 🍑 — пополни персики', show_alert=False)
         await _send_peach_shop(cq.message, cq.from_user)
         return
-    await cq.answer('открываю…')
+    await cq.answer('opening…' if abroad else 'открываю…')
     ok = await _blur_render(tid, state['character_id'], method='peach', tease_id=tease_id, message=cq.message)
     if not ok:
         return
@@ -7975,22 +7996,101 @@ async def blur_unlock_rub(cq: types.CallbackQuery):
     tease_id = cq.data.split(':', 1)[1]
     await asyncio.to_thread(track_event, await asyncio.to_thread(ensure_user, tid), 'blur_photo_click',
                             metadata={'method': 'rub', 'tease_id': tease_id})
+    abroad = await asyncio.to_thread(user_lang, tid) == EN
     if not await asyncio.to_thread(blur_tease.get, tid, tease_id):
-        await cq.answer('это фото уже открыто или устарело', show_alert=True); return
+        await cq.answer(_blur_gone(abroad), show_alert=True); return
     if not PLATEGA_ENABLED:
-        await cq.answer('Оплата картой сейчас выключена', show_alert=True); return
-    await cq.answer('создаю счёт…')
+        await cq.answer('Card payment is off right now' if abroad else 'Оплата картой сейчас выключена',
+                        show_alert=True); return
+    await cq.answer('creating the invoice…' if abroad else 'создаю счёт…')
     uid = await asyncio.to_thread(ensure_user, tid)
     await asyncio.to_thread(track_event, uid, 'blur_tease_invoice', metadata={'tease_id': tease_id})
     order_id = await asyncio.to_thread(platega_service.create_order, tid, blur_tease.PRODUCT, str(BLUR_TEASE_RUB))
     link = await platega_service.create_payment(order_id, str(BLUR_TEASE_RUB), telegram_id=tid,
                                                 username=cq.from_user.username)
     if not link:
-        await bot.send_message(cq.message.chat.id, 'не получилось создать счёт 😔 попробуй ещё раз через минуту')
+        await bot.send_message(cq.message.chat.id, "couldn't create the invoice 😔 try again in a minute" if abroad
+                               else 'не получилось создать счёт 😔 попробуй ещё раз через минуту')
         return
     await bot.send_message(
-        cq.message.chat.id, f'🔓 Открыть фото — {BLUR_TEASE_RUB} ₽\n\nПосле оплаты кадр придёт сам.',
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='💳 Оплатить', url=link)]]))
+        cq.message.chat.id,
+        f'🔓 Open photo — {BLUR_TEASE_RUB} ₽ (crypto / card)\n\nThe shot arrives by itself after payment.' if abroad
+        else f'🔓 Открыть фото — {BLUR_TEASE_RUB} ₽\n\nПосле оплаты кадр придёт сам.',
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+            text='💳 Pay' if abroad else '💳 Оплатить', url=link)]]))
+
+
+def _blur_gone(abroad: bool) -> str:
+    return 'this photo is already open or expired' if abroad else 'это фото уже открыто или устарело'
+
+
+@dp.callback_query(F.data.startswith('blur_unlock_stars:'))
+async def blur_unlock_stars(cq: types.CallbackQuery):
+    """V3.116.84: the same frame for Telegram Stars (the button abroad)."""
+    from services import blur_tease
+    from config import BLUR_TEASE_STARS
+    tid = cq.from_user.id
+    tease_id = cq.data.split(':', 1)[1]
+    uid = await asyncio.to_thread(ensure_user, tid)
+    await asyncio.to_thread(track_event, uid, 'blur_photo_click',
+                            metadata={'method': 'stars', 'tease_id': tease_id})
+    abroad = await asyncio.to_thread(user_lang, tid) == EN
+    state = await asyncio.to_thread(blur_tease.get, tid, tease_id)
+    if not state or state.get('done'):
+        await cq.answer(_blur_gone(abroad), show_alert=True); return
+    await cq.answer()
+    await asyncio.to_thread(track_event, uid, 'blur_tease_invoice',
+                            metadata={'tease_id': tease_id, 'method': 'stars'})
+    title = 'Open photo' if abroad else 'Открыть фото'
+    await bot.send_invoice(
+        chat_id=cq.message.chat.id, title=title,
+        description='Her photo without the blur, right here in the chat.' if abroad
+        else 'Её фото без размытия — прямо здесь, в чате.',
+        payload=f'blur_stars:{tease_id}:{cq.message.message_id}', currency='XTR',
+        prices=[LabeledPrice(label=title, amount=BLUR_TEASE_STARS)], provider_token='')
+
+
+async def _refund_blur_stars(telegram_id: int, charge: str | None) -> bool:
+    """Give the Stars back when the paid frame cannot be delivered."""
+    if not charge:
+        return False
+    from services import blur_tease
+    from config import BLUR_TEASE_STARS
+    try:
+        await bot.refund_star_payment(user_id=telegram_id, telegram_payment_charge_id=charge)
+        await asyncio.to_thread(record_refund, telegram_id, charge, BLUR_TEASE_STARS, blur_tease.PRODUCT)
+        return True
+    except Exception:
+        logger.exception('blur stars refund failed user=%s charge=%s', telegram_id, charge)
+        return False
+
+
+async def _blur_stars_paid(message: types.Message) -> None:
+    """Stars for the blurred frame arrived: record once, open the card he paid under."""
+    from services import blur_tease
+    from services.payments import charge_recorded
+    payment = message.successful_payment
+    tid = message.from_user.id
+    charge = payment.telegram_payment_charge_id
+    _, tease_id, message_id = payment.invoice_payload.split(':', 2)
+    if await asyncio.to_thread(charge_recorded, charge):
+        return
+    uid = await asyncio.to_thread(ensure_user, tid)
+    await asyncio.to_thread(record_payment, tid, blur_tease.PRODUCT, payment.total_amount, charge)
+    await asyncio.to_thread(track_event, uid, 'stars_purchase', value=payment.total_amount,
+                            metadata={'product': blur_tease.PRODUCT})
+    state = await asyncio.to_thread(blur_tease.claim, tid, tease_id)
+    if not state:  # opened by peaches meanwhile, or a newer card replaced this one
+        abroad = await asyncio.to_thread(user_lang, tid) == EN
+        if await _refund_blur_stars(tid, charge):
+            await message.answer('that photo is already closed, your Stars are back ⭐' if abroad
+                                 else 'это фото уже закрыто, Stars вернула ⭐')
+        else:
+            await message.answer('that photo is already closed — send /support and we will return your Stars' if abroad
+                                 else 'это фото уже закрыто — напиши /support, вернём Stars')
+        return
+    card = types.Message.model_construct(message_id=int(message_id), chat=message.chat)
+    await _blur_render(tid, state['character_id'], method='stars', tease_id=tease_id, message=card, charge=charge)
 
 
 async def _blur_unlock_after_rub(telegram_id: int) -> None:
@@ -8007,6 +8107,36 @@ async def _blur_unlock_after_rub(telegram_id: int) -> None:
         await _blur_render(telegram_id, character_id, method='rub', tease_id=data.get('id'), message=None)
     except Exception:
         logger.exception('blur rub unlock failed user=%s', telegram_id)
+
+
+def _platega_confirm_en(product: str) -> str:
+    """V3.116.84: abroad he pays by crypto through the same page — confirm it in English."""
+    if product.startswith('donation_'):
+        return '💜 Payment received! Thank you for the support 🥰'
+    if product == 'constructor_rub':
+        return '🎭 Your character is paid! Open «Create your own character» and build her.'
+    if product.startswith('tokens_'):
+        return '🪙 Payment received! The tokens are on your balance.'
+    if product == 'undress_one':
+        return '🔥 Payment received! One «Undress» is yours, making the photo now.'
+    if product == 'uncensored_unlock':
+        return '🔓 Payment received! «Uncensored» is open for good.'
+    if product == 'uncensored_oto_149':
+        from config import UNCENSORED_OTO_DAYS, UNCENSORED_OTO_PHOTOS
+        return (f'⚡ Payment received! {UNCENSORED_OTO_DAYS} days of Premium and '
+                f'+{UNCENSORED_OTO_PHOTOS} photos are yours.')
+    if product == 'blur_photo_29':
+        return '🔓 Payment received! Opening the shot…'
+    if product == 'photo':
+        return '🍑 Photo credit paid and added 📸'
+    if product in PEACH_PACK_CREDITS:
+        return f'🍑 Your {PEACH_PACK_CREDITS[product]} peaches are paid and added 📸'
+    if product.startswith('peach_custom_'):
+        tail = product.split('_')[-1]
+        units = max(1, int(tail)) if tail.isdigit() else 1
+        return f'🍑 Your {units * PEACH_CUSTOM_UNIT} peaches are paid and added 📸'
+    days = {'premium_trial': PREMIUM_TRIAL_DAYS, 'premium_week': 7, 'premium_quarter': 90}.get(product, 30)
+    return f'💖 Payment received! Premium is on for {days} days. Enjoy 🎉'
 
 
 def _platega_amount_for(product: str) -> int:
@@ -9347,6 +9477,12 @@ async def pre_checkout(query: types.PreCheckoutQuery):
     elif payload.startswith('date:'):
         date = dates_service.get(payload.split(':', 1)[1])
         ok = bool(date) and amount == date.cost and date.min_level <= get_relationship_level(query.from_user.id, get_user_character(query.from_user.id))
+    elif payload.startswith('blur_stars:'):
+        # V3.116.84: the blurred frame for Stars — only while that card is still closed.
+        from config import BLUR_TEASE_STARS
+        from services import blur_tease
+        _card = blur_tease.get(query.from_user.id, payload.split(':')[1])
+        ok = amount == BLUR_TEASE_STARS and bool(_card) and not _card.get('done')
     elif payload.startswith('spicy:'):
         # V3.23.0: paid hot sets — amount, level gate and 18+ are re-checked here.
         # V3.50.0: the boldest set also needs an uninhibited relationship path.
@@ -9367,7 +9503,9 @@ async def pre_checkout(query: types.PreCheckoutQuery):
               and is_adult_confirmed(query.from_user.id))
     if not ok:
         logger.warning('pre_checkout rejected user=%s payload=%s amount=%s', query.from_user.id,payload,amount)
-        await query.answer(ok=False,error_message='Сумма или товар изменились. Открой покупку заново.')
+        await query.answer(ok=False, error_message=(
+            'The price or item changed. Please open the purchase again.' if user_lang(query.from_user.id) == EN
+            else 'Сумма или товар изменились. Открой покупку заново.'))
         return
     await query.answer(ok=True)
 
@@ -9382,6 +9520,9 @@ async def successful_payment(message: types.Message):
     if payload == 'premium_month_auto':
         # V3.120.0: first payment or a renewal of his Stars subscription.
         await _autopay_stars_paid(message)
+        return
+    if payload.startswith('blur_stars:'):
+        await _blur_stars_paid(message)
         return
     if payload in PAID_PREMIUM_PRODUCTS:
         _spawn_background(_after_premium_paid(message.from_user.id, payload))
@@ -11023,13 +11164,15 @@ def peach_shop_keyboard(telegram_id: int, lang: str = 'ru') -> InlineKeyboardMar
             continue  # sold at the walls only, never in the plain pack list
         bonus = PEACH_PACK_BONUS.get(key, 0)
         gift = f' (+{peach_num(bonus)} 🎁)' if bonus else ''
-        if card_ok:
-            rows.append([_platega_pay_button(
-                key, PEACH_PACK_RUB[key],
-                f'🍑 {peach_num(credits)}{gift} — {PEACH_PACK_RUB[key]} ₽ · ' + ('card / SBP' if en else 'карта / СБП'))])
-        rows.append([InlineKeyboardButton(
+        money_row = [_platega_pay_button(
+            key, PEACH_PACK_RUB[key],
+            f'{"💎" if en else "🍑"} {peach_num(credits)}{gift} — {PEACH_PACK_RUB[key]} ₽ · '
+            + ('crypto / card' if en else 'карта / СБП'))] if card_ok else None
+        stars_row = [InlineKeyboardButton(
             text=f'⭐ {peach_num(credits)} 🍑 — {PEACH_PACK_STARS[key]} Stars',
-            callback_data=f'buy:{key}')])
+            callback_data=f'buy:{key}')]
+        # V3.116.84: abroad Stars lead and the link says crypto; in the CIS card / SBP leads.
+        rows.extend(r for r in ((stars_row, money_row) if en else (money_row, stars_row)) if r)
     if not is_premium(telegram_id):
         rows.append([InlineKeyboardButton(text='👑 Premium' if en else '👑 Premium — все девушки и откровенный режим',
                                           callback_data='premium:view')])
@@ -14434,6 +14577,11 @@ async def _platega_callback(request: web.Request) -> web.Response:
                 confirm = f'🍑 {_cn * PEACH_CUSTOM_UNIT} персиков оплачены! Уже начислены 📸'
             else:
                 confirm = '💖 Оплата прошла! Premium активирован на 30 дней. Наслаждайся! 🎉'
+            try:
+                if user_lang(int(order['telegram_id'])) == EN:
+                    confirm = _platega_confirm_en(product)
+            except Exception:
+                logger.warning('Platega confirmation language failed order=%s', order['id'])
             try:
                 record_payment(
                     order['telegram_id'], order['product'], 0,
@@ -18565,19 +18713,49 @@ async def _referral_qualify_check(telegram_id: int, text: str | None = None) -> 
         return
     if not res:
         return
+    referrer_id, got, friend_got = res['referrer_telegram_id'], res['referrer_credits'], res['invitee_credits']
+    photos = res.get('referrer_photos') or 0
+    # V3.116.84: each side reads it in his own language — the audience is not only Russian.
     try:
         await bot.send_message(
-            res['referrer_telegram_id'],
-            f'🎉 твой друг разговорился с ней — держи +{res["referrer_credits"]} 🍑 за приглашение! '
-            'другу тоже начислено. зови ещё 😉')
+            referrer_id,
+            f'🎉 your friend got talking with her — here is your +{got} 🍑 for the invite! '
+            'Your friend got the same. ' + ('And one photo from her is yours: just ask her in the chat 📸 '
+                                            if photos else '') + 'Invite more 😉' if user_lang(referrer_id) == EN else
+            f'🎉 твой друг разговорился с ней — держи +{got} 🍑 за приглашение! '
+            'другу тоже начислено. ' + ('и одно фото от неё твоё — просто попроси в чате 📸 ' if photos else '')
+            + 'зови ещё 😉')
     except Exception:
-        logger.info('referral notify referrer failed id=%s', res.get('referrer_telegram_id'))
+        logger.info('referral notify referrer failed id=%s', referrer_id)
     try:
         await bot.send_message(
             telegram_id,
-            f'🎁 бонус за приглашение: +{res["invitee_credits"]} 🍑 тебе и столько же другу, который тебя позвал.')
+            f'🎁 invite bonus: +{friend_got} 🍑 for you, and the same for the friend who invited you.'
+            if user_lang(telegram_id) == EN else
+            f'🎁 бонус за приглашение: +{friend_got} 🍑 тебе и столько же другу, который тебя позвал.')
     except Exception:
         logger.info('referral notify invitee failed id=%s', telegram_id)
+
+
+async def _referral_joined_notice(referrer_telegram_id: int, res: dict | None) -> None:
+    """V3.116.84: he shared the link and heard nothing until the friend's fifth
+    message. apply_referral answers «pending» once per friend, so this is sent once."""
+    if not res or res.get('status') != 'pending' or REFERRAL_REFERRER_CREDITS <= 0:
+        return
+    try:
+        from services.referral_service import photos_left
+        # no photo promise once this month's five are taken
+        photo = await asyncio.to_thread(photos_left, referrer_telegram_id) > 0
+        photo_en = ' And you also get a photo from her 📸' if photo else ''
+        photo_ru = ' А тебе ещё и фото от неё 📸' if photo else ''
+        await bot.send_message(
+            referrer_telegram_id,
+            f'👀 your friend opened your link. Once they write her {REFERRAL_QUALIFY_MESSAGES} messages, '
+            f'you both get {REFERRAL_REFERRER_CREDITS} 🍑.{photo_en}' if user_lang(referrer_telegram_id) == EN else
+            f'👀 твой друг зашёл по твоей ссылке. Как только он напишет ей {REFERRAL_QUALIFY_MESSAGES} сообщений — '
+            f'вам обоим по {REFERRAL_REFERRER_CREDITS} 🍑.{photo_ru}')
+    except Exception:
+        logger.info('referral joined notice failed id=%s', referrer_telegram_id)
 
 
 async def _app_chat_missions(telegram_id: int, voice: bool = False, text: str | None = None) -> dict:

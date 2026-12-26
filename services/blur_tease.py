@@ -29,9 +29,17 @@ CAPTIONS = (
 )
 
 
-def caption() -> str:
+# V3.116.84: the card for a man outside the CIS
+CAPTIONS_EN = (
+    'I just took this one for you while nobody was looking… Will you open it?',
+    'Took it for you in the bedroom, the boldest one I have… you can see my face, the rest I blurred 🙈 Want to look?',
+    'This one is only for you, nobody else has seen it 😏 One tap and the blur is gone',
+)
+
+
+def caption(lang: str = 'ru') -> str:
     import random
-    return random.choice(CAPTIONS)
+    return random.choice(CAPTIONS_EN if lang == 'en' else CAPTIONS)
 
 
 OPEN_REACTIONS = (
@@ -39,6 +47,16 @@ OPEN_REACTIONS = (
     'держи 🙈 я старалась, между прочим',
     'нравится? скажи честно 😌',
 )
+OPEN_REACTIONS_EN = (
+    'there, now you see 😏 just don’t show anyone',
+    'here 🙈 I did try, you know',
+    'do you like it? be honest 😌',
+)
+
+
+def open_reaction(lang: str = 'ru') -> str:
+    import random
+    return random.choice(OPEN_REACTIONS_EN if lang == 'en' else OPEN_REACTIONS)
 
 _state = dialog_store.DialogStore('blur_tease')
 _file_ids = dialog_store.DialogStore('blur_tease_fileid')
