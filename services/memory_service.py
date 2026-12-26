@@ -48,6 +48,10 @@ def save_message(user_id, character_id, role, content, media_kind=None, media_ur
     answer to his message is no longer counted as an unanswered push.
     V3.167.17: `media_nude` marks a frame that is already naked — the app hides
     «Раздеть» under it and the endpoint refuses to charge for it again."""
+    if media_kind == 'photo' and role == 'assistant' and undress_ctx is None:
+        from services import undress_stages
+        if undress_stages.FRAME_PUBLIC.get():   # V3.116.88: «Раздеть» under it moves her somewhere private
+            undress_ctx = undress_stages.dump_ctx(public=True)
     with SessionLocal() as s:
         # Serialize event delivery/accepted replies BEFORE inserting the message.
         # Their identity and attribution commit together or not at all.

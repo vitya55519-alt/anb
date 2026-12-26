@@ -548,7 +548,7 @@ def react_line(said: str) -> str:
 
 def block(mode: str, arch: str | None = None, rng: random.Random | None = None, *, taboo: bool = False,
           world: bool = False, shock: tuple | None = None, adult: bool | None = None, fresh: str = '',
-          said: str = '') -> str:
+          said: str = '', card: bool = False) -> str:
     if mode not in MODES:
         return ''
     r = rng or random
@@ -564,7 +564,8 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
             label = live_chat.LABELS.get(str(shock[1] if len(shock) > 1 else ''), 'секс')
         except Exception:
             label = 'секс'
-    lines = [HEAD, RULES.format(dry=', '.join(dry_phrases()))]
+    # V3.116.88: the short card (services/warm_card) carries its own «как писать» — only this turn's notes here
+    lines = [HEAD] if card else [HEAD, RULES.format(dry=', '.join(dry_phrases()))]
     # V3.116.36: the arc length depends on the step (live_chat.need); the samples follow its phase
     k, ex_key, text = 5, stage, ''
     try:
@@ -594,6 +595,20 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
             lines.append(WORLD_NOTE)
         if nation:
             lines.append(nation['voice'])
+        return '\n'.join(lines)
+    if card:
+        if _VENT.get():
+            lines.append(VENT_NOTE.format(n=LENGTH['talk']))
+        lines.append(react_line(said))
+        if fresh:
+            lines.append(fresh)
+        nation = _NATION.get() or {}
+        if nation and not _VENT.get():
+            lines.append(f"{nation['voice']} {nation['move']}" if mood not in MOOD_GOOD else nation['voice'])
+        if mood == 'aroused' and _WARM.get():
+            lines.append(MOOD_WARM_AROUSED)
+        elif mood in MOOD_GOOD:
+            lines.append(MOOD_GOOD[mood])
         return '\n'.join(lines)
     if wife_on:
         from services import wife_game
@@ -756,6 +771,8 @@ def apply(messages: list[dict], mode: str | None = None, *, rng: random.Random |
     world = t_world if world is None else world
     if mode not in MODES or not messages or (not force and not enabled()):
         return messages
+    from services import warm_card
+    card = warm_card.is_card(messages)
     out = []
     for m in messages:
         c = m.get('content')
@@ -777,7 +794,7 @@ def apply(messages: list[dict], mode: str | None = None, *, rng: random.Random |
                     m['content'] = m['content'].replace(old, new)
     said = str(out[users[-1]].get('content') or '')
     out.insert(users[-1], {'role': 'system', 'content': block(mode, arch, rng, taboo=taboo, world=world, fresh=fresh,
-                                                              said=said)})
+                                                              said=said, card=card)})
     return out
 
 

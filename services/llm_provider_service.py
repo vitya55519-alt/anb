@@ -264,7 +264,13 @@ async def generate_text(
     if _nano:
         _started = time.monotonic()
         n_messages = messages
+        n_pick = None
         if purpose == 'dialogue':
+            try:   # V3.116.88: the «Романтика» short card is written by the Pro model
+                from services import warm_card
+                n_pick = warm_card.model_for(messages)
+            except Exception:
+                logger.warning('warm card model failed', exc_info=True)
             # V3.116.27: «Дипсик общается сухо» — the live-voice block of her character right before his message
             try:
                 from services import deepseek_style as _dss
@@ -275,7 +281,7 @@ async def generate_text(
         try:
             n_text, n_done, n_raw, n_model = await nanogpt_route.complete(
                 n_messages, purpose=purpose, max_tokens=max_tokens, temperature=temperature, top_p=top_p,
-                stop=stop, budget=_left())
+                stop=stop, budget=_left(), **({'model': n_pick} if n_pick else {}))
             if purpose == 'dialogue':
                 try:
                     from services import deepseek_style as _dss

@@ -45,12 +45,19 @@ _HOME_STYLE = ('BASE TIER LOOK: at home in her own home clothes, exactly as the 
                'relaxed and natural, general-audience rating.')
 
 
-def tier_block(level: int, scene: str = '', home: bool = False) -> str:
+_PUBLIC_STYLE = ('BASE TIER LOOK: out among people, fully clothed exactly as the WARDROBE line says; warm and '
+                 'romantic, general-audience rating.')
+
+
+def tier_block(level: int, scene: str = '', home: bool = False, public: bool = False) -> str:
     t = tier_for_level(level)
     neg = negatives(level, scene)
     if home:   # she may well be in bed or on the sofa — that is her home, not boudoir
         neg = ', '.join(x for x in neg.split(', ') if x != 'bed scene')
-    return f'{_HOME_STYLE if home else _STYLE[t]}\nTIER EXCLUSIONS (never in this frame): {neg}.\n'
+    style = _HOME_STYLE if home else _STYLE[t]
+    if public and t == 'tier_6_10':   # V3.116.88: no silk robe or candles out in a park or a gym
+        style = _PUBLIC_STYLE
+    return f'{style}\nTIER EXCLUSIONS (never in this frame): {neg}.\n'
 
 
 def mode_flag(uncensored: bool) -> str:

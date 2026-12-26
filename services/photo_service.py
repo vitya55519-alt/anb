@@ -39,6 +39,7 @@ from models.app_models import ProductEvent, User
 from models.relationship_models import UserCharacterRelationship
 from models.photo_models import PhotoDailyUsage, PhotoDelivery, PhotoOffer
 from services import place_fit
+from services.undress_stages import FRAME_PUBLIC
 from services.db import SessionLocal
 from services.photo_idea_service import enrich_request_with_idea
 from services.provider_stats_service import record_provider
@@ -2681,8 +2682,8 @@ SPICY_SECLUDED_PLACE_LOCK = (
 )
 
 
-def spicy_place_lock(scene_text: str, wardrobe: str) -> str:
-    template = SPICY_SECLUDED_PLACE_LOCK if _intimate_prompt_text(wardrobe) else SPICY_PLACE_LOCK
+def spicy_place_lock(scene_text: str, wardrobe: str, *, public: bool = False) -> str:
+    template = SPICY_SECLUDED_PLACE_LOCK if _intimate_prompt_text(wardrobe) and not public else SPICY_PLACE_LOCK
     place = (scene_text or '').strip().rstrip('.')
     return template.format(place=place[:260])
 
@@ -2705,6 +2706,110 @@ def _intimate_prompt_text(prompt: str) -> bool:
 
 def wants_public_exposure(text: str) -> bool:
     return bool(EXHIBITION_WISH.search(text or ''))
+
+
+# V3.116.88 (владелец: «на людях одета, даже на 10 уровне»): where people are around, the level shows in how she
+# looks at him and how the clothes fit, not in what she takes off.
+PUBLIC_SCENES = frozenset({
+    'park', 'cafe', 'street', 'shop', 'gym', 'restaurant', 'cinema', 'embankment', 'bar', 'karaoke', 'rooftop',
+    'club', 'beach', 'pool', 'subway', 'office', 'library', 'bridge', 'concert', 'festival', 'rain', 'snow',
+    'sunset', 'night', 'garden', 'yoga',
+})
+# a room with a door, her home, her car or nobody around — her level stays as it was there
+PRIVATE_SPOT = re.compile(
+    r'\b(home|apartment|flat|bedroom|bed|living room|kitchen|bathroom|bathtub|shower|restroom|toilet|sauna|bathhouse'
+    r'|fitting[- ](?:room|mirror)|dressing[- ]room|locker room|hotel room|hotel suite|suite|balcony|car|yacht|spa'
+    r'|forest|woods|boudoir|tent|drawing room|longhouse|own room|her room|compartment|hot spring)\b'
+    r'|\bдома\b|квартир|спальн|кроват|постел|ванн|\bдуш|туалет|гостиниц|отел[ье]|\bномер[еау]?\b|машин[аеуы]\b'
+    r'|\bтакси\b|\bлесу?\b|балкон|примерочн|раздевал|яхт|\bбан[яеи]\b|саун|кухн|гостиной|гостиная|диван', re.I)
+# places with a crowd that PUBLIC_VENUE does not name (worlds, travel)
+PUBLIC_EXTRA = re.compile(
+    r'\b(tavern|arena|camp|market|square|crowds?|ballroom|casino|mead hall|flight|plane|pier|longship|carriage)\b'
+    r'|таверн|площад|вокзал|самол[её]т|пристан|казино', re.I)
+
+
+def public_place_frame(scene: str, location: str = '', world_place: str | None = None) -> bool:
+    """Is she where other people can see her? ``world_place`` is None outside a world, '' when the world
+    picks the place itself (then the world dresses her as before)."""
+    if scene in ADULT_SCENES or scene in SEEDREAM_ADULT_SCENES:
+        return False
+    if world_place is not None:
+        place = world_place
+    else:
+        place = re.sub(r'PLACE FROM HER MESSAGE:', '', location or '').strip()
+        if place == SCENES.get(scene, ''):
+            place = ''   # the default scene text («fitting-room mirror or racks») is judged by the scene itself
+    if place:
+        if PRIVATE_SPOT.search(place):
+            return False
+        if PUBLIC_VENUE.search(place) or PUBLIC_EXTRA.search(place):
+            return True
+    return world_place is None and scene in PUBLIC_SCENES
+
+
+# whole, opaque looks by the kind of place; the closeness levels 1–3 take DUO_PLACE_POOLS_MODEST
+PUBLIC_DRESSED_POOLS = {
+    'day': ('a red fitted summer mini dress with a deep neckline',
+            'a white fitted crop top and tight high-waisted blue jeans',
+            'a black ribbed tank top tucked into a short denim skirt', 'an emerald green wrap mini dress',
+            'a pink off-shoulder fitted top and a short white skirt', 'a yellow fitted sundress with thin straps',
+            'a navy blue fitted knit mini dress', 'a white linen shirt knotted at the waist and denim shorts',
+            'a black fitted mini dress with a square neckline', 'a beige tight knit top and a black leather mini skirt'),
+    'evening': ('a black tight mini dress with a deep neckline', 'a red satin mini dress with a deep neckline',
+                'a white fitted bodycon mini dress', 'an emerald green satin midi dress with a high side slit',
+                'a navy blue off-shoulder cocktail mini dress', 'a gold sequin mini dress',
+                'a black backless evening dress with a thigh-high slit',
+                'a burgundy velvet mini dress with long sleeves and a deep neckline',
+                'a black leather mini skirt and a tight black top with an open back'),
+    'swim': ('a black string bikini', 'a red high-cut one-piece swimsuit', 'a white bandeau bikini',
+             'an emerald green halter bikini', 'a yellow tie-side bikini', 'a blue sporty bikini',
+             'a black cut-out one-piece swimsuit', 'a coral triangle bikini'),
+    'gym': ('a black fitted cropped athletic tank top and tight high-waisted leggings',
+            'a white cropped gym top and tight white bike shorts',
+            'a pink fitted cropped gym top and tight pink leggings',
+            'an emerald green zip-up athletic crop top and matching seamless leggings',
+            'a navy blue fitted training top and navy bike shorts', 'a red fitted athletic crop top and black leggings'),
+    'office': ('a white fitted blouse unbuttoned at the collar and a tight black pencil skirt',
+               'a beige fitted blazer dress', 'a red fitted wrap dress', 'a navy blue silk blouse and a tight grey skirt',
+               'an emerald green fitted sheath dress', 'a black fitted turtleneck and a short leather skirt'),
+    'snow': DUO_PLACE_POOLS['snow'],
+}
+# the public share of the 18+ poses: nothing that pulls a strap or lifts a top in front of people
+PUBLIC_SEXY_POSES = tuple(p for p in PASSION_PUBLIC_POSE_POOL if not re.search(r'strap|hem of|arms pressing', p))
+PUBLIC_PLACE_RULE = (
+    'DRESSED IN PUBLIC: people are around her here, so she is fully dressed — her outfit is opaque and worn properly, '
+    'covering her chest, hips and bottom; the heat is in her eyes, her pose and the way the clothes hug her figure.')
+# in a world the world's own look (its OUTFIT line) is what she wears
+PUBLIC_WORLD_LOOK = 'a sexy fitted outfit that belongs to this world (as the OUTFIT line says), worn fully and properly'
+
+
+def _public_look_kind(scene: str, place: str) -> str:
+    kind = duo_place_kind(scene, place)
+    return kind if kind in PUBLIC_DRESSED_POOLS else 'day'
+
+
+def _pick_public_outfits(state, level: int, count: int, kind: str) -> list[str]:
+    pool = list((DUO_PLACE_POOLS_MODEST if level <= 3 else PUBLIC_DRESSED_POOLS)[kind])
+    shown = ' || '.join(_json_list(getattr(state, 'recent_outfits_json', '[]'))).lower()
+    fresh = [g for g in pool if g.lower() not in shown]
+    stale = [g for g in pool if g.lower() in shown]
+    random.shuffle(fresh)
+    random.shuffle(stale)
+    order = fresh + stale
+    return [order[i % len(order)] for i in range(count)]
+
+
+def _public_shoes(clothing: str, kind: str, shoes: str, stockings: str) -> str:
+    """Shoes (and his saved stockings, with a skirt or dress) for a public look; a swimsuit stays barefoot."""
+    low = clothing.lower()
+    if kind != 'swim' and not any(w in low for w in ('heel', 'boot', 'sandal', 'shoe', 'sneaker', 'barefoot',
+                                                        'wedge', 'mule')):
+        shoes = {'gym': 'clean white sneakers', 'snow': 'warm winter boots'}.get(kind, shoes)
+        clothing = f'{clothing}, {shoes}'
+    if (stockings and kind in ('day', 'evening', 'office') and re.search(r'skirt|dress', low)
+            and not INTIMATE_LOOK.search(stockings)):
+        clothing = f'{clothing}, {stockings}'
+    return clothing
 
 
 _VENUE_LINE = re.compile(r'^(?:SCENE|STORY DETAIL|STRIP GAME SCENE|PHOTO SCENE|PHOTO BUILDER|PLACE|THEME)\b|'
@@ -2819,6 +2924,8 @@ class PhotoRequest:
     mirror_selfie: bool = False
     # V3.116.86: she is at home and he chose no outfit — home clothes (_resolve_request)
     home_wear: bool = False
+    # V3.116.88: people around her (public_place_frame) and nothing intimate he chose himself — dressed
+    public_place: bool = False
     # V3.166.4 (Блок 2, owner): the hidden English frame of a greeting scenario.
     # He never reads it — it is what the generator is told when he taps the chip
     # under her opening line, and it outranks the improvised wardrobe of that
@@ -4404,10 +4511,29 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     makeup = request.makeup or _pick_makeup(character_id or '', char_prefs or {}, request.scene, request.location)
     accessory = request.accessory or _jewellery_set(char_prefs)
     time_of_day = _outdoor_light(request.time_of_day or _local_time_light(telegram_id) or random.choice(DAYLIGHT_POOL), request.scene)
+    # V3.116.88: with people around she is dressed whatever her level — unless he asked to show her off himself
+    _wplace = _world_place_text() if in_world else ''
+    public = (not (request.story_frame or request.starter_note or request.home_wear)
+              and public_place_frame(request.scene, location, _wplace if in_world else None))
+    # an intimate look he chose himself (builder, his own words, his gift) keeps the old secluded-spot rule
+    _chosen = clothing if (pinned_outfit or request.customized or request.gift_outfit) else ''
     # V3.167.17: уровень раскрепощённости меняет одежду на ВСЕХ сценах в режиме 18+.
     logger.info('photo_service: telegram_id=%s character_id=%s spicy_level=%s pinned_outfit=%s clothing_before=%s',
                  telegram_id, character_id, spicy_level, pinned_outfit, clothing[:80] if clothing else None)
-    if spicy_level > 0 and spicy_level <= 10 and not pinned_outfit:
+    if public and spicy_level > 0 and not pinned_outfit:
+        count = max(1, len(pack_outfits) or PHOTO_SET_SIZE)
+        kind = _public_look_kind(request.scene, _wplace or location)
+        picks = [PUBLIC_WORLD_LOOK] * count if in_world else _pick_public_outfits(state, spicy_level, count, kind)
+        underwear_color = underwear_style = ''
+        if not in_world:
+            shoes = char_prefs.get('preferred_shoes') or random.choice(SHOES_POOL)
+            picks = [_public_shoes(g, kind, shoes, char_prefs.get('preferred_stockings') or '') for g in picks]
+        clothing = picks[0]
+        pack_outfits = tuple(picks)
+        if not request.accessory:
+            accessory = _jewellery_set(char_prefs)
+        logger.info('photo_service: public place, dressed level=%s kind=%s clothing=%s', spicy_level, kind, clothing[:120])
+    elif spicy_level > 0 and spicy_level <= 10 and not pinned_outfit:
         # Используем случайный вариант одежды по уровню раскрепощённости (20 вариантов на уровень)
         # V3.167.20: the outfit strings carry a venue after ';' (club, beach…);
         # it fought the scene he picked (gym button → home/club frame). The
@@ -4485,9 +4611,8 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     elif tender and request.scene not in {'personal', 'lingerie', 'private_fashion', 'tease'}:
         poses = list(TENDER_POSE_POOL)
     if spicy_level > 0 and not pinned_outfit:
-        poses = list(SPICY_POSE_POOL)
+        poses = list(PUBLIC_SEXY_POSES if public else SPICY_POSE_POOL)
     random.shuffle(poses)
-    _wplace = _world_place_text() if in_world else ''
     _bare = request.scene in ADULT_SCENES
     poses = list(drop_bedding_poses(poses, location, request.scene, world_place=_wplace, nude=_bare))
     pose_rotation = tuple(request.pose_rotation) or (
@@ -4511,6 +4636,7 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
                    accessory=accessory, time_of_day=time_of_day,
                    underwear_color=underwear_color, underwear_style=underwear_style,
                    expression_rotation=expression_rotation, pose_rotation=pose_rotation,
+                   public_place=public and not INTIMATE_LOOK.search(_chosen or ''),
                    story_detail='; '.join(x for x in (request.story_detail or ('' if in_world else marital_photo_detail(telegram_id, character_id)), wd.get('room', '')) if x))
 
 
@@ -4622,13 +4748,16 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         home_lingerie = False
     if request.home_wear:    # V3.116.86: at home she wears home things, not the level's lingerie
         home_lingerie = False
+    if request.public_place:  # V3.116.88: nor in a café or in the street
+        home_lingerie = False
     # V3.81.0: «Романтика» photo tiers by level (services/photo_tiers.py): levels 1-5 never at home in lingerie.
     from services import photo_tiers as _pt
     _tiered = bool(not (adult_scene or spicy_frame or starter or request.gift_outfit or request.story_frame)
                    and request.scene not in (SEEDREAM_ADULT_SCENES | ADULT_SCENES | set(PRIVATE_SCENE_TIERS)))
     if _tiered and _pt.tier_for_level(relationship_level) != 'tier_6_10':
         home_lingerie = False
-    _tier_text = _pt.tier_block(relationship_level, request.scene, home=request.home_wear) if _tiered else ''
+    _tier_text = (_pt.tier_block(relationship_level, request.scene, home=request.home_wear,
+                                 public=request.public_place) if _tiered else '')
     if adult_scene:
         # V3.167.27 (owner 20.11: «на груди нет сосков»): bare frames need the
         # anatomy said plainly, the engine does not infer it.
@@ -4726,7 +4855,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         # censorship envelope of the romantic route must not sit under it — the
         # bath and the bedroom prompts read as ordinary lingerie and got dressed
         # back up. What she actually shows stays written in her own scene line.
-        safety = ADULT_SAFETY
+        if not request.public_place:   # the adult envelope allows nudity — never with people around
+            safety = ADULT_SAFETY
     # V3.43.8: inject the character's actual age into the subject lock so
     # the provider sees the real age instead of a universal "twenties" label.
     adult_lock = ADULT_ONLY_LOCK
@@ -4768,6 +4898,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         _story_lace = shows_underwear(request.clothing)   # «a silk robe over lace lingerie» is the scripted look
     # V3.116.86: at home the garment is already a home one — «a public photo, jeans» argued with it
     public_dress_rule = '' if private_look or _story_lace or request.home_wear else PUBLIC_DRESS_RULE + '\n'
+    if request.public_place and spicy_frame:
+        public_dress_rule = PUBLIC_PLACE_RULE + '\n'
     bust_lock = bust_lock_line(character_id)
     bust_lock_tail = f'\n{bust_lock}' if bust_lock else ''
     if not private_look and level_key >= 3:
@@ -4853,7 +4985,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
         f'{QUALITY_BLOCK}\n'
         f'{NEGATIVE_BLOCK}'
         + (DUO_NEGATIVE if request.with_guest else SOLO_NEGATIVE)
-        + (f' {PUBLIC_NEGATIVE}.' if location_type(request.scene, request.location) == 'public' and not private_look else '')
+        + (f' {PUBLIC_NEGATIVE}.' if request.public_place
+           or (location_type(request.scene, request.location) == 'public' and not private_look) else '')
         + bust_lock_tail,
         character_id,
     )
@@ -4919,7 +5052,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     if spicy_place:
         return _finalize(no_phone_frame(duo_head + spicy_place_lock(
             scrub_daylight(request.location, request.time_of_day, request.scene)
-            if request.location and scene[:40] not in request.location else scene, wardrobe) + '\n' + body))
+            if request.location and scene[:40] not in request.location else scene, wardrobe,
+            public=request.public_place) + '\n' + body))
     return _finalize(no_phone_frame(duo_head + enforce_private_location(
         body,
         f'{request.story_detail} {request.clothing} {request.location} {request.angle}',
@@ -5932,6 +6066,7 @@ async def generate_photo_set(telegram_id: int, request: PhotoRequest, on_frame: 
     if idea_source:
         track_event(ensure_user(telegram_id), 'photo_idea_applied', metadata={'scene': request.scene, 'source': idea_source})
     resolved = _resolve_request(telegram_id, request, character_id=character_id)
+    FRAME_PUBLIC.set(resolved.public_place)
     provider = choose_photo_provider(telegram_id, resolved)
     logger.info(
         'PHOTO ROUTE selected user=%s scene=%s provider=%s gemini_enabled=%s gemini_key_present=%s model=%s',

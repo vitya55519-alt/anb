@@ -3681,6 +3681,13 @@ async def admin_testmode(message: types.Message, command: CommandObject):
         on = await asyncio.to_thread(_mms.toggle)
         await message.answer('Образцы стиля Arli для MiniMax ' + ('включены.' if on else 'выключены.'))
         return
+    if _sub in ('pro', 'про', 'карточка'):
+        # V3.116.88: «Романтика» by DeepSeek V4 Pro from the short card (services/warm_card) on / off
+        from services import warm_card as _wc
+        on = await asyncio.to_thread(_wc.toggle)
+        await message.answer(f'«Романтика» пишется моделью {_wc.MODEL} по короткой карточке.' if on
+                             else '«Романтика» снова на прежней модели и прежнем промпте.')
+        return
     if _sub in ('lively', 'живость', 'живо'):
         # V3.116.27: the DeepSeek live voice («ЖИВОЙ ГОЛОС» + her archetype's examples) on / off
         from services import deepseek_style as _dss
@@ -22275,6 +22282,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             except Exception:
                 pass
             _ctx = undress_stages.parse_ctx(stage_box[1])
+            _public = bool(_ctx.get('public'))   # V3.116.88: taken with people around
             # V3.116.86: her own photo already shows the figure she had then — the edit must not grow it again
             from services import body_fx as _bfx
             _keep = is_own_media and await asyncio.to_thread(_bfx.in_the_frame, telegram_id, character_id, made_box[0])
@@ -22324,6 +22332,10 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
                     prompt = undress_stages.stage_prompt(new_stage, location=_ctx.get('location', ''),
                                                          outfit=_ctx.get('outfit', ''), variant=_variant,
                                                          mood=_mood_now)
+            if _public and action == 'undress':   # she undresses behind a closed door, not in the café
+                prompt = undress_stages.move_indoors(prompt)
+                _ctx = {**_ctx, 'location': undress_stages.PRIVATE_ROOM}
+                _public = False
             secret = False
             if new_stage == 2 and action == 'undress':
                 _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
@@ -22359,6 +22371,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             if _wline:
                 content = _wline
             _stage_ctx = undress_stages.dump_ctx(_ctx.get('location', ''), _ctx.get('outfit', ''), _variant, _zone)
+            if _public:   # V3.116.88: still with people around — the next «Раздеть» takes her indoors first
+                _stage_ctx = undress_stages.with_public(_stage_ctx)
     except Exception as exc:
         logger.exception('photo action failed user=%s action=%s', telegram_id, action)
         await asyncio.to_thread(webapp_service.record_generation_failure, telegram_id, action,
