@@ -69,10 +69,16 @@ _SEMI = _rx(r'\b(?:balcony|terrace|rooftop|deck|yacht|porch|veranda)\b|балк�
 _WILD = _rx(r'\b(?:forest|woods|trail|beach|meadow|lavender|field|mountain|seaside|sea shore|lakeside|desert|waterfall|fjord)\b|'
             r'\bлес\w{0,3}\b|пляж|на природе|в горах')
 _GREEN = _rx(r'\b(?:park|garden)\b|\bпарк\w{0,3}\b|\bсад[уе]?\b')
+# V3.116.87 (owner: a chair on a crosswalk): a street passes its shops by — «shop windows» made it a room
+_STREET = _rx(r'\b(?:street|streets|crosswalk|sidewalk|pavement)\b|улиц')
+_VENUE = _rx(r'\b(?:room|studio|kitchen|office|library|caf[eé]|restaurant|bar|club|lounge|cinema|gym|spa|sauna|salon|'
+             r'hall|hallway|corridor|lobby|closet|wardrobe|fitting|changing|dressing|bathroom|karaoke|mall|compartment|'
+             r'tavern|pub|diner)\b|комнат|кухн|офис|кафе|ресторан')
 
 
 def kind(place: str) -> str:
-    """'car' | 'shower' | 'bath' | 'wild' (forest, beach) | 'green' (park, garden) | '' (rooms, streets, the rest)."""
+    """'car' | 'shower' | 'bath' | 'street' (in the open) | 'wild' (forest, beach) | 'green' (park, garden) | ''
+    (rooms and the rest)."""
     p = clean(place)
     if _CAR.search(p):
         return 'car'
@@ -80,6 +86,8 @@ def kind(place: str) -> str:
         return 'shower'
     if _BATH.search(p):
         return 'bath'
+    if _STREET.search(p) and not any(rx.search(p) for rx in (_VENUE, _HOME, _SEMI, _WILD, _GREEN)):
+        return 'street'
     if _INDOOR.search(p) or _HOME.search(p) or _SEMI.search(p):
         return ''
     if _WILD.search(p):
@@ -112,8 +120,9 @@ def offers(place: str) -> frozenset:
         return bool(re.search(pattern, p, re.I))
 
     bed, home, semi = has_bed(p), bool(_HOME.search(p)), bool(_SEMI.search(p))
-    indoor = home or bool(_INDOOR.search(p))
-    outside = kind(p) in ('wild', 'green')
+    where = kind(p)
+    indoor = home or (bool(_INDOOR.search(p)) and where != 'street')
+    outside = where in ('wild', 'green')
     out = set()
     if bed:
         out |= {'bed', 'soft', 'lie'}
@@ -121,7 +130,7 @@ def offers(place: str) -> frozenset:
         out |= {'soft', 'lie'}
     if (indoor or semi) and not says(r'\b(?:gym|sauna|subway|station|yoga)\b|спортзал'):
         out.add('chair')
-    if says(r'\b(?:park|garden|embankment|street|station|square|sauna|bench|benches)\b|парк|набережн|улиц|сауна|бан[яе]'):
+    if says(r'\b(?:park|garden|embankment|station|square|sauna|bench|benches)\b|парк|набережн|сауна|бан[яе]'):
         out.add('bench')
     if not outside and (home or says(r'\b(?:caf[eé]|restaurant|bar|office|library|kitchen|dining|karaoke|club|lounge|'
                                      r'terrace|balcony|desk|table|tables|counter)\b|кафе|ресторан|офис|кухн')):
@@ -129,7 +138,7 @@ def offers(place: str) -> frozenset:
     if not outside and says(r'\b(?:kitchen|home|apartment|flat|bathroom|hotel|penthouse|loft)\b|кухн|квартир'):
         out.add('countertop')
     if indoor and not outside:
-        out |= {'window', 'wall', 'floor'}
+        out |= {'window', 'sill', 'wall', 'floor'}
     if says(r'window|окн'):
         out.add('window')
     if home or says(r'\b(?:door|doorway|hallway|bathroom)\b'):
@@ -170,7 +179,10 @@ _NEEDS = tuple((_rx(words), need) for words, need in (
     (r'\b(?:bed|beds|bedding|mattress|duvet|sheets?)\b', ('bed',)),
     (r'\b(?:sofa|couch|cushions?|blanket|pillows?|throw)\b', ('soft',)),
     (r'\b(?:chair|armrest|stool)\b', ('chair',)),
-    (r'\bseat\b', ('chair', 'bench', 'soft')),
+    # words that sit her on something without naming it — the model draws a chair for them
+    (r'\bseat(?:ed)?\b|\bsitting with legs crossed\b', ('chair', 'bench', 'soft')),
+    (r'\bon a surface\b', ('table', 'countertop', 'rail')),
+    (r'\bwindowsill\b', ('sill',)),
     (r'\b(?:table|counter|desk)\b', ('table',)),
     (r'\bwindow(?:sill)?\b', ('window',)),
     (r'\bdoor(?:frame|way)\b', ('door',)),

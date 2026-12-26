@@ -1,8 +1,8 @@
 """V3.116.41 (owner: «Все фото сзади сделай разные позиции»): every photo of her from behind takes its own position.
 
 Each position names what her body does and what BOTH hands do (so the engine draws two hands only) and keeps her face
-visible over her shoulder or in profile (so she stays herself). Furniture is always «the nearest …»; a forest, a beach and
-a park lose the positions that need it, a car and a bath have their own, and the bed set is used only where the place of
+visible over her shoulder or in profile (so she stays herself). Furniture is always «the nearest …»; a forest, a beach,
+a park and a street lose the positions that need it, a car and a bath have their own, and the bed set is used only where the place of
 the frame has a bed (services/place_fit.py). A position never repeats within her last few rear photos (per heroine).
 """
 from __future__ import annotations
@@ -85,9 +85,11 @@ _NOT_THERE = {
     'wild': ('lean', 'wall', 'side', 'step', 'knee', 'arms_wall'),
     'green': ('lean', 'wall', 'side', 'arms_wall'),
     'shower': ('walk', 'lean', 'knee', 'step', 'side'),
+    'street': ('lean', 'knee'),      # V3.116.87: no table and no chair on a crosswalk
 }
 _NOT_THERE_CLOSE = {'wild': ('lean', 'wall', 'knee'), 'green': ('lean', 'wall'), 'shower': ('lean', 'knee'),
-                    'car': ('lean', 'bend', 'wall', 'hip'), 'bath': ('lean', 'knee', 'wall')}
+                    'car': ('lean', 'bend', 'wall', 'hip'), 'bath': ('lean', 'knee', 'wall'),
+                    'street': ('lean', 'knee')}
 
 
 def rear_pool(text: str):

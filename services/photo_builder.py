@@ -303,7 +303,8 @@ def outfit_prompt(prompt: str, level: int, underwear: bool | None = None) -> str
 def seat_pose(place: str) -> str:
     """V3.116.78 (owner: «в лесу кровать»): his «сидя» sits on what this place really has."""
     from services import place_fit
-    special = {'car': 'back in her car seat', 'shower': 'on a small stool', 'bath': 'on the rim of the bath'}
+    special = {'car': 'back in her car seat', 'shower': 'on a small stool', 'bath': 'on the rim of the bath',
+               'street': 'on a street bench'}
     seat = special.get(place_fit.kind(place))
     if place_fit.has_bed(place):
         seat = 'on the edge of the bed'
