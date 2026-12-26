@@ -1,4 +1,5 @@
-"""V3.116.92 — «Грудь» без третьей руки (владелец: «нажал на грудь», на кадре три руки)."""
+"""V3.116.92 — «Грудь» без третьей руки (владелец: «нажал на грудь», на кадре три руки).
+V3.116.93 — a hand job in the crop still drew three; the «Грудь» edits have her arms behind her back now."""
 import random
 import re
 
@@ -17,7 +18,7 @@ def test_every_chest_job_stays_inside_a_chest_crop():
     for pool in u.CHEST_HANDS.values():
         for pose in pool:
             assert not re.search(r'hair|her head|face|thigh|hips', pose), pose
-    line = u.chest_hands('dressed', random.Random(1))
+    line = u.chest_hands(rng=random.Random(1))
     assert 'these are the only hands in the picture' in line
 
 
@@ -31,10 +32,10 @@ def test_close_up_lock_has_no_distance_and_no_empty_hands():
             assert ps.no_phone_frame(out) == out
 
 
-def test_undress_under_the_close_up_keeps_its_hands():
+def test_undress_under_the_close_up_keeps_the_lock():
     out = _sent(u.zone_prompt('chest', 1, location='bedroom', rng=random.Random(2)))
     assert ps.KEEP_FRAME_LOCK in out and 'hands are empty' not in out
-    assert len([l for l in out.split('\n') if l.startswith('HANDS:')]) == 1
+    assert not [l for l in out.split('\n') if l.startswith('HANDS:')]
 
 
 def test_an_ordinary_frame_keeps_the_old_lock():

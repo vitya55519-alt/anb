@@ -22339,6 +22339,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             secret = False
             if new_stage == 2 and action == 'undress':
                 _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
+                if undress_stages.ARMS_BACK in prompt:   # V3.116.93: no words about hands on a «Грудь» frame
+                    _extra = _extra.split(' Both her hands')[0]
                 prompt += _extra
             if _keep:
                 prompt = _bfx.keep_as_framed(telegram_id, character_id, prompt)

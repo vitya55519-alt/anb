@@ -119,7 +119,7 @@ CLOSEUP_FOCUS = {
     'chest': {
         'mild': ('a tight close-up of her chest and cleavage as the focus of the frame, framed from the collarbones to '
                  'the waist at most, her top or straps pulled down to show a deep plunging neckline and the swell of her '
-                 'breasts, leaning toward the camera, face partly visible, no hands on hips, not a waist-up portrait'),
+                 'breasts, leaning toward the camera, face partly visible, not a waist-up portrait'),
         # V3.102.0: «Грудь» is cleavage in a lace bra or low-cut top, never bare — only «Раздеть» undresses
         # V3.116.34: her own top stays on (pulled low), «Раздеть» then takes it off down to the bra
         'open': ('close-up focusing on cleavage, her own top from the reference still on and pulled low into a deep '
@@ -152,51 +152,48 @@ CLOSE_NEGATIVE = ('Also avoid: wide shot, full-body shot, distant viewpoint, the
 CLOSE_GUARD = 'merged head and chest, missing neck, chin hidden behind chest, head sunk into shoulders, distorted anatomy'
 
 
-# V3.116.40 (owner: «может она свою грудь сжать? … что делает руками — давай рандомно»): every chest frame («Грудь»,
-# «Раздеть» after it, the strip game's chest final) gives her hands one random job on her own breasts. Each pose names
-# what BOTH hands do, so the edit draws two hands only. 'dressed' = over her top (or bra) fabric, 'bra' = in her lace bra,
-# 'bare' = topless — the bare set is used only where the frame is already bare (paid «Раздеть» / the paid game final).
-# V3.116.92 (владелец, «нажал на грудь» — three hands): every job stays at chest level. «Buried in her hair» could not
-# fit a collarbones-to-waist crop with both hands in frame: the engine kept the hair hand and drew two more below.
+# V3.116.40 (owner: «может она свою грудь сжать? … что делает руками — давай рандомно»): the strip game's chest final
+# gives her hands one random job on her own breasts. Each pose names what BOTH hands do. The «Грудь» edit frames used
+# the same jobs until V3.116.93 — see CHEST_ARMS below.
 CHEST_HANDS = {
-    'dressed': (
-        'both palms pressed against the sides of her breasts, squeezing them together into a deep cleavage through '
-        'the fabric',
-        'both hands cupping her breasts from below through the fabric and lifting them slightly, thumbs resting on top',
-        'her right hand squeezing her left breast through the fabric, her left hand hooking a finger into her neckline '
-        'and tugging it down',
-        'her arms folded under her breasts and pushing them up, each hand holding the opposite side of her waist',
-        'her left hand squeezing her right breast through the fabric, her right hand resting flat on her stomach just '
-        'under her breasts',
-    ),
-    'bra': (
-        'both palms pressed against the sides of her breasts, squeezing them together in her lace bra into a deep '
-        'cleavage',
-        'both hands cupping her breasts from below in her lace bra and lifting them slightly, thumbs resting on the lace',
-        'her right hand squeezing her left breast in the lace bra, her left hand hooking a finger under the right bra '
-        'strap and sliding it off her shoulder',
-        'her arms folded under her breasts and pushing them up in the bra, each hand holding the opposite side of her '
-        'waist',
-        'her left hand squeezing her right breast in the lace bra, her right hand resting flat on her stomach just '
-        'under her breasts',
-    ),
     'bare': (
         'both palms pressed against the sides of her bare breasts, squeezing them together',
         'both hands cupping her bare breasts from below and lifting them slightly, her nipples above her fingers',
         'her right hand squeezing her left bare breast, her left hand resting on her collarbone, fingertips at her throat',
-        'her arms folded under her bare breasts and pushing them up, each hand holding the opposite side of her waist',
+        'her left hand on her left bare breast, her right hand on her right bare breast, pressing them toward each other',
         'her left hand squeezing her right bare breast, her right hand resting flat on her stomach just under her '
         'breasts',
     ),
 }
 
 
-def chest_hands(state: str = 'dressed', rng: random.Random | None = None) -> str:
-    """One random «HANDS:» line for a chest frame (state: dressed | bra | bare)."""
-    pose = (rng or random).choice(CHEST_HANDS.get(state) or CHEST_HANDS['dressed'])
+def chest_hands(state: str = 'bare', rng: random.Random | None = None) -> str:
+    """One random «HANDS:» line for the game's chest final."""
+    pose = (rng or random).choice(CHEST_HANDS.get(state) or CHEST_HANDS['bare'])
     return (f'HANDS: {pose} — two hands in total, each with five natural fingers, attached to her own arms and fully '
             'inside the frame. Both her arms move from wherever they were in the reference into this pose, so these are '
             'the only hands in the picture.')
+
+
+# V3.116.93 (владелец: «Рук сколько?»): with a job for her hands in a tight chest crop there were three of them — the
+# reference's hanging arm stayed and the new pose drew two more. The «Грудь» edits now take both arms behind her back,
+# and their prompt names no hand anywhere: «Avoid: three hands» is plain text to the engine, it draws what it reads.
+ARMS_BACK = 'ARMS BACK:'
+CHEST_ARMS = (
+    'her shoulders rolled back and her chest pushed forward toward the camera',
+    'leaning toward the camera from the waist so her cleavage deepens',
+    'her upper body turned three-quarters, one shoulder nearer to the camera',
+    'her back gently arched and her chest raised, her head tilted a little to one side',
+)
+_LIMB_WORDS = re.compile(r'(?i)\b(?:hands?|fingers?|wrists?|forearms?|arms?|limbs?)\b')
+_NO_LIMB_NEGATIVE = ', '.join(x for x in seedream_prompt.UNIFIED_NEGATIVE.split(', ') if not _LIMB_WORDS.search(x))
+
+
+def arms_back(rng: random.Random | None = None, pose: str = '') -> str:
+    """The «ARMS BACK:» line of a «Грудь» edit: nothing of hers is left in front of her bust."""
+    pose = pose or (rng or random).choice(CHEST_ARMS)
+    return (f'{ARMS_BACK} she holds both arms behind her back, {pose}. Both arms move from wherever they were in the '
+            'reference to behind her back, so her whole bust is in full view.')
 
 
 def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit: bool = False,
@@ -224,11 +221,13 @@ def closeup_prompt(kind: str, *, location: str = '', outfit: str = '', explicit:
             else (f'her outfit is {outfit.strip().rstrip(".")}. ' if (outfit or '').strip() else ''))
     zone = 'buttocks' if kind == 'butt' else 'bust'
     guard = f'\n{CLOSE_NEGATIVE.format(zone=zone)}' + (f', {CLOSE_GUARD}' if mood is not None else '')
-    hands = ('\n' + chest_hands('bare' if nude else 'dressed', rng)) if kind == 'chest' else butt_hands
-    frame = CLOSE_FRAME['butt' if kind == 'butt' else 'chest']
+    butt = kind == 'butt'
+    limbs = f', {NO_LIMBS}{butt_hands}' if butt else f'\n{arms_back(rng)}'
+    negative = EXTRA_NEGATIVE if butt else EXTRA_NEGATIVE.replace(seedream_prompt.UNIFIED_NEGATIVE, _NO_LIMB_NEGATIVE)
+    frame = CLOSE_FRAME['butt' if butt else 'chest']
     return seedream_prompt.finalize(
         f'{KEEP_SCENE}\n{frame}\n{wear}Re-frame it as {focus}, {_place(location)} softly blurred behind her, '
-        f'natural anatomy, {NO_LIMBS}{hands}\n{EXTRA_NEGATIVE}{guard}')
+        f'natural anatomy{limbs}\n{negative}{guard}')
 
 
 def move_indoors(prompt: str) -> str:
@@ -331,21 +330,24 @@ def zone_prompt(zone: str, stage: int, *, location: str = '', outfit: str = '', 
     step = 2 if int(stage or 0) >= 2 else 1
     act = _ZONE_STEPS[(zone, step)].format(lace=rng.choice(LACE_COLOURS))
     chest = zone == 'chest'
-    # V3.116.40: on the chest steps her body stays put and only her hands move (random job on her own breasts)
+    # V3.116.40: on the chest steps her body stays put (V3.116.93: her arms stay behind her back)
     same = SAME_POSE.replace('the SAME POSE', 'the same body position') if chest else SAME_POSE
-    body = f'{act}, {_place(location)}, {same}, {NO_LIMBS}'
+    body = f'{act}, {_place(location)}, {same}' + ('' if chest else f', {NO_LIMBS}')
     tail = ''
     if mood is not None:
         from services import mood_visual as _mv
         body = f'{_mv.strip_calm(body)}, {_mv.face_only(mood)}'
         tail = f'\nAlso avoid: {_mv.ANATOMY_GUARD}'
     if chest:
-        body += '\n' + chest_hands('bra' if step == 1 else 'bare', rng)
+        body += '\n' + arms_back(pose='her shoulders drawn back')
     body += tail
     if step == 1:
         body += ('\nShe is NOT naked yet: ' + ('no bare breasts, no bare nipples.' if zone == 'chest'
                                                 else 'no bare buttocks, no genitals.'))
-    neg = ZONE_NEGATIVE.replace('different pose, ', 'a different body position, ') if chest else ZONE_NEGATIVE
+    neg = ZONE_NEGATIVE
+    if chest:
+        neg = (neg.replace('different pose, ', 'a different body position, ')
+               .replace(seedream_prompt.UNIFIED_NEGATIVE, _NO_LIMB_NEGATIVE))
     return seedream_prompt.finalize(
         'EDIT THE REFERENCE PHOTO, keep everything except what is named below. Adult woman, 25+.\n'
         f'{body}\n{neg}')

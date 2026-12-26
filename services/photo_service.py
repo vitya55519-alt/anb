@@ -2038,10 +2038,7 @@ NO_PHONE_LOCK = (
 # V3.116.92: an edit that keeps the frame («Грудь» / «Попа», then «Раздеть» under them) gets a lock without a distance
 # or a job for her hands: «two metres in front, both hands empty» argued with the close-up, the view from behind and
 # the HANDS line, and pushed «EDIT THE REFERENCE» off the first line.
-KEEP_FRAME_LOCK = (
-    'VIEWPOINT: a third-person photo of her. She is the only person in the picture; both arms are her own, each '
-    'coming from her own shoulder.'
-)
+KEEP_FRAME_LOCK = 'VIEWPOINT: a third-person photo of her. She is the only person in the picture.'
 _KEEPS_FRAME = ('CLOSE-UP FRAME:', 'same camera angle, same framing')
 # V3.116.33 (владелец: «убрать 3 руку имитации селфи»): even with that lock the engine still drew a high-angle
 # selfie — an arm out to the lens on top of two hands on her chest. The cue was the wording around it: «photo of
