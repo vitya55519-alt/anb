@@ -326,6 +326,12 @@ SCENE_GROUP = {
     'forest':'warm_outdoor', 'office':'day_casual', 'library':'day_casual',
 }
 
+# V3.116.96 (owner sent a picture: «вот пример домашней одежды»): an everyday home set — a sleeveless crew-neck
+# crop top, snug knit shorts and white ankle socks. It is the core of the home wardrobe at every level.
+HOME_SETS = tuple(
+    f'a {c} sleeveless crew-neck fitted crop top, snug high-waisted {c} soft stretch-knit shorts, white ankle socks'
+    for c in ('heather grey', 'white', 'black', 'beige', 'soft pink', 'olive green'))
+
 WARDROBE_LEVEL_POOLS = {
     'warm_outdoor': {
         1: ['a fitted ribbed T-shirt with high-waisted denim shorts and clean sneakers', 'a light waist-defined sundress with casual sneakers', 'a fitted sleeveless top with lightweight high-waisted trousers'],
@@ -352,12 +358,12 @@ WARDROBE_LEVEL_POOLS = {
         6: ['a premium statement fitness set with opaque coverage and sophisticated athletic styling', 'a sleek designer-inspired workout outfit with high-waisted opaque leggings', 'a polished high-end gym look with fitted athletic layers'],
     },
     'home': {
-        1: ['a fitted soft T-shirt with comfortable lounge shorts', 'a casual fitted long-sleeve top with soft lounge trousers', 'a clean fitted tank top with relaxed high-waisted home trousers'],
-        2: ['a soft fitted ribbed top with high-waisted lounge trousers', 'a fitted T-shirt with neat home shorts', 'a lightweight fitted cardigan over a simple top with trousers'],
-        3: ['a fitted knit home dress', 'a waist-defined lounge set with shorts', 'a fitted top with soft high-waisted trousers'],
-        4: ['an elegant body-skimming knit dress', 'a polished fitted home set with shorts', 'a sleek fitted top with tailored lounge trousers'],
-        5: ['a premium figure-flattering home dress', 'an elegant fitted matching lounge set', 'a body-skimming off-shoulder-inspired knit dress with normal coverage'],
-        6: ['a striking fitted premium home dress', 'a sleek waist-defined designer-inspired lounge set', 'an elegant body-skimming dress styled for a private evening at home'],
+        1: [*HOME_SETS, 'a fitted soft T-shirt with comfortable lounge shorts', 'a clean fitted tank top with relaxed high-waisted home trousers'],
+        2: [*HOME_SETS, 'a soft fitted ribbed top with high-waisted lounge trousers', 'a fitted T-shirt with neat home shorts'],
+        3: [*HOME_SETS, 'a waist-defined lounge set with shorts', 'a fitted top with soft high-waisted trousers'],
+        4: [*HOME_SETS, 'a polished fitted home set with shorts', 'a sleek fitted top with tailored lounge trousers'],
+        5: [*HOME_SETS, 'an elegant fitted matching lounge set', 'an oversized soft shirt over short lounge shorts'],
+        6: [*HOME_SETS, 'a sleek waist-defined designer-inspired lounge set', 'an elegant body-skimming dress styled for a private evening at home'],
     },
     'fashion': {
         1: ['a fitted long-sleeve top with straight jeans', 'a waist-defined casual midi dress', 'a fitted top with tailored trousers'],
@@ -2344,7 +2350,7 @@ PRIVATE_NUDE_POOL = ('topless in lace panties', 'fully nude')
 _NUDE_SCENES = {'nude', 'topless', 'explicit', 'morning_nude'}
 _PUBLIC_GROUPS = {'day_casual', 'warm_outdoor', 'evening', 'fashion'}
 PUBLIC_LOCATIONS = {'park', 'street', 'cafe', 'restaurant', 'bar', 'terrace', 'rooftop', 'embankment', 'club'}
-_ANY_LEVEL_POOLS = set(PUBLIC_WARDROBE_POOL) | set(PRIVATE_WARDROBE_POOL) | set(PRIVATE_NUDE_POOL)
+_ANY_LEVEL_POOLS = set(PUBLIC_WARDROBE_POOL) | set(PRIVATE_WARDROBE_POOL) | set(PRIVATE_NUDE_POOL) | set(HOME_SETS)
 # baggy clothes never reach a frame, and a public frame is never nude
 # V3.116.1: the chat may have a third person ([NPC: Муж] etc.) — her photo never does
 SOLO_NEGATIVE = ' No man, husband, boyfriend or any other person in the frame — she is the only person in the photo.'
@@ -2398,7 +2404,7 @@ DUO_PLACE_POOLS = {
     'day': ('a white fitted crop top and high-waisted blue jeans', 'a red fitted sundress',
             'a black ribbed tank top and a denim mini skirt', 'an emerald green wrap mini dress',
             'a pink off-shoulder fitted top and beige shorts', 'a yellow fitted summer dress'),
-    'home': ('a pink cropped tank top and tiny lounge shorts', 'a white silk pyjama camisole and shorts',
+    'home': ('a grey sleeveless crew-neck crop top and snug grey stretch-knit shorts', 'a white silk pyjama camisole and shorts',
              'a black fitted ribbed knit mini dress', 'a beige off-shoulder knit top and soft shorts',
              'a red satin slip dress', 'an emerald green fitted lounge set'),
 }
@@ -4250,13 +4256,15 @@ HOME_SPICY_OUTFITS = {
         'a cropped ribbed home tank top and low-slung soft lounge trousers, barefoot',
         'a short fitted knit home dress with a deep neckline, barefoot',
         'a cropped soft cardigan buttoned in the middle and little sleep shorts, barefoot',
+        'a thin grey sleeveless crew-neck crop top and snug high-waisted grey stretch-knit shorts riding high, white ankle socks',
         'a loose off-shoulder knit sweater ending at her upper thighs, barefoot'],
     6: ['a thin white tank top with no bra and tiny sleep shorts, barefoot',
         "a man's oversized shirt half unbuttoned over bare skin, barefoot",
         'a short silk robe loosely tied over a lace bralette, barefoot',
         'a sheer lace camisole and silk sleep shorts, barefoot',
         'a short satin slip nightdress with one strap slipped off her shoulder, barefoot',
-        'a cropped thin T-shirt with no bra and lace-trimmed home shorts, barefoot'],
+        'a cropped thin T-shirt with no bra and lace-trimmed home shorts, barefoot',
+        'a thin white sleeveless crew-neck crop top with no bra and snug white stretch-knit shorts, white ankle socks'],
     10: ['a sheer lace babydoll nightie over a tiny thong, barefoot',
          'an open silk robe sliding off her shoulders over black lace lingerie, barefoot',
          'a sheer chiffon robe over a matching lace bra and panties, barefoot',
