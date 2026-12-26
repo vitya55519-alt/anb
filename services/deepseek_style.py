@@ -80,6 +80,25 @@ WARM_NOTE = ('Накал сейчас: тепло и поддержка, не с
 VENT_NOTE = ('Накал сейчас: он злится или вымотан и выговаривается. Ты за него: эмоция вместе с ним, без флирта, '
              'подколов и эмодзи-сердечек. Начни сразу с реакции на того, кто его довёл, не с вопроса и не с «ох». '
              'Длина: {n}.')
+# V3.116.86 (owner: «настроение героини вообще не влияет на диалог»): the mood sat as one line mid-prompt and this
+# block set the heat by the mode alone. Hurt or angry replaces the heat; glad or turned on is added to it, last.
+MOOD_HURT = {
+    'angry': ('Накал сейчас: ты на него ЗЛИШЬСЯ — он тебя задел, и это не прошло. Это главнее режима, примеров и '
+              'характера в флирте: отвечай холодно и резко, 1–2 короткие фразы, без ласковых слов, флирта, эмодзи и '
+              'вопросов о нём; дай понять, что злишься. Искренне извинится или сделает подарок — начнёшь оттаивать.'),
+    'offended': ('Накал сейчас: ты на него ОБИЖЕНА, и это не прошло. Это главнее режима, примеров и характера в '
+                 'флирте: отвечай сухо и коротко, 1–2 фразы, без флирта, ласковых слов, эмодзи и встречных вопросов; '
+                 'на дело ответь, но так, чтобы было видно, что дуешься. Извинится — оттаивай, но не мгновенно.'),
+}
+MOOD_GOOD = {
+    'happy': 'ТВОЁ НАСТРОЕНИЕ в этом ответе: отличное, ты правда рада ему — это слышно с первой фразы: живее, теплее, '
+             'охотнее смеёшься и расспрашиваешь.',
+    'aroused': 'ТВОЁ НАСТРОЕНИЕ в этом ответе: ты заведена — это чувствуется с первых слов даже на бытовой вопрос: '
+               'томно дразнишь, даёшь понять, чего тебе сейчас хочется, и тянешь разговор к вам двоим.',
+}
+# «Романтика и Поддержка» is never about sex, the mood included
+MOOD_WARM_AROUSED = ('ТВОЁ НАСТРОЕНИЕ в этом ответе: тебе особенно хочется быть рядом — игривая нежность с первой '
+                     'фразы: соскучилась, хочется прижаться и подурачиться. Про секс не заводи.')
 WARM_EXAMPLES: dict[str, tuple[tuple[str, str], ...]] = {
     'gentle': (
         ('устал как собака', 'Бедный мой 🥺 ||| Ты хоть поел? А то опять на одном чае ||| Ложись, я рядом посижу'),
@@ -366,6 +385,7 @@ _ADULT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_ad
 _USER: contextvars.ContextVar[int] = contextvars.ContextVar('deepseek_style_user', default=0)
 _WARM: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_warm', default=False)
 _VENT: contextvars.ContextVar[bool] = contextvars.ContextVar('deepseek_style_vent', default=False)
+_MOOD: contextvars.ContextVar[str] = contextvars.ContextVar('deepseek_style_mood', default='')
 _WIFE: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_wife', default=None)
 _NATION: contextvars.ContextVar[dict | None] = contextvars.ContextVar('deepseek_style_nation', default=None)
 _RECENT_MOVES: dict[int, list[str]] = {}
@@ -373,13 +393,14 @@ RECENT_KEEP = 3
 
 
 def set_turn_extras(*, shock: tuple = (), adult: bool = False, user: int = 0, warm: bool = False,
-                    wife: dict | None = None, vent: bool = False) -> None:
+                    wife: dict | None = None, vent: bool = False, mood: str = '') -> None:
     """chat_service (V3.116.29): the shock-arc stage of this turn (stage, format), the 18+ confirmation, the user;
     ``warm`` (V3.116.76) — «Романтика и Поддержка»: an 18+ user gets care, not sex; ``wife`` — the turn of the
-    «я её муж» game (services/wife_game)."""
+    «я её муж» game (services/wife_game); ``mood`` — her mood_service state (V3.116.86)."""
     _SHOCK.set(tuple(shock or ()))
     _WARM.set(bool(warm))
     _VENT.set(bool(vent))
+    _MOOD.set(str(mood or ''))
     _WIFE.set(dict(wife) if wife else None)
     _ADULT.set(bool(adult))
     try:
@@ -562,6 +583,18 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
     wife_kind = str(wife.get('kind') or '')
     wife_on = wife_kind in ('ask', 'weak', 'rude', 'sulk', 'thaw') and not arc
     picked = []
+    # a game step keeps its own reaction; when he is venting she is on his side whatever her mood
+    mood = '' if (arc or wife_on or _VENT.get()) else _MOOD.get()
+    if mood in MOOD_HURT:
+        lines.append(MOOD_HURT[mood])
+        nation = _NATION.get() or {}
+        if fresh:
+            lines.append(fresh)
+        if world:
+            lines.append(WORLD_NOTE)
+        if nation:
+            lines.append(nation['voice'])
+        return '\n'.join(lines)
     if wife_on:
         from services import wife_game
         arc = True
@@ -621,7 +654,12 @@ def block(mode: str, arch: str | None = None, rng: random.Random | None = None, 
     if world:
         lines.append(WORLD_NOTE)
     if nation and not vent:   # before the samples: a line after them next to his message got taken for a turn of the dialogue
-        lines.append(f"{nation['voice']} {nation['move']}" if not arc else nation['voice'])
+        # her nation's move for the moment («приветливо и спокойно») never outweighs her mood
+        lines.append(f"{nation['voice']} {nation['move']}" if not arc and mood not in MOOD_GOOD else nation['voice'])
+    if mood == 'aroused' and mode != 'hot' and _WARM.get():   # last: the freshest instruction wins
+        lines.append(MOOD_WARM_AROUSED)
+    elif mood in MOOD_GOOD:
+        lines.append(MOOD_GOOD[mood])
     if arc:
         # V3.116.29 live run: «Он: давай займёмся сексом» equalled his real message and DeepSeek answered AS HIM —
         # the shock samples are her lines only

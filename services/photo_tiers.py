@@ -40,9 +40,17 @@ def negatives(level: int, scene: str = '') -> str:
     return neg
 
 
-def tier_block(level: int, scene: str = '') -> str:
+# V3.116.86: at home the tier keeps its exclusions, but never names a café, a silk robe or an evening dress
+_HOME_STYLE = ('BASE TIER LOOK: at home in her own home clothes, exactly as the WARDROBE line says; '
+               'relaxed and natural, general-audience rating.')
+
+
+def tier_block(level: int, scene: str = '', home: bool = False) -> str:
     t = tier_for_level(level)
-    return f'{_STYLE[t]}\nTIER EXCLUSIONS (never in this frame): {negatives(level, scene)}.\n'
+    neg = negatives(level, scene)
+    if home:   # she may well be in bed or on the sofa — that is her home, not boudoir
+        neg = ', '.join(x for x in neg.split(', ') if x != 'bed scene')
+    return f'{_HOME_STYLE if home else _STYLE[t]}\nTIER EXCLUSIONS (never in this frame): {neg}.\n'
 
 
 def mode_flag(uncensored: bool) -> str:

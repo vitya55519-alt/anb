@@ -762,6 +762,37 @@ def activate(telegram_id, character_id: str, world: dict | None = None) -> dict 
     return fx
 
 
+# V3.116.86 (owner, screenshots: «Грудь» ballooned her): an edit of her own photo already shows the figure she had
+# when it was made — asking for «bigger than the references» again stacked a second growth on the first
+KEEP_FIGURE_LINE = ('BODY: her bust, waist, hips and lips keep exactly the size and shape they have in the first '
+                    'reference photo — this edit changes nothing about her figure.')
+
+
+def in_the_frame(telegram_id: int, character_id: str, made_at) -> bool:
+    """True when nothing acting on her now started after ``made_at``: that photo already shows it."""
+    if made_at is None:
+        return False
+    try:
+        now = _now()
+        return not any(e.started_at and e.started_at > made_at
+                       for e in _effects(int(telegram_id), str(character_id)) if _live(e, now))
+    except Exception:
+        logger.debug('figure age check failed user=%s', telegram_id, exc_info=True)
+        return True
+
+
+def keep_as_framed(telegram_id: int, character_id: str, prompt: str = '') -> str:
+    """This render keeps the figure of the photo it edits; returns ``prompt`` with the line that says so."""
+    FX_CTX.set(None)
+    _ACTIVE.set(_key(telegram_id, character_id))
+    if not prompt or KEEP_FIGURE_LINE in prompt:
+        return prompt
+    lines = prompt.split('\n')
+    at = next((i for i, l in enumerate(lines) if l.startswith(('Avoid', 'Also avoid'))), len(lines))
+    lines.insert(at, KEEP_FIGURE_LINE)   # the framing line stays right under «EDIT THE REFERENCE»
+    return '\n'.join(lines)
+
+
 def _key(telegram_id, character_id) -> tuple | None:
     try:
         return (int(telegram_id), str(character_id)) if telegram_id and character_id else None

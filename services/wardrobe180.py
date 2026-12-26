@@ -119,6 +119,10 @@ POSES = {
 
 # V3.116.78: cards whose place cannot hold the archetype's pose («walking» inside a car, «in the water» on a bench)
 SCENE_POSES = {
+    # V3.116.86: a mirror selfie — one woman, one phone, so the model has no second «reflection» to invent
+    'mirror_selfie': ('a mirror selfie, the phone held low at chest height, her other hand in her hair, a soft smile',
+                      'a mirror selfie turned slightly sideways, the phone in one hand, one hip pushed out, her other hand '
+                      'resting on her waist'),
     'car_night': ('sitting in the passenger seat turned toward the camera, one forearm on the back of the seat, a slow smile',
                   'sitting back in her seat with her head against the headrest, looking over at the camera'),
     'sauna_spa': ('sitting on the wooden bench, leaning back with her eyes on the camera, a calm sensual gaze',
@@ -623,7 +627,10 @@ def prompt_head(spec: dict) -> str:
         from services import mood_service as _ms, mood_visual as _mv
         _m = _ms.PHOTO_MOOD.get()
         if _m is not None:
-            pose = f"{_mv.mood_pose(pose, _m)}; {_mv.layer(_m, 'emotion')}"
+            pose = _mv.mood_pose(pose, _m)
+            # one hand holds the phone on a mirror selfie: the mood changes her face only, never her arms
+            pose += (f"; face: {_mv.face_only(_m)}" if spec.get('scene_id') == 'mirror_selfie'
+                     else f"; {_mv.layer(_m, 'emotion')}")
     except Exception:
         pass
     outfit = spec['outfit']
