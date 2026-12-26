@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, func
@@ -9,11 +10,12 @@ from sqlalchemy import select, func
 from services.db import SessionLocal
 from services.user_service import ensure_user, get_user
 from services.analytics_service import track_event
-from models.app_models import User, ProductEvent
+from models.app_models import User, ProductEvent, StarTransaction
 from config import (
     REFERRAL_REFERRER_CREDITS,
     REFERRAL_INVITEE_CREDITS,
     REFERRAL_REFERRER_PHOTOS,
+    REFERRAL_PHOTO_MONTHLY_CAP,
     CHAT_PHOTO_PEACH_COST,
     REFERRAL_QUALIFY_MESSAGES,
     FIRST_START_BONUS_CREDITS,
@@ -323,6 +325,21 @@ def _invite_record(invitee_uid: int) -> dict | None:
     return meta if isinstance(meta, dict) else {}
 
 
+_photo_lock = threading.Lock()  # two friends qualifying at once must not step over the cap
+
+
+def photos_left(referrer_telegram_id: int) -> int:
+    """V3.116.84: how many more invite photos he can get this calendar month."""
+    if REFERRAL_REFERRER_PHOTOS <= 0:
+        return 0
+    month = datetime.now(timezone.utc).replace(tzinfo=None, day=1, hour=0, minute=0, second=0, microsecond=0)
+    with SessionLocal() as s:
+        got = int(s.scalar(select(func.count(StarTransaction.id)).join(User, User.id == StarTransaction.user_id).where(
+            User.telegram_id == str(referrer_telegram_id), StarTransaction.transaction_type == "grant",
+            StarTransaction.product.like("referral_photo_%"), StarTransaction.created_at >= month)) or 0)
+    return max(0, REFERRAL_PHOTO_MONTHLY_CAP - got * REFERRAL_REFERRER_PHOTOS)
+
+
 def qualify_referral(invitee_telegram_id: int, extra_text: str | None = None) -> dict | None:
     """V3.80.0: pay both sides once the invited friend has written enough real
     messages. Called on every chat turn (bot and app); cheap for everyone else
@@ -381,9 +398,11 @@ def qualify_referral(invitee_telegram_id: int, extra_text: str | None = None) ->
     if REFERRAL_REFERRER_PHOTOS > 0:
         try:
             from services.payments import grant_photo_credits
-            if grant_photo_credits(referrer_tid, REFERRAL_REFERRER_PHOTOS * CHAT_PHOTO_PEACH_COST,
-                                   f"referral_photo_{tid}", bonus=False) > 0:
-                photos = REFERRAL_REFERRER_PHOTOS
+            with _photo_lock:
+                n = min(REFERRAL_REFERRER_PHOTOS, photos_left(referrer_tid))
+                if n > 0 and grant_photo_credits(referrer_tid, n * CHAT_PHOTO_PEACH_COST,
+                                                 f"referral_photo_{tid}", bonus=False) > 0:
+                    photos = n
         except Exception:
             logger.exception("referral photo grant failed referrer=%s invitee=%s", referrer_tid, tid)
 
@@ -423,6 +442,7 @@ def invite_progress(telegram_id: int) -> dict:
         "peaches": REFERRAL_REFERRER_CREDITS,
         "friend_peaches": REFERRAL_INVITEE_CREDITS,
         "photos": REFERRAL_REFERRER_PHOTOS,
+        "photos_month": REFERRAL_PHOTO_MONTHLY_CAP,
         "messages": REFERRAL_QUALIFY_MESSAGES,
         "invited": tiers["count"],
         "waiting": max(0, pending_total - qualified),

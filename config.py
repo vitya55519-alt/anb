@@ -1105,6 +1105,10 @@ REFERRAL_INVITEE_CREDITS = _peach_env("REFERRAL_INVITEE_CREDITS", 10, 0)
 # V3.116.84: owner — «пригласившему одно фото»: the bonus peaches do not pay renders, so the inviter also gets
 # one chat photo in the bought wallet per friend who qualifies (0 = off).
 REFERRAL_REFERRER_PHOTOS = max(0, int(os.getenv("REFERRAL_REFERRER_PHOTOS", "1")))
+# Owner: no more than 5 invite photos a calendar month (fake friends writing five lines cost real renders).
+REFERRAL_PHOTO_MONTHLY_CAP = max(0, int(os.getenv("REFERRAL_PHOTO_MONTHLY_CAP", "5")))
+if not REFERRAL_PHOTO_MONTHLY_CAP:
+    REFERRAL_REFERRER_PHOTOS = 0
 # V3.84.0: owner — a friend counts after 5 real messages (was 10).
 REFERRAL_QUALIFY_MESSAGES = max(1, int(os.getenv("REFERRAL_QUALIFY_MESSAGES", "5")))
 FIRST_START_BONUS_CREDITS = _peach_env("FIRST_START_BONUS_CREDITS", 2, 0)

@@ -66,7 +66,7 @@ def test_the_missions_tab_and_the_shop_carry_the_two_blocks():
     from services.user_service import ensure_user
     ensure_user(984002)
     assert W.api_missions(984002)['series'] == {'need': 5, 'today': 0, 'peaches': 50, 'paid': False}
-    assert W.api_shop('ru')['invite'] == {'peaches': 1000, 'messages': 5, 'photos': 1}
+    assert W.api_shop('ru')['invite'] == {'peaches': 1000, 'messages': 5, 'photos': 1, 'photos_month': 5}
     assert 'L.mis_series_today(sr.today, sr.need' in HTML
     assert HTML.count('mis_series_today:') == 8 and HTML.count('mis_series_done:') == 8
     assert 'id="invitePeachRow"' in HTML
@@ -219,3 +219,47 @@ def test_the_crypto_price_abroad_is_what_the_page_charges():
     assert "function cryptoUsd(rub)" in HTML
     assert "LANG === 'ru' ? rub + ' ₽' : '$' + cryptoUsd(rub)" in HTML
     assert "LANG === 'ru' ? esc(x.rub) + ' ₽' : '$' + esc(cryptoUsd(x.rub))" in HTML
+
+
+def test_invite_photos_stop_at_five_a_month(monkeypatch):
+    import main
+    from services.db import init_db, SessionLocal
+    init_db()
+    from datetime import timedelta
+    from sqlalchemy import select
+    from config import CHAT_PHOTO_PEACH_COST
+    from models.app_models import StarTransaction
+    from services import referral_service as R
+    from services.payments import peach_wallet
+    from services.user_service import ensure_user
+    boss = 984300
+    boss_uid = ensure_user(boss)
+    before = peach_wallet(boss)
+
+    def friend_qualifies(tid):
+        ensure_user(tid)
+        assert R.apply_referral(tid, boss)['status'] == 'pending'
+        _say_apart(ensure_user(tid), 6)
+        return R.qualify_referral(tid)
+
+    got = [friend_qualifies(984301 + i)['referrer_photos'] for i in range(7)]
+    assert got == [1, 1, 1, 1, 1, 0, 0]
+    with SessionLocal() as s:
+        photo_rows = len(s.scalars(select(StarTransaction).where(
+            StarTransaction.user_id == boss_uid, StarTransaction.product.like('referral_photo_%'))).all())
+    assert photo_rows == 5
+    assert peach_wallet(boss)['paid'] >= before['paid'] + 5 * CHAT_PHOTO_PEACH_COST  # tier rewards come on top
+    assert peach_wallet(boss)['bonus'] >= before['bonus'] + 7 * 1000  # the peaches are not capped
+    assert R.photos_left(boss) == 0
+    sent = _bot(monkeypatch, main, english=set())
+    asyncio.run(main._referral_joined_notice(boss, {'status': 'pending'}))
+    assert 'фото' not in sent[0][1]
+    # a new month starts clean
+    with SessionLocal() as s:
+        for row in s.scalars(select(StarTransaction).where(StarTransaction.user_id == boss_uid,
+                                                           StarTransaction.product.like('referral_photo_%'))):
+            row.created_at = row.created_at - timedelta(days=32)
+        s.commit()
+    assert R.photos_left(boss) == 5
+    assert "s.invite.photos_month" in HTML and "p.friend_photos_month" in HTML
+    assert HTML.count('mis_invite_hint: (p, n, ph, cap)') == 8 and HTML.count('p_s2_s: (n, b, ph, cap)') == 8

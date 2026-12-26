@@ -34,7 +34,7 @@ from config import (
     PHOTO_TOTAL_BUDGET_SECONDS,
     AI_KEY, LIBRARY_MODERATION_ENABLED, LIBRARY_MODERATION_MODEL,
     GEMINI_VIDEO_ENABLED, VIDEO_COST_STARS, GALLERY_DOWNLOAD_STARS, WALLET_PAY_ENABLED,
-    REFERRAL_REFERRER_CREDITS, REFERRAL_INVITEE_CREDITS, REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_PHOTOS,
+    REFERRAL_REFERRER_CREDITS, REFERRAL_INVITEE_CREDITS, REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_PHOTOS, REFERRAL_PHOTO_MONTHLY_CAP,
     CONSTRUCTOR_COST_STARS, PHOTO_REACTION_ENABLED, PHOTO_REACTION_COOLDOWN_SECONDS,
     CONSTRUCTOR_COST_RUB, TOKEN_PRICE_RUB, TOKEN_PACK_SIZE, VIDEO_TOKEN_COST, COSPLAY_TOKEN_COST,
     CONSTRUCTOR_COST_PEACHES, MARITAL_CHANGE_PEACHES,
@@ -5875,7 +5875,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
             f'💵 total earned: {stats["earned_rub"]:g} ₽\n'
             f'💳 available to withdraw: {stats["balance_rub"]:g} ₽\n\n'
             f'🔗 your link:\n{link}\n\n'
-            f'Once a friend who came through it writes her {REFERRAL_QUALIFY_MESSAGES} messages, they get {REFERRAL_INVITEE_CREDITS} 🍑 and you get {REFERRAL_REFERRER_CREDITS} 🍑{" plus a free photo" if REFERRAL_REFERRER_PHOTOS else ""}. '
+            f'Once a friend who came through it writes her {REFERRAL_QUALIFY_MESSAGES} messages, they get {REFERRAL_INVITEE_CREDITS} 🍑 and you get {REFERRAL_REFERRER_CREDITS} 🍑{f" plus a free photo (up to {REFERRAL_PHOTO_MONTHLY_CAP} a month)" if REFERRAL_REFERRER_PHOTOS else ""}. '
             f'And afterwards your {pct}% lands with every purchase they make.\n'
             f'Minimum payout — {PARTNER_MIN_PAYOUT_RUB} ₽.'
         )
@@ -5888,7 +5888,7 @@ async def referral_cmd(message: types.Message, who: types.User | None = None):
             f'💵 заработано всего: {stats["earned_rub"]:g} ₽\n'
             f'💳 доступно к выводу: {stats["balance_rub"]:g} ₽\n\n'
             f'🔗 твоя ссылка:\n{link}\n\n'
-            f'когда друг, пришедший по ней, напишет ей {REFERRAL_QUALIFY_MESSAGES} сообщений, он получит {REFERRAL_INVITEE_CREDITS} 🍑, а ты — {REFERRAL_REFERRER_CREDITS} 🍑{" и одно фото от неё" if REFERRAL_REFERRER_PHOTOS else ""}. '
+            f'когда друг, пришедший по ней, напишет ей {REFERRAL_QUALIFY_MESSAGES} сообщений, он получит {REFERRAL_INVITEE_CREDITS} 🍑, а ты — {REFERRAL_REFERRER_CREDITS} 🍑{f" и одно фото от неё (до {REFERRAL_PHOTO_MONTHLY_CAP} в месяц)" if REFERRAL_REFERRER_PHOTOS else ""}. '
             f'а дальше твои {pct}% капают с каждой его покупки.\n'
             f'минимум для вывода — {PARTNER_MIN_PAYOUT_RUB} ₽.'
         )
@@ -18742,9 +18742,12 @@ async def _referral_joined_notice(referrer_telegram_id: int, res: dict | None) -
     message. apply_referral answers «pending» once per friend, so this is sent once."""
     if not res or res.get('status') != 'pending' or REFERRAL_REFERRER_CREDITS <= 0:
         return
-    photo_en = ' And you also get a photo from her 📸' if REFERRAL_REFERRER_PHOTOS else ''
-    photo_ru = ' А тебе ещё и фото от неё 📸' if REFERRAL_REFERRER_PHOTOS else ''
     try:
+        from services.referral_service import photos_left
+        # no photo promise once this month's five are taken
+        photo = await asyncio.to_thread(photos_left, referrer_telegram_id) > 0
+        photo_en = ' And you also get a photo from her 📸' if photo else ''
+        photo_ru = ' А тебе ещё и фото от неё 📸' if photo else ''
         await bot.send_message(
             referrer_telegram_id,
             f'👀 your friend opened your link. Once they write her {REFERRAL_QUALIFY_MESSAGES} messages, '

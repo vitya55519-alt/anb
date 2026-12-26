@@ -2822,7 +2822,7 @@ const L_EN = {
   free_peaches_row: 'Free peaches every day — in Missions', price_list: 'What costs what',
   mis_today: 'Today', mis_reset: 'refresh at 03:00', mis_achievements: 'Achievements',
   mis_invite: 'Invite a friend', mis_invite_btn: 'Invite',
-  mis_invite_hint: (p, n, ph) => '+' + p + ' 🍑 to you and your friend once they write her ' + n + ' messages' + (ph ? '. Plus a free photo from her for you 📸' : ''),
+  mis_invite_hint: (p, n, ph, cap) => '+' + p + ' 🍑 to you and your friend once they write her ' + n + ' messages' + (ph ? '. Plus a free photo from her for you 📸 (up to ' + cap + ' a month)' : ''),
   mis_invite_stat: (a, w) => 'friends: ' + a + (w ? ' · still chatting: ' + w : ''),
   mis_invite_next: (n, p, d) => 'at ' + n + ' friends: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + (d === 1 ? ' day' : ' days') + ' of Premium' : ''].filter(Boolean).join(' and '),
   mis_today_hint: 'Chat with her for real — short and repeated messages do not count', mis_span: (a, b) => a + '/' + b + ' min',
@@ -2858,7 +2858,7 @@ const L_EN = {
   p_share_text: 'AI girlfriends who text you first 💌 Join me here:',
   p_how: 'How it works',
   p_s1_t: 'Send your link', p_s1_s: 'To a friend, a group chat or your story',
-  p_s2_t: 'Your friend chats with a girl', p_s2_s: (n, b, ph) => `After ${n} messages you both get ${b} 🍑` + (ph ? ', and you get a photo from her' : ''),
+  p_s2_t: 'Your friend chats with a girl', p_s2_s: (n, b, ph, cap) => `After ${n} messages you both get ${b} 🍑` + (ph ? ', and you get a photo from her (up to ' + cap + ' a month)' : ''),
   p_s3_t: 'You earn', p_s3_s: pct => `${pct}% of each of their purchases — forever`,
   p_ladder: 'Bonuses for friends',
   p_friends: n => n + (n === 1 ? ' friend' : ' friends'),
@@ -3188,7 +3188,7 @@ const L_RU = {
   free_peaches_row: 'Бесплатные персики каждый день — в «Миссиях»', price_list: 'Что сколько стоит',
   mis_today: 'Задания на сегодня', mis_reset: 'обновятся в 03:00', mis_achievements: 'Достижения',
   mis_invite: 'Пригласи друга', mis_invite_btn: 'Позвать',
-  mis_invite_hint: (p, n, ph) => '+' + p + ' 🍑 тебе и другу, когда он напишет ей ' + n + ' сообщений' + (ph ? '. И тебе одно фото от неё 📸' : ''),
+  mis_invite_hint: (p, n, ph, cap) => '+' + p + ' 🍑 тебе и другу, когда он напишет ей ' + n + ' сообщений' + (ph ? '. И тебе одно фото от неё 📸 (до ' + cap + ' в месяц)' : ''),
   mis_invite_stat: (a, w) => 'приглашено: ' + a + (w ? ' · ещё общаются: ' + w : ''),
   mis_invite_next: (n, p, d) => 'за ' + n + ' друзей: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + ' дн. Premium' : ''].filter(Boolean).join(' и '),
   mis_today_hint: 'Общайся по-настоящему: короткие и повторяющиеся сообщения не засчитываются', mis_span: (a, b) => a + '/' + b + ' мин',
@@ -3224,7 +3224,7 @@ const L_RU = {
   p_share_text: 'Тут ИИ-девушки, которые пишут первыми 💌 Заходи:',
   p_how: 'Как это работает',
   p_s1_t: 'Отправь ссылку', p_s1_s: 'Другу, в чат или в сторис',
-  p_s2_t: 'Друг пишет девушке', p_s2_s: (n, b, ph) => `После ${n} сообщений вы оба получаете по ${b} 🍑` + (ph ? ', а ты ещё и фото от неё' : ''),
+  p_s2_t: 'Друг пишет девушке', p_s2_s: (n, b, ph, cap) => `После ${n} сообщений вы оба получаете по ${b} 🍑` + (ph ? ', а ты ещё и фото от неё (до ' + cap + ' в месяц)' : ''),
   p_s3_t: 'Ты зарабатываешь', p_s3_s: pct => `${pct}% с каждой его покупки — навсегда`,
   p_ladder: 'Бонусы за друзей',
   p_friends: n => { const a = n % 10, b = n % 100; return n + (a === 1 && b !== 11 ? ' друг' : (a >= 2 && a <= 4 && (b < 12 || b > 14) ? ' друга' : ' друзей')); },
@@ -3689,7 +3689,7 @@ const L_OV = {
     mis_achievements: "Logros",
     mis_invite: "Invita a un amigo",
     mis_invite_btn: "Invitar",
-    mis_invite_hint: (p, n, ph) => '+' + p + ' 🍑 para ti y tu amigo cuando le escriba ' + n + ' mensajes' + (ph ? '. Y para ti una foto de ella 📸' : ''),
+    mis_invite_hint: (p, n, ph, cap) => '+' + p + ' 🍑 para ti y tu amigo cuando le escriba ' + n + ' mensajes' + (ph ? '. Y para ti una foto de ella 📸 (hasta ' + cap + ' al mes)' : ''),
     mis_invite_stat: (a, w) => 'amigos: ' + a + (w ? ' · siguen chateando: ' + w : ''),
     mis_invite_next: (n, p, d) => 'con ' + n + ' amigos: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + (d === 1 ? ' día' : ' días') + ' de Premium' : ''].filter(Boolean).join(' y '),
     mis_today_hint: "Chatea con ella de verdad — los mensajes cortos o repetidos no cuentan",
@@ -3739,7 +3739,7 @@ const L_OV = {
     p_s1_t: "Envía tu enlace",
     p_s1_s: "A un amigo, a un grupo o en tu historia",
     p_s2_t: "Tu amigo chatea con una chica",
-    p_s2_s: (n, b, ph) => `Tras ${n} mensajes, ambos recibís ${b} 🍑` + (ph ? ', y tú además una foto de ella' : ''),
+    p_s2_s: (n, b, ph, cap) => `Tras ${n} mensajes, ambos recibís ${b} 🍑` + (ph ? ', y tú además una foto de ella (hasta ' + cap + ' al mes)' : ''),
     p_s3_t: "Tú ganas",
     p_s3_s: pct => `El ${pct}% de cada una de sus compras — para siempre`,
     p_ladder: "Bonos por amigos",
@@ -4403,7 +4403,7 @@ const L_OV = {
     mis_achievements: "Traguardi",
     mis_invite: "Invita un amico",
     mis_invite_btn: "Invita",
-    mis_invite_hint: (p, n, ph) => '+' + p + ' 🍑 a te e al tuo amico quando le scrive ' + n + ' messaggi' + (ph ? '. E per te una sua foto 📸' : ''),
+    mis_invite_hint: (p, n, ph, cap) => '+' + p + ' 🍑 a te e al tuo amico quando le scrive ' + n + ' messaggi' + (ph ? '. E per te una sua foto 📸 (fino a ' + cap + ' al mese)' : ''),
     mis_invite_stat: (a, w) => 'amici: ' + a + (w ? ' · ancora in chat: ' + w : ''),
     mis_invite_next: (n, p, d) => 'con ' + n + ' amici: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + (d === 1 ? ' giorno' : ' giorni') + ' di Premium' : ''].filter(Boolean).join(' e '),
     mis_today_hint: "Chatta con lei davvero — i messaggi brevi o ripetuti non contano",
@@ -4453,7 +4453,7 @@ const L_OV = {
     p_s1_t: "Invia il tuo link",
     p_s1_s: "A un amico, in un gruppo o nella tua storia",
     p_s2_t: "Il tuo amico chatta con una ragazza",
-    p_s2_s: (n, b, ph) => `Dopo ${n} messaggi ricevete entrambi ${b} 🍑` + (ph ? ', e tu anche una sua foto' : ''),
+    p_s2_s: (n, b, ph, cap) => `Dopo ${n} messaggi ricevete entrambi ${b} 🍑` + (ph ? ', e tu anche una sua foto (fino a ' + cap + ' al mese)' : ''),
     p_s3_t: "Tu guadagni",
     p_s3_s: pct => `Il ${pct}% di ogni suo acquisto — per sempre`,
     p_ladder: "Bonus per gli amici",
@@ -5117,7 +5117,7 @@ const L_OV = {
     mis_achievements: "Succès",
     mis_invite: "Invite un ami",
     mis_invite_btn: "Inviter",
-    mis_invite_hint: (p, n, ph) => '+' + p + ' 🍑 pour toi et ton ami dès qu\'il lui écrit ' + n + ' messages' + (ph ? '. Et pour toi une photo d\'elle 📸' : ''),
+    mis_invite_hint: (p, n, ph, cap) => '+' + p + ' 🍑 pour toi et ton ami dès qu\'il lui écrit ' + n + ' messages' + (ph ? '. Et pour toi une photo d\'elle 📸 (jusqu\'à ' + cap + ' par mois)' : ''),
     mis_invite_stat: (a, w) => 'amis : ' + a + (w ? ' · discutent encore : ' + w : ''),
     mis_invite_next: (n, p, d) => 'à ' + n + ' amis : ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + (d === 1 ? ' jour' : ' jours') + ' de Premium' : ''].filter(Boolean).join(' et '),
     mis_today_hint: "Discute vraiment avec elle — les messages courts ou répétés ne comptent pas",
@@ -5167,7 +5167,7 @@ const L_OV = {
     p_s1_t: "Envoie ton lien",
     p_s1_s: "À un ami, dans un groupe ou dans ta story",
     p_s2_t: "Ton ami discute avec une fille",
-    p_s2_s: (n, b, ph) => `Après ${n} messages, vous recevez tous les deux ${b} 🍑` + (ph ? ', et toi en plus une photo d’elle' : ''),
+    p_s2_s: (n, b, ph, cap) => `Après ${n} messages, vous recevez tous les deux ${b} 🍑` + (ph ? ', et toi en plus une photo d’elle (jusqu’à ' + cap + ' par mois)' : ''),
     p_s3_t: "Tu gagnes",
     p_s3_s: pct => `${pct}% de chacun de ses achats — pour toujours`,
     p_ladder: "Bonus pour les amis",
@@ -5831,7 +5831,7 @@ const L_OV = {
     mis_achievements: "成就",
     mis_invite: "邀请好友",
     mis_invite_btn: "邀请",
-    mis_invite_hint: (p, n, ph) => '好友给她发送 ' + n + ' 条消息后，你和好友各得 +' + p + ' 🍑' + (ph ? '，你还能得到她的一张照片 📸' : ''),
+    mis_invite_hint: (p, n, ph, cap) => '好友给她发送 ' + n + ' 条消息后，你和好友各得 +' + p + ' 🍑' + (ph ? '，你还能得到她的一张照片 📸（每月最多 ' + cap + ' 张）' : ''),
     mis_invite_stat: (a, w) => '好友：' + a + (w ? ' · 仍在聊天：' + w : ''),
     mis_invite_next: (n, p, d) => n + ' 位好友时：' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + ' 天 Premium' : ''].filter(Boolean).join(' 和 '),
     mis_today_hint: "认真和她聊天——太短或重复的消息不计入",
@@ -5881,7 +5881,7 @@ const L_OV = {
     p_s1_t: "发送你的链接",
     p_s1_s: "发给好友、群聊或发到你的动态",
     p_s2_t: "好友和女孩聊天",
-    p_s2_s: (n, b, ph) => `发送 ${n} 条消息后，你们各得 ${b} 🍑` + (ph ? '，你还能得到她的一张照片' : ''),
+    p_s2_s: (n, b, ph, cap) => `发送 ${n} 条消息后，你们各得 ${b} 🍑` + (ph ? '，你还能得到她的一张照片（每月最多 ' + cap + ' 张）' : ''),
     p_s3_t: "你获得收益",
     p_s3_s: pct => `他每笔消费的 ${pct}%——永久有效`,
     p_ladder: "好友奖励",
@@ -6545,7 +6545,7 @@ const L_OV = {
     mis_achievements: "実績",
     mis_invite: "友達を招待",
     mis_invite_btn: "招待する",
-    mis_invite_hint: (p, n, ph) => '友達が彼女に' + n + '通メッセージを送ると、あなたと友達に +' + p + ' 🍑' + (ph ? '。さらにあなたには彼女の写真1枚 📸' : ''),
+    mis_invite_hint: (p, n, ph, cap) => '友達が彼女に' + n + '通メッセージを送ると、あなたと友達に +' + p + ' 🍑' + (ph ? '。さらにあなたには彼女の写真1枚 📸（月' + cap + '枚まで）' : ''),
     mis_invite_stat: (a, w) => '友達：' + a + (w ? ' · チャット継続中：' + w : ''),
     mis_invite_next: (n, p, d) => '友達' + n + '人で：' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? 'Premium ' + d + '日' : ''].filter(Boolean).join('と'),
     mis_today_hint: "ちゃんと彼女と話してね——短いメッセージや繰り返しはカウントされません",
@@ -6595,7 +6595,7 @@ const L_OV = {
     p_s1_t: "リンクを送る",
     p_s1_s: "友達、グループチャット、ストーリーへ",
     p_s2_t: "友達が女の子とチャット",
-    p_s2_s: (n, b, ph) => `${n}通メッセージを送ると、二人とも${b} 🍑` + (ph ? '。あなたには彼女の写真も' : ''),
+    p_s2_s: (n, b, ph, cap) => `${n}通メッセージを送ると、二人とも${b} 🍑` + (ph ? '。あなたには彼女の写真も（月' + cap + '枚まで）' : ''),
     p_s3_t: "あなたが稼ぐ",
     p_s3_s: pct => `友達の購入ごとに${pct}%——ずっと`,
     p_ladder: "友達ボーナス",
@@ -7236,7 +7236,7 @@ const L_OV = {
     mis_achievements: "অর্জন",
     mis_invite: "বন্ধুকে আমন্ত্রণ জানাও",
     mis_invite_btn: "আমন্ত্রণ",
-    mis_invite_hint: (p, n, ph) => 'তোমার বন্ধু ওকে ' + n + 'টা মেসেজ লিখলে তুমি আর বন্ধু দুজনেই +' + p + ' 🍑' + (ph ? '। আর তুমি পাবে ওর একটি ছবি 📸' : ''),
+    mis_invite_hint: (p, n, ph, cap) => 'তোমার বন্ধু ওকে ' + n + 'টা মেসেজ লিখলে তুমি আর বন্ধু দুজনেই +' + p + ' 🍑' + (ph ? '। আর তুমি পাবে ওর একটি ছবি 📸 (মাসে সর্বোচ্চ ' + cap + 'টি)' : ''),
     mis_invite_stat: (a, w) => 'বন্ধু: ' + a + (w ? ' · এখনও চ্যাট করছে: ' + w : ''),
     mis_invite_next: (n, p, d) => n + ' বন্ধু হলে: ' + [(p && p !== '0') ? '+' + p + ' 🍑' : '', d ? d + ' দিনের Premium' : ''].filter(Boolean).join(' আর '),
     mis_today_hint: "ওর সাথে সত্যিই কথা বলো — ছোট বা একই মেসেজ গোনা হয় না",
@@ -7284,7 +7284,7 @@ const L_OV = {
     p_s1_t: "তোমার লিংক পাঠাও",
     p_s1_s: "বন্ধুকে, গ্রুপ চ্যাটে বা তোমার স্টোরিতে",
     p_s2_t: "তোমার বন্ধু একটি মেয়ের সাথে চ্যাট করে",
-    p_s2_s: (n, b, ph) => `${n}টা মেসেজের পর তোমরা দুজনেই ${b} 🍑 পাবে` + (ph ? '। আর তুমি পাবে ওর একটি ছবিও' : ''),
+    p_s2_s: (n, b, ph, cap) => `${n}টা মেসেজের পর তোমরা দুজনেই ${b} 🍑 পাবে` + (ph ? '। আর তুমি পাবে ওর একটি ছবিও (মাসে সর্বোচ্চ ' + cap + 'টি)' : ''),
     p_s3_t: "তুমি আয় করো",
     p_s3_s: pct => `তার প্রতিটি কেনাকাটার ${pct}% — চিরকাল`,
     p_ladder: "বন্ধুদের জন্য বোনাস",
@@ -14558,7 +14558,7 @@ async function loadShop() {
       <div class="sec-h"><span>🍑 ${esc(L.peaches_title)}</span><small>${esc(photoPrice ? L.peach_photo_hint(fmtN(photoPrice)) : '')}</small></div>
       <div class="packs">${packs}</div>
       ${customTile}
-      ${s.invite && s.invite.peaches ? `<button class="freerow" id="invitePeachRow"><span>👥 ${esc(L.mis_invite)}<small>${esc(L.mis_invite_hint(fmtN(s.invite.peaches), s.invite.messages, s.invite.photos))}</small></span><span class="fr-go">›</span></button>` : ''}
+      ${s.invite && s.invite.peaches ? `<button class="freerow" id="invitePeachRow"><span>👥 ${esc(L.mis_invite)}<small>${esc(L.mis_invite_hint(fmtN(s.invite.peaches), s.invite.messages, s.invite.photos, s.invite.photos_month))}</small></span><span class="fr-go">›</span></button>` : ''}
       <button class="freerow" id="freePeachRow"><span>🎁 ${esc(L.free_peaches_row)}</span><span class="fr-go">›</span></button>
       <div id="promoBlock"></div>
       <details class="doc pricelist"><summary>📋 ${esc(L.price_list)}</summary><div class="pl-body">${items}
@@ -15021,7 +15021,7 @@ function renderPartner() {
     <div class="psect">${esc(L.p_how)}</div>
     <div class="psteps">
       <div class="pstep"><img src="${esc(art('step_share.png'))}" alt=""><span class="n">1</span><div><div class="t">${esc(L.p_s1_t)}</div><div class="s">${esc(L.p_s1_s)}</div></div></div>
-      <div class="pstep"><img src="${esc(art('step_chat.png'))}" alt=""><span class="n">2</span><div><div class="t">${esc(L.p_s2_t)}</div><div class="s">${esc(L.p_s2_s(Number(p.qualify_messages || 5), fmtPeach(p.friend_bonus || 0), p.friend_photos))}</div></div></div>
+      <div class="pstep"><img src="${esc(art('step_chat.png'))}" alt=""><span class="n">2</span><div><div class="t">${esc(L.p_s2_t)}</div><div class="s">${esc(L.p_s2_s(Number(p.qualify_messages || 5), fmtPeach(p.friend_bonus || 0), p.friend_photos, p.friend_photos_month))}</div></div></div>
       <div class="pstep"><img src="${esc(art('step_earn.png'))}" alt=""><span class="n">3</span><div><div class="t">${esc(L.p_s3_t)}</div><div class="s">${esc(L.p_s3_s(p.pct))}</div></div></div>
     </div>
     ${ladderHtml}
@@ -18152,7 +18152,7 @@ async function loadMissions() {
         <div class="misrow" style="border:0;padding:0;margin:0;background:none">
           <div class="misicon">👥</div>
           <div class="mis-body"><div class="nm">${esc(L.mis_invite)}</div>
-            <div class="sub2">${esc(L.mis_invite_hint(fmtPeach(inv.peaches), inv.messages, inv.photos))}</div>
+            <div class="sub2">${esc(L.mis_invite_hint(fmtPeach(inv.peaches), inv.messages, inv.photos, inv.photos_month))}</div>
             <div class="sub2">${esc(L.mis_invite_stat(inv.invited || 0, inv.waiting || 0))}${inv.next ? ' · ' + esc(L.mis_invite_next(inv.next.invites, fmtPeach(inv.next.credits), inv.next.premium_days)) : ''}</div></div>
           <div class="misright"><button class="misclaim" id="misInviteBtn">${esc(L.mis_invite_btn)}</button></div>
         </div>

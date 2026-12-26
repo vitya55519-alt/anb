@@ -1279,11 +1279,12 @@ def api_shop(lang: str = 'ru') -> dict:
         # V3.44.22: public personas are free, private ones cost peaches.
         ('👩', 'Создание персонажа' if not en else 'Character creation', 0),
     ]
-    from config import REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_CREDITS, REFERRAL_REFERRER_PHOTOS
+    from config import (REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_CREDITS, REFERRAL_REFERRER_PHOTOS,
+                        REFERRAL_PHOTO_MONTHLY_CAP)
     return {
         # V3.116.84: «Пригласи друга» stands in the shop too, not only in the missions tab.
         'invite': {'peaches': REFERRAL_REFERRER_CREDITS, 'messages': REFERRAL_QUALIFY_MESSAGES,
-                   'photos': REFERRAL_REFERRER_PHOTOS},
+                   'photos': REFERRAL_REFERRER_PHOTOS, 'photos_month': REFERRAL_PHOTO_MONTHLY_CAP},
         'premium': {
             'stars': PREMIUM_MONTHLY_STARS,
             'rub': PLATEGA_PREMIUM_PRICE_RUB if PLATEGA_ENABLED else None,
@@ -2090,7 +2091,7 @@ def api_partner(user_id: int, telegram_id: int) -> dict:
     except Exception:
         top_earners = []
     from config import (REFERRAL_QUALIFY_MESSAGES, REFERRAL_INVITEE_CREDITS, REFERRAL_REFERRER_CREDITS,
-                        REFERRAL_REFERRER_PHOTOS)
+                        REFERRAL_REFERRER_PHOTOS, REFERRAL_PHOTO_MONTHLY_CAP)
     try:
         from services.referral_service import invite_progress
         waiting = int(invite_progress(telegram_id).get('waiting') or 0)
@@ -2155,6 +2156,7 @@ def api_partner(user_id: int, telegram_id: int) -> dict:
         'friend_peaches': REFERRAL_INVITEE_CREDITS,
         'friend_bonus': REFERRAL_REFERRER_CREDITS,
         'friend_photos': REFERRAL_REFERRER_PHOTOS,
+        'friend_photos_month': REFERRAL_PHOTO_MONTHLY_CAP,
     }
 
 
