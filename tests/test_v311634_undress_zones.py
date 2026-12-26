@@ -25,8 +25,8 @@ def test_chest_ladder_top_then_bra_same_pose():
     one = _p('chest', 1)
     assert 'taken her top off' in one and 'lace bra' in one
     assert 'everything below her waist stays exactly as in the reference' in one
-    # V3.116.40: on the chest steps the body stays put and only her hands move (random job on her breasts)
-    assert 'the same body position' in one and f'same {LOC} background' in one and 'HANDS: ' in one
+    # V3.116.93: on the chest steps the body stays put and her arms stay behind her back (no third hand)
+    assert 'the same body position' in one and f'same {LOC} background' in one and 'ARMS BACK: ' in one
     assert 'NOT naked yet' in one and 'no bare breasts' in one
     two = _p('chest', 2)
     assert 'bra off too' in two and 'topless' in two and 'bare breasts' in two
@@ -48,7 +48,7 @@ def test_zone_steps_keep_the_frame_and_stay_english():
             for mood in (None, 'happy', 'angry'):
                 p = _p(z, st, mood)
                 assert not CYR.search(p), (z, st, mood)
-                assert 'two arms only, two hands total' in p
+                assert ('two arms only, two hands total' in p) == (z == 'butt')   # V3.116.93: chest names no hand
                 assert ('different pose' in p if z == 'butt' else 'a different body position' in p)
                 assert 'new outfit' not in p
                 assert 'Adult woman, 25+' in p

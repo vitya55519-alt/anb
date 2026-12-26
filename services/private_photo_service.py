@@ -1098,6 +1098,7 @@ _SPICY_TIERS = (
 _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # V3.116.28: her bought figure
                      'HIS JEWELLERY', 'LIPSTICK:',   # V3.116.91: what he gave her to wear
                      'MIRROR SELFIE FRAME',   # V3.116.79: without it the phone and the free hand are lost
+                     'ARMS BACK:',            # V3.116.93: the only line that keeps her hands out of a «Грудь» frame
                      'DRESSED IN PUBLIC:',    # V3.116.88: the one line that keeps her clothes on with people around
                      'HAIRCUT:', 'HAIR STYLING:',   # V3.116.31: his «💇 Причёска» choice
                      # V3.116.46: a world frame — the world outfit and his hair pick (photo_tags lines)

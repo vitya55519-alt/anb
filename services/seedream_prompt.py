@@ -209,10 +209,12 @@ def finalize(prompt: str) -> str:
             t = crop_lower_body(t)
         elif _FULL_BODY.search(frame) and FULL_BODY_LINE not in t:
             t = t.rstrip() + '\n' + FULL_BODY_LINE
-        if 'two arms only' not in t:
-            t = t.rstrip() + '\nANATOMY: two arms only, two hands total, natural anatomy.'
-        if 'HANDS: both hands' not in t and not re.search(r'^HANDS:', t, re.M):   # V3.116.28: one hands rule
-            t = t.rstrip() + '\n' + (HANDS_POSE_LINE if pose_spends_hands(positive) else HANDS_LINE)
+        # V3.116.93: a «Грудь» edit has her arms behind her back — no anatomy or hands line, they would bring hands back
+        if not re.search(r'^ARMS BACK:', t, re.M):
+            if 'two arms only' not in t:
+                t = t.rstrip() + '\nANATOMY: two arms only, two hands total, natural anatomy.'
+            if 'HANDS: both hands' not in t and not re.search(r'^HANDS:', t, re.M):   # V3.116.28: one hands rule
+                t = t.rstrip() + '\n' + (HANDS_POSE_LINE if pose_spends_hands(positive) else HANDS_LINE)
         extra_neg = ''
         try:
             from services import my_world

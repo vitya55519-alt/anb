@@ -117,7 +117,8 @@ def test_game_round_never_takes_the_prompt_hash_cache():
     assert 'cached = None if (series or _live_scene or game_stage >= 0) else cache_get(prompt, character_id)' in MAIN
 
 
-# V3.116.40 (owner: «может она свою грудь сжать? … что делает руками — давай рандомно»)
+# V3.116.40 (owner: «может она свою грудь сжать? … что делает руками — давай рандомно»): the game's chest final.
+# V3.116.93: the «Грудь» edits no longer take these jobs — they drew a third hand; her arms go behind her back there.
 def test_chest_frames_give_her_hands_a_random_job():
     import random
     from services import undress_stages as u
@@ -128,21 +129,19 @@ def test_chest_frames_give_her_hands_a_random_job():
         for line in seen:
             assert line.startswith('HANDS: ') and 'two hands in total' in line
             assert not re.search(r'(?i)\b(?:no|not|never|without)\b', line)   # positive wording only
-    for pose in u.CHEST_HANDS['dressed'] + u.CHEST_HANDS['bra']:
-        assert 'bare' not in pose and 'nipple' not in pose
-    # «Грудь» close-up: over the fabric while dressed, bare only on an already-bare frame; «Попа» has no hands line
-    dressed = u.closeup_prompt('chest', location='kitchen', rng=random.Random(1))
-    assert 'HANDS: ' in dressed and any(p in dressed for p in u.CHEST_HANDS['dressed'])
-    nude = u.closeup_prompt('chest', nude=True, rng=random.Random(1))
-    assert any(p in nude for p in u.CHEST_HANDS['bare'])
-    assert not any(p in u.closeup_prompt('butt', rng=random.Random(1)) for p in sum(u.CHEST_HANDS.values(), ()))
-    # «Раздеть» after «Грудь»: bra step -> hands in the bra, topless step -> hands on bare breasts; body stays put
+    # «Грудь» close-up and «Раздеть» after it: arms behind her back; «Попа» keeps its own hands line
+    for p in (u.closeup_prompt('chest', location='kitchen', rng=random.Random(1)),
+              u.closeup_prompt('chest', nude=True, rng=random.Random(1)),
+              u.zone_prompt('chest', 1, rng=random.Random(2), mood='happy'),
+              u.zone_prompt('chest', 2, rng=random.Random(2))):
+        assert 'ARMS BACK: ' in p and 'HANDS: ' not in p
+        assert not any(pose in p for pose in u.CHEST_HANDS['bare'])
+    butt_close = u.closeup_prompt('butt', rng=random.Random(1))
+    assert 'ARMS BACK' not in butt_close and 'HANDS: ' in butt_close
     bra = u.zone_prompt('chest', 1, rng=random.Random(2), mood='happy')
-    assert any(p in bra for p in u.CHEST_HANDS['bra']) and 'the same body position' in bra and 'the SAME POSE' not in bra
-    top = u.zone_prompt('chest', 2, rng=random.Random(2))
-    assert any(p in top for p in u.CHEST_HANDS['bare'])
+    assert 'the same body position' in bra and 'the SAME POSE' not in bra
     butt = u.zone_prompt('butt', 1, rng=random.Random(2))
-    assert 'the SAME POSE' in butt and 'HANDS: both hands do exactly' not in butt
+    assert 'the SAME POSE' in butt and 'HANDS: both hands do exactly' not in butt and 'ARMS BACK' not in butt
 
 
 def test_game_chest_final_hands_on_her_breasts_and_kept_by_the_cap():

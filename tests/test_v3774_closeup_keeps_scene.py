@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_chest_is_a_tight_cleavage_closeup_not_a_waist_up_portrait():
     p = u.closeup_prompt('chest', location='steps outside', outfit='a black dress on thin straps')
     assert 'tight close-up of her chest and cleavage' in p and 'deep plunging neckline' in p
-    assert 'no hands on hips' in p and 'not a waist-up portrait' in p
+    assert 'ARMS BACK:' in p and 'not a waist-up portrait' in p      # V3.116.93: no hand in this frame at all
     assert 'topless' not in p.split('Avoid:')[0]                      # the mild mode keeps her clothes
     assert 'a black dress on thin straps' in p and 'same steps outside background' in p
 
