@@ -16712,13 +16712,14 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
         uid = ensure_user(telegram_id, user_info.get('first_name') or '', language_code=user_info.get('language_code'))
         # V3.61.8: back after a long silence — she writes first («ты где?»).
         fork_pending = False
+        welcome_pending = False   # V3.116.86: her live «welcome back» line, asked for after the history is shown
         if opening:
             # V3.73.4: a real chat open (from her push button or the list) is an
             # answer: restart the unanswered tail before anything else reads it.
             from services.push_governor import mark_engaged
             mark_engaged(uid, 'chat_open')
-            from services.presence_service import maybe_welcome_back
-            maybe_welcome_back(uid, character_id)
+            from services.presence_service import open_welcome
+            welcome_pending = open_welcome(uid, character_id)
             # V3.62.0: level 3+ and no path yet — she asks «что я для тебя?».
             try:
                 from services.branch_service import maybe_offer_fork
@@ -16760,9 +16761,9 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
                                 'style': rel_row.persona_style}
         except Exception:
             logger.exception('premium floor on chat open failed user=%s character=%s', telegram_id, character_id)
-        return history, persona_info, uid
+        return history, persona_info, uid, welcome_pending and not fork_pending
 
-    history, persona_info, uid = await asyncio.to_thread(_load)
+    history, persona_info, uid, welcome_pending = await asyncio.to_thread(_load)
     # V3.148.0: the auto-greeting is off here too — nothing is put in his mouth
     # by this endpoint. V3.165.0 (#106): the empty app chat no longer waits for
     # him, but the line still comes from elsewhere — the SPA asks
@@ -16820,7 +16821,34 @@ async def _webapp_api_chat_history(request: web.Request) -> web.Response:
     return web.json_response({'ok': True, 'history': history, 'persona': persona_info, 'duo': duo,
                               'guest': guest, 'can_invite': not (duo and not guest),
                               **({'mode_notice': mode_notice} if mode_notice else {}),
+                              **({'welcome_pending': True} if welcome_pending and not live_offer else {}),
                               **({'live': live_offer} if live_offer else {})})
+
+
+async def _webapp_api_chat_welcome(request: web.Request) -> web.Response:
+    """V3.116.86: the line she greets him with when he comes back to the chat. The history answer only says it is due
+    (`welcome_pending`), so opening stays instant; the app asks here while showing «…печатает». Nothing is charged."""
+    pairs = webapp_service.validate_init_data(request.query.get('init_data', ''))
+    if not pairs:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    user_info = webapp_service.init_data_user(pairs)
+    telegram_id = user_info.get('id')
+    if not telegram_id:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    character_id = str((body or {}).get('character_id', ''))[:64]
+    if not character_id:
+        return web.json_response({'ok': False, 'error': 'bad_request'}, status=400)
+    name, language = user_info.get('first_name') or '', user_info.get('language_code')
+    uid = await asyncio.to_thread(ensure_user, telegram_id, name, language_code=language)
+    from services.presence_service import live_welcome
+    reply = await live_welcome(telegram_id, name, language, uid, character_id)
+    if reply:
+        await asyncio.to_thread(webapp_service.mark_chat_read, telegram_id, character_id)
+    return web.json_response({'ok': True, 'reply': reply})
 
 
 def _custom_premium_gate_block(character_id: str, telegram_id: int) -> bool:
@@ -22107,6 +22135,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
 
     stage_box: list = [0, '']   # [undress_stage, undress_ctx json] of the frame he tapped
     frame_box: list = [False]   # was the tapped frame already nude (a close-up then stays nude)
+    made_box: list = [None]     # when the tapped frame was made (does it already show her bought figure?)
 
     def _her_photo(uid: int, kinds: tuple[str, ...]) -> tuple[bool, bool]:
         # Only HER generated photo in this chat — never a picture the user
@@ -22116,7 +22145,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         from sqlalchemy import select as _select
         from models.app_models import Message
         with SessionLocal() as session:
-            row = session.execute(_select(Message.media_nude, Message.undress_stage, Message.undress_ctx).where(
+            row = session.execute(_select(Message.media_nude, Message.undress_stage, Message.undress_ctx,
+                                          Message.created_at).where(
                 Message.user_id == uid, Message.character_id == character_id,
                 Message.role == 'assistant', Message.media_kind.in_(kinds),
                 Message.media_url == src_url,
@@ -22124,6 +22154,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         if row is None:
             return False, False
         stage_box[:] = [int(row[1] or 0), row[2] or '']
+        made_box[0] = row[3]
         return True, bool(row[0])
 
     def _gate():
@@ -22236,6 +22267,11 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             except Exception:
                 pass
             _ctx = undress_stages.parse_ctx(stage_box[1])
+            # V3.116.86: her own photo already shows the figure she had then — the edit must not grow it again
+            from services import body_fx as _bfx
+            _keep = is_own_media and await asyncio.to_thread(_bfx.in_the_frame, telegram_id, character_id, made_box[0])
+            if _keep:
+                _bfx.keep_as_framed(telegram_id, character_id)
             # V3.114.0: her mood sets the pose and face of the frame; offended/angry she still does it, grumpy
             from services import mood_visual as _mvis
             _mood_now = await asyncio.to_thread(_mvis.mood_of, telegram_id, character_id)
@@ -22284,6 +22320,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             if new_stage == 2 and action == 'undress':
                 _extra, secret = await asyncio.to_thread(_undress_secret_suffix, telegram_id, character_id)
                 prompt += _extra
+            if _keep:
+                prompt = _bfx.keep_as_framed(telegram_id, character_id, prompt)
             revealed = new_stage == 2 and action == 'undress' or (action in ('butt', 'chest') and bool(frame_box[0])
                                                                    and not _cross)
             data = None
@@ -25818,6 +25856,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/looks/activate', _webapp_api_looks_activate)
     app.router.add_post('/webapp/api/marital/arc/step', _webapp_api_marital_arc_step)
     app.router.add_post('/webapp/api/chat/start', _webapp_api_chat_start)
+    app.router.add_post('/webapp/api/chat/welcome', _webapp_api_chat_welcome)
     app.router.add_post('/webapp/api/chat/guest', _webapp_api_chat_guest)
     app.router.add_get('/webapp/api/chat/level', _webapp_api_chat_level)
     app.router.add_get('/webapp/api/world', _webapp_api_world)

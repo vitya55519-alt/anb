@@ -54,7 +54,7 @@ _ROWS = (
      'fitted matte-black ribbed square-neck crop top showing slim waist, high-waisted sculpted dark charcoal leggings',
      'tiny sheer black mesh crop top over a black lace bralette, showing her slim waist, glossy skin-tight black leggings '
      'slung low on the hips, tousled hair',
-     'tall bedroom mirror reflection, tidy modern vanity table behind, soft warm ambient LED strip lighting'),
+     'her reflection fills a tall bedroom mirror, a tidy modern vanity table behind her, soft warm ambient LED strip lighting'),
     ('gym_workout', 'outdoor_walk', '🏋️ В спортзале', False, True, 'Спортивный топ и леггинсы',
      'sculpted dusty-lavender seamless sports bra and high-waisted contour leggings, light healthy workout glow on skin',
      'sweat-glistening dusty-lavender sports bra pulled low and tight, glossy high-waisted leggings clinging to every '

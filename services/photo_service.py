@@ -102,7 +102,7 @@ SCENES = {
     'car': 'a selfie she takes in the driver seat of her parked car: seatbelt off, sunglasses pushed up into her hair, soft daylight through the windshield, steering wheel and dashboard visible',
     'gym': 'a gym mirror selfie during a workout break: fitted sportswear, water bottle, training equipment behind her, slight healthy glow on her skin',
     'mirror': 'a full-body mirror photo in her bedroom or hallway, showing her whole figure and outfit from head to toe',
-    'outfit': 'a full-body photo showing what she is wearing today before going out — standing at the hallway mirror, shoes on, bag in hand',
+    'outfit': 'a full-body photo showing what she is wearing today before going out — standing in the hallway by the front door, shoes on, bag in hand',
     'restaurant': 'an evening photo she takes at a dinner table in a stylish restaurant: candlelight, wine glass, elegant plates, warm low light, she is dressed up for dinner',
     'cinema': 'a casual photo in a modern cinema lobby before the movie: popcorn and a drink in her hands, movie posters and neon signage behind her',
     'embankment': 'a walk along a city river embankment at sunset: water and bridges behind her, the railing beside her, wind playing with her hair, warm golden light',
@@ -682,7 +682,7 @@ SHOT_VARIANTS = {
     'car': ['front-camera selfie in the driver seat', 'slightly high-angle selfie with the dashboard in frame', 'three-quarter photo leaning on the open car door'],
     'gym': ['gym mirror selfie during a break', 'candid photo stretching on a mat', 'full-body gym mirror photo facing the mirror in her sports set, one hip pushed to the side'],
     'mirror': ['full-body mirror selfie, phone in hand', 'three-quarter mirror selfie turned slightly sideways', 'full-body mirror selfie facing the mirror, one hip pushed to the side, a confident smile'],
-    'outfit': ['full-body hallway-mirror photo of today’s outfit', 'three-quarter outfit photo by the front door, bag in hand', 'full-body outfit photo on the stairs outside her building, facing the camera mid-step'],
+    'outfit': ['full-body photo of today’s outfit in the hallway', 'three-quarter outfit photo by the front door, bag in hand', 'full-body outfit photo on the stairs outside her building, facing the camera mid-step'],
     'restaurant': ['front-camera selfie at the dinner table, candle in frame', 'three-quarter photo across the table with wine glass', 'photo of her laughing at the table, plates and candles in the foreground'],
     'cinema': ['front-camera selfie in the lobby with popcorn', 'three-quarter photo next to a movie poster', 'full-body photo by the neon cinema sign'],
     'embankment': ['front-camera selfie with the river behind her', 'three-quarter photo leaning on the railing', 'full-body sunset photo walking toward the camera along the embankment, smiling at the lens'],
@@ -2122,9 +2122,13 @@ def is_mirror_selfie(request: 'PhotoRequest', angle: str) -> bool:
     world that has no phones."""
     if request.with_guest or request.starter_note:
         return False
-    if not (request.mirror_selfie or 'mirror selfie' in (angle or '').lower()):
+    from services import my_world, photo_builder, pov_photo, wardrobe180
+    # V3.116.86: the «🪞 У зеркала» card and the builder's mirror pose are selfies too — a mirror without a phone came
+    # out as two different girls (she and her «reflection» with another pose)
+    spec = photo_builder.BUILDER_CTX.get() or {}
+    if not (request.mirror_selfie or 'mirror selfie' in (angle or '').lower()
+            or spec.get('scene_id') == 'mirror_selfie' or 'mirror selfie' in str(spec.get('pose') or '')):
         return False
-    from services import my_world, pov_photo, wardrobe180
     return not (pov_photo.POV.get() or wardrobe180.modern_closed(my_world.WORLD_CTX.get()))
 
 
@@ -2149,6 +2153,14 @@ def _phone_free(text: str) -> str:
     return _NO_PHONE_LEFTOVER.sub('', text)
 
 
+# «seen from a couple of metres away, both her hands stay free» is another photographer: not on her own selfie
+_NOT_HER_SELFIE = (
+    (re.compile(r'\s*Every frame is a third-person photo of [^.]*\.'), ''),
+    (re.compile(r' ?seen from a couple of metres away'), ''),
+    (re.compile(r'third-person framing'), 'mirror framing'),
+)
+
+
 def _mirror_selfie_prompt(text: str) -> str:
     """The mirror line stays as written and moves up; every other line is scrubbed as usual, so no second phone and
     no «both hands free» argues with it."""
@@ -2157,7 +2169,10 @@ def _mirror_selfie_prompt(text: str) -> str:
         if line.startswith(MIRROR_SELFIE_MARK):
             mirror.append(line)
         elif not line.startswith(_MIRROR_DROP):
-            rest.append(_BOTH_HANDS_FREE.sub('one hand is free', _phone_free(line)))
+            line = _BOTH_HANDS_FREE.sub('one hand is free', _phone_free(line))
+            for pattern, replacement in _NOT_HER_SELFIE:
+                line = pattern.sub(replacement, line)
+            rest.append(line)
     keep = 0
     while keep < len(rest) and rest[keep].startswith(_NO_PHONE_HEAD_KEEP):
         keep += 1
@@ -2802,6 +2817,8 @@ class PhotoRequest:
     gift_outfit: bool = False
     # V3.116.79: he asked for the mirror — she holds the phone herself (is_mirror_selfie)
     mirror_selfie: bool = False
+    # V3.116.86: she is at home and he chose no outfit — home clothes (_resolve_request)
+    home_wear: bool = False
     # V3.166.4 (Блок 2, owner): the hidden English frame of a greeting scenario.
     # He never reads it — it is what the generator is told when he taps the chip
     # under her opening line, and it outranks the improvised wardrobe of that
@@ -3909,6 +3926,8 @@ DIALOG_PLACES = (
     (r'за рул|в машин', 'in the driver seat of her parked car', ''),
     (r'балкон', 'on her balcony', ''),
     (r'диван|сериал', 'curled up on the sofa at home', ''),
+    (r'(?<![а-яё])(?:я|сижу|валяюсь|уже|пока|сейчас|тут|сегодня)\s+(?:уже\s+)?дома(?![а-яё])|(?<![а-яё])дома\s+'
+     r'(?:сижу|одна|валяюсь|лежу|пью|готовлю)|(?<![а-яё])(?:пришла|вернулась|зашла)\s+домой', 'at home in her apartment', ''),
 )
 
 
@@ -4104,9 +4123,122 @@ def _world_active() -> bool:
         return False
 
 
+# ── V3.116.86 (owner: «если дома просит фото — домашняя одежда, кроме выбранного им образа») ──
+HOME_WEAR_SCENES = frozenset({'selfie', 'mirror', 'home', 'bedroom', 'kitchen', 'morning'})
+_HOME_ROOMS = frozenset({'home', 'bedroom', 'kitchen', 'morning'})   # the scene itself is at home
+_AT_HOME = re.compile(
+    r'\b(home|bedroom|sofa|couch|kitchen|apartment|living room|bathroom|balcony|armchair|hallway|window ?sill|'
+    r'(?:in|on) (?:her |the )?bed)\b|\bдома\b|спальн|кроват|постел|диван|кухн|ванн|квартир|балкон', re.I)
+# the 18+ levels at home: the same heat in home things, barefoot
+HOME_SPICY_OUTFITS = {
+    3: ['an oversized soft T-shirt slipping off one shoulder and tiny cotton lounge shorts, barefoot',
+        'a thin-strap silk pyjama camisole with lace trim and matching little shorts, barefoot',
+        'a cropped ribbed home tank top and low-slung soft lounge trousers, barefoot',
+        'a short fitted knit home dress with a deep neckline, barefoot',
+        'a cropped soft cardigan buttoned in the middle and little sleep shorts, barefoot',
+        'a loose off-shoulder knit sweater ending at her upper thighs, barefoot'],
+    6: ['a thin white tank top with no bra and tiny sleep shorts, barefoot',
+        "a man's oversized shirt half unbuttoned over bare skin, barefoot",
+        'a short silk robe loosely tied over a lace bralette, barefoot',
+        'a sheer lace camisole and silk sleep shorts, barefoot',
+        'a short satin slip nightdress with one strap slipped off her shoulder, barefoot',
+        'a cropped thin T-shirt with no bra and lace-trimmed home shorts, barefoot'],
+    10: ['a sheer lace babydoll nightie over a tiny thong, barefoot',
+         'an open silk robe sliding off her shoulders over black lace lingerie, barefoot',
+         'a sheer chiffon robe over a matching lace bra and panties, barefoot',
+         "an unbuttoned men's shirt over a lace thong, barefoot",
+         'a tiny satin slip nightdress riding high on her thighs, barefoot',
+         'a sheer mesh sleep top with no bra and tiny lace shorts, barefoot'],
+}
+
+
+def at_home(scene: str, location: str) -> bool:
+    """She is at home for this frame: a room scene, or her place is one of her rooms (never a café or a hotel)."""
+    if scene not in HOME_WEAR_SCENES:
+        return False
+    loc = location or ''
+    if PUBLIC_VENUE.search(re.sub(r'\b(balcony|terrace)\b', ' ', loc, flags=re.I)) or re.search(r'hotel|отел', loc, re.I):
+        return False
+    return scene in _HOME_ROOMS or bool(_AT_HOME.search(loc))
+
+
+def _home_outfits(telegram_id: int, request: PhotoRequest, season: str, spicy_level: int, *, character_id: str,
+                  ordinary_style: bool) -> tuple[str, ...]:
+    if spicy_level <= 0:
+        return _choose_progression_outfits(telegram_id, replace(request, scene='home', clothing=''), season,
+                                           character_id=character_id, ordinary_style=ordinary_style)
+    pool = HOME_SPICY_OUTFITS[3 if spicy_level <= 3 else 6 if spicy_level <= 6 else 10]
+    state = get_state(telegram_id, character_id=character_id)
+    shown = ' || '.join(_json_list(getattr(state, 'recent_outfits_json', '[]'))).lower()
+    fresh = [g for g in pool if g.lower() not in shown] or list(pool)
+    picks = random.sample(fresh, len(fresh))
+    return tuple(picks[i % len(picks)] for i in range(PHOTO_SET_SIZE))
+
+
+# she is out right now: her day's «дома» must not drag the frame back home
+_OUT_NOW = re.compile(r'(?<![а-яё])(?:в|из|по)\s+(?:кафе|кофейне|ресторане?|бар[еу]?(?![а-яё])|клубе|городу?|парке?|зале|'
+                      r'спортзале|магазине?|офисе)|на\s+(?:улице|работе|пляже|набережной)|гуляю|в\s+такси', re.I)
+
+
+def _her_last_lines(telegram_id: int, character_id: str, count: int) -> list[str]:
+    try:
+        from services.memory_service import get_recent_messages
+        rows = get_recent_messages(ensure_user(telegram_id), character_id, 6)
+        return [m.content or '' for m in reversed(rows) if m.role == 'assistant'][:count]
+    except Exception:
+        logger.debug('recent lines lookup failed user=%s', telegram_id, exc_info=True)
+        return []
+
+
+def _out_now(telegram_id: int, character_id: str) -> bool:
+    """Her last two lines put her outside — her day's «дома» must not dress her for the sofa."""
+    recent = _her_last_lines(telegram_id, character_id, 2)
+    return bool(_OUT_NOW.search(' '.join(recent))) and not place_from_dialog(recent)[0]
+
+
+def _keep_her_home(telegram_id: int, request: PhotoRequest, character_id: str) -> PhotoRequest:
+    """V3.116.86: at home by her own words (or her day) — the selfie stays there, the idea bank may not walk her
+    to a café table and dress her for it."""
+    if request.scene not in ('selfie', 'mirror') or request.location or _world_active():
+        return request
+    from services import scene_card_service
+    if scene_card_service.scene_for(telegram_id, character_id):
+        return request   # the card of her last message already names the place
+    place, light = place_from_dialog(_her_last_lines(telegram_id, character_id, 3))
+    if not place and request.scene == 'selfie' and not _out_now(telegram_id, character_id):
+        try:
+            place = day_place(ensure_life_state(telegram_id, character_id=character_id).location)
+        except Exception:
+            logger.debug('home place lookup failed user=%s', telegram_id, exc_info=True)
+    if not at_home('selfie', place):
+        return request
+    return replace(request, location=place, time_of_day=request.time_of_day or light)
+
+
+def _home_snapshot(telegram_id: int, request: PhotoRequest, character_id: str) -> bool:
+    """A selfie or a mirror shot she takes at home. A shared frame is in street clothes as often as not."""
+    if request.scene not in ('selfie', 'mirror'):
+        return False
+    try:
+        from services import scene_card_service
+        place = scene_card_service.scene_for(telegram_id, character_id) or _keep_her_home(
+            telegram_id, request, character_id).location
+        if not place and request.scene == 'selfie':
+            if _out_now(telegram_id, character_id):
+                return False
+            place = day_place(ensure_life_state(telegram_id, character_id=character_id).location)
+        return at_home(request.scene, place or SCENES[request.scene])
+    except Exception:
+        logger.debug('home snapshot check failed user=%s', telegram_id, exc_info=True)
+        return False
+
+
 def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: str = CHARACTER_ID) -> PhotoRequest:
     state = ensure_life_state(telegram_id, character_id=character_id)
     season = request.season or _default_season()
+    # V3.116.86: an outfit he asked for, gave her or tapped is never swapped for home clothes
+    his_own = bool(request.clothing or request.pack_outfits or request.gift_outfit or request.story_frame
+                   or request.starter_note or request.with_guest)
     # V3.114.0: «👗 Гардероб» — what he gave her: today's garment, jewellery, room things.
     wd, gf = {}, {}
     # V3.116.17 (owner: «выбираю фото у бочки — присылает из новой комнаты»): inside a world her home wardrobe
@@ -4153,6 +4285,38 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
         wd = dict(wd, underwear=gf['underwear'])
     # V3.167.17 (баг): уровни раскрепощённости применяются ко ВСЕМ сценам в режиме 18+,
     # включая селфи и приватные. Раньше PRIVATE_SCENES сбрасывали уровень в 0.
+    try:
+        from services import photo_builder as _pb_own
+        _bspec = _pb_own.BUILDER_CTX.get() or {}
+    except Exception:
+        _bspec = {}
+    # V3.166.7 (владелец, «локация исключительно из того, что скажет LLM»):
+    # живая анкета кадра сильнее и состояния дня, и банка случайных идей, и
+    # дефолтной сцены. Своё место остаётся только за тем, что он назвал сам в
+    # этой просьбе о фото («customized»). Маркер «PLACE FROM HER MESSAGE» — не
+    # для генератора красоты: по нему enforce_private_location понимает, что
+    # комнату выдумывать не надо, она уже названа словами.
+    from services import scene_card_service
+    card_scene = scene_card_service.scene_for(telegram_id, character_id)
+    if request.customized and request.location:
+        location = request.location
+    elif card_scene and request.scene not in PLACE_BUTTON_SCENES:
+        # V3.171.1: a place button (park, beach, ...) is her explicit pick; a
+        # leftover chat scene card must not swap it for a kitchen.
+        location = f'PLACE FROM HER MESSAGE: {card_scene}'
+    elif request.location:
+        location = request.location
+    elif request.scene == 'selfie' and getattr(state, 'location', None):
+        location = day_place(state.location) or SCENES['selfie']
+    else:
+        location = SCENES.get(request.scene, SCENES['selfie'])
+    if _bspec.get('location') and not in_world:
+        location = str(_bspec['location'])   # V3.116.29: the scene he tapped is the place, not a chat card / sofa
+    if (request.scene in HOME_WEAR_SCENES and not (his_own or in_world or wd.get('clothing') or gf.get('clothing')
+                                                   or _bspec.get('outfit')) and at_home(request.scene, location)
+            and not (request.scene == 'selfie' and not request.location and not card_scene
+                     and _out_now(telegram_id, character_id))):
+        request = replace(request, home_wear=True)
     spicy_level = spicy_confidence.current_level(telegram_id, character_id)
     if request.story_frame:   # V3.116.78: a story photo keeps its own dress
         spicy_level = 0
@@ -4164,17 +4328,17 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
     ordinary_style = ordinary_style and (spicy_level == 0 or pinned_outfit)
     if request.story_frame and request.clothing:
         pinned_outfit = True   # no shoes or stockings are added to a wedding dress either
-    pack_outfits = tuple(request.pack_outfits) if request.pack_outfits else _choose_progression_outfits(
-        telegram_id, request, season, character_id=character_id, ordinary_style=ordinary_style)
+    if request.home_wear:
+        pack_outfits = _home_outfits(telegram_id, request, season, spicy_level, character_id=character_id,
+                                     ordinary_style=ordinary_style)
+        pinned_outfit = True   # home things: no heels, no stockings, no 18+ street look
+    else:
+        pack_outfits = tuple(request.pack_outfits) if request.pack_outfits else _choose_progression_outfits(
+            telegram_id, request, season, character_id=character_id, ordinary_style=ordinary_style)
     clothing = pack_outfits[-1] if pack_outfits else request.clothing
     # V3.116.29 (owner: «на фото из одежды это платье» — he picked «Свитер и гольфы», the 18+ level pool swapped in a
     # jersey dress / «nude under a pillow» and its place lock named the sofa): a «📸 Фото» builder / scene frame owns
     # the outfit and the place — the level never re-dresses it
-    try:
-        from services import photo_builder as _pb_own
-        _bspec = _pb_own.BUILDER_CTX.get() or {}
-    except Exception:
-        _bspec = {}
     if _bspec.get('outfit'):
         pinned_outfit = True
         clothing = str(_bspec['outfit'])
@@ -4218,28 +4382,6 @@ def _resolve_request(telegram_id: int, request: PhotoRequest, *, character_id: s
         preferred_hair = max(hair_counts, key=hair_counts.get) if hair_counts and max(hair_counts.values()) >= 2 else ''
         if preferred_hair and preferred_hair.strip().lower() not in recent_hair and random.random() < 0.50:
             hairstyle = preferred_hair
-    # V3.166.7 (владелец, «локация исключительно из того, что скажет LLM»):
-    # живая анкета кадра сильнее и состояния дня, и банка случайных идей, и
-    # дефолтной сцены. Своё место остаётся только за тем, что он назвал сам в
-    # этой просьбе о фото («customized»). Маркер «PLACE FROM HER MESSAGE» — не
-    # для генератора красоты: по нему enforce_private_location понимает, что
-    # комнату выдумывать не надо, она уже названа словами.
-    from services import scene_card_service
-    card_scene = scene_card_service.scene_for(telegram_id, character_id)
-    if request.customized and request.location:
-        location = request.location
-    elif card_scene and request.scene not in PLACE_BUTTON_SCENES:
-        # V3.171.1: a place button (park, beach, ...) is her explicit pick; a
-        # leftover chat scene card must not swap it for a kitchen.
-        location = f'PLACE FROM HER MESSAGE: {card_scene}'
-    elif request.location:
-        location = request.location
-    elif request.scene == 'selfie' and getattr(state, 'location', None):
-        location = day_place(state.location) or SCENES['selfie']
-    else:
-        location = SCENES.get(request.scene, SCENES['selfie'])
-    if _bspec.get('location') and not in_world:
-        location = str(_bspec['location'])   # V3.116.29: the scene he tapped is the place, not a chat card / sofa
     # V3.43.8: each character draws from her own hair-color palette instead
     # of sharing one global monthly cycle. Anna and custom personas without
     # a palette fall back to the original cycle.
@@ -4427,7 +4569,8 @@ def _shot_variant(scene: str, index: int, requested_angle: str = '') -> str:
 def enrich_wardrobe(request, wardrobe: str, character_id: str = '') -> str:
     from services import scene_variety as sv
     try:
-        replace = not (request.customized or request.gift_outfit or request.spicy_level > 0
+        # V3.116.86: the casual builder never swaps her home things for jeans
+        replace = not (request.customized or request.gift_outfit or request.spicy_level > 0 or request.home_wear
                        or request.starter_note or request.underwear_color == 'his gift')
         return sv.sanitize_wardrobe(wardrobe, request.scene, character_id=character_id,
                                     passion=request.spicy_level > 0, replace=replace)
@@ -4477,13 +4620,15 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
             scene = scrub_daylight(request.location, request.time_of_day, request.scene).strip().rstrip('.')
     if request.gift_outfit:  # V3.116.0: today's gift garment wins over the level-5+ lingerie rule
         home_lingerie = False
+    if request.home_wear:    # V3.116.86: at home she wears home things, not the level's lingerie
+        home_lingerie = False
     # V3.81.0: «Романтика» photo tiers by level (services/photo_tiers.py): levels 1-5 never at home in lingerie.
     from services import photo_tiers as _pt
     _tiered = bool(not (adult_scene or spicy_frame or starter or request.gift_outfit or request.story_frame)
                    and request.scene not in (SEEDREAM_ADULT_SCENES | ADULT_SCENES | set(PRIVATE_SCENE_TIERS)))
     if _tiered and _pt.tier_for_level(relationship_level) != 'tier_6_10':
         home_lingerie = False
-    _tier_text = _pt.tier_block(relationship_level, request.scene) if _tiered else ''
+    _tier_text = _pt.tier_block(relationship_level, request.scene, home=request.home_wear) if _tiered else ''
     if adult_scene:
         # V3.167.27 (owner 20.11: «на груди нет сосков»): bare frames need the
         # anatomy said plainly, the engine does not infer it.
@@ -4621,7 +4766,8 @@ def _build_prompt(request: PhotoRequest, shot_index: int, seedream: bool = False
     if request.story_frame:
         from services.wardrobe180 import shows_underwear
         _story_lace = shows_underwear(request.clothing)   # «a silk robe over lace lingerie» is the scripted look
-    public_dress_rule = '' if private_look or _story_lace else PUBLIC_DRESS_RULE + '\n'
+    # V3.116.86: at home the garment is already a home one — «a public photo, jeans» argued with it
+    public_dress_rule = '' if private_look or _story_lace or request.home_wear else PUBLIC_DRESS_RULE + '\n'
     bust_lock = bust_lock_line(character_id)
     bust_lock_tail = f'\n{bust_lock}' if bust_lock else ''
     if not private_look and level_key >= 3:
@@ -5781,6 +5927,7 @@ async def generate_photo_set(telegram_id: int, request: PhotoRequest, on_frame: 
     character = resolve_character(character_id)
     # Pinterest-style variety: underspecified ordinary requests get a fresh
     # curated/LLM idea (location + camera). Explicit and private requests pass through.
+    request = _keep_her_home(telegram_id, request, character_id)
     request, idea_source = await enrich_request_with_idea(telegram_id, request, character_id=character_id)
     if idea_source:
         track_event(ensure_user(telegram_id), 'photo_idea_applied', metadata={'scene': request.scene, 'source': idea_source})
@@ -6350,6 +6497,7 @@ async def deliver_photo(
         and request.scene not in _PRIVATE_LIBRARY_SCENES
         and not home_lingerie_mode
         and COMMUNITY_POOL_ENABLED and COMMUNITY_POOL_FIRST
+        and not _home_snapshot(telegram_id, request, character_id)   # V3.116.86: at home she wears home things
     ):
         level = get_relationship_level(telegram_id, character_id)
         community_photos = query_community_photos(telegram_id, character_id, request.scene, level, count=PHOTO_SET_SIZE, include_app=app_delivery is not None)

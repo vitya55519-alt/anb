@@ -156,7 +156,13 @@ def expression_for(state: str | None) -> str:
 AROUSED_RAW = 'Ты заведена: смелый, дразнящий тон, сама ведёшь сцену на следующий шаг прямо в переписке.'
 
 
-def prompt_block(character_id: str, state: str, *, roleplay_ok: bool, uncensored: bool = False) -> str:
+# «Романтика и Поддержка» (V3.116.86): turned on there is tenderness, never sex
+AROUSED_WARM = ('Ты особенно нежная и игривая: соскучилась, тянешься к нему, хочется прижаться и подурачиться. '
+                'Про секс не заводи.')
+
+
+def prompt_block(character_id: str, state: str, *, roleplay_ok: bool, uncensored: bool = False,
+                 warm: bool = False) -> str:
     if uncensored:
         # V3.73.7: no media upsell, no consent talk — the RAW layer owns hot scenes.
         rp = 'Грязные слова в сцене — часть игры, не обижайся и не ломай сцену (дельта 0 или плюс). '
@@ -168,8 +174,9 @@ def prompt_block(character_id: str, state: str, *, roleplay_ok: bool, uncensored
     rp = ('Если в последних 3-5 репликах вы оба в откровенной ролевой сцене по взаимному согласию, '
           'грязные слова — часть игры, не обижайся и не ломай сцену (дельта 0 или плюс). ') if roleplay_ok else (
           'В обычном разговоре любая грубость и оскорбления («шалава», «шлюха» и т.п.) снижают настроение. ')
+    line = AROUSED_WARM if warm and state == 'aroused' else STATE_LINES.get(state or '', STATE_LINES['calm'])
     return (
-        'ЭМОЦИИ. ' + ARCH_LINES[archetype_for(character_id)] + ' ' + STATE_LINES.get(state or '', STATE_LINES['calm']) + ' '
+        'ЭМОЦИИ. ' + ARCH_LINES[archetype_for(character_id)] + ' ' + line + ' '
         + rp +
         'В самом начале ответа, до всего остального, поставь скрытый тег [MOOD:состояние|дельта], '
         'состояние одно из angry, offended, calm, happy, aroused; дельта целое число: комплимент или тепло +1..+2, '

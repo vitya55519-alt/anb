@@ -131,6 +131,14 @@ def _utcnow_iso() -> str:
     return datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
 
 
+def _utc_iso(value) -> str | None:
+    """Stored times are naive UTC. Without the zone the phone reads them as its own local time, so her line sent at
+    09:40 by his watch showed «06:40»."""
+    if value is None:
+        return None
+    return value.isoformat() + ('' if value.tzinfo else 'Z')
+
+
 def mark_chat_read(telegram_id, character_id):
     """Remember the user has just read this conversation (called on app open and
     on every conversational reply, so only a later proactive/life message shows
@@ -1441,7 +1449,7 @@ def api_chat_history(db_user_id: int, character_id: str, limit: int = 30, *, ope
     out = []
     for m in rows:
         try:
-            ts = m.created_at.isoformat() if m.created_at else None
+            ts = _utc_iso(m.created_at)
         except Exception:
             ts = None
         # V3.152.0 (Фогель, Модуль 1): the message id lets a tap on «прочитать
@@ -1562,7 +1570,7 @@ def api_chat_list(db_user_id: int, telegram_id: int | None = None) -> list[dict]
         card = card_map.get(character_id)
         custom = is_custom_character(character_id)
         try:
-            ts = last.created_at.isoformat() if last.created_at else None
+            ts = _utc_iso(last.created_at)
         except Exception:
             ts = None
         from services.chat_service import message_block

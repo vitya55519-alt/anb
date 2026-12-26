@@ -132,11 +132,11 @@ CLOSEUP_FOCUS = {
 # pulled the camera back to fit her whole face, so those two leave the close-ups.
 CLOSE_FRAME = {
     'chest': ('CLOSE-UP FRAME: the viewpoint moves in very close at chest height, zoomed in several times compared '
-              'with the reference. Her bust and cleavage are the main subject of the photo: big, centred and in sharp '
+              'with the reference. Her bust and cleavage are the main subject of the photo: centred, in sharp '
               'focus, nearest to the lens and filling about three quarters of the frame. Her face is secondary, only '
               'partly in the frame at the top edge. The background is a small softly blurred strip.'),
     'butt': ('CLOSE-UP FRAME: a low viewpoint very close behind her at hip height, zoomed in several times compared '
-             'with the reference. Her buttocks and hips are the main subject of the photo: big, centred and in sharp '
+             'with the reference. Her buttocks and hips are the main subject of the photo: centred and in sharp '
              'focus, nearest to the lens and filling about three quarters of the frame. Her back, shoulders and her '
              'face glancing back are smaller, higher up in the frame. The background is a small softly blurred strip.'),
 }

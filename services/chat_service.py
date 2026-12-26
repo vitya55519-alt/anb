@@ -1745,12 +1745,14 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     messages.append({'role': 'system', 'content': LIVELY_RULE_RAW if _unc_on else LIVELY_RULE})
     # V3.72.8: live emotions — her mood, archetype and the hidden [MOOD:..] tag request.
     _mood_on = False
+    _mst = ''
     try:
         from services import mood_service as _mood_svc
         _mst = _mood_svc.get(db_user_id, character_id)['state']
         _rp_ok = bool((locals().get('mode_on') or locals().get('persona_style') == 'passionate')
                       and _adult_ok(user_id))
-        messages.append({'role': 'system', 'content': _mood_svc.prompt_block(character_id, _mst, roleplay_ok=_rp_ok, uncensored=_unc_on)})
+        messages.append({'role': 'system', 'content': _mood_svc.prompt_block(character_id, _mst, roleplay_ok=_rp_ok, uncensored=_unc_on,
+                                                                      warm=bool(_romance))})
         _mood_on = True
     except Exception:
         _logger.exception('mood block failed')
@@ -2129,7 +2131,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # V3.116.29: the shock step, the 18+ confirmation (emotional мат in the flirt) and the user (move rotation)
         _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt) if _shock_stage else (),
                              adult=bool(_unc_on or _adult_ok(user_id)), user=user_id, warm=bool(_romance),
-                             wife=_wife_turn, vent=vent)
+                             wife=_wife_turn, vent=vent, mood=_mst)
         if _is_admin(user_id):
             _mms.remember(user_id, messages, mode=_mms_mode, max_tokens=token_budget, stop=stops)
     except Exception:
@@ -2493,7 +2495,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
 
 
 async def proactive_reply(user_id: int, user_name: str, hours_inactive: int, language_code: str | None = None, character_id: str = CHARACTER_ID,
-                          topic: bool = False, persist: bool = True) -> str:
+                          topic: bool = False, persist: bool = True, opened: bool = False) -> str:
     db_user_id = ensure_user(user_id, user_name, language_code=language_code)
     from services import spend_service
     spend_service.set_spend_user(user_id)
@@ -2541,7 +2543,12 @@ async def proactive_reply(user_id: int, user_name: str, hours_inactive: int, lan
             messages.append({"role": "system", "content": _push_mem})
     except Exception:
         _logger.debug('long memory push line failed user=%s', user_id, exc_info=True)
-    messages.append({"role": "user", "content": f"Пользователь не писал около {hours_inactive} часов. Напиши естественно первой, не упоминая отслеживание активности."})
+    # V3.116.86: `opened` — he has just opened this chat after a silence, she greets him with a line of her own
+    messages.append({"role": "user", "content": (
+        f"Он только что открыл ваш чат, до этого около {hours_inactive} ч было тихо. Напиши первой одну короткую живую "
+        "реплику в своём характере: что у тебя сейчас происходит или продолжение вашего разговора. Новыми словами, "
+        "без упрёков за молчание." if opened else
+        f"Пользователь не писал около {hours_inactive} часов. Напиши естественно первой, не упоминая отслеживание активности.")})
     # V3.117.0: she writes first in the language he talks in (Bengali, Spanish…)
     from services import lang_guard
     lang = lang_guard.lang_for_push(db_user_id, language_code)

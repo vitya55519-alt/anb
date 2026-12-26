@@ -10376,6 +10376,7 @@ async function loadChatHistory(characterId) {
       // message clears it by itself.
       if (j.mode_notice) box.insertAdjacentHTML('beforeend',
         '<div class="modenote">' + esc(j.mode_notice) + '</div>');
+      if (j.welcome_pending) requestWelcomeLine(characterId);
     }
     // V3.55.6: the server says this premium pair has no manner chosen yet —
     // show the one-time tender/passionate picker above the input.
@@ -10395,6 +10396,28 @@ async function loadChatHistory(characterId) {
   } catch (e) {
     document.getElementById('chatMsgs').innerHTML = `<div class="chat-empty">${esc(L.empty_chat)}</div>`;
   }
+}
+
+// V3.116.86: he is back after a silence — her greeting is written while the history is already on screen
+async function requestWelcomeLine(characterId) {
+  const box = document.getElementById('chatMsgs');
+  if (!box) return;
+  box.insertAdjacentHTML('beforeend', `<div class="typing">${esc((CHAT && CHAT.name) || '')} ${esc(L.typing_now)}</div>`);
+  const typing = box.lastElementChild;
+  box.scrollTop = box.scrollHeight;
+  let reply = null;
+  try {
+    const r = await fetch('/webapp/api/chat/welcome?init_data=' + encodeURIComponent(tg.initData || ''), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: characterId }),
+    });
+    const j = await r.json();
+    reply = j && j.ok ? j.reply : null;
+  } catch (e) {}
+  if (!CHAT || CHAT.id !== characterId || !typing.isConnected) return;
+  if (reply) typing.outerHTML = chatBubble({ role: 'assistant', content: reply, ts: new Date().toISOString() });
+  else typing.remove();
+  box.scrollTop = box.scrollHeight;
 }
 
 // V3.71.7: whitelisted onboarding events (once per user on the server).

@@ -361,7 +361,7 @@ HOT_POSES = [
     {"id": "stretch", "name_ru": "🙆‍♀️ Потягивается", "name_en": "Stretching", "prompt": "stretching with both arms raised above her head, body elongated, back slightly arched"},
     {"id": "hair_up", "name_ru": "💁‍♀️ Поправляет волосы", "name_en": "Fixing her hair", "prompt": "lifting her hair up with both hands, elbows raised, chest forward"},
     {"id": "over_shoulder", "name_ru": "🔙 Спиной, взгляд через плечо", "name_en": "Back to camera", "prompt": "standing with her back to the camera, glancing back over her shoulder"},
-    {"id": "mirror", "name_ru": "🪞 У зеркала", "name_en": "At the mirror", "prompt": "posing in front of a full-length mirror, her reflection visible too"},
+    {"id": "mirror", "name_ru": "🪞 У зеркала", "name_en": "At the mirror", "prompt": "posing at a full-length mirror, the whole picture is her reflection in the glass, one woman seen once"},
     {"id": "chair_back", "name_ru": "💺 Верхом на стуле", "name_en": "Straddling a chair", "prompt": "straddling a chair backwards, arms folded on its backrest"},
     {"id": "window", "name_ru": "🪟 У окна", "name_en": "By the window", "prompt": "standing by the window, one hand on the glass, body turned three-quarters"},
     {"id": "undress", "name_ru": "👙 Снимает бретельку", "name_en": "Slipping a strap", "prompt": "slowly slipping one strap off her shoulder, a teasing look"},

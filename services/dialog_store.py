@@ -192,12 +192,15 @@ class DialogStore:
 
 
 def cleanup_stale_sessions(hours: int = STALE_AFTER_HOURS) -> int:
-    """Drop wizard sessions nobody touched for ``hours`` (bounded growth)."""
+    """Drop wizard sessions nobody touched for ``hours`` (bounded growth).
+
+    ``chat_reads`` is not a wizard: dropping it after a redeploy made every old
+    line of hers look new again («X написала тебе» for last week's message)."""
     cutoff = datetime.utcnow() - timedelta(hours=hours)
     with SessionLocal() as s:
         removed = s.query(DialogSession).filter(
             DialogSession.updated_at < cutoff,
-            DialogSession.session_key != 'fantasy_pending',
+            DialogSession.session_key.notin_(('fantasy_pending', 'chat_reads')),
             ~DialogSession.session_key.startswith('paid_fantasy:', autoescape=True),
         ).delete()
         s.commit()
