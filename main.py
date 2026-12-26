@@ -85,7 +85,7 @@ from config import MOOD_BLOCKS_PHOTOS  # V3.114.0
 from config import UNDRESS_ONE_ENABLED, UNDRESS_ONE_PRICE_RUB, UNDRESS_ONE_STARS  # V3.132.0
 from config import SPICYAPI_QWEN_EDIT_COST_USD  # V3.77
 from services.payments import trial_eligible, starter_pack_eligible  # V3.88.0 / V3.168.1
-from services.payments import record_payment, get_photo_credits, get_paid_peaches, record_refund, grant_premium, revoke_premium, consume_photo_credit, grant_photo_credits, has_credit_grant, revoke_photo_credits, spend_peaches, photo_peaches_ready, spend_photo_peaches
+from services.payments import spend_peaches_split, split_part, refund_peaches, refund_constructor_peaches, record_payment, get_photo_credits, get_paid_peaches, record_refund, grant_premium, revoke_premium, consume_photo_credit, grant_photo_credits, has_credit_grant, revoke_photo_credits, spend_peaches, photo_peaches_ready, spend_photo_peaches
 from services.bot_description import apply_bot_descriptions
 from services import seo_landing
 from services import greeting_service
@@ -12163,9 +12163,9 @@ async def _constructor_draft_sweep() -> None:
             for _telegram_id, _source, _name in abandoned_constructor_drafts():
                 try:
                     if _source == 'peaches':
-                        grant_photo_credits(
+                        refund_constructor_peaches(
                             _telegram_id, CONSTRUCTOR_COST_PEACHES,
-                            reason=f'constructor_refund:{_telegram_id}:{int(_time.time() * 1000)}', bonus=False,
+                            f'constructor_refund:{_telegram_id}:{int(_time.time() * 1000)}',
                         )
                         await bot.send_message(_telegram_id, f'не получилось создать {_name or "персонажа"} 😕 {CONSTRUCTOR_COST_PEACHES} 🍑 вернула на баланс — попробуй ещё раз, я уже починила причину.')
                     else:
@@ -12443,9 +12443,9 @@ async def _finish_constructor(chat_id: int, charge: str | None, telegram_id: int
                 logger.exception('constructor save-fail stars refund failed user=%s', telegram_id)
         elif source == 'peaches':
             try:
-                grant_photo_credits(
+                refund_constructor_peaches(
                     telegram_id, CONSTRUCTOR_COST_PEACHES,
-                    reason=f'constructor_refund:{telegram_id}:{int(_time.time() * 1000)}', bonus=False,
+                    f'constructor_refund:{telegram_id}:{int(_time.time() * 1000)}',
                 )
             except Exception:
                 logger.exception('constructor save-fail peach refund failed user=%s', telegram_id)
@@ -12577,9 +12577,9 @@ async def _finish_constructor(chat_id: int, charge: str | None, telegram_id: int
             # V3.44.10/12: peaches were already spent at the buy step — put
             # them back; the unique reason sidesteps the idempotency marker.
             try:
-                grant_photo_credits(
+                refund_constructor_peaches(
                     telegram_id, CONSTRUCTOR_COST_PEACHES,
-                    reason=f'constructor_refund:{telegram_id}:{int(_time.time() * 1000)}', bonus=False,
+                    f'constructor_refund:{telegram_id}:{int(_time.time() * 1000)}',
                 )
                 await bot.send_message(chat_id, f'{CONSTRUCTOR_COST_PEACHES} 🍑 снова на балансе ✅ персонаж остался у тебя — аватар дорисую позже.')
             except Exception:
@@ -12737,10 +12737,12 @@ async def constructor_buy_peaches_cb(cq: types.CallbackQuery):
         await cq.answer(f'Не хватает персиков! Нужно {CONSTRUCTOR_COST_PEACHES}, у тебя {credits} 🍑', show_alert=True)
         return
     # Deduct peaches and create character
-    if not spend_peaches(telegram_id, CONSTRUCTOR_COST_PEACHES):
+    split = spend_peaches_split(telegram_id, CONSTRUCTOR_COST_PEACHES)
+    if split is None:
         await cq.answer('Не удалось списать персики ', show_alert=True)
         return
-    record_payment(telegram_id, 'constructor_peaches', 0, f'peaches:{telegram_id}:{int(_time.time() * 1000)}', provider='peaches')
+    record_payment(telegram_id, 'constructor_peaches', 0, f'peaches:{telegram_id}:{int(_time.time() * 1000)}',
+                   provider='peaches', provider_payload=f'bonus:{split[0]}')
     await cq.message.answer(f'🍑 Списано {CONSTRUCTOR_COST_PEACHES} персиков. Создаю персонажа...')
     _spawn_job('constructor', telegram_id, _finish_constructor(cq.message.chat.id, None, telegram_id, source='peaches'), payload={'source': 'peaches'})
 
@@ -24693,15 +24695,16 @@ async def _webapp_api_wardrobe_buy_impl(request: web.Request) -> web.Response:
         prev_slot = wardrobe_service.home_state(telegram_id, cid)['slots'].get(item.slot, '') if item.slot else ''
         if item.id in wardrobe_service.owned_ids(telegram_id, cid):
             return {'error': 'owned', 'status': 409}
-        if not admin and not spend_peaches(telegram_id, item.price):
+        split = (0, 0) if admin else spend_peaches_split(telegram_id, item.price)
+        if split is None:
             return {'error': 'insufficient_peaches', 'cost': item.price, 'status': 402}
         if not wardrobe_service.grant(telegram_id, cid, item.id):
-            if not admin:
-                add_peaches(telegram_id, item.price)
+            refund_peaches(telegram_id, split)
             return {'error': 'owned', 'status': 409}
         track_event(uid_, 'wardrobe_buy', character_id=cid,
                     metadata={'item': item.id, 'kind': item.kind, 'price': 0 if admin else item.price})
-        return {'cid': cid, 'uid': uid_, 'prev_slot': prev_slot if item.slot else ''}
+        return {'cid': cid, 'uid': uid_, 'prev_slot': prev_slot if item.slot else '',
+                'photo_back': split_part(split, CHAT_PHOTO_PEACH_COST)}
     res = await asyncio.to_thread(_charge)
     if res.get('error'):
         status = res.pop('status', 400)
@@ -24726,16 +24729,18 @@ async def _webapp_api_wardrobe_buy_impl(request: web.Request) -> web.Response:
         await asyncio.to_thread(save_message, uid, character_id, 'assistant', answer)
     if item.slot:
         _spawn_background(_render_home(telegram_id, character_id, uid, item_id=item.id,
-                                       replaced=res.get('prev_slot', ''), refund=0 if admin else CHAT_PHOTO_PEACH_COST))
+                                       replaced=res.get('prev_slot', ''), refund=res['photo_back']))
     else:
-        _spawn_background(_deliver_wardrobe_photo(telegram_id, character_id, uid, item.id, refund=not admin))
+        _spawn_background(_deliver_wardrobe_photo(telegram_id, character_id, uid, item.id, refund=res['photo_back']))
     return web.json_response({'ok': True, 'text': answer, 'user_text': action if answer else '',
                               'photo_pending': True, 'credits': await asyncio.to_thread(get_photo_credits, telegram_id)})
 
 
-async def _deliver_wardrobe_photo(telegram_id: int, character_id: str, uid: int, item_id: str, *, refund: bool) -> None:
+async def _deliver_wardrobe_photo(telegram_id: int, character_id: str, uid: int, item_id: str, *,
+                                  refund: tuple[int, int]) -> None:
     """The try-on photo included in the price. On a failed render the photo part
-    (CHAT_PHOTO_PEACH_COST) goes back and she says so — the item stays his."""
+    (CHAT_PHOTO_PEACH_COST, `refund` = the wallets it came from) goes back and
+    she says so — the item stays his."""
     from services import wardrobe_service
     item = wardrobe_service.get(item_id)
     if not item:
@@ -24767,10 +24772,7 @@ async def _deliver_wardrobe_photo(telegram_id: int, character_id: str, uid: int,
         _app_ping(telegram_id, character_id, await asyncio.to_thread(_save), 'photo')
         return
     def _sorry():
-        back = 0
-        if refund:
-            back = CHAT_PHOTO_PEACH_COST
-            add_peaches(telegram_id, back)
+        back = refund_peaches(telegram_id, refund)
         text = ('фото сейчас не получилось 🙈 подарок у меня, а за фото вернула тебе '
                 f'{back} 🍑' if back else 'фото сейчас не получилось 🙈 но подарок уже у меня')
         save_message(uid, character_id, 'assistant', text)
@@ -24779,7 +24781,7 @@ async def _deliver_wardrobe_photo(telegram_id: int, character_id: str, uid: int,
 
 
 async def _render_home(telegram_id: int, character_id: str, uid: int, *, item_id: str = '',
-                       replaced: str = '', refund: int = 0) -> None:
+                       replaced: str = '', refund: tuple[int, int] = (0, 0)) -> None:
     """V3.116.0: «🏠 Дом» — redraw her room. With a previous picture and one new
     thing it is an EDIT of that picture (the room stays the same room); a new
     style or a first picture is drawn from scratch. The picture lands in the
@@ -24823,10 +24825,9 @@ async def _render_home(telegram_id: int, character_id: str, uid: int, *, item_id
             save_message(uid, character_id, 'assistant', cap, media_kind='room', media_url=f'/webapp/media/{filename}')
             track_event(uid, 'home_render', character_id=character_id, metadata={'item': item_id or 'style', 'edit': bool(prev)})
             return cap
-        if refund:
-            add_peaches(telegram_id, refund)
+        back = refund_peaches(telegram_id, refund)
         save_message(uid, character_id, 'assistant',
-                     'фото комнаты сейчас не получилось 🙈 всё стоит на месте' + (f', а за фото вернула тебе {refund} 🍑' if refund else ''))
+                     'фото комнаты сейчас не получилось 🙈 всё стоит на месте' + (f', а за фото вернула тебе {back} 🍑' if back else ''))
         track_event(uid, 'home_render_failed', character_id=character_id, metadata={'item': item_id or 'style'})
         return None
     cap = await asyncio.to_thread(_finish)
@@ -24860,19 +24861,19 @@ async def _webapp_api_home_style(request: web.Request) -> web.Response:
         if cur == style_id:
             return {'error': 'same', 'status': 409}
         price = wardrobe_service.STYLE_CHANGE_PRICE if (cur and not admin) else 0
-        if price and not spend_peaches(telegram_id, price):
+        split = spend_peaches_split(telegram_id, price)
+        if split is None:
             return {'error': 'insufficient_peaches', 'cost': price, 'status': 402}
         if not wardrobe_service.set_style(telegram_id, cid, style_id):
-            if price:
-                add_peaches(telegram_id, price)
+            refund_peaches(telegram_id, split)
             return {'error': 'temporarily_unavailable', 'status': 500}
         track_event(uid_, 'home_style', character_id=cid, metadata={'style': style_id, 'price': price})
-        return {'cid': cid, 'uid': uid_, 'price': price}
+        return {'cid': cid, 'uid': uid_, 'split': split}
     res = await asyncio.to_thread(_apply)
     if res.get('error'):
         status = res.pop('status', 400)
         return web.json_response(dict(res, ok=False), status=status)
-    _spawn_background(_render_home(telegram_id, res['cid'], res['uid'], refund=res['price']))
+    _spawn_background(_render_home(telegram_id, res['cid'], res['uid'], refund=res['split']))
     return web.json_response({'ok': True, 'photo_pending': True,
                               'credits': await asyncio.to_thread(get_photo_credits, telegram_id)})
 
@@ -24903,16 +24904,17 @@ async def _webapp_api_home_place(request: web.Request) -> web.Response:
         if home['slots'].get(item.slot) == item.id:
             return {'error': 'same', 'status': 409}
         price = 0 if admin else wardrobe_service.HOME_REDRAW_PRICE
-        if price and not spend_peaches(telegram_id, price):
+        split = spend_peaches_split(telegram_id, price)
+        if split is None:
             return {'error': 'insufficient_peaches', 'cost': price, 'status': 402}
         wardrobe_service.place(telegram_id, cid, item.id)
-        return {'cid': cid, 'uid': uid_, 'price': price, 'prev': home['slots'].get(item.slot, '')}
+        return {'cid': cid, 'uid': uid_, 'split': split, 'prev': home['slots'].get(item.slot, '')}
     res = await asyncio.to_thread(_apply)
     if res.get('error'):
         status = res.pop('status', 400)
         return web.json_response(dict(res, ok=False), status=status)
     _spawn_background(_render_home(telegram_id, res['cid'], res['uid'], item_id=item.id,
-                                   replaced=res['prev'], refund=res['price']))
+                                   replaced=res['prev'], refund=res['split']))
     return web.json_response({'ok': True, 'photo_pending': True,
                               'credits': await asyncio.to_thread(get_photo_credits, telegram_id)})
 
@@ -25226,11 +25228,11 @@ async def _webapp_api_gifts_buy_impl(request: web.Request) -> web.Response:
             return {'error': 'adult' if is_premium(telegram_id) else 'premium_required', 'status': 403}
         if gift.id in gift_shop_service.owned_ids(telegram_id, cid) and not gift_shop_service.repeatable(gift):
             return {'error': 'owned', 'status': 409}
-        if not admin and not spend_peaches(telegram_id, gift.price):
+        split = (0, 0) if admin else spend_peaches_split(telegram_id, gift.price)
+        if split is None:
             return {'error': 'insufficient_peaches', 'cost': gift.price, 'status': 402}
         if not gift_shop_service.grant(telegram_id, cid, gift.id):
-            if not admin:
-                add_peaches(telegram_id, gift.price)
+            refund_peaches(telegram_id, split)
             return {'error': 'owned', 'status': 409}
         track_event(uid_, 'gift_buy', character_id=cid,
                     metadata={'gift': gift.id, 'price': 0 if admin else gift.price})
@@ -25698,9 +25700,11 @@ async def _webapp_api_constructor_buy(request: web.Request) -> web.Response:
         credits = get_photo_credits(telegram_id)
         if credits < CONSTRUCTOR_COST_PEACHES:
             return web.json_response({'ok': False, 'error': 'no_peaches', 'need': CONSTRUCTOR_COST_PEACHES, 'have': credits}, status=402)
-        if not spend_peaches(telegram_id, CONSTRUCTOR_COST_PEACHES):
+        split = spend_peaches_split(telegram_id, CONSTRUCTOR_COST_PEACHES)
+        if split is None:
             return web.json_response({'ok': False, 'error': 'peach_spend_failed'}, status=500)
-        record_payment(telegram_id, 'constructor_peaches', 0, f'peaches:{telegram_id}:{int(_time.time() * 1000)}', provider='peaches')
+        record_payment(telegram_id, 'constructor_peaches', 0, f'peaches:{telegram_id}:{int(_time.time() * 1000)}',
+                       provider='peaches', provider_payload=f'bonus:{split[0]}')
         track_event(uid, 'webapp_constructor_buy', metadata={'product': 'constructor', 'source': 'webapp_peaches'})
         try:
             mark_constructor_draft_paid(telegram_id, 'peaches')

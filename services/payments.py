@@ -224,6 +224,73 @@ def spend_peaches(telegram_id: int, amount: int, *, paid_only: bool = False) -> 
         s.commit()
         return result.rowcount == 1
 
+def spend_peaches_split(telegram_id: int, amount: int) -> tuple[int, int] | None:
+    """spend_peaches() for a spend that may have to be given back: bonus first,
+    and it says who paid — (from_bonus, from_paid), or None when short."""
+    amount = int(amount)
+    if amount <= 0:
+        return (0, 0) if amount == 0 else None
+    paid = func.coalesce(User.photo_credits, 0)
+    bonus = func.coalesce(User.bonus_peaches, 0)
+    for _ in range(5):   # the UPDATE only lands on the balance it was computed from
+        with SessionLocal() as s:
+            row = s.execute(select(paid, bonus).where(User.telegram_id == str(telegram_id))).first()
+            if not row or int(row[0]) + int(row[1]) < amount:
+                return None
+            have_paid, have_bonus = int(row[0]), int(row[1])
+            from_bonus = max(0, min(have_bonus, amount))
+            result = s.execute(update(User)
+                               .where(User.telegram_id == str(telegram_id), paid == have_paid, bonus == have_bonus)
+                               .values(bonus_peaches=have_bonus - from_bonus,
+                                       photo_credits=have_paid - (amount - from_bonus))
+                               .execution_options(synchronize_session=False))
+            s.commit()
+            if result.rowcount == 1:
+                return from_bonus, amount - from_bonus
+    return None
+
+
+def split_part(split: tuple[int, int], amount: int) -> tuple[int, int]:
+    """The share of a spend to give back when only part of it was not delivered
+    (the photo inside a purchase): bought peaches first, never more than paid."""
+    from_bonus, from_paid = split
+    paid_back = min(from_paid, max(0, int(amount)))
+    return min(from_bonus, max(0, int(amount)) - paid_back), paid_back
+
+
+def refund_peaches(telegram_id: int, split: tuple[int, int]) -> int:
+    """V3.116.95: a failed delivery returns every peach to the wallet it came
+    from — a bonus peach must not come back as a bought one (bought peaches pay
+    for renders). Returns how many went back."""
+    from_bonus, from_paid = split
+    if from_bonus + from_paid <= 0:
+        return 0
+    with SessionLocal() as s:
+        s.execute(update(User).where(User.telegram_id == str(telegram_id))
+                  .values(bonus_peaches=_bonus_plus(from_bonus), photo_credits=_credits_plus(from_paid))
+                  .execution_options(synchronize_session=False))
+        s.commit()
+    return from_bonus + from_paid
+
+
+def refund_constructor_peaches(telegram_id: int, cost: int, reason: str) -> None:
+    """The constructor is refunded later, by another task or after a restart:
+    its purchase row remembers how much of the price was bonus («bonus:N»).
+    A row without the note (bought before V3.116.95) goes back as bought."""
+    with SessionLocal() as s:
+        note = s.scalar(select(StarTransaction.provider_payload)
+                        .join(User, User.id == StarTransaction.user_id)
+                        .where(User.telegram_id == str(telegram_id),
+                               StarTransaction.product == 'constructor_peaches')
+                        .order_by(StarTransaction.id.desc()).limit(1))
+    head, _, tail = str(note or '').partition(':')
+    from_bonus = min(int(cost), int(tail)) if head == 'bonus' and tail.isdigit() else 0
+    if from_bonus:
+        grant_photo_credits(telegram_id, from_bonus, f'{reason}:bonus', bonus=True)
+    if int(cost) > from_bonus:
+        grant_photo_credits(telegram_id, int(cost) - from_bonus, reason, bonus=False)
+
+
 def get_photo_credits(telegram_id:int)->int:
     """The whole peach balance (bought + bonus) — what the user sees."""
     with SessionLocal() as s:

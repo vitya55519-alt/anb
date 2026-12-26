@@ -62,14 +62,14 @@ def test_save_failure_is_bounded_not_silent():
     assert 'constructor persona save failed' in body
     # user-facing apology, refund, and the draft closes — no silent crash loop
     assert 'не получилось сохранить' in body
-    assert save_block.index('grant_photo_credits(') < save_block.index('finish_constructor_draft(telegram_id)')
+    assert save_block.index('refund_constructor_peaches(') < save_block.index('finish_constructor_draft(telegram_id)')
     assert 'return' in save_block[:save_block.index('# V3.44.7: save avatar to disk immediately')]
 
 
 def test_sweep_abandons_exhausted_drafts():
     sweep = MAIN[MAIN.index('async def _constructor_draft_sweep('):MAIN.index('async def _finish_constructor(')]
     assert 'abandoned_constructor_drafts()' in sweep
-    assert "grant_photo_credits(" in sweep
+    assert "refund_constructor_peaches(" in sweep
     assert 'не получилось создать' in sweep
     # abandonment runs BEFORE new resumes in each cycle
     assert sweep.index('abandoned_constructor_drafts()') < sweep.index('pending_constructor_drafts()')

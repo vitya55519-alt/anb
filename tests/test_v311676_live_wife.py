@@ -102,10 +102,10 @@ def test_rude_moves_back_she_sulks_and_thaws_stop_closes_daily_talk_waits():
 def test_every_turn_has_a_note_and_she_does_not_say_yes_early():
     for step in wg.DOUBTS:
         turn = {'kind': 'ask', 'n': 1, 'total': 5, 'step': step}
-        assert 'ещё НЕ согласна' in wg.note(turn) and wg.examples(turn)
+        assert 'ещё НЕ согласна' in wg.note(turn)
     for kind in ('weak', 'rude', 'sulk', 'thaw'):
         turn = {'kind': kind, 'n': 2, 'total': 5, 'step': 'fear'}
-        assert wg.note(turn) and wg.stage_text(turn) and wg.examples(turn)
+        assert wg.note(turn) and wg.stage_text(turn)
     assert 'согласилась' in wg.note({'kind': 'give'}) and 'стоп' not in wg.note({'kind': ''})
     assert 'Сразу прекращаешь' in wg.note({'kind': 'stop'})
 
@@ -315,7 +315,7 @@ def test_live_voice_is_warm_in_romance_and_short_messages():
         ds.set_turn_extras(adult=True, wife={'kind': 'ask', 'n': 3, 'total': 5, 'step': 'fear'})
         return ds.block('hot', 'sassy', random.Random(3))
     blk = contextvars.copy_context().run(wife)
-    assert 'УЛОМАЙ МЕНЯ' in blk and 'СТРАХ' in blk and any(x in blk for x in wg.EXAMPLES['fear'])
+    assert 'УЛОМАЙ МЕНЯ' in blk and 'СТРАХ' in blk and 'Образцы' not in blk   # V3.116.95: her own words
     for arch, lines in ds.WARM_EXAMPLES.items():
         assert arch in ds.MANNER and any('ез цензур' in she for _, she in lines), arch
 
@@ -337,7 +337,7 @@ def test_the_morning_after_her_yes_comes_first():
         ds.set_turn_extras(adult=True, wife={'kind': 'morning'})
         return ds.block('hot', 'sassy', random.Random(5), taboo=True)
     blk = contextvars.copy_context().run(go)
-    assert 'своё «да»' in blk and any(x in blk for x in wg.EXAMPLES['morning'])
+    assert 'своё «да»' in blk and 'Образцы' not in blk
 
 
 def test_romance_lines_name_the_button():

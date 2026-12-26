@@ -1378,7 +1378,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         anchors = ''
     # V3.116.29 (owner: «первые 5 сообщений в шоке от предложенного секса любого формата, для интереса») — the shock
     # arc of his proposal, both modes, per user + heroine; never for the girls who are dirty from the first message
-    _shock_stage, _shock_fmt = 0, ''
+    _shock_stage, _shock_fmt, _shock_kind = 0, '', ''
     # V3.116.76 (owner: «поломалась, поревновала, потом согласилась») — his wife asked to be with someone else has her
     # doubts first (services/wife_game); any heroine who is his wife, «Без цензуры» only
     _wife_turn: dict = {}
@@ -1426,16 +1426,20 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             # V3.116.36: kids / school / force are never a step to talk her into (minor_guard answers them instead)
             if not _god_s.is_open(character_id) and not _mg0.mentions_minor(user_text) \
                     and not _mg0.asks_nonconsent(user_text):
-                _shock_stage, _shock_fmt = await asyncio.to_thread(_lc.register_turn, db_user_id, character_id, user_text)
+                _her_prev = next((m.content for m in reversed(history) if m.role == 'assistant' and m.content), '')
+                _shock_stage, _shock_fmt, _shock_kind = await _lc.register_turn(   # V3.116.95: his words are judged
+                    db_user_id, character_id, user_text, message_block(_her_prev))
                 if _shock_stage:
-                    _logger.info('[SHOCK_ARC] user=%s girl=%s stage=%s/%s format=%s', user_id, character_id,
-                                 _shock_stage, _lc.need(_shock_fmt), _shock_fmt)
+                    _logger.info('[SHOCK_ARC] user=%s girl=%s stage=%s/%s format=%s kind=%s', user_id, character_id,
+                                 _shock_stage, _lc.need(_shock_fmt), _shock_fmt, _shock_kind)
                     _won = _lc.won(_shock_stage, _shock_fmt)
                     if _won:   # V3.116.36: he talked her into it — the Mini App shows «🔓 Уговорил: …»
                         _lc.mark_victory(_won)
                         _logger.info('[PERSUADED] user=%s girl=%s format=%s', user_id, character_id, _shock_fmt)
+                    elif _shock_stage > 0:   # «Сомневается… 2 из 5»: he sees what his words did
+                        _lc.mark_doubt(_shock_stage, _lc.need(_shock_fmt))
         except Exception:
-            _shock_stage, _shock_fmt = 0, ''
+            _shock_stage, _shock_fmt, _shock_kind = 0, '', ''
             _logger.warning('shock arc failed user=%s', user_id, exc_info=True)
     # V3.73.8: «Уговоры -> Сдача» — count his persuasion turns in this scene (per user + character)
     _pturns = 0
@@ -1446,6 +1450,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             mode_set_at=getattr(get_user(user_id), 'mode_set_at', None))
     except Exception:
         _logger.warning('persuasion counter failed user=%s', user_id, exc_info=True)
+    if _shock_kind == 'wait':   # V3.116.95: her unfinished «нет» stands while he talks about something else
+        _pturns = 0
     try:   # V3.116.36: while the «уломай меня» arc runs, the old «gives in within this reply» line stays out
         from services import live_chat as _lc0
         _arc_on = 1 <= _shock_stage < _lc0.need(_shock_fmt)
@@ -2038,7 +2044,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
             if _move_kind:
                 messages.insert(_iu3, {'role': 'system', 'content': _lc.move_note(_move_kind, _move_dest, user_text)})
             if _shock_stage:
-                messages.insert(_iu3, {'role': 'system', 'content': _lc.note(_shock_stage, _shock_fmt, hot=bool(_unc_on))})
+                messages.insert(_iu3, {'role': 'system', 'content': _lc.note(_shock_stage, _shock_fmt, hot=bool(_unc_on),
+                                                                  kind=_shock_kind)})
             if _wife_turn:
                 from services import wife_game
                 messages.insert(_iu3, {'role': 'system', 'content': wife_game.note(_wife_turn)})
@@ -2147,7 +2154,7 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
         # V3.116.75: her national manner for exactly this moment of the talk
         _dss.set_nation(nationalities.turn_note(character_id, user_text))
         # V3.116.29: the shock step, the 18+ confirmation (emotional мат in the flirt) and the user (move rotation)
-        _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt) if _shock_stage else (),
+        _dss.set_turn_extras(shock=(_shock_stage, _shock_fmt, _shock_kind) if _shock_stage else (),
                              adult=bool(_unc_on or _adult_ok(user_id)), user=user_id, warm=bool(_romance),
                              wife=_wife_turn, vent=vent, mood=_mst)
         if _is_admin(user_id):

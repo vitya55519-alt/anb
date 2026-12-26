@@ -83,8 +83,8 @@ def test_adult_items_need_premium_and_18():
 
 def test_wiring():
     assert "'/webapp/api/wardrobe/buy'" in MAIN and '_deliver_wardrobe_photo' in MAIN
-    assert 'spend_peaches(telegram_id, item.price)' in MAIN
-    assert 'add_peaches(telegram_id, back)' in MAIN  # failed try-on gives the photo part back
+    assert 'spend_peaches_split(telegram_id, item.price)' in MAIN
+    assert 'back = refund_peaches(telegram_id, refund)' in MAIN  # failed try-on gives the photo part back
     assert 'photo_overrides' in PHOTO and "'his gift'" in PHOTO
     assert 'wardrobe_service import chat_line' in CHAT
     assert 'id="wdSheet"' in APP and 'openWardrobe' in APP and "open') === 'wardrobe'" in APP

@@ -200,7 +200,7 @@ def test_constructor_buy_handler_reuses_payment_pipeline():
     # as the bot's «Оплатить персиками» button (402 when the balance is short).
     assert "body.get('method')" in handler
     assert 'get_photo_credits(telegram_id)' in handler
-    assert 'spend_peaches(telegram_id, CONSTRUCTOR_COST_PEACHES)' in handler
+    assert 'spend_peaches_split(telegram_id, CONSTRUCTOR_COST_PEACHES)' in handler
     assert "error': 'no_peaches'" in handler
     # everyone else pays through the same payload the bot charges
     assert 'await bot.create_invoice_link(' in handler

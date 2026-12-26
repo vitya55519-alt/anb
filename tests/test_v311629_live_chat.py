@@ -31,8 +31,10 @@ def test_detect_format_cases():
 def test_arc_goes_1_to_5_and_the_format_is_done_forever():
     st = lc.load(None)
     stages = []
-    for i, text in enumerate(['давай займёмся сексом', 'ну давай, тебе понравится', 'я серьёзно, давай',
-                              'ну пожалуйста', 'соглашайся']):
+    # V3.116.95: each step needs a real word from him, not only «ну давай»
+    for i, text in enumerate(['давай займёмся сексом', 'ну давай, мне важно, чтобы тебе было хорошо со мной',
+                              'я никуда не тороплюсь, просто хочу быть с тобой', 'обещаю, что буду нежным и внимательным',
+                              'ты мне очень нравишься, и всё будет так, как ты захочешь']):
         st, stage, fmt = lc.advance(st, text, T0 + timedelta(minutes=i))
         stages.append(stage)
         assert fmt == 'sex'
@@ -48,7 +50,7 @@ def test_stop_resets_and_unrelated_talk_pauses():
     assert stage == 1
     st, stage, _ = lc.advance(st, 'как погода?', T0 + timedelta(minutes=1))   # «погода» is not «да»
     assert stage == 0 and st['active'] == 'anal' and st['n'] == 1
-    st, stage, _ = lc.advance(st, 'ну давай', T0 + timedelta(minutes=2))
+    st, stage, _ = lc.advance(st, 'не бойся, я буду очень нежным и рядом', T0 + timedelta(minutes=2))
     assert stage == 2
     st, stage, fmt = lc.advance(st, 'стоп, не надо', T0 + timedelta(minutes=3))
     assert stage == -1 and fmt == 'anal' and not st['active'] and 'anal' not in st['done']
@@ -68,7 +70,7 @@ def test_note_is_a_game_never_a_refusal():
         n = lc.note(stage, 'sex', hot=True)
         assert f'шаг {stage} из 5' in n and lc.LABELS['sex'] in n
         assert 'не отказ' in n and '«стоп»' in n
-    assert 'Ладно… уговорил' in lc.note(5, 'sex')
+    assert 'Это его победа' in lc.note(5, 'sex') and 'захотела' in lc.note(5, 'sex')
     assert lc.note(0, 'sex') == '' and lc.note(6, 'sex') == ''
 
 
@@ -142,12 +144,10 @@ def test_rules_have_no_rigid_scheme():
     assert ds.TALK_ADULT_MAT in ds.block('talk', 'sassy', random.Random(2), shock=(), adult=True)
 
 
-def test_shock_block_swaps_examples_and_drops_the_move():
+def test_shock_block_has_no_sample_lines_and_drops_the_move():
     blk = ds.block('hot', 'playful', random.Random(3), shock=(2, 'oral'), adult=True)
     assert 'УЛОМАЙ МЕНЯ» — шаг 2 из 4' in blk and 'ХОД ЭТОГО ОТВЕТА' not in blk   # V3.116.36: oral = 4 steps
-    shock_lines = {she for _, she, _ in ds.SHOCK_EXAMPLES[2]}
-    shown = re.findall(r'^— (.+)$', blk, re.M)
-    assert shown and all(s in shock_lines for s in shown)
+    assert not re.findall(r'^— (.+)$', blk, re.M)   # V3.116.95: no lines to copy — her own words
     assert 'Он: ' not in blk and 'ТОЛЬКО за неё' in blk   # no «Он:» line for DeepSeek to continue as him
     assert ds.clean('[LIRL] Ладно, сдаюсь… [/LIRL]') == 'Ладно, сдаюсь…'
     assert ds.clean('Я тут [SCENE: кухня]') == 'Я тут [SCENE: кухня]'
@@ -157,7 +157,7 @@ def test_shock_block_swaps_examples_and_drops_the_move():
     assert 'сама сдалась' in done and 'ХОД ЭТОГО ОТВЕТА' in done
 
 
-def test_shock_mat_samples_only_for_adults_or_spicy_modes():
+def test_shock_block_has_no_mat_for_a_shy_unconfirmed_one():
     for _ in range(10):
         blk = ds.block('talk', 'shy', random.Random(_), shock=(1, 'group'), adult=False)
         assert 'Бля' not in blk

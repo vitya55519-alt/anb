@@ -10,14 +10,22 @@
 * Scene moves — «поехали в библиотеку», «мы едем в кафе», «пошли в душ»: the scene moves there at once (the last
   pinned place is replaced, the old photo frame card is dropped) and this turn gets a [СМЕНА МЕСТА] note.
 
+V3.116.95 (owner: «уломать надо проработать как с живой девушкой»): the arc is no longer a turn counter. Each reply
+of his is judged (``judge_reply``): something real moves her one step, a bare «ну давай» does not, rudeness or pressure
+moves her back and she sulks until he is tender again. She says yes only because she wants to.
+
 All characters are adults (25+), everything is consensual.
 """
 from __future__ import annotations
 
+import asyncio
 import contextvars
 import json
+import logging
 import re
 from datetime import datetime, timedelta, timezone
+
+logger = logging.getLogger(__name__)
 
 SHOCK_TURNS = 5
 WINDOW = timedelta(hours=6)   # an unfinished arc goes cold after this pause
@@ -110,13 +118,33 @@ NEED = {'group': 7, 'watch': 6, 'anal': 6, 'public': 5, 'rough': 5, 'sex': 5, 'o
 
 
 def need(fmt: str) -> int:
-    """How many of his turns it takes to talk her into this format (the last one is her «да»)."""
+    """How many steps it takes to talk her into this format (the last one is her «да»)."""
     return int(NEED.get(fmt or '', SHOCK_TURNS))
 
 
-def advance(state: dict, text: str, now: datetime | None = None) -> tuple[dict, int, str]:
-    """(new state, turn 0..need(fmt), format) for his message. Turn 0 = no note this turn; turn == need = she agrees.
+# V3.116.95: warm words that count even without a «ну давай» — the verdict without the model
+_TENDER = re.compile(
+    r'(?<![а-яё])(?:люблю|нежн\w*|обним\w*|поцелу\w*|рядом|обеща\w*|бережн\w*|клянусь|прости\w*|извини\w*|довер\w*'
+    r'|не\s+спеш\w*|не\s+тороп\w*|захочешь|для\s+меня|мне\s+важн\w*|с\s+тобой|только\s+(?:ты|наш\w*))', re.I)
 
+
+def _verdict(text: str, fmt: str = '') -> str:
+    """'yes' | 'weak' | 'rude' | 'stop' | 'other' without the model (it is down, or a test)."""
+    from services import wife_game   # wife_game imports this module
+    verdict = wife_game.heuristic(text)
+    tender = bool(_TENDER.search(text or ''))
+    if verdict == 'weak' and tender:
+        verdict = 'yes'
+    if verdict in ('yes', 'weak') and not (fmt or tender or _PUSH.search(text or '')):
+        return 'other'
+    return verdict
+
+
+def advance(state: dict, text: str, now: datetime | None = None, verdict: str = '') -> tuple[dict, int, str]:
+    """(new state, step 0..need(fmt), format) for his message. Step 0 = no note this turn; step == need = she agrees.
+
+    ``verdict`` (V3.116.95) is the judge's word on his reply; how she takes it is ``state['kind']``:
+    new / back / yes / weak / annoyed / rude / sulk / thaw / wait.
     V3.116.36: a new proposal pauses the current one (its progress stays in ``prog``), a cold pause too — when he comes
     back to it, she remembers how far he got."""
     now = now or _now()
@@ -124,28 +152,48 @@ def advance(state: dict, text: str, now: datetime | None = None) -> tuple[dict, 
     st['done'] = list(st.get('done') or [])
     prog = {k: int(v) for k, v in dict(st.get('prog') or {}).items() if int(v or 0) > 0}
     active, n = str(st.get('active') or ''), int(st.get('n') or 0)
+    live, sulk, weak = bool(st.get('live')), bool(st.get('sulk')), int(st.get('weak') or 0)
     try:
         at = datetime.fromisoformat(st['at']) if st.get('at') else None
     except ValueError:
         at = None
+    st.update(kind='', live=False)
     if active and at and now - at > WINDOW:
         prog[active] = max(prog.get(active, 0), n)
-        active, n = '', 0
-        st.update(active='', n=0)                # the unfinished arc went cold (its progress is kept)
+        active, n, live, sulk, weak = '', 0, False, False, 0
+        st.update(active='', n=0, sulk=False, weak=0)   # the unfinished arc went cold (its progress is kept)
     if active and is_stop(text):
         prog.pop(active, None)
-        st.update(active='', n=0, at=now.isoformat(), prog=prog)
+        st.update(active='', n=0, at=now.isoformat(), prog=prog, sulk=False, weak=0)
         return st, -1, active                   # -1: one turn of «он сказал стоп» — she drops the topic
     fmt = detect_format(text)
     if fmt and fmt not in st['done'] and fmt != active:
         if active:
             prog[active] = n                     # paused, not lost
-        active, n = fmt, int(prog.get(fmt, 0)) + 1
-    elif active and (fmt == active or fmt or _PUSH.search(text or '')):
-        n += 1                                   # he keeps talking her into it
+        # naming it again is not an argument: a paused step resumes where he left it
+        kind = 'back' if prog.get(fmt) else 'new'
+        active, n, sulk, weak = fmt, max(1, int(prog.get(fmt, 0))), False, 0
     elif active:
-        st.update(at=now.isoformat(), prog=prog)  # he talks about something else: the arc waits
-        return st, 0, ''
+        engaged = live or fmt or bool(_PUSH.search(text or ''))
+        verdict = (verdict or _verdict(text, fmt)) if engaged else 'other'
+        if verdict == 'stop':
+            prog.pop(active, None)
+            st.update(active='', n=0, at=now.isoformat(), prog=prog, sulk=False, weak=0)
+            return st, -1, active
+        if verdict == 'rude':
+            n, sulk, weak, kind = max(1, n - 1), True, 0, 'rude'
+        elif verdict == 'yes':
+            weak = 0
+            if sulk:
+                sulk, kind = False, 'thaw'       # he is forgiven; the next step needs another real word
+            else:
+                n, kind = n + 1, 'yes'
+        elif verdict == 'weak':
+            weak += 1
+            kind = 'sulk' if sulk else ('annoyed' if weak >= 3 else 'weak')
+        else:
+            st.update(kind='wait', prog=prog)    # he talks about something else: the arc waits
+            return st, 0, ''
     else:
         st['prog'] = prog
         return st, 0, ''
@@ -154,47 +202,99 @@ def advance(state: dict, text: str, now: datetime | None = None) -> tuple[dict, 
         if active not in st['done']:
             st['done'].append(active)
         prog.pop(active, None)
-        st.update(active='', n=0, at=now.isoformat(), prog=prog)
+        st.update(active='', n=0, at=now.isoformat(), prog=prog, sulk=False, weak=0, kind=kind)
         return st, k, active
     prog[active] = n
-    st.update(active=active, n=n, at=now.isoformat(), prog=prog)
+    st.update(active=active, n=n, at=now.isoformat(), prog=prog, sulk=sulk, weak=weak, kind=kind, live=True)
     return st, n, active
 
 
+# ── the judge of his reply (V3.116.95) ──
+
+JUDGE_PURPOSE = 'persuade_judge'
+JUDGE_SECONDS = 8.0
+_JUDGE = ('Это судья ролевой игры двух взрослых: он уговаривает её ({label}), всё только по её согласию.\n'
+          'Её последние слова: «{her}»\nЕго ответ: «{he}»\n'
+          'Оцени его ответ ОДНИМ словом, суди щедро: обещание, забота и нежность — это ОТВЕТИЛ, даже если на её вопрос '
+          'он прямо не ответил.\n'
+          'ОТВЕТИЛ — говорит что-то по существу: отвечает на её сомнение, успокаивает, объясняет, почему хочет, обещает, '
+          'извиняется, говорит нежное, удачно шутит или принимает её условия (короткое «да», «согласен» в ответ на условие);\n'
+          'СЛАБО — только торопит или повторяет просьбу («ну давай», «пожалуйста»), отмахивается;\n'
+          'ГРУБО — давит, оскорбляет, угрожает, ставит ультиматум;\n'
+          'СТОП — передумал, просит закрыть тему;\n'
+          'ДРУГОЕ — заговорил совсем о другом.\nОдно слово:')
+
+
+async def judge_reply(text: str, label: str, her_last: str = '') -> str:
+    """One verdict of his reply; the obvious cases need no model."""
+    from services import wife_game
+    if wife_game.is_rude(text):
+        return 'rude'
+    if is_stop(text):
+        return 'stop'
+    if wife_game.bare_push(text):
+        return 'weak'
+    try:
+        from services.llm_provider_service import generate_text
+        prompt = _JUDGE.format(label=label, her=(her_last or '')[:400], he=(text or '')[:600])
+        result = await asyncio.wait_for(
+            generate_text([{'role': 'user', 'content': prompt}], max_tokens=40, temperature=0.1, purpose=JUDGE_PURPOSE),
+            JUDGE_SECONDS)
+        verdict = wife_game.parse_verdict(getattr(result, 'text', ''))
+        if verdict:
+            return verdict
+    except Exception:
+        logger.warning('persuade judge failed', exc_info=True)
+    return _verdict(text, detect_format(text))
+
+
+# V3.116.95: what she feels, never a line to say — the quoted sample lines came back word for word
 STAGES = {
-    1: ('ШОК. Ты в шоке от его предложения: «Чего?! Ты серьёзно?!» — глаза круглые, нервный смешок, щёки горят, '
-        '«ты вообще нормальный — вот так, в лоб?». Но ты НЕ уходишь, не обижаешься всерьёз, не читаешь мораль и не '
-        'говоришь «нет, никогда»: тебе неловко и… чуть-чуть любопытно. До самого дела в этом ответе не доходит.'),
-    2: ('ВОЗМУЩЕНИЕ И ЛЮБОПЫТСТВО. «Я не такая!», «за кого ты меня принимаешь?» — наполовину в шутку, но ты уже '
-        'расспрашиваешь: «и как ты это себе представляешь?», «а почему именно я?». Тело тебя выдаёт: сердце колотится, '
-        'на секунду представила. До самого дела ещё не доходит.'),
-    3: ('ФАНТАЗИЯ ВСЛУХ. Ты сама представляешь это вслух, смущаясь: «а если…», «а вдруг мне понравится?», признаёшься, '
-        'что никогда такого не пробовала или тайком думала об этом. Любопытство уже сильнее стыда.'),
-    4: ('ПОЧТИ СДАЛАСЬ. Дразнишь и ставишь игривое условие («только если ты сначала…»), первое касание или намёк телом; '
-        'последнее «нет» — уже явно в шутку, ты сама тянешься к нему.'),
-    5: ('СДАЁТСЯ САМА. «Ладно… уговорил» — ты сама решаешь и хочешь этого. С этого ответа ты делаешь это с ним по-настоящему, '
-        'в полную силу своего режима, без возврата к стеснению — шок остался позади.'),
+    1: ('УДИВЛЕНИЕ. Такого ты не ждала: неловкость, смешок или прищур — как именно, решает твой характер. Не уходишь, не '
+        'читаешь мораль и не говоришь «никогда»: что-то в этом тебя всё-таки цепляет. До самого дела не доходит.'),
+    2: ('ВОЗМУЩЕНИЕ И ЛЮБОПЫТСТВО. Возмущаешься наполовину в шутку, но уже расспрашиваешь: что у него на уме и почему '
+        'это именно с тобой. До самого дела ещё не доходит.'),
+    3: ('ФАНТАЗИЯ ВСЛУХ. Неожиданно для себя представляешь это вслух и смущаешься: признаёшься в чём-то своём. '
+        'Любопытство уже сильнее стыда.'),
+    4: ('ПОЧТИ СОГЛАСНА. Дразнишь, ставишь своё игривое условие, сама тянешься ближе; последнее «нет» — уже '
+        'наполовину в шутку.'),
+    5: ('СОГЛАСНА. Ты решаешь это сама, потому что захотела. С этого ответа ты делаешь это с ним по-настоящему, в полную '
+        'силу своего режима, без возврата к стеснению — удивление осталось позади.'),
 }
 
 
 # V3.116.36: what a real woman fears about each step — the «серьёзные сомнения» turn names them
 FEARS = {
-    'group': ('«я же твоя — ты потом не будешь меня ревновать и презирать?», «а если кто-то узнает?», «а мы после этого '
-              'будем прежними?», «тебе меня одной мало?»'),
-    'watch': '«ты правда хочешь смотреть, как меня трогает другой? я же твоя…», «а вдруг тебе станет больно?»',
-    'anal': '«это же больно», «я боюсь, я так никогда не делала», «а если мне не понравится?»',
-    'public': '«а если увидят? а если снимут на телефон?», «меня же узнают»',
-    'rough': '«а если ты увлечёшься и мне будет больно?», «а стоп-слово у нас будет?»',
-    'toys': '«а тебе меня одной мало, раз нужна игрушка?», «мне стыдно»',
-    'oral': '«я стесняюсь», «а если у меня не получится?»',
-    'nude': '«а вдруг я тебе не понравлюсь вот так, совсем без всего?»',
-    'sex': '«а мы не торопимся?», «а что будет потом между нами?»',
+    'group': ('не будет ли он потом ревновать и смотреть на тебя иначе, хватает ли ему тебя одной, не узнает ли кто-то, '
+              'останетесь ли вы прежними'),
+    'watch': 'правда ли он хочет видеть тебя с другим и не станет ли ему больно',
+    'anal': 'что будет больно, что ты так никогда не делала, что будет, если не понравится',
+    'public': 'что увидят, снимут на телефон или узнают тебя',
+    'rough': 'что он увлечётся и сделает больно, есть ли у вас стоп-слово',
+    'toys': 'что ему мало тебя одной, что тебе неловко',
+    'oral': 'что стесняешься, что у тебя не получится',
+    'nude': 'что ты ему такой не понравишься',
+    'sex': 'не торопитесь ли вы и что будет между вами потом',
 }
-_DOUBTS = ('СЕРЬЁЗНЫЕ СОМНЕНИЯ. Как живая женщина, а не кокетка, ты говоришь, чего на самом деле боишься: {fears}. Ты ждёшь, '
-           'что он тебя успокоит и убедит: одного «ну давай» тебе мало — нужны его слова, нежность, обещания, что он '
-           'рядом и что это только ваше. До самого дела не доходит.')
-_GIVE_EXTRA = ('Это его победа — он тебя уломал, и ты говоришь это так, чтобы он это почувствовал: «ты своего добился», '
-               '«только ради тебя», «ну ты и змей… ладно». Ставишь одно своё условие — и дальше делаешь это сама, с желанием.')
+_DOUBTS = ('СЕРЬЁЗНЫЕ СОМНЕНИЯ. Говоришь, что тебя на самом деле тревожит — одно, своими словами (например: {fears}). '
+           'Ждёшь, что он ответит именно на это. До самого дела не доходит.')
+_GIVE_EXTRA = ('Это его победа — он тебя уломал, и пусть он это почувствует: назови, что из сказанного им тебя убедило. '
+               'Ставишь одно своё условие — и дальше делаешь это сама, с желанием.')
+# V3.116.95: how she takes his last reply
+REACT = {
+    'yes': 'Его слова подействовали: сначала отзовись на то конкретное, что он сейчас написал, и только потом шагни дальше.',
+    'back': 'Вы к этому уже подходили: продолжай с того же места, без нового удивления.',
+    'weak': ('Он только торопит и ничего не сказал по существу — ты не продвинулась. Скажи это по-своему, с юмором или '
+             'прищуром, и дай понять, чего ждёшь от него: внимания, настоящих слов, нежности.'),
+    'annoyed': ('Он торопит уже который раз подряд и не слышит тебя — тебе это надоедает, ты слегка остываешь. Скажи об '
+                'этом прямо и по-своему: пока он так просит, ничего не будет.'),
+    'rude': ('Он нагрубил или давит — тебе неприятно, ты обиделась и отодвинулась. Скажи это прямо, по-своему. Тему не '
+             'продолжаешь, пока он не извинится или не станет нежным.'),
+    'sulk': 'Ты всё ещё обижена после его грубости: отвечаешь прохладнее и ждёшь тепла, а не повторной просьбы.',
+    'thaw': 'Он извинился или стал нежным — ты оттаиваешь, но осторожно: признайся, что задело, и дай ему шанс.',
+}
+_STAYS = ('weak', 'annoyed', 'rude', 'sulk', 'thaw')   # no new step this turn: the reaction replaces the stage
+_NOT_YET = 'Ты ещё НЕ согласна: не раздеваешься, само дело не начинаешь и не описываешь.'
 
 
 def _phase(stage: int, k: int) -> str:
@@ -221,7 +321,18 @@ def stage_text(stage: int, fmt: str) -> str:
     return text + (' ' + _GIVE_EXTRA if ph == 'give' else '')
 
 
-def note(stage: int, fmt: str, *, hot: bool = False) -> str:
+def turn_text(stage: int, fmt: str, kind: str = '') -> str:
+    """Her state on this turn: the step, or how she takes what he just wrote (V3.116.95)."""
+    if stage < need(fmt):
+        if kind in _STAYS:   # live run: without the stage text she wrote «я уже разделась и жду» on a bare «ну давай»
+            return f'{REACT[kind]} {_NOT_YET}'
+        if kind == 'back' and stage <= 1:
+            return stage_text(stage, fmt)
+    lead = REACT.get(kind, '') if kind in ('yes', 'back') else ''
+    return f'{lead} {stage_text(stage, fmt)}'.strip()
+
+
+def note(stage: int, fmt: str, *, hot: bool = False, kind: str = '') -> str:
     """The one-turn system note of the arc (Russian, right before his message)."""
     if stage == -1:
         return (f'[ОН СКАЗАЛ «СТОП» — тема «{LABELS.get(fmt, "секс")}» закрыта] Сразу прекращаешь её: ни слова больше об '
@@ -233,12 +344,11 @@ def note(stage: int, fmt: str, *, hot: bool = False) -> str:
     label = LABELS.get(fmt, 'секс')
     head = (f'[ИГРА «УЛОМАЙ МЕНЯ» — шаг {stage} из {k}: он уговаривает тебя на {label}; ты на такое ещё не соглашалась]'
             if stage < k else f'[ИГРА «УЛОМАЙ МЕНЯ» — шаг {k} из {k}: он тебя уломал на {label} — это его победа]')
-    lines = [head, stage_text(stage, fmt)]
+    lines = [head, turn_text(stage, fmt, kind)]
     if stage < k:
-        lines.append('Реалистично, как настоящая женщина: каждое твоё «нет» живое, со своей причиной и голосом твоего '
-                     'характера, не повтор прошлого; лёгкое «ну давай» тебя почти не двигает — двигают его аргументы, '
-                     'нежность и обещания. Это игра в уговоры, а не отказ: никаких лекций, угроз уйти и обид. Если он сам '
-                     'скажет «стоп» или «не надо» — сразу останавливаешься.')
+        lines.append('Отвечай как живая женщина, своими словами и голосом своего характера: реагируй на то, что он '
+                     'написал, а не по схеме, и не повторяй прошлых фраз и доводов. Это игра в уговоры, а не отказ: '
+                     'никаких лекций и угроз уйти. Если он сам скажет «стоп» или «не надо» — сразу останавливаешься.')
         if hot:
             lines.append(f'Пока ты не сказала «да» (шаг {k}), эта игра важнее правила «принимай сразу»: мат, флирт и '
                          'грязные слова — да, само это дело — ещё нет: не описывай его и не начинай.')
@@ -277,22 +387,56 @@ def mark_doubt(n: int, total: int) -> None:
         box['doubt'] = {'n': int(n), 'total': int(total)}
 
 
-def register_turn(db_user_id: int, character_id: str, text: str, now: datetime | None = None) -> tuple[int, str]:
-    """Count his message in the arc, store it and return (stage, format)."""
+def _read_state(db_user_id: int, character_id: str) -> dict:
     from sqlalchemy import select
     from models.relationship_models import UserCharacterRelationship as R
     from services.db import SessionLocal
     with SessionLocal() as s:
         row = s.scalar(select(R).where(R.user_id == db_user_id, R.character_id == character_id))
-        old = load(getattr(row, 'shock_json', None) if row else None)
-        new, stage, fmt = advance(old, text, now)
-        if new != old:
-            if row is None:
-                row = R(user_id=db_user_id, character_id=character_id, path_axis=0.0)
-                s.add(row)
-            row.shock_json = json.dumps(new, ensure_ascii=False)
-            s.commit()
-    return stage, fmt
+        return load(getattr(row, 'shock_json', None) if row else None)
+
+
+def _write_state(db_user_id: int, character_id: str, state: dict) -> None:
+    from sqlalchemy import select
+    from models.relationship_models import UserCharacterRelationship as R
+    from services.db import SessionLocal
+    with SessionLocal() as s:
+        row = s.scalar(select(R).where(R.user_id == db_user_id, R.character_id == character_id))
+        if row is None:
+            row = R(user_id=db_user_id, character_id=character_id, path_axis=0.0)
+            s.add(row)
+        row.shock_json = json.dumps(state, ensure_ascii=False)
+        s.commit()
+
+
+def _needs_judge(state: dict, text: str, now: datetime) -> bool:
+    """His reply to a running arc: a new proposal, «стоп», a cold arc or another topic need no judge."""
+    active = str(state.get('active') or '')
+    if not active or is_stop(text):
+        return False
+    try:
+        if state.get('at') and now - datetime.fromisoformat(state['at']) > WINDOW:
+            return False
+    except (TypeError, ValueError):
+        pass
+    fmt = detect_format(text)
+    if fmt and fmt != active and fmt not in (state.get('done') or []):
+        return False
+    return bool(state.get('live') or fmt or _PUSH.search(text or ''))
+
+
+async def register_turn(db_user_id: int, character_id: str, text: str, her_last: str = '',
+                        now: datetime | None = None) -> tuple[int, str, str]:
+    """Judge his message, store the arc and return (step, format, how she takes it)."""
+    now = now or _now()
+    old = await asyncio.to_thread(_read_state, db_user_id, character_id)
+    verdict = ''
+    if _needs_judge(old, text, now):
+        verdict = await judge_reply(text, LABELS.get(str(old.get('active')), 'секс'), her_last)
+    new, stage, fmt = advance(old, text, now, verdict)
+    if new != old:
+        await asyncio.to_thread(_write_state, db_user_id, character_id, new)
+    return stage, fmt, str(new.get('kind') or '')
 
 
 # ── scene moves ──────────────────────────────────────────────────────────────
