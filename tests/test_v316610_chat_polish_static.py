@@ -87,7 +87,7 @@ def test_the_lock_is_the_last_thing_the_trimmer_touches():
 def test_opener_chips_only_in_a_dialog_he_never_wrote_in():
     hist = _block('    const mine = j.history.filter', 'box.scrollTop = box.scrollHeight;', SPA)
     assert "const mine = j.history.filter(m => m.role === 'user').length;" in hist
-    assert 'if (!mine && !introOn) renderChatHints();' in hist
+    assert 'if (!mine) renderChatHints();' in hist
     # другой пороги подсказок в истории больше нет — только «ни разу не писал»
     assert SPA.count('renderChatHints()') == 1
 

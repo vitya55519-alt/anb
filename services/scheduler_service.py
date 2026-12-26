@@ -959,6 +959,11 @@ async def _ritual_line_push(bot, uid: int, tg_id: int, char_id: str, kind: str, 
     the gate held it back (night, burst, or his two are already out), and no
     slot is burned: the next scan retries inside the window."""
     from services.push_governor import allow_push
+    if kind == 'evening' and MARKETING_PUSH_ENABLED and push_rail_on('d1_return'):
+        # V3.116.83: the first evening has its own line (_first_evening) — no template on top of it.
+        from services import d1_return
+        if d1_return.ENABLED and await asyncio.to_thread(d1_return.first_day, uid, tz):
+            return False
     # V3.167.0: her two lines pay for themselves — the ritual rail spends its
     # own budget and never the marketing one, and the burst window skips it
     # because morning and evening are anchored to the clock, not to each other.
@@ -1815,7 +1820,9 @@ async def _d1_return(bot):
                     logger.warning('d1 morning touch not delivered user=%s', uid)
                 continue
             from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-            text = d1.evening_text(lang, uid)
+            # V3.116.83: the evening line continues their own talk; the teaser is the fallback.
+            text = await _evening_continuation(c, char_id)
+            text = text + '\n\n' + d1.VOICE_HINT.get(lang, d1.VOICE_HINT['ru']) if text else d1.evening_text(lang, uid)
             _open_first = _chat_open_markup(char_id, lang)
             await asyncio.to_thread(d1.mark, uid, d1.EVENING_EVENT, char_id,
                                     {'expires_at': d1.evening_expires(), 'd1_bonus_voice': True})
@@ -1827,12 +1834,50 @@ async def _d1_return(bot):
             kb.inline_keyboard.append([InlineKeyboardButton(
                 text=d1.EVENING_BUTTON.get(lang, d1.EVENING_BUTTON['ru']),
                 callback_data=f'{d1.CALLBACK_PREFIX}{char_id}'[:64])])
-            await bot.send_message(tg, text, reply_markup=kb)
+            await bot.send_message(tg, _her(text, char_id), reply_markup=kb)
             _to_app_chat(uid, tg, char_id, text)
         except TelegramForbiddenError:
             _mark_blocked(uid)
         except Exception:
             logger.exception('d1 return failed user=%s', uid)
+
+
+async def _evening_continuation(c: dict, char_id: str) -> str:
+    """Her evening line about what they actually talked about, or ''."""
+    try:
+        from services.chat_service import morning_callback
+        return await morning_callback(c['tg'], c['name'] or 'ты', c['lang'], char_id, evening=True)
+    except Exception:
+        logger.exception('evening line failed user=%s', c['uid'])
+        return ''
+
+
+async def _first_evening(bot):
+    """V3.116.83: the evening of the day he signed up — one line from her with
+    her own words in the chat with the bot (services/d1_return.py)."""
+    from services import d1_return as d1
+    if not d1.ENABLED:
+        return
+    from services.consent_service import has_accepted
+    try:
+        rows = await asyncio.to_thread(d1.tonight_candidates)
+    except Exception:
+        logger.exception('first evening scan failed'); return
+    for c in rows:
+        uid, tg, lang = c['uid'], c['tg'], c['lang']
+        char_id = c['char'] or CHARACTER_ID
+        try:
+            if not d1.tonight_due(c) or not has_accepted(tg):
+                continue
+            await asyncio.to_thread(d1.mark, uid, d1.TONIGHT_EVENT, char_id, {'wrote': c['wrote']})   # burn first
+            text = await _evening_continuation(c, char_id) if c['wrote'] >= 2 else ''
+            text = text or d1.tonight_text(lang, c['wrote'] > 0)
+            await bot.send_message(tg, _her(text, char_id), reply_markup=_chat_open_markup(char_id, lang))
+            _to_app_chat(uid, tg, char_id, text)
+        except TelegramForbiddenError:
+            _mark_blocked(uid)
+        except Exception:
+            logger.exception('first evening failed user=%s', uid)
 
 
 async def _heavy_offer(bot):
@@ -2279,6 +2324,7 @@ def start_scheduler(bot):
             scheduler.add_job(_adult_nudge,'interval',seconds=30,args=[bot],id='adult_nudge',replace_existing=True)
         if push_rail_on('d1_return'):
             scheduler.add_job(_d1_return,'interval',minutes=10,args=[bot],id='d1_return',replace_existing=True)
+            scheduler.add_job(_first_evening,'interval',minutes=10,args=[bot],id='first_evening',replace_existing=True)
         # V3.75.0: scenario cards — scans often, one card a day per user at most.
         if push_rail_on('scenario_cards'):
             scheduler.add_job(_scenario_cards,'interval',minutes=20,args=[bot],id='scenario_cards',replace_existing=True)
