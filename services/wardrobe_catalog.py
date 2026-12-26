@@ -13,10 +13,21 @@ ROOM_SCENES = frozenset({'home', 'mirror', 'personal', 'lingerie', 'private_fash
                          'tease', 'changing_room', 'morning_nude'})
 
 
+# V3.116.91: lipstick price (the same as a world lipstick) and the swatch colour of each shade in the app
+LIP_PRICE = 300
+LIP_SWATCH = {'lip_red': '#c1121f', 'lip_wine': '#6d1a2c', 'lip_cherry': '#8f1430', 'lip_coral': '#ef6a50',
+              'lip_fuchsia': '#c81d77', 'lip_rose': '#b97b74', 'lip_peach': '#e8977a', 'lip_plum': '#6b2a4a',
+              'lip_brick': '#a4492f', 'lip_black': '#1c1416'}
+# V3.116.91: where a piece of jewellery sits — a new one takes the old one off the same place
+JEWEL_SLOTS = {'earrings': ('ears',), 'hoops': ('ears',), 'jewel_set': ('ears', 'neck'), 'pendant': ('neck',),
+               'collar_necklace': ('neck',), 'chain_pendant': ('neck',), 'choker': ('neck',),
+               'gold_bracelet': ('wrist',), 'stone_ring': ('finger',), 'anklet': ('ankle',)}
+
+
 @dataclass(frozen=True)
 class Item:
     id: str
-    kind: str        # 'wear' | 'jewel' | 'adult' | 'room'
+    kind: str        # 'wear' | 'jewel' | 'lip' | 'adult' | 'room'
     section: str     # 'daily' | 'out' | 'jewel' | 'adult' | 'room'
     emoji: str
     ru: str
@@ -111,6 +122,27 @@ ITEMS: tuple[Item, ...] = (
          'a matching necklace and earrings set with small stones', 'комплект колье и серьги', tryon='selfie'),
     Item('choker', 'jewel', 'jewel', '🖤', 'Чокер с кулоном', 'Choker with a pendant', 1000,
          'a black velvet choker with a small pendant', 'чокер с кулоном', tryon='selfie'),
+    # ── V3.116.91: «💄 Помада» (shop → «💎 Украшения») — a colour she wears on every photo, one at a time ──
+    Item('lip_red', 'lip', 'lip', '💄', 'Красная', 'Classic red', LIP_PRICE,
+         'classic true red satin lipstick', 'красную помаду', tryon='selfie'),
+    Item('lip_wine', 'lip', 'lip', '💄', 'Винная', 'Wine', LIP_PRICE,
+         'deep wine burgundy lipstick', 'винную помаду', tryon='selfie'),
+    Item('lip_cherry', 'lip', 'lip', '💄', 'Вишнёвый глянец', 'Cherry gloss', LIP_PRICE,
+         'glossy dark cherry lipstick', 'вишнёвую помаду с блеском', tryon='selfie'),
+    Item('lip_coral', 'lip', 'lip', '💄', 'Коралловая', 'Coral', LIP_PRICE,
+         'bright coral lipstick', 'коралловую помаду', tryon='selfie'),
+    Item('lip_fuchsia', 'lip', 'lip', '💄', 'Фуксия', 'Fuchsia', LIP_PRICE,
+         'vivid fuchsia lipstick', 'помаду цвета фуксии', tryon='selfie'),
+    Item('lip_rose', 'lip', 'lip', '💄', 'Пыльная роза', 'Dusty rose', LIP_PRICE,
+         'soft matte dusty-rose lipstick', 'помаду цвета пыльной розы', tryon='selfie'),
+    Item('lip_peach', 'lip', 'lip', '💄', 'Персиковая', 'Peach', LIP_PRICE,
+         'soft peach lipstick', 'персиковую помаду', tryon='selfie'),
+    Item('lip_plum', 'lip', 'lip', '💄', 'Сливовая', 'Plum', LIP_PRICE,
+         'rich plum lipstick', 'сливовую помаду', tryon='selfie'),
+    Item('lip_brick', 'lip', 'lip', '💄', 'Терракотовая', 'Terracotta', LIP_PRICE,
+         'warm terracotta brick lipstick', 'терракотовую помаду', tryon='selfie'),
+    Item('lip_black', 'lip', 'lip', '💄', 'Чёрная', 'Black', LIP_PRICE,
+         'glossy black lipstick', 'чёрную помаду', tryon='selfie'),
     # ── 18+ (Premium + confirmed 18+) ────────────────────────────────────
     Item('peignoir', 'adult', 'adult', '🥂', 'Чёрный пеньюар и кружево', 'Black peignoir and lace', 500,
          'a sheer black peignoir hanging open over a black lace plunge bra and a tiny lace thong, bare legs',

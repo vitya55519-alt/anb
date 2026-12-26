@@ -336,6 +336,11 @@ def finalize(prompt: str) -> str:
         except Exception:
             pass
         try:
+            from services import looks_fx
+            t = looks_fx.apply_looks(t)   # V3.116.91: the jewellery and lipstick he gave her
+        except Exception:
+            pass
+        try:
             from services import place_fit
             t = place_fit.fit_world_frame(t)   # V3.116.78: the pose must fit the world's background
         except Exception:

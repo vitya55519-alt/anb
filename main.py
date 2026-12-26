@@ -24644,7 +24644,10 @@ async def _webapp_api_wardrobe(request: web.Request) -> web.Response:
         cid = str(request.query.get('character_id', '')) or get_user_character(telegram_id)
         lang = 'en' if user_lang(telegram_id) == EN else 'ru'
         data = wardrobe_service.catalog(telegram_id, cid, lang, adult_open=_wardrobe_adult_open(telegram_id))
-        return dict(data, ok=True, character_id=cid, credits=get_photo_credits(telegram_id))
+        from services.payments import peach_wallet
+        wallet = peach_wallet(telegram_id)
+        return dict(data, ok=True, character_id=cid, credits=get_photo_credits(telegram_id),
+                    paid_peaches_balance=wallet['paid'], bonus_peaches_balance=wallet['bonus'])
     try:
         return web.json_response(await asyncio.to_thread(_load))
     except Exception:
@@ -24739,6 +24742,8 @@ async def _deliver_wardrobe_photo(telegram_id: int, character_id: str, uid: int,
         req = PhotoRequest(scene=item.tryon, clothing=item.prompt)
     elif item.kind == 'jewel':
         req = PhotoRequest(scene=item.tryon, accessory=item.prompt)
+    elif item.kind == 'lip':   # V3.116.91: her face close up; the colour comes in through looks_fx
+        req = PhotoRequest(scene=item.tryon)
     else:
         req = PhotoRequest(scene='home')  # room things come in through photo_overrides
     if item.kind in ('wear', 'adult'):
@@ -24927,6 +24932,24 @@ async def _webapp_api_wardrobe_wear(request: web.Request) -> web.Response:
     if item and item.kind == 'adult' and not await asyncio.to_thread(_wardrobe_adult_open, telegram_id):
         return web.json_response({'ok': False, 'error': 'premium_required'}, status=403)
     ok = await asyncio.to_thread(wardrobe_service.wear, telegram_id, cid, item_id)
+    return web.json_response({'ok': bool(ok)})
+
+
+async def _webapp_api_wardrobe_look(request: web.Request) -> web.Response:
+    """V3.116.91: «💎 Украшения» — put an owned piece of jewellery / lipstick on, or take it off."""
+    from services import wardrobe_service
+    user_info = _wardrobe_auth(request)
+    if not user_info:
+        return web.json_response({'ok': False, 'error': 'auth'}, status=401)
+    telegram_id = int(user_info['id'])
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body or {}
+    cid = str(body.get('character_id', '')) or await asyncio.to_thread(get_user_character, telegram_id)
+    ok = await asyncio.to_thread(wardrobe_service.set_on, telegram_id, cid, str(body.get('item_id', '')),
+                                 bool(body.get('on')))
     return web.json_response({'ok': bool(ok)})
 
 
@@ -25825,6 +25848,7 @@ async def _start_web_server() -> None:
     app.router.add_post('/webapp/api/photo/hair', _webapp_api_photo_hair)
     app.router.add_post('/webapp/api/wardrobe/buy', _webapp_api_wardrobe_buy)
     app.router.add_post('/webapp/api/wardrobe/wear', _webapp_api_wardrobe_wear)
+    app.router.add_post('/webapp/api/wardrobe/look', _webapp_api_wardrobe_look)  # V3.116.91
     app.router.add_post('/webapp/api/wardrobe/pet', _webapp_api_wardrobe_pet)
     app.router.add_post('/webapp/api/home/style', _webapp_api_home_style)  # V3.116.0
     app.router.add_post('/webapp/api/home/place', _webapp_api_home_place)

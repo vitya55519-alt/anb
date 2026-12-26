@@ -1096,6 +1096,7 @@ _SPICY_TIERS = (
 )
 # V3.97.0: whose face is in images 3–4 — the guest is lost without it, so the trimmer never touches it
 _SPICY_NEVER_TRIM = ('TWO WOMEN REFS:', 'WARDROBE TRY-ON', 'BODY CHANGE (',   # V3.116.28: her bought figure
+                     'HIS JEWELLERY', 'LIPSTICK:',   # V3.116.91: what he gave her to wear
                      'MIRROR SELFIE FRAME',   # V3.116.79: without it the phone and the free hand are lost
                      'DRESSED IN PUBLIC:',    # V3.116.88: the one line that keeps her clothes on with people around
                      'HAIRCUT:', 'HAIR STYLING:',   # V3.116.31: his «💇 Причёска» choice

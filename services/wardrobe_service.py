@@ -44,10 +44,86 @@ ROOM_RELATIONSHIP = 1.0
 PET_NAME_MAX = 20
 
 from services.wardrobe_catalog import (  # noqa: F401  (re-exported)
-    ADULT_SCENES, CASUAL, EVENING, HOME, ITEMS, PETS, PHOTO_SLOTS_MAX, ROOM_SCENES, SECTION_TITLES, SECTIONS,
+    ADULT_SCENES, CASUAL, JEWEL_SLOTS, LIP_PRICE, LIP_SWATCH, EVENING, HOME, ITEMS, PETS, PHOTO_SLOTS_MAX, ROOM_SCENES, SECTION_TITLES, SECTIONS,
     SLOTS, SPORT, STYLE_CHANGE_PRICE, STYLES, Item, Style, _BY_ID, style as get_style,
 )
 import json
+
+
+# ── V3.116.91: what he gave her to wear on her face and body ───────────────
+
+def _looks_data(st) -> dict:
+    try:
+        data = json.loads(st.looks_json or '{}') if st is not None else {}
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _jewels_on(owned: list[str], off: set[str]) -> list[str]:
+    """Owned jewellery she has on: not taken off, one piece per place — the newest one wins."""
+    taken: set[str] = set()
+    out: list[str] = []
+    for iid in reversed(owned):
+        it = _BY_ID.get(iid)
+        if not it or it.kind != 'jewel' or iid in off:
+            continue
+        places = set(JEWEL_SLOTS.get(iid, (iid,)))
+        if places & taken:
+            continue
+        taken |= places
+        out.append(iid)
+    return out[::-1]
+
+
+def looks(telegram_id: int, character_id: str, owned: list[str] | None = None) -> dict:
+    """{'jewels': [ids she has on], 'lip': lipstick id or ''}."""
+    owned = owned if owned is not None else owned_ids(telegram_id, character_id)
+    try:
+        with SessionLocal() as s:
+            data = _looks_data(_state(s, telegram_id, character_id))
+    except Exception:
+        data = {}
+    lips = [i for i in owned if i in _BY_ID and _BY_ID[i].kind == 'lip']
+    lip = data['lip'] if 'lip' in data else (lips[-1] if lips else '')
+    return {'jewels': _jewels_on(owned, set(data.get('off') or ())), 'lip': lip if lip in lips else ''}
+
+
+def _put(st, owned: list[str], item_id: str, on: bool) -> None:
+    """Write «on / off» for one piece into ``st.looks_json``."""
+    data = _looks_data(st)
+    if _BY_ID[item_id].kind == 'lip':
+        if on:
+            data['lip'] = item_id
+        elif data.get('lip', item_id) == item_id:
+            data['lip'] = ''
+    else:
+        off = set(data.get('off') or ())
+        places = set(JEWEL_SLOTS.get(item_id, (item_id,)))
+        if on:
+            off.discard(item_id)
+            off |= {i for i in owned if i != item_id and _BY_ID[i].kind == 'jewel'
+                    and places & set(JEWEL_SLOTS.get(i, (i,)))}
+        else:
+            off.add(item_id)
+        data['off'] = sorted(off)
+    st.looks_json = json.dumps(data)
+
+
+def set_on(telegram_id: int, character_id: str, item_id: str, on: bool) -> bool:
+    """«Надеть / Снять» an owned piece of jewellery or lipstick. False when she does not have it."""
+    item = _BY_ID.get(str(item_id or ''))
+    owned = owned_ids(telegram_id, character_id)
+    if not item or item.kind not in ('jewel', 'lip') or item.id not in owned:
+        return False
+    try:
+        with SessionLocal() as s:
+            _put(_state(s, telegram_id, character_id, create=True), owned, item.id, bool(on))
+            s.commit()
+        return True
+    except Exception:
+        logger.exception('wardrobe look failed user=%s item=%s', telegram_id, item_id)
+        return False
 
 
 def get(item_id: str) -> Item | None:
@@ -70,7 +146,7 @@ def owned_ids(telegram_id: int, character_id: str) -> list[str]:
         with SessionLocal() as s:
             rows = s.scalars(select(WardrobeOwned.item_id).where(
                 WardrobeOwned.telegram_id == int(telegram_id),
-                WardrobeOwned.character_id == str(character_id))).all()
+                WardrobeOwned.character_id == str(character_id)).order_by(WardrobeOwned.created_at)).all()
         return [r for r in rows if r in _BY_ID]
     except Exception:
         logger.exception('wardrobe owned read failed user=%s', telegram_id)
@@ -159,6 +235,11 @@ def grant(telegram_id: int, character_id: str, item_id: str) -> bool:
             if item.kind in ('wear', 'adult'):
                 st.worn_item = item.id
                 st.worn_day = _today()
+            elif item.kind in ('jewel', 'lip'):   # V3.116.91: a new piece goes on at once
+                owned = list(s.scalars(select(WardrobeOwned.item_id).where(
+                    WardrobeOwned.telegram_id == int(telegram_id),
+                    WardrobeOwned.character_id == str(character_id))).all())
+                _put(st, [i for i in owned if i in _BY_ID and i != item.id] + [item.id], item.id, True)
             elif item.slot:
                 slots = _slots(st)
                 slots[item.slot] = item.id
@@ -217,11 +298,13 @@ def catalog(telegram_id: int, character_id: str, lang: str = 'ru', *, adult_open
     owned = set(owned_ids(telegram_id, character_id))
     worn = worn_today(telegram_id, character_id)
     m = mood(telegram_id, character_id)
+    on = looks(telegram_id, character_id)
+    on_ids = set(on['jewels']) | {on['lip']}
     sections = []
     for sec in SECTIONS:
         items = [{
             'id': i.id, 'emoji': i.emoji, 'title': i.en if lang == 'en' else i.ru, 'price': i.price,
-            'kind': i.kind, 'owned': i.id in owned, 'worn': bool(worn and worn.id == i.id),
+            'kind': i.kind, 'owned': i.id in owned, 'worn': bool(worn and worn.id == i.id), 'on': i.id in on_ids,
             'locked': i.kind == 'adult' and not adult_open,
             'wearable': i.kind in ('wear', 'adult'), 'art': '',   # V3.84.2: the list is compact, no pictures yet
         } for i in ITEMS if i.section == sec or (i.id in owned and i.section in LEGACY_SECTIONS.get(sec, ()))]
@@ -230,7 +313,11 @@ def catalog(telegram_id: int, character_id: str, lang: str = 'ru', *, adult_open
     room_total = sum(1 for i in ITEMS if i.kind == 'room')
     return {
         'mood': m, 'mood_label': mood_label(m, lang),
-        'owned_wear': sum(1 for i in owned if _BY_ID[i].kind != 'room'),
+        'owned_wear': sum(1 for i in owned if _BY_ID[i].kind not in ('room', 'lip')),
+        # V3.116.91: lipstick is its own list (the shop's «💎 Украшения» tab), not a wardrobe section
+        'lips': [{'id': i.id, 'emoji': i.emoji, 'title': i.en if lang == 'en' else i.ru, 'price': i.price,
+                  'kind': i.kind, 'owned': i.id in owned, 'on': i.id in on_ids, 'color': LIP_SWATCH.get(i.id, '')}
+                 for i in ITEMS if i.kind == 'lip'],
         'total_wear': sum(len(x['items']) for x in sections if x['key'] != 'room'),
         'owned_room': sum(1 for i in owned if _BY_ID[i].kind == 'room'), 'total_room': room_total,
         'worn': worn.id if worn else '', 'pet_name': pet_name(telegram_id, character_id),
@@ -274,7 +361,7 @@ def photo_overrides(telegram_id: int, character_id: str, scene: str, group: str)
             if scene in ADULT_SCENES:
                 out['clothing'] = worn.prompt
             out['underwear'] = worn.prompt  # used when the home-lingerie rule kicks in
-        jewels = [_BY_ID[i].prompt for i in owned if _BY_ID[i].kind == 'jewel'][-3:]   # prompt budget: 3 newest
+        jewels = [_BY_ID[i].prompt for i in looks(telegram_id, character_id, owned)['jewels']]   # V3.116.91: the ones on
         if jewels:
             out['accessory'] = ' and '.join(jewels)
         if scene in ROOM_SCENES:
@@ -305,7 +392,7 @@ def reveal_keeps(telegram_id: int, character_id: str) -> dict:
         if not owned:
             return {}
         out: dict = {}
-        jewels = [_BY_ID[i].prompt for i in owned if i in _BY_ID and _BY_ID[i].kind == 'jewel']
+        jewels = [_BY_ID[i].prompt for i in looks(telegram_id, character_id, owned)['jewels']]
         if jewels:
             out['jewels'] = ' and '.join(jewels)
         worn = worn_today(telegram_id, character_id)
@@ -337,9 +424,12 @@ def chat_line(telegram_id: int, character_id: str) -> str:
         worn = None if new_line else worn_today(telegram_id, character_id)
         if worn:
             parts.append(f'сегодня на тебе {worn.say} — его подарок')
-        jewels = [_BY_ID[i].say for i in owned if _BY_ID[i].kind == 'jewel']
+        on = looks(telegram_id, character_id, owned)
+        jewels = [_BY_ID[i].say for i in on['jewels']]
         if jewels:
             parts.append('ты носишь его ' + ' и '.join(jewels))
+        if on['lip']:
+            parts.append(f"губы ты красишь помадой, которую он тебе подарил (цвет: {_BY_ID[on['lip']].ru.lower()})")
         home = home_state(telegram_id, character_id, owned)
         st_ = get_style(home['style'])
         if st_:
@@ -383,6 +473,9 @@ def gift_scene(item: Item, name: str = '') -> str:
         if item.id == 'kitten':
             what = 'маленького пушистого котёнка'
             tail = 'Ты в восторге, возишься с ним и просишь его придумать котёнку имя.'
+    elif item.kind == 'lip':
+        what = item.say
+        tail = 'Скажи, что сейчас накрасишь губы и пришлёшь фото, идёт ли тебе этот цвет.'
     else:
         what = item.say
         tail = 'Скажи, что сейчас примеришь и пришлёшь фото, как сидит.'

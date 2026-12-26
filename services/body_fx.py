@@ -27,6 +27,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 
 from models.app_models import BodyEffect, BodyRaid, BodyShot, User, UserBodyItem, utcnow
+from services import looks_fx
 from services.db import SessionLocal
 
 logger = logging.getLogger(__name__)
@@ -759,6 +760,7 @@ def activate(telegram_id, character_id: str, world: dict | None = None) -> dict 
         fx = None
     FX_CTX.set(fx)
     _ACTIVE.set(_key(telegram_id, character_id))
+    looks_fx.activate(telegram_id, character_id)   # V3.116.91: his jewellery and lipstick
     return fx
 
 
@@ -785,6 +787,7 @@ def keep_as_framed(telegram_id: int, character_id: str, prompt: str = '') -> str
     """This render keeps the figure of the photo it edits; returns ``prompt`` with the line that says so."""
     FX_CTX.set(None)
     _ACTIVE.set(_key(telegram_id, character_id))
+    looks_fx.clear()   # the photo being edited already shows what she had on
     if not prompt or KEEP_FIGURE_LINE in prompt:
         return prompt
     lines = prompt.split('\n')
