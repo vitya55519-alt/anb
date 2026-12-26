@@ -44,10 +44,13 @@ def test_referral_pays_after_ten_real_messages():
     assert R.qualify_referral(inv_tid) is None          # 4 real so far
     res = R.qualify_referral(inv_tid, extra_text='а расскажи что делала вечером')
     assert res and res['referrer_telegram_id'] == ref_tid
-    assert _credits(ref_tid) == r0 + 1000 and _credits(inv_tid) == i0 + 1000
+    # V3.116.84 (owner): the inviter also gets one photo (bought wallet), once
+    from config import CHAT_PHOTO_PEACH_COST
+    paid = 1000 + CHAT_PHOTO_PEACH_COST
+    assert _credits(ref_tid) == r0 + paid and _credits(inv_tid) == i0 + 1000
     R._settled.clear()
     assert R.qualify_referral(inv_tid, extra_text='ещё одно длинное сообщение') is None
-    assert _credits(ref_tid) == r0 + 1000
+    assert _credits(ref_tid) == r0 + paid
     prog = R.invite_progress(ref_tid)
     assert prog['invited'] == 1 and prog['waiting'] == 0 and prog['peaches'] == 1000
 

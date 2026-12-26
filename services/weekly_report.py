@@ -232,7 +232,7 @@ def collect(days: int = 7) -> dict:
         out['emo'] = emo_stats(s, since)
         # V3.71.6: blurred chat photo — unlocks split by method
         out['blur_unlock'] = {}
-        for _m in ('rub', 'peach'):
+        for _m in ('rub', 'peach', 'stars'):
             out['blur_unlock'][_m] = int(s.scalar(select(func.count(ProductEvent.id)).where(
                 ProductEvent.created_at >= since, ProductEvent.event_name == 'blur_tease_unlocked',
                 ProductEvent.metadata_json.like(f'%"method": "{_m}"%'))) or 0)
@@ -293,6 +293,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
     from config import BLUR_TEASE_RUB
     _blur_rub = int(_bu.get('rub', 0)) * BLUR_TEASE_RUB
     _blur_peach = int(_bu.get('peach', 0))
+    _blur_stars = int(_bu.get('stars', 0))
 
     def ev_sum(*keys):
         # V3.169: two str results were glued with «+» («47 (9 чел.)0 (0 чел.)»);
@@ -331,7 +332,7 @@ def render(d: dict, name_of=lambda cid: cid) -> str:
         *_world_line(d.get('world') or {}),
         *_emo_lines(d.get('emo') or {}),
         f'· блюр-фото в чате (200 🍑): показ {ev("blur_tease_shown")} · нажали {ev("blur_photo_click")} · счетов {cnt("blur_tease_invoice")} · '
-        f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑',
+        f'куплено {_blur_rub} ₽ / {_blur_peach} 🍑 / {_blur_stars} за ⭐',
         f'· апселл 149 ₽ после «Без цензуры»: показ {cnt("uncensored_oto_shown")} · '
         f'счетов {cnt("uncensored_oto_invoice")} · куплено {cnt("uncensored_oto_paid")}',
         f'· стартовый пак 15 ⭐: счетов {ev("starter_pack_checkout")} · куплен {ev("starter_pack_bought")}',

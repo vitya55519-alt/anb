@@ -13,6 +13,8 @@ from models.app_models import User, ProductEvent
 from config import (
     REFERRAL_REFERRER_CREDITS,
     REFERRAL_INVITEE_CREDITS,
+    REFERRAL_REFERRER_PHOTOS,
+    CHAT_PHOTO_PEACH_COST,
     REFERRAL_QUALIFY_MESSAGES,
     FIRST_START_BONUS_CREDITS,
     FIRST_START_PREMIUM_TRIAL_DAYS,
@@ -374,6 +376,17 @@ def qualify_referral(invitee_telegram_id: int, extra_text: str | None = None) ->
         s.commit()
     _settled.add(tid)
 
+    # V3.116.84: one photo for the inviter — bought wallet, or it would not pay a render; once per friend
+    photos = 0
+    if REFERRAL_REFERRER_PHOTOS > 0:
+        try:
+            from services.payments import grant_photo_credits
+            if grant_photo_credits(referrer_tid, REFERRAL_REFERRER_PHOTOS * CHAT_PHOTO_PEACH_COST,
+                                   f"referral_photo_{tid}", bonus=False) > 0:
+                photos = REFERRAL_REFERRER_PHOTOS
+        except Exception:
+            logger.exception("referral photo grant failed referrer=%s invitee=%s", referrer_tid, tid)
+
     # the leaderboard, tiers and /stats count converted (= qualified) friends
     track_event(referrer.id, "referral_converted", value=float(REFERRAL_REFERRER_CREDITS),
                 metadata={"invitee_telegram_id": str(tid), "qualified": True})
@@ -390,6 +403,7 @@ def qualify_referral(invitee_telegram_id: int, extra_text: str | None = None) ->
         "invitee_telegram_id": tid,
         "referrer_credits": REFERRAL_REFERRER_CREDITS,
         "invitee_credits": REFERRAL_INVITEE_CREDITS,
+        "referrer_photos": photos,
         "tiers": tiers,
     }
 
@@ -408,6 +422,7 @@ def invite_progress(telegram_id: int) -> dict:
     return {
         "peaches": REFERRAL_REFERRER_CREDITS,
         "friend_peaches": REFERRAL_INVITEE_CREDITS,
+        "photos": REFERRAL_REFERRER_PHOTOS,
         "messages": REFERRAL_QUALIFY_MESSAGES,
         "invited": tiers["count"],
         "waiting": max(0, pending_total - qualified),

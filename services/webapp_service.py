@@ -88,6 +88,7 @@ from config import (
     PREMIUM_WEEKLY_PRICE_USD,
     PREMIUM_WEEKLY_STARS,
     QUEST_REPLAY_STARS,
+    ROI_USD_RUB,
     UNDRESS_PEACH_COST,
     TELEGRAM_TOKEN,
     VIDEO_COST_STARS,
@@ -1278,10 +1279,11 @@ def api_shop(lang: str = 'ru') -> dict:
         # V3.44.22: public personas are free, private ones cost peaches.
         ('👩', 'Создание персонажа' if not en else 'Character creation', 0),
     ]
-    from config import REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_CREDITS
+    from config import REFERRAL_QUALIFY_MESSAGES, REFERRAL_REFERRER_CREDITS, REFERRAL_REFERRER_PHOTOS
     return {
         # V3.116.84: «Пригласи друга» stands in the shop too, not only in the missions tab.
-        'invite': {'peaches': REFERRAL_REFERRER_CREDITS, 'messages': REFERRAL_QUALIFY_MESSAGES},
+        'invite': {'peaches': REFERRAL_REFERRER_CREDITS, 'messages': REFERRAL_QUALIFY_MESSAGES,
+                   'photos': REFERRAL_REFERRER_PHOTOS},
         'premium': {
             'stars': PREMIUM_MONTHLY_STARS,
             'rub': PLATEGA_PREMIUM_PRICE_RUB if PLATEGA_ENABLED else None,
@@ -1314,6 +1316,8 @@ def api_shop(lang: str = 'ru') -> dict:
         # Platega (card/SBP) and Wallet Pay (crypto) are env-gated.
         'platega': PLATEGA_ENABLED,
         'wallet_pay': WALLET_PAY_ENABLED,
+        # V3.116.84: the crypto page charges rubles; abroad the app shows their dollar value.
+        'usd_rub': ROI_USD_RUB,
         # V3.34.0: what the Mini App can sell right now (Stars invoices via
         # tg.openInvoice) — the rest of the price list stays informational.
         'purchases': api_invoice_products(lang),
@@ -2085,7 +2089,8 @@ def api_partner(user_id: int, telegram_id: int) -> dict:
         top_earners = partner_service.affiliate_leaderboard(limit=5, period_days=30)
     except Exception:
         top_earners = []
-    from config import REFERRAL_QUALIFY_MESSAGES, REFERRAL_INVITEE_CREDITS, REFERRAL_REFERRER_CREDITS
+    from config import (REFERRAL_QUALIFY_MESSAGES, REFERRAL_INVITEE_CREDITS, REFERRAL_REFERRER_CREDITS,
+                        REFERRAL_REFERRER_PHOTOS)
     try:
         from services.referral_service import invite_progress
         waiting = int(invite_progress(telegram_id).get('waiting') or 0)
@@ -2149,6 +2154,7 @@ def api_partner(user_id: int, telegram_id: int) -> dict:
         'waiting': waiting,
         'friend_peaches': REFERRAL_INVITEE_CREDITS,
         'friend_bonus': REFERRAL_REFERRER_CREDITS,
+        'friend_photos': REFERRAL_REFERRER_PHOTOS,
     }
 
 

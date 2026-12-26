@@ -156,7 +156,8 @@ def record_payment(telegram_id:int, product:str, stars:int, charge_id:str, provi
                                   'currency': 'RUB' if provider == 'platega' else 'XTR'})
         except Exception:
             logger.debug('uncensored bought event failed', exc_info=True)
-    if product in ("uncensored_oto_149", "blur_photo_29"):
+    # V3.116.84: a Stars unlock of the blurred frame is counted when the frame is opened, not here
+    if product == "uncensored_oto_149" or (product == "blur_photo_29" and provider == 'platega'):
         try:
             from services.analytics_service import track_event
             _name = 'uncensored_oto_paid' if product == "uncensored_oto_149" else 'blur_tease_unlocked'
@@ -364,6 +365,12 @@ def revoke_photo_credits(telegram_id:int, amount:int, reason:str)->int:
         user.photo_credits=max(0, (user.photo_credits or 0)-(amount-from_bonus))
         s.commit()
         return int((user.photo_credits or 0) + (user.bonus_peaches or 0))
+
+
+def charge_recorded(charge_id: str) -> bool:
+    """V3.116.84: whether this payment is already in the ledger (a redelivered Stars update)."""
+    with SessionLocal() as s:
+        return bool(s.scalar(select(StarTransaction.id).where(StarTransaction.telegram_charge_id == charge_id)))
 
 
 def record_refund(telegram_id:int, charge_id:str, stars:int=0, product:str='refund'):
