@@ -26,10 +26,10 @@ ARCHETYPES = ('casual_indoor', 'bedroom_night', 'bath_water', 'outdoor_walk', 'f
 # V3.116.29 (owner: «на фото из одежды это платье» — «Свитер и гольфы» came out as a sweater dress): the 18+ look is
 # the SAME named garments worn sexier (slipping, sheer, no bra), never a different outfit than the card says
 _ROWS = (
-    ('home_sofa', 'casual_indoor', '🛋️ Дома на диване', False, False, 'Свитер с плеча и шорты',
-     'cozy oversized cream knit sweater slipping off one bare shoulder, soft ribbed charcoal knit lounge shorts',
-     'the same oversized cream knit sweater slipping low off both bare shoulders over a sheer black lace bralette, '
-     'tiny charcoal knit lounge shorts riding high on bare thighs',
+    ('home_sofa', 'casual_indoor', '🛋️ Дома на диване', False, False, 'Белый топ и шортики',
+     'white sleeveless crew-neck fitted crop top, snug high-waisted white stretch-knit shorts, white ankle socks',
+     'the same white sleeveless crew-neck crop top stretched thin with no bra, the same snug white stretch-knit '
+     'shorts riding high on bare thighs, white ankle socks',
      'cozy modern living room sofa, soft throw blanket, warm evening floor lamp glow'),
     ('morning_bed', 'bedroom_night', '🛏️ Утро в постели', False, False, 'Шёлковый топ и шорты',
      'delicate ivory silk camisole with thin straps and matching satin lounge shorts, tousled morning hair',
@@ -128,7 +128,9 @@ _ROWS = (
 # scene, so the card always says what she wears.
 # scene_id: ((name_ru, outfit_en) for levels 1–2, (name_ru, outfit_en) for levels 6–10)
 LEVEL_LOOKS: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
-    'home_sofa': (('Свитер и домашние брюки', 'cozy cream knit sweater and soft charcoal knit lounge trousers, warm knit socks'),
+    'home_sofa': (('Серый топ и шортики',
+                   'heather grey sleeveless crew-neck fitted crop top, snug high-waisted heather grey stretch-knit shorts, '
+                   'white ankle socks'),
                   ('Боди и гольфы',
                    'soft cream ribbed long-sleeve bodysuit and knit thigh-high socks, curled up on the sofa, bare thighs')),
     'morning_bed': (('Пижама: футболка и брюки', 'fitted ivory cotton pyjama T-shirt and long ivory pyjama trousers, tousled morning hair'),

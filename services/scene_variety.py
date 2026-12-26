@@ -86,6 +86,8 @@ _SKIRTY = re.compile(r'\b(skirt|mini[- ]?dress|dress|sundress|sarafan|blazer|shi
 _STOCKING = re.compile(r',?\s*[^,;.]*\b(stocking|stockings|garter|suspender|fishnet|tights|hold-?ups)\b[^,;.]*', re.I)
 _SHOE = re.compile(r',?\s*[^,;.]*\b(boots?|sneakers?|heels?|stilettos?|sandals?|pumps|loafers?|mules?|wedges?|shoes?|barefoot)\b[^,;.]*', re.I)
 
+_ANKLE_SOCKS = re.compile(r',?\s*white ankle socks', re.I)
+
 BAREFOOT_SCENES = frozenset({'beach', 'pool', 'yacht', 'spa', 'yoga', 'bedroom', 'bath', 'shower',
                              'bedroom_intimate', 'morning_nude', 'morning'})
 GYM_SCENES = frozenset({'gym'})
@@ -123,6 +125,7 @@ def lock_footwear(wardrobe: str, scene_id: str) -> str:
     text = _SHOE.sub('', wardrobe or '')
     if scene_id in BAREFOOT_SCENES:
         text = _STOCKING.sub('', text)
+        text = _ANKLE_SOCKS.sub('', text)   # V3.116.96: the home set goes barefoot in bed and in the morning
     return (text.strip(' ,') + ', ' + foot).strip(' ,')
 
 
@@ -165,7 +168,8 @@ _EVENING = [
     'an off-shoulder fitted mini dress', 'a halter-neck evening mini dress',
 ]
 _HOME = ['an oversized soft shirt over short lounge shorts', 'a ribbed tank top with soft shorts', 'a cozy knit crop with lounge shorts',
-         'a silk pajama set', 'a fitted lounge set in soft cotton', 'a soft cardigan over a camisole and shorts']
+         'a silk pajama set', 'a fitted lounge set in soft cotton', 'a soft cardigan over a camisole and shorts',
+         'a grey sleeveless crew-neck crop top with snug high-waisted grey stretch-knit shorts, white ankle socks']
 _HOME_SEDUCTIVE = [
     'a lace lingerie set with a garter belt and thin stockings', 'a sheer bodysuit', 'a silk robe slipping off one shoulder over lace lingerie',
     "an open men's shirt over matching lingerie with stockings", 'a corset with a short mini skirt',

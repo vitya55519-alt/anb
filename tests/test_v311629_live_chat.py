@@ -208,7 +208,7 @@ def test_spicy_scene_outfits_keep_the_named_garments():
     from data import scene_outfits as SO
     rw = SO.SCENE_PHOTO_OUTFITS['rain_window']['outfit_prompt_spicy_en']
     assert 'sweater' in rw and 'thigh-high socks' in rw and 'not a dress' in rw
-    keys = {'home_sofa': 'sweater', 'morning_bed': 'camisole', 'night_club': 'corset', 'rooftop_city': 'trench',
+    keys = {'home_sofa': 'crop top', 'morning_bed': 'camisole', 'night_club': 'corset', 'rooftop_city': 'trench',
             'pool_day': 'one-piece', 'car_night': 'leather biker jacket', 'mirror_selfie': 'crop top',
             'cafe_morning': 'cardigan', 'private_bedroom': 'garter belt', 'kitchen_cooking': 'apron'}
     for sid, word in keys.items():
