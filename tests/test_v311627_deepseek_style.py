@@ -128,7 +128,7 @@ def test_apply_puts_the_block_before_his_last_message_and_fixes_the_length():
     out = ds.apply(_msgs(), 'hot', arch='playful', rng=random.Random(2))
     assert out[-1]['content'] == 'иди ко мне' and out[-2]['content'].startswith(ds.HEAD)
     assert '3–5 live, emotional phrases, 1–2 emojis' in out[0]['content']   # V3.116.76: no «one paragraph»
-    assert '2–4' not in out[0]['content'] and '4–6 живых откровенных фраз, без эмодзи' in out[3]['content']
+    assert '2–4' not in out[0]['content'] and '6–12 живых откровенных фраз, без эмодзи' in out[3]['content']
     again = ds.apply(out, 'hot', arch='playful')
     assert sum(1 for m in again if str(m['content']).startswith(ds.HEAD)) == 1
 
@@ -210,7 +210,7 @@ def test_chat_service_sets_the_voice_and_keeps_the_hot_hook():
     chat = _src('services/chat_service.py')
     assert '_dss.set_voice(_voice_pick or _turn_vid)' in chat
     assert '_turn_vid = _cv.voice_id(persona_style, character_id, character)' in chat
-    assert '_cap_bubbles(answer, limit=8, hard=760)' in chat   # V3.116.76: the same cap, bubbles kept apart
+    assert '_cap_bubbles(answer, limit=30, hard=1400)' in chat   # V3.116.76: bubbles kept apart; V3.116.94: room
 
 
 def test_dialogue_sampling_and_owner_switch():
