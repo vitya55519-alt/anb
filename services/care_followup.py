@@ -57,6 +57,56 @@ def _now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+# V3.116.85 (owner: «романтика — поддержка как от реального человека: „на работе заебали“ — „да начальник
+# долбоёб“»): he complains about someone or about his day — she takes his side
+VENT_HEAD = '[ОН ВЫГОВАРИВАЕТСЯ]'
+VENT_DIRECTIVE = (
+    VENT_HEAD + ' Встань на его сторону, как свой человек: сначала возмутись вместе с ним тем, кто или что его '
+    'довело, крепким разговорным словом на его языке (по-русски это «да он долбоёб», «вот козёл», «мудачьё», '
+    '«пиздец» — каждый раз своими словами), потом коротко поддержи и, если непонятно, спроси, что случилось. Пока '
+    'он сам не спросил «что мне делать» — ни одного совета: даже про деньги, «сначала подумай» и «остынь»; сказал, '
+    'что хочет уволиться, — значит довели, так и ответь. Свои похожие истории и «а у меня тоже» не рассказывай. Не '
+    'оправдывай обидчика и не подкалывай его самого. Про родных — без мата в их адрес. Без флирта. Коротко, '
+    '1–3 сообщения.'
+)
+_AROUND = re.compile(
+    r'на\s+работе|(?<![а-яё])(?:работ[аеуы]|начальни\w*|шеф\w*|босс\w*|директор\w*|коллег\w*|клиент\w*|заказчик\w*|'
+    r'смен[аеуы]|офис\w*|универ\w*|препод\w*|сесси\w|сосед\w*|водител\w*|бывш\w*|люд(?:и|ей|ям)|народ\w*|день)(?![а-яё])', re.I)
+_HURT = re.compile(
+    r'заеб(?:ал[аио]?|ался|алась|ли)(?![а-яё])|задолбал|задрал|достали|достал[ао]?\s+(?:уже|меня|всех)|меня\s+достал|'
+    r'бесит|бесят|выбесил|взбесил|наорал|орал[аи]?\s+на|ор[её]т|накричал|мозг\w*\s+(?:вынес|выносит|[её]б[её]т)|'
+    r'(?:вынес|выносит)\w*\s+(?:весь\s+|мне\s+)?мозг|подставил|(?:свалил|скинул)\w*\s+(?:вс[её]\s+)?на\s+меня|'
+    r'на\s+меня\s+(?:вс[её]\s+)?(?:свалил|скинул)|оштрафовал|лишил\w*\s+преми|уволил|нахамил|наехал|придира|придрал|'
+    r'мудак|мудач|долбо[её]б|коз[её]л|урод|идиот|тупят|тупит|запарил|доконал', re.I)
+# «пиздец / жопа / дурдом» alone may be delight or longing — they count only when he is not talking to her
+_ROUGH = re.compile(r'пиздец|жопа|дурдом|кошмар|(?<![а-яё])ад(?![а-яё])|хуёв|хуев|дерьм|отстой', re.I)
+_SPENT = re.compile(
+    r'(?:всё|все)\s+(?:так\s+)?(?:заебал[ои]|достал[ои]|задолбал[ои])|(?<![а-яё])(?:заебал(?:ся|ась)|задолбал(?:ся|ась))|'
+    r'меня\s+(?:\w+\s+)?(?:заебали|задолбали|достали)|(?<![а-яё])(?:хочу\s+уволиться|уволюсь|увольняюсь)', re.I)
+_TO_HER = re.compile(r'(?<![а-яё])(?:ты|тебя|тебе|тобой|тво[йяёеи]\w*)(?![а-яё])', re.I)
+_HIS_OWN = re.compile(r'(?<![а-яё])я\s+(?:[а-яё]+\s+){0,2}(?:наорал|накричал|сорвал|ударил)', re.I)
+_VENT_EN = re.compile(
+    r"\b(?:boss|manager|coworker|colleague|client|customer|job|work)\b[^.!?]{0,50}\b(?:sucks?|yell\w*|shout\w*|"
+    r"scream\w*|piss\w*|annoy\w*|drives?\s+me|asshole|jerk|hate)\b|\b(?:sick|tired)\s+of\s+(?:my\s+)?(?:job|work|boss)|"
+    r"\bhate\s+my\s+(?:job|boss|work)|\b(?:shitty|awful|terrible|worst)\s+day\b|\bfed\s+up\b", re.I)
+
+
+def venting(text: str) -> bool:
+    """He is letting off steam about someone or his day — not at her, not a crisis, not his own outburst."""
+    t = (text or '').strip()
+    if not t or len(t) > 800 or _CRISIS.search(t) or _HIS_OWN.search(t):
+        return False
+    from services.mood_service import _AT_HER
+    if _AT_HER.search(t):
+        return False
+    if _VENT_EN.search(t):
+        return True
+    to_her, around = bool(_TO_HER.search(t)), bool(_AROUND.search(t))
+    if around and (_HURT.search(t) or (not to_her and _ROUGH.search(t))):
+        return True
+    return bool(not to_her and _SPENT.search(t))
+
+
 def classify(text: str) -> str:
     """'crisis', 'care' or '' for his message."""
     t = (text or '').strip()
