@@ -20,7 +20,7 @@ def _utcnow():
 
 from sqlalchemy import select
 
-from models.app_models import UserCharacterMood
+from models.app_models import Message, UserCharacterMood
 from services.db import SessionLocal
 
 _log = logging.getLogger(__name__)
@@ -35,6 +35,16 @@ MAX_STEP = 5              # one message never moves the score by more than this
 
 _TAG = re.compile(r'\[\s*MOOD\s*:\s*([a-zA-Z]+)\s*\|\s*([+\-−]?\s*\d+)\s*\]', re.I)
 _TAG_PARTIAL = re.compile(r'\[\s*MOOD\b[^\]\n]*$', re.I)
+
+# V3.116.87: her reaction to his line — an optional second hidden tag, shown as an emoji on his bubble
+REACTIONS = ('❤️', '😂', '🥰', '🔥', '😮', '🥺', '🙄', '😢')
+REACT_GAP = 1   # never on two of his lines in a row, so it stays an event
+_REACT = re.compile(r'\[\s*REACT\b\s*:?\s*([^\]\n]{0,24})\]', re.I)
+_REACT_PARTIAL = re.compile(r'\[\s*REACT\b[^\]\n]*$', re.I)
+REACT_ASK = (' Если его сообщение правда тебя задело (смешная шутка, комплимент, признание, важная новость, '
+             'грубость), сразу следом можно поставить скрытый тег [REACT:эмодзи] — значок-реакцию на его сообщение, '
+             'один из ❤️ 😂 🥰 🔥 😮 🥺 🙄 😢. На обычные реплики этот тег не ставь.')
+_PENDING_REACT: dict[tuple[int, str], str] = {}
 
 ARCHETYPES = ('gentle', 'sassy', 'passionate', 'playful')
 # Four archetypes for every heroine: stable by id, playful is the default.
@@ -170,7 +180,7 @@ def prompt_block(character_id: str, state: str, *, roleplay_ok: bool, uncensored
         return ('ЭМОЦИИ. ' + ARCH_LINES[archetype_for(character_id)] + ' ' + line + ' ' + rp
                 + 'В самом начале ответа, до всего остального, поставь скрытый тег [MOOD:состояние|дельта], '
                 'состояние одно из angry, offended, calm, happy, aroused; дельта целое число: комплимент или тепло +1..+2, '
-                'сухость 0, прямое оскорбление вне сцены -4. Тег не объясняй и не упоминай.')
+                'сухость 0, прямое оскорбление вне сцены -4. Тег не объясняй и не упоминай.' + REACT_ASK)
     rp = ('Если в последних 3-5 репликах вы оба в откровенной ролевой сцене по взаимному согласию, '
           'грязные слова — часть игры, не обижайся и не ломай сцену (дельта 0 или плюс). ') if roleplay_ok else (
           'В обычном разговоре любая грубость и оскорбления («шалава», «шлюха» и т.п.) снижают настроение. ')
@@ -181,15 +191,59 @@ def prompt_block(character_id: str, state: str, *, roleplay_ok: bool, uncensored
         'В самом начале ответа, до всего остального, поставь скрытый тег [MOOD:состояние|дельта], '
         'состояние одно из angry, offended, calm, happy, aroused; дельта целое число: комплимент или тепло +1..+2, '
         'сухость 0, мелкая грубость -2, прямое оскорбление её самой -4..-5. Мат и злость про третьих лиц (друг, начальник, работа) — не обида: 0 или +1, '
-        'встань на его сторону. Сбитые слова диктовки читай по смыслу. Тег не объясняй и не упоминай.'
+        'встань на его сторону. Сбитые слова диктовки читай по смыслу. Тег не объясняй и не упоминай.' + REACT_ASK
     )
 
 
 def strip_tag(text: str) -> str:
-    """Remove every [MOOD:..] tag (and a cut-off one) from a model answer."""
+    """Remove every [MOOD:..] and [REACT:..] tag (and a cut-off one) from a model answer."""
     t = _TAG.sub('', text or '')
+    t = _REACT.sub('', t)
     t = _TAG_PARTIAL.sub('', t)
+    t = _REACT_PARTIAL.sub('', t)
     return t.strip() if t != (text or '') else t
+
+
+def parse_reaction(text: str) -> str | None:
+    """The emoji of the first [REACT:..] tag — only one from the list above."""
+    m = _REACT.search(text or '')
+    if not m:
+        return None
+    got = m.group(1).replace('\ufe0f', '')
+    return next((e for e in REACTIONS if e.replace('\ufe0f', '') in got), None)
+
+
+def forget_reaction(uid: int, cid: str) -> None:
+    _PENDING_REACT.pop((uid, cid), None)
+
+
+def set_reaction(uid: int, cid: str, message_id: int | None, raw_text: str) -> str | None:
+    """Keep her reaction on his line. Fail-silent, like the mood itself."""
+    try:
+        emoji = parse_reaction(raw_text)
+        if not emoji or not message_id:
+            return None
+        with SessionLocal() as s:
+            row = s.get(Message, message_id)
+            if not row or row.user_id != uid or row.role != 'user':
+                return None
+            earlier = s.scalars(select(Message.reaction).where(
+                Message.user_id == uid, Message.character_id == cid, Message.role == 'user',
+                Message.id < message_id).order_by(Message.id.desc()).limit(REACT_GAP)).all()
+            if any(earlier):
+                return None
+            row.reaction = emoji
+            s.commit()
+        _PENDING_REACT[(uid, cid)] = emoji
+        return emoji
+    except Exception:
+        _log.exception('reaction failed')
+        return None
+
+
+def pop_reaction(uid: int, cid: str) -> str | None:
+    """The reaction this turn produced, for the app (read once)."""
+    return _PENDING_REACT.pop((uid, cid), None)
 
 
 def parse_tag(text: str):

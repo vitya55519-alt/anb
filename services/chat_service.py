@@ -395,7 +395,7 @@ def _clean(answer: str, *, duo: bool = False) -> str:
         _pre = _sst(answer)
         _had_tags = _pre != answer
         answer = _pre
-    if '[MOOD' in answer.upper():
+    if '[MOOD' in answer.upper() or '[REACT' in answer.upper():
         from services import mood_service as _mood_svc
         answer = _mood_svc.strip_tag(answer).strip()
     answer = re.sub(r"^(Конечно|Разумеется|Понимаю тебя|Хорошо,? |Да,? (?:конечно|разумеется))[,!:。.\.\s]+", "", answer, flags=re.I)
@@ -2054,6 +2054,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
     # event must not claim an answer that he had already sent.
     user_message_id = save_message(db_user_id, character_id, 'user', user_text,
                                    origin='synthetic' if caller_scene else 'user_input')
+    if _mood_on:
+        _mood_svc.forget_reaction(db_user_id, character_id)   # V3.116.87: only this turn's reaction travels
     if _unc_on and not caller_scene:
         try:   # V3.116.10: one more «Тест-драйв 18+» message (no-op for Premium / the unlock / admins)
             from services.uncensored_unlock import note_trial as _note_trial
@@ -2188,6 +2190,8 @@ async def reply(user_id: int, user_name: str, user_text: str, language_code: str
                                      passion=bool(locals().get('persona_style') == 'passionate'), roleplay_ok=_rp_ok,
                                      uncensored=bool(mode_on and _adult_ok(user_id)),
                                      block_positive=_block_mood_up, user_text=user_text)
+            if not caller_scene:
+                _mood_svc.set_reaction(db_user_id, character_id, user_message_id, r.text or '')
         thought, answer = novel_pair(r.text, duo=duo_chat)
         # V3.152.0 (Фогель, Модуль 1): the erased draft is born in this same
         # generation and leaves it right here — it never joins `answer`, never

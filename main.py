@@ -18021,6 +18021,10 @@ async def _webapp_chat_turn(telegram_id: int, user_info: dict, character_id: str
     # reads the MESSAGE block only; the marked text still goes to the app,
     # which draws the card from it.
     _lc_v.VICTORY.reset(_victory_tok)
+    from services import mood_service as _mood_r   # V3.116.87: her emoji on his line, with whatever she answers
+    reacted = _mood_r.pop_reaction(uid, character_id)
+    if reacted:
+        extra = {**(extra or {}), 'react': reacted}
     if _victory.get('won'):
         extra = {**(extra or {}), 'persuaded': _victory['won']}
     if _victory.get('doubt'):   # V3.116.76: «Сомневается… 2 из 5» under her answer
@@ -22136,6 +22140,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
     stage_box: list = [0, '']   # [undress_stage, undress_ctx json] of the frame he tapped
     frame_box: list = [False]   # was the tapped frame already nude (a close-up then stays nude)
     made_box: list = [None]     # when the tapped frame was made (does it already show her bought figure?)
+    game_box: list = [False]    # V3.116.87: a dressed strip-game frame — only a won round undresses it
 
     def _her_photo(uid: int, kinds: tuple[str, ...]) -> tuple[bool, bool]:
         # Only HER generated photo in this chat — never a picture the user
@@ -22146,7 +22151,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         from models.app_models import Message
         with SessionLocal() as session:
             row = session.execute(_select(Message.media_nude, Message.undress_stage, Message.undress_ctx,
-                                          Message.created_at).where(
+                                          Message.created_at, Message.origin).where(
                 Message.user_id == uid, Message.character_id == character_id,
                 Message.role == 'assistant', Message.media_kind.in_(kinds),
                 Message.media_url == src_url,
@@ -22155,6 +22160,7 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
             return False, False
         stage_box[:] = [int(row[1] or 0), row[2] or '']
         made_box[0] = row[3]
+        game_box[0] = row[4] == 'strip'
         return True, bool(row[0])
 
     def _gate():
@@ -22171,6 +22177,8 @@ async def _webapp_api_photo_action(request: web.Request) -> web.Response:
         frame_box[0] = bool(frame_nude)
         if not found:
             return uid, ('not_found', 404), None
+        if action != 'animate' and game_box[0] and not frame_nude:
+            return uid, ('game_frame', 409), None
         if action == 'animate':
             if admin:
                 return uid, None, 'admin'
@@ -23614,8 +23622,9 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
                 _ev('photo_generated_context', time_slot=bundle['time_bucket'], scene_type='strip_game',
                     outfit_tier=bundle['tier'], from_cache=cached)
                 phrase = sgp.pick(telegram_id, st['status_key'])
+                # V3.116.87: origin 'strip' — no paid «Раздеть» under a frame of a running game
                 await asyncio.to_thread(save_message, uid, character_id, 'assistant', phrase,
-                                        media_kind='photo', media_url=url)
+                                        media_kind='photo', media_url=url, origin='strip')
                 text, buttons = _round_payload(st)
                 return _out(phrase=phrase, photo_url=url, text=text, buttons=buttons, phase='round')
         if not st or st.get('char') != character_id:
@@ -23665,9 +23674,9 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
             await asyncio.to_thread(sg.save_state, telegram_id, st)
             _ev('photo_generated_context', time_slot=st['bundle']['time_bucket'], scene_type='strip_game',
                 outfit_tier=st['bundle']['tier'], from_cache=cached)
-            phrase = sgp.pick(telegram_id, st['status_key'])
+            phrase = sgp.pick(telegram_id, st['status_key'] + '_off')
             await asyncio.to_thread(save_message, uid, character_id, 'assistant', phrase,
-                                    media_kind='photo', media_url=url)
+                                    media_kind='photo', media_url=url, origin='strip')
             text, buttons = _round_payload(st, 'Ещё раунд — выиграешь и я сниму ещё.')
             return _out(phrase=phrase, photo_url=url, text=text, buttons=buttons, phase='round')
 
@@ -23696,10 +23705,13 @@ async def _webapp_api_chat_strip(request: web.Request) -> web.Response:
                 outfit_tier='explicit', from_cache=False)
             st.update({'phase': 'done_final', 'stage': 2, 'last_media': name, 'final_pick': arg})
             await asyncio.to_thread(sg.save_state, telegram_id, st)
-            await asyncio.to_thread(save_message, uid, character_id, 'assistant', '💋', media_kind='photo', media_url=url)
+            from services import undress_stages as _ust_sg
+            await asyncio.to_thread(save_message, uid, character_id, 'assistant', '💋', media_kind='photo', media_url=url,
+                                    origin='strip', media_nude=True, undress_stage=2,
+                                    undress_ctx=_ust_sg.dump_ctx(zone=arg))
             await asyncio.to_thread(save_message, uid, character_id, 'assistant',
                                     sg.summary_line(st, 'ты выиграл оба раунда'), origin='system')
-            return _out(photo_url=url, text='Нравится? Могу оживить этот кадр.', phase='done_final', buttons=[
+            return _out(photo_url=url, nude=True, text='Нравится? Могу оживить этот кадр.', phase='done_final', buttons=[
                 {'act': 'animate', 'arg': '', 'label': f'🎬 Оживить этот кадр · {sg.ANIMATE_PEACHES} 🍑'},
                 {'act': 'giveup', 'arg': '', 'label': 'Закончить'}])
 

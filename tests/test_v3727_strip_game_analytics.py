@@ -68,9 +68,10 @@ def test_cache_tables_roundtrip_and_user_never_sees_a_frame_twice():
     assert sg.cache_get(9002, 'tcache', 2, b['time_bucket'], b['tier']) is None  # final is never cached
 
 
-def test_phrase_bank_has_35_and_no_repeat_of_last_three():
-    assert sgp.TOTAL == 35
-    for k in ('free', 'boyfriend', 'married', 'divorced', 'open', 'final_choice', 'lose_revenge'):
+def test_phrase_bank_has_60_and_no_repeat_of_last_three():
+    assert sgp.TOTAL == 60
+    status = ('free', 'boyfriend', 'married', 'divorced', 'open')
+    for k in status + tuple(s + '_off' for s in status) + ('final_choice', 'lose_revenge'):
         assert len(sgp.PHRASES[k]) == 5
     last = []
     for _ in range(30):

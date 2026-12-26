@@ -387,6 +387,8 @@ class Message(Base):
     # messages table so the Mini App history renders it like the bot dialog.
     media_kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
     media_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    # V3.116.87: her emoji reaction on his line (user rows only)
+    reaction: Mapped[str | None] = mapped_column(String(16), nullable=True)
     # V3.152.0: owner ТЗ (Фогель, Модуль 1) — «Стертый черновик». What she typed
     # and erased lives on its own column, NEVER inside `content`: the history
     # endpoint and the prompt both read `content`, so an unpaid draft cannot leak
