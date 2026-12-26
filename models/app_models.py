@@ -931,6 +931,8 @@ class WardrobeState(Base):
     current_outfit_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     current_outfit_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     photo_outfit_mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # V3.116.91: «💎 Украшения» — {"off": [jewel ids he took off], "lip": lipstick id or ""}. Auto-migrated.
+    looks_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
