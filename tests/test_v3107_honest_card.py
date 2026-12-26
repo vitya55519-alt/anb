@@ -128,7 +128,8 @@ VOICE = (ROOT / 'services' / 'voice_service.py').read_text(encoding='utf-8')
 
 def test_evening_mood_reaches_gemini_tts():
     import services.voice_service as vs
-    assert 'тихо, мягко и медленно' in vs._SPICY_GEMINI_MOOD['evening']['ru']
+    # V3.116.90: the mood is a fixed provider style, not text the model could read aloud
+    assert vs._SPICY_STYLE_BY_MOOD['evening'] == 'empathetic'
     assert "_tts_spicy_gemini(spoken or text, character_id, mood=mood)" in VOICE
     assert "mood: str = 'evening'" in (ROOT / 'services' / 'evening_voice.py').read_text(encoding='utf-8')
 

@@ -150,4 +150,5 @@ def test_gemini38_request_shape(monkeypatch):
     model, block = sent[0]
     assert model == 'google/gemini-3.8-flash-tts/text-to-speech'
     assert block['voice_id'] == 'Leda' and '<laugh>' in block['text'] and block['style'] == 'vocal_smile'
-    assert 'русская речь' in block['instructions'] and 'playful' in block['instructions']
+    # V3.116.90: the model read free-text directions aloud — none are sent any more
+    assert set(block) == {'text', 'voice_id', 'style'}

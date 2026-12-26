@@ -90,7 +90,7 @@ def test_tts_block_uses_the_role_voice(monkeypatch):
         rv.FORCE.set(force)
         return asyncio.run(vs._tts_spicy_gemini('Привет, иди ко мне', 'anna_01'))
     assert contextvars.copy_context().run(go, 'stepmom') == b'OGG'
-    assert seen['voice_id'] == 'Gacrux' and 'mature woman' in seen['instructions']
+    assert seen['voice_id'] == 'Gacrux' and 'instructions' not in seen
     seen.clear()
     contextvars.copy_context().run(go, '')
     assert seen['voice_id'] == vs.gemini_voice_for('anna_01')

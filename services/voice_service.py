@@ -13,6 +13,7 @@ import io
 import logging
 import os
 import tempfile
+import wave
 import zlib
 from pathlib import Path
 
@@ -279,14 +280,6 @@ def _native_code(text: str) -> str:
     return code if code not in ('', 'ru', 'en') else ''
 
 
-def _native_lang(text: str) -> str:
-    code = _native_code(text)
-    if not code:
-        return ''
-    from services import lang_guard
-    return lang_guard.LANG_NAMES.get(code, ('', code))[1]
-
-
 def pick_edge_voice(text: str, character_id: str | None = None) -> tuple[str, dict]:
     """Return (edge_voice, edge_kwargs) for a character and the text language."""
     profile = CHARACTER_VOICE_PROFILES.get(character_id or '')
@@ -501,61 +494,44 @@ async def synthesize_bytes(text: str, voice: str | None = None, character_id: st
     raise RuntimeError('No TTS provider available. Install edge-tts: pip install edge-tts')
 
 
-_SPICY_GEMINI_BASE = {
-    'ru': ('Молодая девушка записывает голосовое сообщение близкому мужчине. Живая разговорная '
-           'русская речь, близко к микрофону, с улыбкой, в естественном темпе; не диктор и не робот. '),
-    'en': ('A young woman recording a quick voice message to a man she is close to: lively, natural, '
-           'close to the microphone, with a smile, never like an announcer or a robot. '),
-}
+# V3.116.90: Gemini TTS sometimes reads delivery notes aloud — the owner heard the
+# direction text before her words (a 414-character line came out ~56 s long). So no
+# free text goes to the model any more: her voice (hers or the role's) and one of
+# the provider's fixed `style` values are the whole direction.
+_SPICY_STYLE_BY_MOOD = {'morning': 'empathetic', 'evening': 'empathetic'}
+_SPICY_STYLE_BY_FAMILY = {'whisper': 'whisper', 'gentle': 'empathetic', 'shy': 'empathetic',
+                          'warm': 'vocal_smile', 'playful': 'vocal_smile', 'bright': 'vocal_smile'}
 
 
-# V3.108.0: a delivery mood on top of her own manner — the evening voice note
-# (owner: «мягкое, человеческое, сексуальное»).
-_SPICY_GEMINI_MOOD = {
-    # V3.110.0: the morning ritual is a voice note too
-    'morning': {
-        'ru': ('Утро, она только проснулась и записывает ему голосовое ещё в постели: говорит тихо, '
-               'чуть сонно и нежно, с тёплой улыбкой в голосе, неторопливо, с лёгкими паузами. '),
-        'en': ('Morning, she has just woken up and records him a voice note still in bed: quiet, a little '
-               'sleepy and tender, a warm smile in her voice, unhurried, with small pauses. '),
-    },
-    'evening': {
-        'ru': ('Поздний вечер, она уже лежит в постели и записывает ему голосовое перед сном: говорит '
-               'тихо, мягко и медленно, близко-близко к микрофону, с тёплой лёгкой хрипотцой и '
-               'придыханием, чуть игриво и соблазнительно, с паузами и улыбкой в голосе. '),
-        'en': ('Late evening, she is already in bed recording him a voice note before sleep: quiet, soft '
-               'and slow, very close to the microphone, warm and a little husky, breathy, playful and '
-               'seductive, with small pauses and a smile in her voice. '),
-    },
-}
+def _wav_seconds(wav: bytes) -> float:
+    """Length of the WAV the model returned (0 when unreadable) — for the log."""
+    try:
+        with wave.open(io.BytesIO(wav)) as w:
+            return w.getnframes() / float(w.getframerate() or 1)
+    except Exception:
+        return 0.0
 
 
 async def _tts_spicy_gemini(spoken: str, character_id: str | None = None, mood: str | None = None) -> bytes:
     """V3.106.0: Gemini 3.8 Flash TTS through SpicyAPI (WAV 24 kHz → opus).
-    Her own Gemini voice and manner; Grok tags become <laugh>/<sigh>/<short pause>."""
+    Her own Gemini voice; Grok tags become <laugh>/<sigh>/<short pause>."""
     from services import spend_service, spicy_jobs, voice_humanize
     text, style = voice_humanize.for_gemini(spoken)
-    lang = 'ru' if detect_voice_language(text).startswith('ru') else 'en'
-    manner = GEMINI_TTS_MANNER.get(character_id or '', '').strip(' ,')
     voice_id = gemini_voice_for(character_id)
-    # V3.116.18: «🎭 Роль» he picked for her — that character's soft voice and manner
+    # V3.116.18: «🎭 Роль» he picked for her — that character's soft voice
     role = ''
     try:
         from services import role_voice
         role = await asyncio.to_thread(role_voice.current, character_id)
         _rp = role_voice.profile(role) if role else None
         if _rp:
-            voice_id, manner = _rp
+            voice_id = _rp[0]
     except Exception:
         logger.debug('role voice failed', exc_info=True)
-    instructions = (_SPICY_GEMINI_BASE[lang] + _SPICY_GEMINI_MOOD.get(mood or '', {}).get(lang, '')
-                    + (f'Her manner: {manner}.' if manner else ''))
-    # V3.117.0: a Bengali / Spanish / Japanese line is spoken by a native speaker
-    native = _native_lang(text)
-    if native:
-        instructions = f'She speaks {native} natively, with a natural accent of her language. ' + instructions
-    block = {'text': text[:3000], 'voice_id': voice_id,
-             'instructions': instructions[:1000]}
+    # the line's own tags win, then the moment (morning / evening note), then her role
+    style = (style or _SPICY_STYLE_BY_MOOD.get(mood or '', '')
+             or (_SPICY_STYLE_BY_FAMILY.get(role_voice.family(role), '') if role else ''))
+    block = {'text': text[:3000], 'voice_id': voice_id}
     if style:
         block['style'] = style
     ok, cost = False, 0.0
@@ -565,8 +541,8 @@ async def _tts_spicy_gemini(spoken: str, character_id: str | None = None, mood: 
     finally:
         est = cost or SPICY_GEMINI_TTS_COST_PER_SEC_USD * max(2.0, len(block['text']) / 14)
         spend_service.record_image_spend('spicyapi_tts', 'voice', est, billed=ok, success=ok, source='voice')
-    logger.info('tts ok provider=gemini38 voice=%s style=%s chars=%s role=%s', block['voice_id'], style or '-',
-                len(block['text']), role or '-')
+    logger.info('tts ok provider=gemini38 voice=%s style=%s chars=%s role=%s sec=%.1f', block['voice_id'],
+                style or '-', len(block['text']), role or '-', _wav_seconds(wav))
     try:
         return await _convert_wav_to_opus(wav, tempo=1.0)
     except Exception:
